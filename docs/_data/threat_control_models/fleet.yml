@@ -1,159 +1,216 @@
+ai_components: false
+sources:
+  vc-fleetdm-com-87fe85:
+    title: Fleet newsletter December 2026 (4.95.0 and 4.96.0 released Nov 2026; 5.0 planned)
+    date: Undated, read Dec 2026
+    by: Fleet Device Management
+    url: https://fleetdm.com/newsletters/newsletter-2026-12
+  vc-fleetdm-com-ba6957:
+    title: Fleet 4.94.0 release
+    date: Undated, read Dec 2026
+    by: Fleet Device Management
+    url: https://fleetdm.com/releases/fleet-4-94-0
 scope: Fleet server administrator SSO, global and fleet-level roles, API-only users and global activities.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Fleet, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - License and server version affect the available controls. Global Fleet activities cover server administration, independently
   of any host telemetry.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside its assigned fleet
+    label: Out-of-scope principal
+    sub: Admin, operator or key
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and global or fleet role
+    label: Auth and roles
+    sub: SSO, global, fleet role
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Fleet administration
+    sub: Enrollment, policies
     kind: asset
     zone: Product
   boundary-2:
-    label: Role and endpoint restrictions plus activity review
+    label: API user limits
+    sub: Role, endpoint list, log
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Server operations
+    sub: Scripts, queries, config
     kind: asset
     zone: Product
   entry-1:
-    label: Fleet console account
+    label: Console account
+    sub: SSO or local password
     kind: entry
     zone: Control boundary
   entry-2:
     label: API-only identity
+    sub: Non-expiring API key
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, runs actions]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: A scoped identity acquires global administrative reach
     impact: An administrator can influence unrelated fleets.
+    description: A fleet-scoped operator, or an attacker using their account, holds a global role and changes enrollment,
+      scripts or policies for fleets it should not touch. A local password login outside SSO makes that account easier to
+      take over.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1072
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Endpoint management consoles can push scripts and policy to every enrolled device.
+      weakness: Global roles given where a fleet role would do, and admins still on local passwords.
+      attack_path: Take over an admin account, then use its global role to change unrelated fleets.
+      impact: Code or policy pushed to devices across the whole estate.
+    incidents: []
   t2:
     title: Service permissions extend beyond the approved operation
     impact: Unreviewed management activity can affect the wrong fleet.
+    description: An API-only user's key, which does not expire, leaks from a script or pipeline. Its broad role and missing
+      endpoint limits let the holder run management actions on the wrong fleet unnoticed.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1072
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Automation keys sit in scripts and CI, and stay valid until someone revokes them.
+      weakness: API-only users with broad roles, no endpoint list and no named owner.
+      attack_path: Find a stored API key and call management endpoints it never needed.
+      impact: Unreviewed changes to devices in fleets outside the workload remit.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admins sign in through the IdP with MFA, so a stolen local password no longer opens the console.
     basis: Fleet supports SSO for the administrative console; user account login type still matters.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://fleetdm.com/docs/deploy/single-sign-on-sso
-      configuration: Retain SSO enablement for server administrator login and reconcile each approved local exception.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Retain SSO enablement for server administrator login and reconcile each approved local exception. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review aggregate identity-provider outcomes and exception inventory separately.
       trigger: After identity settings changes and monthly.
       failure: Admin SSO is disabled contrary to the approved server configuration.
-      unknown: Server enablement alone does not prove every administrator uses SSO. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Server enablement alone does not prove every administrator uses SSO. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-fleet-1-1-admin-sso
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fleet-scoped roles keep an operator's reach, and a takeover of that account, inside its own fleets.
     basis: Global roles and fleet-specific roles confer different reach.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://fleetdm.com/guides/role-based-access
-      configuration: Review one administrative assignment's role and the complete set of fleet aliases in its scope.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Review one administrative assignment's role and the complete set of fleet aliases in its scope. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile memberships against the owner's global and fleet delegation record.
       trigger: After role changes and quarterly.
       failure: Global authority or fleet scope exceeds the assignment.
-      unknown: An omitted inherited or global grant makes effective authority unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An omitted inherited or global grant makes effective authority unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-fleet-1-2-fleet-assignment
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An endpoint allowlist and minimum role cap what a leaked API key can call.
     basis: Endpoint restrictions on an API-only user narrow access already granted by its role.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits what the account may do. D3FEND has no per-endpoint API allowlist technique.'
+    public_use: []
     monitoring:
       source: https://fleetdm.com/guides/fleetctl#using-fleetctl-with-an-api-only-user
-      configuration: Review the allowed operation aliases and account role independently; exclude tokens. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Review the allowed operation aliases and account role independently; exclude tokens. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile allowed operations with the integration owner's task inventory.
       trigger: At service-role changes and monthly.
       failure: The allowed operation set differs from the authorized set.
-      unknown: An unknown Fleet release or incomplete endpoint list prevents evaluation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An unknown Fleet release or incomplete endpoint list prevents evaluation. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-fleet-2-1-api-only-operations
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Reviewing global activities surfaces management actions taken by an unexpected identity.
     basis: Global audit activities describe administrative actions on the Fleet server.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: it compares an account''s administrative actions with its expected duties.'
+    public_use: []
     monitoring:
       source: https://fleetdm.com/docs/api/global-audit-logs
-      configuration: Select one published server activity and independently expected nonzero count; preserve scope
-        and window only. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: Select one published server activity and independently expected nonzero count; preserve scope and window
+        only. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and
+        subject.
       functional: Compare complete aggregate activity counts; host recordings are outside scope.
       trigger: Daily and after a known server change.
       failure: A complete activity count differs from the owner's expected count.
-      unknown: Missing pages, retention or incomplete activity visibility makes the count unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Missing pages, retention or incomplete activity visibility makes the count unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-fleet-2-2-audit-window-count
 guide_gaps:
 - Fleet's server configuration distinguishes end-user device SSO from administrator SSO; end-user enrollment authentication
   has no separate numbered control. https://fleetdm.com/docs/deploy/single-sign-on-sso
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-fleetdm-com-87fe85
+  - vc-fleetdm-com-ba6957

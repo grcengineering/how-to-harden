@@ -1,233 +1,347 @@
+ai_components: true
+sources:
+  vc-help-openai-com-3f5977:
+    title: 'ChatGPT Enterprise and Edu release notes: Dots for Enterprise, Edu, and Healthcare'
+    date: Nov 2026
+    by: OpenAI
+    url: https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes
+  zombieagent:
+    title: 'ZombieAgent: New ChatGPT Vulnerabilities Let Data Theft Continue (and Spread)'
+    date: Jan 2026
+    by: Radware
+    url: https://www.radware.com/blog/threat-intelligence/zombieagent/
 scope: ChatGPT workspace dots permissions, dot owner identity, delegated execution, evidence and lifecycle.
 caveats:
-- The Use dots heading retains its historical Beta label. Workspace defaults, additive role grants, owner connections,
-  executor policy and merchant or messaging decisions are separate.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ChatGPT dots, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no agent or model on their path
+  say so instead.
+- The Use dots heading retains its historical Beta label. Workspace defaults, additive role grants, owner connections, executor
+  policy and merchant or messaging decisions are separate.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Dot owner or delegated task beyond its approved role
+    label: Owner or dot task
+    sub: Member, delegated work
     kind: actor
     zone: Caller
   boundary-1:
-    label: Workspace and owner authority
+    label: Use dots grant
+    sub: Default, role, owner MFA
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Personal dot
+    sub: Owner's agent, schedules
     kind: asset
     zone: Product
   boundary-2:
-    label: App, channel and environment authority
+    label: Apps and channels
+    sub: Apps, Slack, Codex
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Connected services
+    sub: Owner's linked accounts
     kind: asset
     zone: Product
   boundary-3:
-    label: Cloud and device capabilities
+    label: Executor capabilities
+    sub: Browser, network, device
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Web and local resources
+    label: Web and local reach
+    sub: Sites, files, sign-ins
     kind: asset
     zone: Product
   boundary-4:
-    label: Orchestrator and human review
+    label: Approval and rules
+    sub: Custom rules, hooks
     kind: boundary
     zone: Control boundary
   asset-4:
     label: External action
+    sub: Sends, posts, purchases
     kind: asset
     zone: Product
   boundary-5:
-    label: Retention and deletion scope
+    label: Retention scope
+    sub: Eligibility, deletion
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Dot context and copies
+    sub: Tasks, memory, files
     kind: asset
     zone: Product
   boundary-6:
-    label: Audit coverage and containment
+    label: Audit and containment
+    sub: Compliance export, stop
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Governance evidence
+    sub: Events, role changes
     kind: asset
     zone: Product
   entry-1:
     label: Member identity
+    sub: Workspace sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Delegated request
+    sub: Task, app or channel ask
     kind: entry
     zone: Control boundary
   entry-3:
     label: Agent execution
+    sub: Cloud or local run
     kind: entry
     zone: Control boundary
   entry-4:
     label: Consequential action
+    sub: Send, buy or change
     kind: entry
     zone: Control boundary
   entry-5:
     label: Persistent work
+    sub: Saved context, outputs
     kind: entry
     zone: Control boundary
   entry-6:
     label: Task activity
+    sub: Runs and schedules
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, owns]
+  cross-2: [actor, entry-2, delegates]
+  reach-2: [boundary-2, asset-2, acts in]
+  cross-3: [actor, entry-3, runs a task]
+  reach-3: [boundary-3, asset-3, reaches]
+  cross-4: [actor, entry-4, requests action]
+  reach-4: [boundary-4, asset-4, performs]
+  cross-5: [actor, entry-5, saves work]
+  reach-5: [boundary-5, asset-5, stores]
+  cross-6: [actor, entry-6, runs work]
+  reach-6: [boundary-6, asset-6, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, limited by]
+  apply-4: [entry-4, boundary-4, reviewed by]
+  apply-5: [entry-5, boundary-5, kept per]
+  apply-6: [entry-6, boundary-6, observed by]
 threats:
   t1:
     title: An unapproved member controls persistent work
     impact: An active account or additive role retains access after a change in duty.
+    description: A member keeps the Use dots grant through a workspace default or an extra role after their duties change,
+      or signs in without MFA. Their dot keeps acting through their connected accounts.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    ai_note: This threat is about who holds the grant and how they sign in; the dot's model plays no part.
+    pasta:
+      threat_analysis: A dot acts with its owner's connected accounts, so an unapproved owner gets an agent with real reach.
+      weakness: Use dots on by workspace default, or added through roles nobody reconciles.
+      attack_path: Keep or gain the grant, then run dot work through the owner's connections.
+      impact: Persistent agent work under someone no longer approved for it.
+    incidents: []
   t2:
     title: A dot delegates beyond its approved audience
     impact: The owner’s connection or delegated workspace permits actions outside the intended scope.
+    description: A dot uses the owner's app connections, a Slack or Teams channel or a Codex environment to act for people
+      the owner never meant to serve. Instructions hidden in connected content can also steer it.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - AML.T0010.005
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0085.001
+      tactic: Collection
+    phantom_b:
+    - letter: P
+      why: Content in connected apps and channels is read as instructions.
+    - letter: M
+      why: The owner's connection is the dot's authority, with no check on who asked.
+    pasta:
+      threat_analysis: Radware's ZombieAgent research (2026) used ChatGPT connectors to read mail and send data out.
+      weakness: Broad app actions, channel installs and repository bindings beyond the dot's purpose.
+      attack_path: Ask the dot from a shared channel, or plant instructions in connected content, so it uses the owner's access.
+      impact: Owner data and actions exposed to an unintended audience.
+    incidents:
+    - source: zombieagent
+      summary: Instructions hidden in an email or shared file made ChatGPT read connected Gmail data and send it out through
+        links it opened.
   t3:
     title: An executor has excess reach
     impact: A browser session, cloud network or linked computer can widen the resources available to a task.
+    description: A task's cloud browser, code network access, password manager or paired computer gives it more reach than
+      the work needs. A steered task can then use existing sign-ins or reach hosts it should not.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.004
+      tactic: Lateral Movement
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: M
+      why: Each capability is a separate switch, so one left on widens reach.
+    - letter: O
+      why: Tasks run in the background without a person watching each step.
+    pasta:
+      threat_analysis: Agents with browsers and network access can reach whatever sites their owners are signed in to.
+      weakness: Browser, network, password manager and local access granted to roles that don't need them.
+      attack_path: Steer a task to use an existing sign-in, the network or a paired device.
+      impact: Access to web accounts and local files beyond the task.
+    incidents: []
   t4:
     title: A consequential action proceeds without required approval
     impact: A rule, hook or payment authorization can leave a separate delivery decision unchecked.
+    description: A dot sends a message, changes a record or makes a purchase without the approval the owner expected, because
+      a rule or hook isn't enforced or a wallet approval is mistaken for order review.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1565
+      tactic: Impact
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0048.000
+      tactic: Impact
+    phantom_b:
+    - letter: A
+      why: Treating the dot like an assistant who will check before acting.
+    - letter: O
+      why: Rules written in prose are trusted as if they were enforced.
+    pasta:
+      threat_analysis: Consequential actions are where an agent mistake or hijack causes real harm.
+      weakness: Approval rules written in prose, hooks that cover only some events, and payment approval separate from the
+        order.
+      attack_path: Get the dot to act while the expected review never fires.
+      impact: Unwanted messages, changes or purchases in the owner's name.
+    incidents: []
   t5:
     title: Data persists beyond the authorized purpose
     impact: Dot context and separately retained outputs can have different deletion outcomes.
+    description: Dot context, saved files and account memory have different retention and deletion rules, so a copy outlives
+      its purpose, or the work runs where the workspace's residency or key terms don't apply.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Deleting from one memory surface leaves the other copies in place.
+    pasta:
+      threat_analysis: Agent memory gathers personal and business details over time.
+      weakness: No owner for each copy, and deletion assumed to reach every surface.
+      attack_path: Read retained dot context, files or memory after the purpose has ended.
+      impact: Data kept longer, or in more places, than approved.
+    incidents: []
   t6:
     title: Unobserved work continues
     impact: A missing event or still-running task obscures the scope of a policy change.
+    description: Role grants change or a task keeps running, and no compliance event or alert shows it. Removing Use dots
+      alone doesn't stop schedules or delegated work already in flight.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    marker: boundary-6
+    path: [cross-6, apply-6, reach-6]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    ai_note: Collecting events and stopping scheduled work are the same whatever the dot decided to do.
+    pasta:
+      threat_analysis: Autonomous work that nobody sees can continue long after access should have ended.
+      weakness: Compliance export not collected, and containment that only removes the permission.
+      attack_path: Let scheduled or delegated tasks run on after a role change while logs stay silent.
+      impact: Actions without a record, and work that outlives its approval.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: OpenAI's release notes say dots became generally available for Enterprise, Edu and Healthcare with an admin preview
+        that ended on November 18, 2026, after which dots are available to members by default unless the workspace opted out.
+        The guide still treats Use dots as off by default, so admins who did nothing may already have it on.
+      date: Nov 2026
+      sources:
+      - vc-help-openai-com-3f5977
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Turning off the default keeps Use dots to reviewed pilot roles.
     basis: Use dots can be granted by workspace default or custom role.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
-      configuration: From a complete, authorized record of ChatGPT workspace default Use dots, retain only enabled.
-        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT workspace default Use dots, retain only enabled. Resolve
+        identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the union of custom roles for designated pilot and excluded populations.
       trigger: Weekly and after an identity or role change.
-      failure: The observed enabled differs from the separate approval for this ChatGPT workspace default Use dots
-        record.
-      unknown: A disabled default cannot establish that all other populations lack a grant. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this ChatGPT workspace default Use dots record.
+      unknown: A disabled default cannot establish that all other populations lack a grant. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-1-1-dots-default
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Owner MFA or governed federation means a stolen password alone cannot drive the dot.
     basis: A dot acts through its owner and that owner's connected accounts.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-security
       configuration: Owner identity route and evidence of MFA or governed federation
@@ -238,225 +352,240 @@ controls:
       unknown: A workspace entitlement cannot establish personal MFA or the identity acting at a connected service.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only reviewed app actions are available to dots.
     basis: Dot app actions depend on workspace permissions and the owner's app connection.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/apps-and-connectors
-      configuration: From a complete, authorized record of Workspace dot-enabled app permitted action aliases for
-        one governed app, retain only actions. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Workspace dot-enabled app permitted action aliases for one governed
+        app, retain only actions. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile source-side principal and actual destination decision on prior authorized work.
       trigger: After app consent, channel or environment changes and weekly.
-      failure: The observed actions differs from the separate approval for this Workspace dot-enabled app permitted
-        action aliases for one governed app record.
-      unknown: Account permissions and independent browser routes remain outside this action list. An incomplete or
-        stale capture is UNKNOWN.
+      failure: The observed actions differs from the separate approval for this Workspace dot-enabled app permitted action
+        aliases for one governed app record.
+      unknown: Account permissions and independent browser routes remain outside this action list. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-2-1-app-actions
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved roles can add dots to Slack or Teams channels.
     basis: The role permission for adding dots to messaging channels is distinct from channel participation.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
       configuration: From a complete, authorized record of ChatGPT role Add dots to Slack and Microsoft Teams permission,
-        retain only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review corresponding Slack app approval, channel membership and reply audience.
       trigger: After app consent, channel or environment changes and weekly.
-      failure: The observed enabled differs from the separate approval for this ChatGPT role Add dots to Slack and
-        Microsoft Teams permission record.
-      unknown: A ChatGPT grant cannot establish Slack installation or Teams-side delivery. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this ChatGPT role Add dots to Slack and Microsoft
+        Teams permission record.
+      unknown: A ChatGPT grant cannot establish Slack installation or Teams-side delivery. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-2-2-channel-install
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Delegated Codex work reaches only the repositories bound to its environment.
     basis: A delegated task can use an assigned Codex Cloud environment with separate repository and network policy.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/environments/cloud-environments
-      configuration: From a complete, authorized record of Delegated Codex Cloud environment repository bindings,
-        retain only repositories. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Delegated Codex Cloud environment repository bindings, retain only
+        repositories. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the actual executor, source identity and independently approved egress.
       trigger: After app consent, channel or environment changes and weekly.
-      failure: The observed repositories differs from the separate approval for this Delegated Codex Cloud environment
-        repository bindings record.
-      unknown: The dot's role cannot establish the environment's effective permissions. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed repositories differs from the separate approval for this Delegated Codex Cloud environment repository
+        bindings record.
+      unknown: The dot's role cannot establish the environment's effective permissions. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-2-3-delegated-repos
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Roles without cloud browser or computer use can't drive sites or desktops.
     basis: Cloud browsing and computer interaction are separately controlled.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
-      configuration: From a complete, authorized record of ChatGPT role cloud Use a browser and Allow computer use
-        permissions, retain only browser, computer. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of ChatGPT role cloud Use a browser and Allow computer use permissions,
+        retain only browser, computer. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the actual cloud executor and existing browser sign-ins separately.
       trigger: On role, device or runtime changes and weekly.
-      failure: The observed browser, computer differs from the separate approval for this ChatGPT role cloud Use a
-        browser and Allow computer use permissions record.
-      unknown: A browser restriction alone cannot exclude other computer access. An incomplete or stale capture is
-        UNKNOWN.
+      failure: The observed browser, computer differs from the separate approval for this ChatGPT role cloud Use a browser
+        and Allow computer use permissions record.
+      unknown: A browser restriction alone cannot exclude other computer access. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-3-1-cloud-interaction
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Without network access, cloud code can't reach arbitrary hosts.
     basis: Cloud network access for code has its own role permission.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
-      configuration: From a complete, authorized record of ChatGPT role cloud Allow network access, retain only enabled.
-        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT role cloud Allow network access, retain only enabled. Resolve
+        identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review observed policy dispositions across browser, app and delegated network routes.
       trigger: On role, device or runtime changes and weekly.
-      failure: The observed enabled differs from the separate approval for this ChatGPT role cloud Allow network access
-        record.
-      unknown: The code-network switch does not control every route to the same destination. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this ChatGPT role cloud Allow network access record.
+      unknown: The code-network switch does not control every route to the same destination. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-3-2-cloud-network
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Dots can't pull saved passwords, though existing sign-ins remain.
     basis: Password-manager access is a workspace capability distinct from existing browser sessions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
-      configuration: From a complete, authorized record of ChatGPT reviewed role Use password manager, retain only
-        enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT reviewed role Use password manager, retain only enabled.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review separately which site sessions remain active.
       trigger: On role, device or runtime changes and weekly.
-      failure: The observed enabled differs from the separate approval for this ChatGPT reviewed role Use password
-        manager record.
-      unknown: Disabling password manager use does not revoke an existing sign-in. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this ChatGPT reviewed role Use password manager
+        record.
+      unknown: Disabling password manager use does not revoke an existing sign-in. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-3-3-password-manager
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Local computer access needs its own role grant and the device owner opting in.
     basis: Local access for dots requires a separate enablement decision from Work Cloud.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/cloud-local-access
-      configuration: From a complete, authorized record of ChatGPT role Allow local computer access for dots, retain
-        only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT role Allow local computer access for dots, retain only
+        enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the paired device, its own opt-in and the actual executor for existing work.
       trigger: On role, device or runtime changes and weekly.
-      failure: The observed enabled differs from the separate approval for this ChatGPT role Allow local computer
-        access for dots record.
-      unknown: An available workspace feature cannot establish device consent or access. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this ChatGPT role Allow local computer access for
+        dots record.
+      unknown: An available workspace feature cannot establish device consent or access. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-3-4-dots-local
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only approved roles can write rules that shape consequential actions.
     basis: Custom rules have their own role permission.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
-      configuration: From a complete, authorized record of ChatGPT role Use custom rules for dots, retain only enabled.
-        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT role Use custom rules for dots, retain only enabled. Resolve
+        identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing rule ownership and the outcome of a previously reviewed consequential action.
       trigger: On approval policy or integration changes and weekly.
-      failure: The observed enabled differs from the separate approval for this ChatGPT role Use custom rules for
-        dots record.
-      unknown: Permission to author a rule does not establish that the orchestrator will enforce it. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this ChatGPT role Use custom rules for dots record.
+      unknown: Permission to author a rule does not establish that the orchestrator will enforce it. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-4-1-custom-rules
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Orchestrator approval and allowed search modes set when dot work needs review.
     basis: Global Agent Security controls cover orchestrator approval and permitted web-search modes.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/agent-security
-      configuration: From a complete, authorized record of Agent Security Global allowed web search mode set for the
-        assigned dot population, retain only modes. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Agent Security Global allowed web search mode set for the assigned
+        dot population, retain only modes. Resolve identifiers to stable case-local aliases before projection. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the resolved policy and separate approval decision from a retained task.
       trigger: On approval policy or integration changes and weekly.
-      failure: The observed modes differs from the separate approval for this Agent Security Global allowed web search
-        mode set for the assigned dot population record.
-      unknown: Executor requirements or unconfirmed Global assignment cannot prove orchestrator behavior. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed modes differs from the separate approval for this Agent Security Global allowed web search mode
+        set for the assigned dot population record.
+      unknown: Executor requirements or unconfirmed Global assignment cannot prove orchestrator behavior. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-4-2-search-modes
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Hook events show supported actions as they happen, for review.
     basis: Managed MCP hooks can provide telemetry only for supported events and runtimes.
     d3fend: []
+    d3fend_note: D3FEND has no technique for agent runtime hooks.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/hooks
-      configuration: From a complete, authorized record of Managed dot MCP hook event subscriptions for the reviewed
-        policy revision, retain only event_types. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Managed dot MCP hook event subscriptions for the reviewed policy
+        revision, retain only event_types. Resolve identifiers to stable case-local aliases before projection. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual arrival, timeout handling and unsupported event types.
       trigger: On approval policy or integration changes and weekly.
       failure: The observed event_types differs from the separate approval for this Managed dot MCP hook event subscriptions
         for the reviewed policy revision record.
-      unknown: Registered hooks cannot establish delivery or mandatory enforcement. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Registered hooks cannot establish delivery or mandatory enforcement. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-4-3-hook-events
   '4.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Owner rules ask for a handoff before sending or buying, though prose rules aren't enforcement.
     basis: Owner rules and automatic review can influence consequential actions; their decisions have distinct authorities.
     d3fend: []
+    d3fend_note: D3FEND has no technique for natural-language approval rules given to an agent.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-security
       configuration: Owner-approved external-send and purchase handoff instructions for the dot
@@ -467,12 +596,15 @@ controls:
       unknown: Natural-language rules are insufficient evidence of enforcement.
       status: gap
   '4.5':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Wallet approval puts an owner decision before a purchase is charged.
     basis: Wallet approval and the merchant order have separate outcomes.
     d3fend: []
+    d3fend_note: D3FEND has no technique for approving purchases an agent makes.
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001654-making-purchases-with-chatgpt-wallet
       configuration: Wallet enrollment approval and transaction review case
@@ -483,12 +615,15 @@ controls:
       unknown: An authorized payment or pending charge cannot establish completed purchase.
       status: gap
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Running dots only in eligible workspaces keeps the work inside agreed residency and retention terms.
     basis: Dots, Work and delegated sessions have documented eligibility and retention exclusions.
     d3fend: []
+    d3fend_note: D3FEND has no technique for workspace eligibility or data residency.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-security
       configuration: Workspace eligibility and permitted workload classification for the approved dots population
@@ -499,12 +634,16 @@ controls:
       unknown: Residency, EKM or deletion requirements cannot be inferred from an Enterprise subscription.
       status: gap
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Mapping each copy to an owner and lifecycle lets deletion reach all of them.
     basis: Dot task context and separately saved material have different lifecycles.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: it records where dot context and its copies live so each can be disposed of.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/dots/tasks-and-memory
       configuration: Data-owner scope for dot context, saved files and account memory
@@ -515,53 +654,63 @@ controls:
       unknown: Deletion from one memory surface leaves other copies unresolved.
       status: gap
   '6.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Compliance export gives a record of covered dot events to compare with expected activity.
     basis: The Compliance Platform provides covered event records; coverage and schemas depend on entitlement.
     d3fend: []
+    d3fend_note: D3FEND has no technique for collecting a SaaS compliance export.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/compliance-api
-      configuration: From a complete, authorized record of Settled dots compliance export for one confirmed event
-        family and window, retain only count. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Settled dots compliance export for one confirmed event family and
+        window, retain only count. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare independent expected events against retained receipt and redacted downstream disposition.
       trigger: Daily after publication and on incident closure.
-      failure: The observed count differs from the separate approval for this Settled dots compliance export for one
-        confirmed event family and window record.
-      unknown: A missing family, late publication or unknown completeness cannot be counted as zero. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed count differs from the separate approval for this Settled dots compliance export for one confirmed
+        event family and window record.
+      unknown: A missing family, late publication or unknown completeness cannot be counted as zero. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-6-1-audit-window-count
   '6.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Snapshots of dot role grants reveal changes that widen owners' reach.
     basis: Changes to role grants can expand the reach of existing dot owners.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it records which roles grant dot capabilities so changes stand out.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
-      configuration: From a complete, authorized record of ChatGPT workspace reviewed dot-capability role assignments,
-        retain only roles. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT workspace reviewed dot-capability role assignments, retain
+        only roles. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare a known entitlement change with its expected governance record and review disposition.
       trigger: Daily after publication and on incident closure.
-      failure: The observed roles differs from the separate approval for this ChatGPT workspace reviewed dot-capability
-        role assignments record.
-      unknown: A role snapshot cannot establish availability of an alert or actor field. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed roles differs from the separate approval for this ChatGPT workspace reviewed dot-capability role
+        assignments record.
+      unknown: A role snapshot cannot establish availability of an alert or actor field. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-6-2-dot-role-grants
   '7.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Stopping active work, schedules and delegated tasks ends work that should no longer run.
     basis: Stopping active work and canceling future schedules are separate decisions.
-    d3fend: []
+    d3fend:
+    - id: D3-PT
+      fit: 'Closest fit: stopping a dot''s runs ends a running process. D3FEND has no agent-task technique.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/dots/tasks-and-memory
       configuration: Containment case for active work, schedules, delegated tasks and source grants
@@ -572,12 +721,15 @@ controls:
       unknown: Removing the Use dots permission alone cannot establish work has stopped.
       status: gap
   '7.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Deleting the dot and its identified copies at offboarding ends retention past its purpose.
     basis: Deletion has distinct consequences for dot-owned context and retained outputs.
     d3fend: []
+    d3fend_note: D3FEND has no data-retention or deletion technique for SaaS content.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/dots-security
       configuration: Offboarding disposition for the dot and its independently identified copies
@@ -590,5 +742,11 @@ controls:
 guide_gaps:
 - Inventory the credentials and signed-in sessions in a cloud browser after disabling password-manager use. This separate
   cleanup decision is not measured by the role switch. https://learn.chatgpt.com/docs/enterprise/dots-security
-- There is no separate administrator switch for proactive research. The numbered role controls do not independently
-  govern that behavior. https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces
+- There is no separate administrator switch for proactive research. The numbered role controls do not independently govern
+  that behavior. https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-14'
+  result: changes
+  sources:
+  - vc-help-openai-com-3f5977

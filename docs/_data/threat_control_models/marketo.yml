@@ -1,153 +1,215 @@
-scope: Adobe Marketo Engage subscription, identity administration, workspaces, integration configuration, email-domain
-  settings and administrative audit metadata.
+ai_components: false
+sources:
+  vc-experienceleague-adobe-com-9df822:
+    title: 'Release Notes: November 2026'
+    date: Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/marketo/using/release-notes/current
+  vc-experienceleague-adobe-com-71debf:
+    title: Audit Trail overview
+    date: Undated, read Dec 2026
+    by: Adobe Marketo Engage
+    url: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/audit-trail/audit-trail-overview
+  vc-developer-adobe-com-8128eb:
+    title: Marketo APIs (Adobe Developer)
+    date: Undated, read Dec 2026
+    by: Adobe Marketo Engage
+    url: https://developer.adobe.com/marketo-apis/
+scope: Adobe Marketo Engage subscription, identity administration, workspaces, integration configuration, email-domain settings
+  and administrative audit metadata.
 caveats:
-- Confirm whether the subscription uses Adobe Identity or legacy sign-in. Webhook headers are configurable; a universal
-  native signing or destination-allowlisting control was unconfirmed. Only policy and aggregate usage metadata enter
-  the checks.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Marketo Engage, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Confirm whether the subscription uses Adobe Identity or legacy sign-in. Webhook headers are configurable; a universal native
+  signing or destination-allowlisting control was unconfirmed. Only policy and aggregate usage metadata enter the checks.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or service outside the approved Marketo assignment
+    label: User or service
+    sub: Outside its assignment
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation, role and workspace assignment
+    label: Identity and roles
+    sub: SSO, roles, workspaces
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Marketo workspace authority
+    label: Workspace authority
+    sub: Programs, leads, admin
     kind: asset
     zone: Product
   boundary-2:
-    label: REST credential handling and webhook configuration
+    label: Integration controls
+    sub: API users, webhooks
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Integration trust
+    sub: API and webhook calls
     kind: asset
     zone: Product
   boundary-3:
-    label: Field permissions and sending-domain controls
+    label: Field and domain rules
+    sub: Field blocks, DKIM
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Protected marketing configuration
+    label: Protected settings
+    sub: Lead fields, sender
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit review and subscription usage reporting
+    label: Audit and usage review
+    sub: Audit Trail, API usage
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Oversight of integrations
+    label: Integration oversight
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
     label: User sign-in
+    sub: Adobe ID or SSO
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Service or outbound connection
+    label: Service connection
+    sub: REST API or webhook
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative configuration
+    label: Admin configuration
+    sub: Fields and domains
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative or API activity
+    label: Admin or API activity
+    sub: Changes and API calls
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants access]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, exchanges data]
+  cross-3: [actor, entry-3, changes setting]
+  reach-3: [boundary-3, asset-3, protects]
+  cross-4: [actor, entry-4, acts]
+  reach-4: [boundary-4, asset-4, informs review]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, limited by]
+  apply-3: [entry-3, boundary-3, guarded by]
+  apply-4: [entry-4, boundary-4, recorded by]
 threats:
   t1:
     title: A user receives wider authority than approved
     impact: Unintended administrative or cross-workspace access could persist.
+    description: A user holds Admin or cross-workspace rights they do not need, or signs in with a local password outside
+      SSO, so a phished account can reach every program, lead and setting.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Marketing automation holds the lead database and a trusted sending domain.
+      weakness: Local logins without MFA, broad Admin roles and workspaces not partitioned.
+      attack_path: Phish or reuse a password, then use the account's admin or cross-workspace rights.
+      impact: Lead data exposed and campaigns or settings changed across workspaces.
+    incidents: []
   t2:
     title: An integration discloses authority or crosses an unapproved boundary
     impact: Service permissions or outbound destinations exceed approval.
+    description: An API-only user holds more permissions than its integration needs, its token leaks from a URL or log, or
+      a webhook sends lead data to an unapproved endpoint.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration credentials work without MFA and access tokens in query strings end up in logs.
+      weakness: Broad API roles, tokens passed in URLs and webhooks to unvetted destinations.
+      attack_path: Take a token from a log or proxy, or repoint a webhook, and pull lead data.
+      impact: Bulk lead export or data sent to outside endpoints.
+    incidents: []
   t3:
     title: Data-handling or sending-domain protections drift
     impact: Unapproved changes could affect protected fields or sender identity.
+    description: Field update rules or sending-domain settings drift, so integrations overwrite protected lead fields or campaigns
+      go out without DKIM and DMARC alignment.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Spoofing]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Lead data feeds sales and compliance decisions, and an unauthenticated brand domain is easy to spoof.
+      weakness: No field blocking by source and missing or broken DKIM and DMARC records.
+      attack_path: Write bad values through a form or integration, or spoof mail claiming the brand.
+      impact: Corrupted lead records and phishing in the brand's name.
+    incidents: []
   t4:
     title: An unexpected configuration change or usage spike goes unreviewed
     impact: Operations may miss evidence of a compromised or misconfigured integration.
+    description: An admin change or a burst of API calls from a compromised integration is never reviewed, so the misuse continues
+      until quota or data loss makes it obvious.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Compromised integrations look like normal API traffic unless someone checks volume and changes.
+      weakness: Audit Trail and API usage not reviewed or alerted on.
+      attack_path: Use a valid integration or admin account quietly over time.
+      impact: Late detection of data loss or unauthorized changes.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML with MFA puts every login behind the corporate IdP instead of a local password.
     basis: Adobe Identity changes the sign-in administration plane. Legacy SSO-only settings have a separate scope.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/marketo-with-adobe-identity/user-sign-in-with-adobe-id
       configuration: Identity owner verifies the subscription's identity system, applicable IdP assignments, MFA requirement
@@ -158,13 +220,15 @@ controls:
       unknown: A legacy Marketo setting alone gives no evidence for a migrated organization.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Least-privilege roles keep each user to the Marketo areas their job needs.
     basis: Marketo roles grant selected administrative and application capabilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/users-and-roles/create-delete-edit-and-change-a-user-role
       configuration: Subscription admin reviews assigned role permissions against the approved job and workspace.
@@ -174,13 +238,15 @@ controls:
       unknown: A role label cannot establish all inherited assignments.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Workspaces and partitions keep users to their own assets and lead populations.
     basis: Workspaces partition assets, while person partitions govern a separate population boundary.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/workspaces-and-person-partitions/understanding-workspaces-and-person-partitions
       configuration: Workspace admin reviews assignments between roles, workspaces and partitions using labels only.
@@ -190,28 +256,35 @@ controls:
       unknown: A workspace name alone does not establish partition isolation.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Dedicated API-only users with narrow roles limit what a leaked integration credential reaches.
     basis: Marketo REST integrations have separate authorization and permission requirements.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo-developer/marketo/rest/rest-api
-      configuration: Integration owner reconciles the API-only identity, service, grants and rotation records with the
-        approved workload.
+      configuration: Integration owner reconciles the API-only identity, service, grants and rotation records with the approved
+        workload.
       functional: Reconcile a prior authorized operation with the service role and a recorded retirement decision.
       trigger: After client or webhook changes and weekly.
       failure: An unowned service or excessive API permission remains authorized.
       unknown: A successful grant alone does not establish least privilege or retirement.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: HTTPS, signature checks and minimal payloads keep webhook data to approved endpoints.
     basis: Marketo webhooks have a configured URL and support custom headers and response mappings.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: it restricts where outbound webhook calls may go and what they carry.'
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo-developer/marketo/webhooks/webhooks
       configuration: 'Integration owner reviews the approved destination and transport scheme plus header names, omitting
@@ -219,71 +292,84 @@ controls:
       functional: Match an existing delivery receipt to the authorized receiver and its independent authentication decision.
       trigger: After client or webhook changes and weekly.
       failure: A webhook uses disallowed transport or a destination outside approval.
-      unknown: HTTPS alone does not prove receiver authorization, payload minimization or request signing. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: HTTPS alone does not prove receiver authorization, payload minimization or request signing. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-marketo-2-2-webhook-transport
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Sending tokens in the Authorization header keeps them out of URLs and the logs that record URLs.
     basis: Adobe documents the Authorization header for REST authentication.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: it limits where the access token is transmitted and exposed.'
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo-developer/marketo/rest/lead-database/usage
-      configuration: 'Integration owner reviews a sanitized caller configuration showing the authentication location,
-        omitting headers, query values and secrets. Offline input: Offline caller config review / authentication location
-        only.'
+      configuration: 'Integration owner reviews a sanitized caller configuration showing the authentication location, omitting
+        headers, query values and secrets. Offline input: Offline caller config review / authentication location only.'
       functional: Review an existing request disposition with independently retained transport metadata.
       trigger: After client or webhook changes and weekly.
       failure: The integration retains a credential in its query string.
-      unknown: A successful API response cannot identify how the caller supplied its credential. The reviewer needs a
-        complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A successful API response cannot identify how the caller supplied its credential. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-marketo-2-3-credential-location
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Blocking field updates by source stops forms and integrations overwriting protected fields.
     basis: Marketo can block field updates by input source. A write restriction does not establish field confidentiality.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens which inputs may change each field. D3FEND has no field-level write control technique.'
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/field-management/block-updates-to-a-field
-      configuration: Data steward reviews blocked input sources by field alias and separately reviews role permissions
-        for export.
-      functional: Reconcile an existing blocked update or export authorization with the relevant setting using decision
-        metadata.
+      configuration: Data steward reviews blocked input sources by field alias and separately reviews role permissions for
+        export.
+      functional: Reconcile an existing blocked update or export authorization with the relevant setting using decision metadata.
       trigger: After field or domain changes and monthly.
       failure: An unauthorized input source updated a protected field or an unauthorized export was allowed.
       unknown: Field update restrictions do not establish form visibility or bulk export controls.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: DKIM and DMARC let receivers verify real campaigns and reject spoofed mail.
     basis: Marketo validates a custom DKIM record for a configured sending domain.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/email-marketing/deliverability/set-up-a-custom-dkim-signature
-      configuration: 'Email admin reviews the selected domain''s DKIM validation disposition and separate SPF, DMARC
-        and template approval records. Offline input: Admin Email / SPF DKIM / selected custom domain validation.'
+      configuration: 'Email admin reviews the selected domain''s DKIM validation disposition and separate SPF, DMARC and template
+        approval records. Offline input: Admin Email / SPF DKIM / selected custom domain validation.'
       functional: Compare historical aggregate authentication results for the approved domain with its DKIM configuration.
       trigger: After field or domain changes and monthly.
       failure: Custom DKIM validation failed or independent domain authentication evidence contradicts approval.
-      unknown: Validation of a DKIM record cannot establish DMARC alignment or template approval. The reviewer needs
-        a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: Validation of a DKIM record cannot establish DMARC alignment or template approval. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-marketo-3-2-dkim-validation
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Audit Trail shows asset and admin changes for review.
     basis: Audit Trail records supported asset and administrative changes within the subscription.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewers analyse who changed which resource. D3FEND has no audit log technique.'
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/audit-trail/audit-trail-overview
       configuration: Audit owner reviews entitlement, retention, evidence window and available event categories.
@@ -293,13 +379,24 @@ controls:
       unknown: Audit Trail alone cannot establish API usage totals or activity outside retention.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    changed_since_guide:
+    - note: 'The November 2026 release adds an instant alert: enabling or disabling native CRM sync now notifies users subscribed
+        to the CRM notification channel. Subscribing the integration owners gives this control a built-in signal for unexpected
+        sync changes.'
+      date: Nov 2026
+      sources:
+      - vc-experienceleague-adobe-com-9df822
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Daily API usage totals show the spikes a compromised integration causes.
     basis: The usage service provides subscription aggregates and separate per-user data; only the daily total is necessary
       here.
-    d3fend: []
+    d3fend:
+    - id: D3-AZET
+      fit: 'Closest fit: it compares API call volume with a normal level.'
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/marketo-developer/marketo/rest/lead-database/usage
       configuration: 'Integration owner reviews the total for one completed subscription reporting day against a separately
@@ -308,11 +405,18 @@ controls:
       functional: Review the prior alert disposition and compare with an authorized integration change for the same day.
       trigger: Daily and after audit or integration changes.
       failure: The completed day's observed total exceeds the approved threshold.
-      unknown: A partial day, ambiguous reporting date or aggregate alone cannot attribute activity to an integration.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+      unknown: A partial day, ambiguous reporting date or aggregate alone cannot attribute activity to an integration. The
+        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-marketo-4-2-daily-usage-limit
 guide_gaps:
-- Login IP restrictions have no dedicated numbered control. The applicable administrator and available policy depend
-  on identity migration. https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/settings/restrict-marketo-logins-based-on-ip
+- Login IP restrictions have no dedicated numbered control. The applicable administrator and available policy depend on identity
+  migration. https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/settings/restrict-marketo-logins-based-on-ip
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-experienceleague-adobe-com-9df822
+  - vc-experienceleague-adobe-com-71debf
+  - vc-developer-adobe-com-8128eb

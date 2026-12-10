@@ -6,9 +6,9 @@ slug: "acronis-cyber-protect-cloud"
 tier: "1"
 category: "Security"
 description: "Acronis Cyber Protect Cloud exposes a multi-tenant Management Portal for managed service providers and customers."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -54,6 +54,8 @@ Verify that human administrators enroll in and use tenant 2FA. Acronis made it m
 **Why This Matters:**
 
 - An administrative password alone must not be enough to access backup and recovery administration.
+
+**Attack Prevented:** Password-only administrator takeover, Credential stuffing, Phished administrator password
 
 #### Prerequisites
 
@@ -102,6 +104,8 @@ Assign permissions per tenant and service. Reserve Company Administrator and cro
 **Why This Matters:**
 
 - A compromised partner administrator can affect more than one customer; a propagated role creates an additional trust boundary.
+
+**Attack Prevented:** Cross-tenant privilege escalation, Compromised partner administrator reaching many customers
 
 #### Prerequisites
 
@@ -153,6 +157,8 @@ Give each integration its own client in the narrowest feasible tenant and use sh
 
 - A third-party integration may be able to impersonate an administrator in the client’s tenant hierarchy.
 
+**Attack Prevented:** Over-scoped API client abuse, Stolen client secret replay, Integration acting across tenants
+
 #### Prerequisites
 
 Portal rights to inspect API clients, data-center hostname, client ID, expected tenant UUID and an externally issued API access token.
@@ -198,6 +204,8 @@ Review tenant-specific Management Portal changes and supported cloud-to-cloud op
 **Why This Matters:**
 
 - An unexpected tenant or API client change can be an early sign of integration drift.
+
+**Attack Prevented:** Unreviewed administrative changes, Integration drift, Undetected tenant or API client changes
 
 #### Prerequisites
 
@@ -248,6 +256,7 @@ The Account Management REST pack verifies API-client identity and tenant binding
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1, 1.2, 2.1 and 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

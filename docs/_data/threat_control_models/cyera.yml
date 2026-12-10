@@ -1,90 +1,133 @@
+ai_components: false
+sources:
+  vc-cyera-com-7aa299:
+    title: Cyera Latest Innovations
+    date: Undated, read Dec 2026
+    by: Cyera
+    url: https://www.cyera.com/latest-innovations
+  vc-cyera-com-c53ded:
+    title: Cyera MCP (latest release)
+    date: Undated, read Dec 2026
+    by: Cyera
+    url: https://www.cyera.com/latest-releases/cyera-mcp
 scope: Cyera DSPM source authorization, discovery coverage and downstream metadata access.
 caveats:
-- Public product material illustrates capabilities. Connector-specific IAM grants and detailed DataPort authorization
-  require deployment-specific evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cyera, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. MCP clients appear only as metadata consumers and the model draws no AI part,
+  so both show as not applicable.
+- Public product material illustrates capabilities. Connector-specific IAM grants and detailed DataPort authorization require
+  deployment-specific evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or datastore outside approved DSPM scope
+    label: Identity or datastore
+    sub: Outside approved scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Source authorization and inventory reconciliation
+    label: Source authorization
+    sub: Scan roles, inventory
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Datastore visibility
+    sub: What DSPM can see
     kind: asset
     zone: Product
   boundary-2:
-    label: Workflow and client authorization
+    label: Workflow and clients
+    sub: Approvals, DataPort, MCP
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Classification and remediation metadata
+    label: Findings metadata
+    sub: Classes, locations, risk
     kind: asset
     zone: Product
   entry-1:
-    label: Cloud connector assignment
+    label: Cloud connector
+    sub: Per-source scan role
     kind: entry
     zone: Control boundary
   entry-2:
     label: Metadata consumer
+    sub: Export, ticket or MCP
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, connects source]
+  reach-1: [boundary-1, asset-1, sets visibility]
+  cross-2: [actor, entry-2, queries]
+  reach-2: [boundary-2, asset-2, releases]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: Incomplete or excessive DSPM discovery
     impact: An unowned source grant or an unaccounted datastore can invalidate a coverage assessment.
+    description: A connector role grants more than read-only scanning across a cloud account, or a datastore is never scanned
+      and stays out of the inventory. The broad role becomes a target, and the missing store leaves sensitive data unclassified.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1199
+      tactic: Initial Access
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A DSPM scan role reaches every data store in scope, which makes it a valuable cross-account credential.
+      weakness: Scan roles broader than read-only, and no check of scanned stores against the inventory.
+      attack_path: Abuse the connector's trusted role, or keep data in a store the scan never covers.
+      impact: Data read through the scan role, or sensitive data left unclassified and unprotected.
+    incidents: []
   t2:
     title: Unapproved downstream access
     impact: Metadata or remediation authority may extend beyond its approved recipient or owner.
+    description: Classification findings, datastore locations and entitlements flow to tickets, exports, DataPort or MCP clients
+      nobody approved. A wrong recipient learns where sensitive data lives, and an automated fix can revoke access or mask
+      data without owner approval.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1619
+      tactic: Discovery
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: DSPM findings are a map of where sensitive data sits and who can reach it.
+      weakness: Unreviewed downstream recipients, and remediation that runs without owner approval.
+      attack_path: Query DataPort or MCP, or receive an export, and use the map to pick targets.
+      impact: A ready target list for data theft, or outages from unapproved remediation.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Per-source read-only scan roles with named owners limit what the connector can reach.
     basis: DSPM discovery uses connected data environments. The authorization boundary depends on the particular connector.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.cyera.com/platform/dspm
       configuration: Compare the source-side grant, approved datastore inventory and accountable owner for that connector.
@@ -94,63 +137,74 @@ controls:
       unknown: Public platform material does not establish a universal read-only role or its effective permissions.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Comparing scan status with the approved inventory shows missing, failed or stale stores.
     basis: Cyera illustrates datastore scan status and progress. One displayed percentage describes a single datastore.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+    public_use: []
     monitoring:
       source: https://www.cyera.com/platform/dspm
-      configuration: Identify one approved datastore and record its displayed scan progress as a minimized integer
-        percentage. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Reconcile all expected datastore aliases to completed, current status with failure and exclusion
-        reasons retained separately.
+      configuration: Identify one approved datastore and record its displayed scan progress as a minimized integer percentage.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile all expected datastore aliases to completed, current status with failure and exclusion reasons
+        retained separately.
       trigger: Daily after scheduled discovery and after adding a source.
-      failure: The recorded progress at the review deadline differs from the approved completion target or a required
-        datastore is absent from a complete inventory.
-      unknown: Unidentified datastore, ambiguous unit or missing completion timestamp prevents a freshness or fleet-wide
-        coverage conclusion. An incomplete or stale capture is UNKNOWN.
+      failure: The recorded progress at the review deadline differs from the approved completion target or a required datastore
+        is absent from a complete inventory.
+      unknown: Unidentified datastore, ambiguous unit or missing completion timestamp prevents a freshness or fleet-wide coverage
+        conclusion. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cyera-1-2-scan-progress
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: DSPM findings can drive remediation and integrations. Approval and destination controls must be evidenced
-      for the chosen workflow.
+    coverage_notes:
+      t2: Owner approval before fixes or exports keeps findings and actions with approved recipients.
+    basis: DSPM findings can drive remediation and integrations. Approval and destination controls must be evidenced for the
+      chosen workflow.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.cyera.com/platform/dspm
       configuration: Review the remediation owner, workflow permissions and approved destination aliases for one integration.
       functional: Reconcile an existing completed action with its approval and minimized destination receipt.
       trigger: At each workflow change and weekly for completed actions.
       failure: An observed remediation or destination falls outside its recorded approval.
-      unknown: Public documentation does not establish a common approval-state or export-enforcement field across
-        integrations.
+      unknown: Public documentation does not establish a common approval-state or export-enforcement field across integrations.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Cyera describes MCP access to security context. Read access to metadata still needs a defined consumer
-      and scope.
+    coverage_notes:
+      t2: Only approved DataPort and MCP clients can query findings.
+    basis: Cyera describes MCP access to security context. Read access to metadata still needs a defined consumer and scope.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.cyera.com/blog/cyera-mcp
       configuration: Inventory enabled clients and approved DataPort or MCP authorization, retaining no result contents.
-      functional: Use existing authorized access-review records to establish which consumer actually accessed the
-        scoped metadata surface.
+      functional: Use existing authorized access-review records to establish which consumer actually accessed the scoped metadata
+        surface.
       trigger: On client enrollment or removal and monthly.
       failure: An enabled consumer or reviewed authorization has no corresponding approval.
-      unknown: Product overview does not establish per-client effective scope, log coverage or a public field suitable
-        for a check.
+      unknown: Product overview does not establish per-client effective scope, log coverage or a public field suitable for
+        a check.
       status: gap
 guide_gaps:
-- Guide gap for verifying revocation of downstream metadata access on client retirement. Public MCP material describes
-  the access surface but leaves revocation evidence unresolved. https://www.cyera.com/blog/cyera-mcp
+- Guide gap for verifying revocation of downstream metadata access on client retirement. Public MCP material describes the
+  access surface but leaves revocation evidence unresolved. https://www.cyera.com/blog/cyera-mcp
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-cyera-com-7aa299
+  - vc-cyera-com-c53ded

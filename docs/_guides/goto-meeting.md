@@ -6,9 +6,9 @@ slug: "goto-meeting"
 tier: "3"
 category: "Productivity"
 description: "Harden GoTo Meeting organizer access and private meeting workflows."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Federate managed organizers, require IdP MFA, and restrict GoTo admin roles.
 
 - GoTo account visibility is distinct from each product license and effective sign-in enforcement.
 
+**Attack Prevented:** Stale or unmanaged organizer accounts, unauthorized account administration
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/entra/identity/saas-apps/citrix-gotomeeting-tutorial).
@@ -94,6 +96,8 @@ Use a meeting passcode and lock the meeting when the attendee list is establishe
 **Why This Matters:**
 
 - Possession of a meeting link or ID is not an identity assertion. Meeting lock and passcode are independent controls.
+
+**Attack Prevented:** Uninvited meeting joins, eavesdropping on confidential meetings
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Record and transcribe only approved meeting types and control access to produced
 
 - Removing a participant or ending a session does not revoke a link that was already distributed or an exported copy.
 
+**Attack Prevented:** Recording and transcript exposure through broad shares, data leakage to people outside the meeting
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://www.goto.com/meeting/features).
@@ -168,6 +174,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Restrict recording and transcript distribution | AC-3, AU-11 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 

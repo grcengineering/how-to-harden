@@ -9,9 +9,9 @@ product: "Commerce"
 tier: "2"
 category: "Marketing"
 description: "Separate Commerce SaaS, Cloud Infrastructure project privileges, and application Admin controls."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 This is a product guide in the [Adobe platform](/guides/adobe-admin-console/). Shared identity controls do not configure each product’s separate security settings.
@@ -52,7 +52,11 @@ Require MFA at the active administrative authentication boundary.
 
 #### Rationale
 
+**Why This Matters:**
+
 - An IMS-integrated Commerce Admin does not use native Commerce 2FA. Treating the native UI setting as proof of IMS MFA leaves a separate sign-in plane unverified.
+
+**Attack Prevented:** Admin credential stuffing, Brute-force against the Commerce Admin, Phished administrator password
 
 #### ClickOps Implementation
 
@@ -84,7 +88,11 @@ Separate Project Admin from narrower environment access for Adobe Commerce on cl
 
 #### Rationale
 
+**Why This Matters:**
+
 - Cloud project access can reach source code and runtime environments independently of application access. Storefront Admin membership is not an SSH or project role inventory.
+
+**Attack Prevented:** Excess cloud project privilege, Unauthorized code or environment changes, SSH access by former operators
 
 #### ClickOps Implementation
 
@@ -116,7 +124,11 @@ Use the deployment's supported auth mechanism and authorize only needed integrat
 
 #### Rationale
 
+**Why This Matters:**
+
 - SaaS IMS tokens and PaaS integration tokens are not interchangeable. A long-lived or overprivileged integration can bypass intended human-role boundaries.
+
+**Attack Prevented:** Over-privileged integration token abuse, Payment skimmer injection through the admin API, Persistent API access after key rotation
 
 #### ClickOps Implementation
 
@@ -156,5 +168,6 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

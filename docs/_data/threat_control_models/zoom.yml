@@ -1,144 +1,251 @@
+ai_components: false
+sources:
+  vc-zoom-com-d852ff:
+    title: Zoom Security Bulletin (ZSB-26023, ZSB-26024, ZSB-26020 to ZSB-26022, ZSB-26015 to ZSB-26017)
+    date: Nov 2026
+    by: Zoom
+    url: https://www.zoom.com/en/trust/security-bulletin/
+  vc-developers-zoom-us-e9e8e8:
+    title: OAuth (Zoom Developer docs)
+    date: Undated, read Dec 2026
+    by: Zoom
+    url: https://developers.zoom.us/docs/integrations/oauth/
+  bleepingcomputer-zoom-accounts:
+    title: Over 500,000 Zoom accounts sold on hacker forums, the dark web
+    date: Apr 2020
+    by: BleepingComputer
+    url: https://www.bleepingcomputer.com/news/security/over-500-000-zoom-accounts-sold-on-hacker-forums-the-dark-web/
+  bleepingcomputer-zoom-bombing:
+    title: FBI Warns of Ongoing Zoom-Bombing Attacks on Video Meetings
+    date: Mar 2020
+    by: BleepingComputer
+    url: https://www.bleepingcomputer.com/news/security/fbi-warns-of-ongoing-zoom-bombing-attacks-on-video-meetings/
+  trailofbits-elusive-comet:
+    title: Mitigating ELUSIVE COMET Zoom remote control attacks
+    date: Apr 2025
+    by: Trail of Bits
+    url: https://blog.trailofbits.com/2025/04/17/mitigating-elusive-comet-zoom-remote-control-attacks/
 scope: Account identity, client versions, meetings, Zoom Phone, Marketplace, cloud recordings, Team Chat and administrative
   reports.
 caveats:
-- Evidence is product- and entitlement-specific. Dashboard counts, a scheduled meeting, an account flag and an effective
-  host decision answer different questions.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Zoom, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Evidence is product- and entitlement-specific. Dashboard counts, a scheduled meeting, an account flag and an effective host
+  decision answer different questions.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
     label: Outside approved scope
+    sub: Attacker or uninvited user
     kind: actor
     zone: Caller
   boundary-1:
-    label: User and client admission
+    label: User and client gate
+    sub: SSO, roles, min version
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Managed Zoom session
+    sub: Signed-in user, client
     kind: asset
     zone: Product
   boundary-2:
-    label: Meeting and Phone controls
+    label: Meeting and Phone rules
+    sub: Waiting room, E2EE, PINs
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Live communications
+    sub: Meetings and calls
     kind: asset
     zone: Product
   boundary-3:
-    label: Marketplace authorization
+    label: Marketplace approval
+    sub: Approved apps, grants
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: App-accessible account data
+    label: App-reachable data
+    sub: Users, meetings, files
     kind: asset
     zone: Product
   boundary-4:
-    label: Recording and chat policy
+    label: Recording, chat policy
+    sub: Keys, viewer auth, guests
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Retained communications
+    label: Retained content
+    sub: Recordings, chat history
     kind: asset
     zone: Product
   boundary-5:
-    label: Account operation logs
+    label: Operation logs
+    sub: Admin activity records
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Administrative history
+    label: Admin history
+    sub: Setting and user changes
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - boundary-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - boundary-5
-  reach-5:
-  - boundary-5
-  - asset-5
+  cross-1: [actor, boundary-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, boundary-2, joins meeting]
+  reach-2: [boundary-2, asset-2, sees and hears]
+  cross-3: [actor, boundary-3, authorizes app]
+  reach-3: [boundary-3, asset-3, reads data]
+  cross-4: [actor, boundary-4, opens recording]
+  reach-4: [boundary-4, asset-4, exposes]
+  cross-5: [actor, boundary-5, changes setting]
+  reach-5: [boundary-5, asset-5, records]
 threats:
   t1:
     title: A member or client remains outside policy
     impact: An ungoverned account or client can retain workspace access.
+    description: A user signs in with a Zoom password reused from another breach, or from an old client build with known flaws,
+      outside SSO and role policy.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1203
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In 2020 over half a million Zoom accounts taken by credential stuffing were sold on hacker forums.
+      weakness: Native Zoom passwords without SSO or MFA, and no minimum client version.
+      attack_path: Stuff leaked passwords into the Zoom login, or exploit an unpatched client.
+      impact: Account takeover, meeting access and a foothold on the endpoint.
+    incidents:
+    - source: bleepingcomputer-zoom-accounts
+      summary: Passwords from older breaches were tried against Zoom logins, and over 500,000 working accounts were sold or
+        given away, some for disrupting meetings.
   t2:
     title: Meeting or voice communications exceed the approved boundary
     impact: An unapproved participant, endpoint capability or unprotected voicemail can expose a conversation.
+    description: An uninvited person joins a meeting through a shared link, or a participant tricks someone into granting
+      remote control, and sees, hears or takes over what should stay private.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, reach-2]
+    stride: [Spoofing, Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1125
+      tactic: Collection
+    - id: T1123
+      tactic: Collection
+    - id: T1219
+      tactic: Command and Control
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Zoom-bombing in 2020 and the ELUSIVE COMET remote control lures in 2025 show uninvited joins and in-meeting
+        takeover.
+      weakness: Meetings open to anyone with the link, and remote control left on.
+      attack_path: Join through a posted link, or ask for remote control under a trusted-looking name.
+      impact: Disrupted or overheard meetings, and malware or theft on a participant's machine.
+    incidents:
+    - source: bleepingcomputer-zoom-bombing
+      summary: The FBI warned of strangers joining online classes and business meetings to disrupt them, after two Massachusetts
+        schools reported incidents.
+    - source: trailofbits-elusive-comet
+      summary: Attackers posing as a media outlet asked targets for remote control during Zoom calls, renaming themselves "Zoom"
+        so the request looked like a system prompt.
   t3:
     title: A delegated integration remains overprivileged
     impact: An unapproved app grant can continue to expose account data.
+    description: A Marketplace app a user authorized keeps a broad-scope token, and the token is misused to read meetings,
+      recordings or users long after the app is needed.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings:
-    - T1550.001
+    marker: boundary-3
+    path: [cross-3, reach-3]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1199
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: App tokens bypass SSO and MFA and outlive the reason they were granted.
+      weakness: Users can install apps freely and grants are never reviewed.
+      attack_path: Breach the app vendor or abuse a stale grant to call the Zoom API.
+      impact: Account data read through a trusted integration.
+    incidents: []
   t4:
     title: Retained content reaches an unintended audience
     impact: Recordings or external chat messages can remain accessible beyond the intended conversation.
+    description: A cloud recording shared without viewer sign-in, or an external guest in Team Chat, gives people outside
+      the conversation lasting access to its content.
     target: asset-4
-    path:
-    - cross-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, reach-4]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1213.005
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Recordings and chat history keep sensitive discussions long after the meeting ends.
+      weakness: Recording links that open without sign-in, and open external chat.
+      attack_path: Reuse a forwarded recording link, or join a chat as an outside guest.
+      impact: Disclosure of meeting and chat content.
+    incidents: []
   t5:
     title: A policy change lacks a usable record
     impact: An incomplete operation report limits investigation of account changes.
+    description: An admin or intruder changes security settings, and the operation log is not exported or reviewed in time,
+      so the change cannot be explained.
     target: asset-5
-    path:
-    - cross-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, reach-5]
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1484
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Loosening meeting or sign-in settings is a quiet way to keep access.
+      weakness: Operation logs kept only in the portal and not reviewed.
+      attack_path: Change a setting or add an admin and rely on nobody checking the log.
+      impact: Unexplained policy changes and slower response.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the identity provider with MFA, so stuffed Zoom passwords stop working.
     basis: Federated authentication can require a factor at the IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/users/
-      configuration: The responsible administrator reviews the selected user’s associated login types and the IdP factor
-        policy.
+      configuration: The responsible administrator reviews the selected user’s associated login types and the IdP factor policy.
       functional: Reconcile a previous Zoom sign-in with its IdP factor decision.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the captured user has a different set of login types than approved.
@@ -147,13 +254,15 @@ controls:
       status: pack
       technique: monitor-zoom-1-1-linked-signin-types
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Roles keep user and setting management with a few named admins.
     basis: Account user roles limit who can manage users and settings.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/users/
       configuration: The responsible administrator reviews the member’s account ID, role ID and lifecycle assignment.
@@ -164,31 +273,42 @@ controls:
       status: pack
       technique: monitor-zoom-1-2-member-role
   '1.3':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Since this control set Zoom Workplace for Windows 7.0.0 as the floor, Zoom has published newer client bulletins, including
+        Critical ZSB-26023 for Zoom Workplace for Windows (Nov 10, 2026) and several High client bulletins from Aug to Oct 2026.
+        A 7.0.0 minimum no longer covers these; the floor should follow the fixed versions in each bulletin.
+      date: Nov 2026
+      sources:
+      - vc-zoom-com-d852ff
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Clients below the minimum version are signed out until they upgrade.
     basis: Minimum client enforcement limits access from older client builds.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/accounts/
-      configuration: The responsible administrator reviews the minimum version by platform under System Updates; sample
-        a Dashboard version with a positive observed count.
+      configuration: The responsible administrator reviews the minimum version by platform under System Updates; sample a
+        Dashboard version with a positive observed count.
       functional: Reconcile a prior forced update or sign-out with the client build and its applicable requirement.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when a sampled build reported in use is absent from the independently approved build inventory.
-      unknown: Evidence is insufficient when dashboard counts alone cannot establish the configured floor or admission
-        decision.
+      unknown: Evidence is insufficient when dashboard counts alone cannot establish the configured floor or admission decision.
       status: pack
       technique: monitor-zoom-1-3-observed-client-build
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Passcodes and the waiting room make the host admit each guest.
     basis: A waiting room adds a host-controlled admission boundary.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/meetings/
       configuration: The responsible administrator reviews the waiting-room flag for the named meeting and separate passcode
@@ -196,38 +316,45 @@ controls:
       functional: Reconcile a previous admission decision with the intended participant scope.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the sampled waiting-room setting differs or the required passcode policy is disabled.
-      unknown: Evidence is insufficient when a waiting-room flag cannot establish passcode protection, bypass rules or
-        actual host admissions.
+      unknown: Evidence is insufficient when a waiting-room flag cannot establish passcode protection, bypass rules or actual
+        host admissions.
       status: pack
       technique: monitor-zoom-2-1-meeting-waiting-room
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: End-to-end encryption keeps meeting content unreadable to anyone outside the meeting.
     basis: Meeting encryption selection limits who can decrypt covered communications.
-    d3fend: []
+    d3fend:
+    - id: D3-MENCR
+      fit: 'Closest fit: meeting media is encrypted between participants'' clients.'
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/meetings/
       configuration: The responsible administrator reviews the named meeting’s encryption_type and feature compatibility.
       functional: Reconcile a prior meeting’s recorded encryption indicator with its approved sensitivity class.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the sampled meeting uses a different encryption mode than approved.
-      unknown: Evidence is insufficient when a scheduled meeting setting cannot attest negotiated protection for every
-        participant.
+      unknown: Evidence is insufficient when a scheduled meeting setting cannot attest negotiated protection for every participant.
       status: pack
       technique: monitor-zoom-2-2-meeting-encryption
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Advanced encryption keeps voicemail readable only by the intended user.
     basis: Advanced voicemail encryption protects eligible Zoom Phone voicemail.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: voicemail is stored encrypted for its recipient.'
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/phone/
-      configuration: The responsible administrator reviews the advanced_encryption flag and Power Pack entitlement for
-        the affected phone user.
+      configuration: The responsible administrator reviews the advanced_encryption flag and Power Pack entitlement for the
+        affected phone user.
       functional: Reconcile prior voicemail handling with the applicable policy, client version and entitlement.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the encryption switch differs or an intended recipient lacks its required entitlement.
@@ -235,54 +362,64 @@ controls:
       status: pack
       technique: monitor-zoom-2-3-voicemail-encryption
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: With remote control off and locked, no participant can take over another's machine.
     basis: Disabling and locking remote control reduces exposure to participant endpoint control.
-    d3fend: []
+    d3fend:
+    - id: D3-DRA
+    public_use:
+    - source: trailofbits-elusive-comet
+      company: Trail of Bits
+      summary: After attackers tried the remote control lure on its CEO, it blocked Zoom remote control on company Macs by
+        denying the accessibility permission it needs.
     monitoring:
       source: https://developers.zoom.us/docs/api/accounts/
-      configuration: The responsible administrator reviews time-aligned account settings and lock_settings captures for
-        in_meeting.remote_control.
+      configuration: The responsible administrator reviews time-aligned account settings and lock_settings captures for in_meeting.remote_control.
       functional: Reconcile a historical meeting configuration for a covered host with the effective account lock.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the captured setting is on or the sampled lock permits override.
-      unknown: Evidence is insufficient when remote_support is distinct from remote_control; the setting alone cannot
-        prove its lock.
+      unknown: Evidence is insufficient when remote_support is distinct from remote_control; the setting alone cannot prove
+        its lock.
       status: pack
       technique: monitor-zoom-2-4-remote-control-disabled
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Members can only add apps an admin has preapproved.
     basis: Marketplace preapproval limits member installation of apps.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/marketplace/
-      configuration: 'The Marketplace admin reviews preapproval rules and the named app’s request history. Retain only
-        the request user ID, request time and status. Vendor configuration reference: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0062300'
+      configuration: 'The Marketplace admin reviews preapproval rules and the named app’s request history. Retain only the
+        request user ID, request time and status. Vendor configuration reference: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0062300'
       functional: Match one prior app request to its independent approval record, then reconcile installations separately.
       trigger: After a related policy or assignment change and monthly.
       failure: The sampled request status differs from its independent decision.
-      unknown: A request listing is filtered by status. An omitted request cannot establish rejection or whether another
-        installation received prior approval.
+      unknown: A request listing is filtered by status. An omitted request cannot establish rejection or whether another installation
+        received prior approval.
       status: pack
       technique: monitor-zoom-3-1-app-request-status
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewing and deauthorizing grants ends app access that is no longer needed.
     basis: Grant review and deauthorization constrain delegated application access.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/marketplace/
-      configuration: 'The app owner compares the named Marketplace app’s declared permission names with the approved
-        application design; review installed grants and token retirement separately. Vendor configuration reference:
-        https://developers.zoom.us/docs/integrations/oauth/'
+      configuration: 'The app owner compares the named Marketplace app’s declared permission names with the approved application
+        design; review installed grants and token retirement separately. Vendor configuration reference: https://developers.zoom.us/docs/integrations/oauth/'
       functional: Reconcile a past revocation with the application’s deauthorization record and the account owner’s grant
         inventory.
       trigger: After a related policy or assignment change and monthly.
@@ -291,29 +428,36 @@ controls:
       status: pack
       technique: monitor-zoom-3-2-app-permission-names
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Stored content is encrypted under keys the customer controls and can revoke.
     basis: Customer-managed keys can control access to covered Zoom content at rest.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: stored content is encrypted under customer-managed keys. D3FEND has no key-custody technique.'
+    public_use: []
     monitoring:
       source: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0065902
-      configuration: The responsible administrator reviews CMK enrollment, supported content classes and approved AWS
-        KMS key lifecycle.
+      configuration: The responsible administrator reviews CMK enrollment, supported content classes and approved AWS KMS
+        key lifecycle.
       functional: Reconcile a prior key-use or rotation record with the covered Zoom workload.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the key or protected content scope differs from approval.
-      unknown: Evidence is insufficient when key existence alone does not establish Zoom enrollment or coverage for a
-        recording.
+      unknown: Evidence is insufficient when key existence alone does not establish Zoom enrollment or coverage for a recording.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Viewers must sign in to play a recording, so a forwarded link alone does not open it.
     basis: Recording authentication limits access to cloud recording viewers.
-    d3fend: []
+    d3fend:
+    - id: D3-RFAM
+      fit: 'Closest fit: it mediates access to stored files by authenticated identity.'
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/accounts/
       configuration: The responsible administrator reviews the account recording authentication flag and sharing or download
@@ -321,22 +465,23 @@ controls:
       functional: Reconcile a prior recording view with the viewer authorization in force.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the account authentication setting differs from approval.
-      unknown: Evidence is insufficient when a general setting cannot establish the audience for a specific existing
-        recording.
+      unknown: Evidence is insufficient when a general setting cannot establish the audience for a specific existing recording.
       status: pack
       technique: monitor-zoom-4-2-recording-authentication
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Outside users can only join chats with approved organizations.
     basis: External collaboration rules constrain which organizations can join Team Chat.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/chat/
-      configuration: The responsible administrator reviews the named partner’s custom settings and approval requirement
-        for joining its channels.
+      configuration: The responsible administrator reviews the named partner’s custom settings and approval requirement for
+        joining its channels.
       functional: Reconcile a historical external join with the correct partner approval.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the sampled custom join-approval flag differs.
@@ -344,22 +489,33 @@ controls:
       status: pack
       technique: monitor-zoom-4-3-external-join-approval
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Exported operation logs show who changed which setting, and when.
     basis: Operation logs support review of administrative actions.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: account and setting changes are reviewed from the operation log.'
+    public_use: []
     monitoring:
       source: https://developers.zoom.us/docs/api/meetings/
       configuration: The responsible administrator reviews the account’s report reader and the review period.
       functional: Reconcile a known administrative change with the operation category at its recorded time.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the unique sampled record reports a different category.
-      unknown: Evidence is insufficient when multiple operations at the same timestamp or missing report entitlement
-        make attribution uncertain.
+      unknown: Evidence is insufficient when multiple operations at the same timestamp or missing report entitlement make
+        attribution uncertain.
       status: pack
       technique: monitor-zoom-5-1-operation-category
 guide_gaps:
-- Zoom Phone documents licensing and client prerequisites for advanced voicemail encryption. The guide has no separate
-  numbered review for users that do not inherit this protection.
+- Zoom Phone documents licensing and client prerequisites for advanced voicemail encryption. The guide has no separate numbered
+  review for users that do not inherit this protection.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-developers-zoom-us-e9e8e8
+  - vc-zoom-com-d852ff

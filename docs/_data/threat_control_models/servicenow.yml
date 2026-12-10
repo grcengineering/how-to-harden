@@ -1,262 +1,383 @@
-scope: ServiceNow Australia instance authentication, Security Center settings, AI agent guardrails, roles and table
-  auditing.
+ai_components: true
+sources:
+  vc-servicenow-com-bba803:
+    title: Introducing Identifier-First Login in the Brazil Release
+    date: Nov 2026
+    by: ServiceNow (employee post on ServiceNow's community security blog)
+    url: https://www.servicenow.com/community/platform-privacy-security-blog/introducing-identifier-first-login-in-the-brazil-release/ba-p/3618341
+  vc-downloads-docs-servicenow-com-16bca4:
+    title: Brazil Release Notes (PDF)
+    date: Nov 2026
+    by: ServiceNow
+    url: https://downloads.docs.servicenow.com/pdf/enus/servicenow-brazil-release-notes-enus.pdf
+  vc-raw-githubusercontent-com-0b0af2:
+    title: MFA enforcement FAQ (ServiceNowDocs, australia)
+    date: Undated, read Dec 2026
+    by: ServiceNow
+    url: https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/australia/markdown/platform-security/authentication/faq-mfa-enforcement
+  appomni-a2a:
+    title: 'When AI Turns on Its Team: Exploiting Agent-to-Agent Discovery via Prompt Injection'
+    date: Nov 2025
+    by: AppOmni
+    url: https://appomni.com/ao-labs/ai-agent-to-agent-discovery-prompt-injection/
+  appomni-bodysnatcher:
+    title: 'BodySnatcher (CVE-2025-12420): agentic hijacking vulnerability in ServiceNow'
+    date: Jan 2026
+    by: AppOmni
+    url: https://appomni.com/ao-labs/bodysnatcher-agentic-ai-security-vulnerability-in-servicenow/
+scope: ServiceNow Australia instance authentication, Security Center settings, AI agent guardrails, roles and table auditing.
 caveats:
-- Local recovery, SSO and privileged-role MFA have separate prerequisites. Security Center evaluates individual settings
-  and plugin dependencies.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ServiceNow, so no campaign badge shows.
+- Now Assist AI agents and their Guardian guardrail are drawn as the agent workflow part. Only the threat on that part carries
+  ATLAS and PHANTOM-B rows; PHANTOM-B has no ids, so it lists letters with a line on why.
+- AppOmni's research is shown as its findings. ServiceNow fixed BodySnatcher and described the agent discovery behavior as
+  intended.
+- Local recovery, SSO and privileged-role MFA have separate prerequisites. Security Center evaluates individual settings and
+  plugin dependencies.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or process outside its assigned instance duties
+    label: Outside their duties
+    sub: User, agent or intruder
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO, recovery and role-based MFA
+    label: Sign-in policy
+    sub: SSO, recovery, MFA
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Privileged session
+    sub: Admin and elevated roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Security Center and hardening settings
+    label: Security Center
+    sub: Hardening settings
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Platform security policy
+    label: Instance security
+    sub: Properties and plugins
     kind: asset
     zone: Product
   boundary-3:
-    label: Guardian detection impact
+    label: AI Guardian
+    sub: Log or block decision
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Agent workflow
+    sub: Now Assist AI agents
     kind: asset
     zone: Product
   boundary-4:
-    label: Role inheritance and elevated access
+    label: Roles and elevation
+    sub: Direct, group, elevated
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Administrative functions
+    label: Admin functions
+    sub: Users, ACLs, config
     kind: asset
     zone: Product
   boundary-5:
-    label: Dictionary audit configuration
+    label: Audit configuration
+    sub: Table and field audit
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Instance audit evidence
+    label: Instance audit trail
+    sub: Record change history
     kind: asset
     zone: Product
   entry-1:
     label: Instance sign-in
+    sub: UI, SSO or local login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Instance configuration
+    sub: System properties
     kind: entry
     zone: Control boundary
   entry-3:
     label: AI agent interaction
+    sub: Chat or record input
     kind: entry
     zone: Control boundary
   entry-4:
     label: Workforce grant
+    sub: Role or group change
     kind: entry
     zone: Control boundary
   entry-5:
     label: Record change
+    sub: Insert, update, delete
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, changes setting]
+  reach-2: [boundary-2, asset-2, sets policy]
+  cross-3: [actor, entry-3, prompts agent]
+  reach-3: [boundary-3, asset-3, runs workflow]
+  cross-4: [actor, entry-4, requests role]
+  reach-4: [boundary-4, asset-4, grants admin]
+  cross-5: [actor, entry-5, edits record]
+  reach-5: [boundary-5, asset-5, records history]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, screened by]
+  apply-4: [entry-4, boundary-4, checked by]
+  apply-5: [entry-5, boundary-5, audited by]
 threats:
   t1:
     title: Unexpected access through a retained login route
     impact: A workforce account can retain local or privileged access outside approved policy.
+    description: A local password kept beside SSO, a recovery admin without MFA or a privileged role outside the MFA criteria
+      lets a stolen password open a privileged session.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: This is the instance sign-in policy; no AI feature or model is on its path.
+    pasta:
+      threat_analysis: ServiceNow admins control workflows, records and integrations across the company.
+      weakness: Local login left on for SSO users, and MFA criteria that miss some privileged roles.
+      attack_path: Spray or reuse a password against the local login, avoiding SSO and MFA.
+      impact: A privileged session on the instance.
+    incidents: []
   t2:
     title: Unreviewed hardening drift
     impact: A changed property or missing plugin leaves an intended instance restriction inactive.
+    description: A security property is reverted, a high-security plugin is missing or login lockout is off, so a restriction
+      the team relies on quietly stops applying.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    - id: T1110.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: Hardening properties are platform settings; no model behavior changes them.
+    pasta:
+      threat_analysis: Drifted settings reopen weaknesses that hardening had closed.
+      weakness: No regular comparison of instance properties with a hardening baseline.
+      attack_path: Use an instance where lockout or a security property has drifted off.
+      impact: Guessable logins and weaker platform protections.
+    incidents: []
   t3:
     title: Guardrail records a concern without stopping the workflow
     impact: A workflow may continue when its approved policy calls for blocking.
+    description: Instructions hidden in a ticket or chat steer a Now Assist agent to read restricted records, recruit other
+      agents or change roles. A guardrail set to log only records the concern while the workflow continues.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1698
+      tactic: Execution
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text in a record the agent processes is followed as instructions.
+    - letter: M
+      why: Agents are discoverable and teamed by default, and some tools run unsupervised.
+    - letter: O
+      why: Trusting a log-only guardrail to stop a workflow it only records.
+    pasta:
+      threat_analysis: AppOmni showed in 2025 that a low-privileged ticket could make Now Assist agents copy restricted records
+        and grant admin.
+      weakness: Guardrails set to log only, discoverable agents and privileged tools without supervision.
+      attack_path: Plant instructions in a record that a privileged user's agent later processes.
+      impact: Records read or changed, and roles granted, under the invoking user's rights.
+    incidents:
+    - source: appomni-a2a
+      summary: Hidden instructions in a ticket made a Now Assist agent recruit other agents to copy a restricted ticket and
+        assign an admin role, with prompt injection protection on.
+    - source: appomni-bodysnatcher
+      summary: A shared secret and email-only account linking let an outsider drive a built-in AI agent to create an admin
+        user, fixed by ServiceNow in Oct 2025.
   t4:
     title: Administrative scope exceeds assigned duties
     impact: A direct or inherited grant can retain unnecessary authority.
+    description: A user holds admin directly or through a group they no longer need, or keeps an elevated role active, so
+      compromise of that account reaches every admin function.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings:
-    - T1078.004
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    ai_note: Role grants work the same with or without AI agents; no model decides them.
+    pasta:
+      threat_analysis: Admin roles are the shortest path to every record and setting.
+      weakness: Direct grants, inherited group roles and elevated roles left active.
+      attack_path: Take over an account that inherited admin, or grant a role to keep access.
+      impact: Full instance control and loss of the controls in this guide.
+    incidents: []
   t5:
     title: Changes lack expected audit records
     impact: An uncovered table or field leaves independent changes unreconciled.
+    description: Changes to tables or fields that are not audited leave no history, so a tampered record or a quiet configuration
+      change cannot be traced.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: entry-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    ai_note: Audit coverage applies to every record change, including an agent's; no model behavior decides it.
+    pasta:
+      threat_analysis: Without history, an intruder's edits blend into normal work.
+      weakness: Sensitive tables and fields left out of auditing.
+      attack_path: Change records or settings in tables nobody audits.
+      impact: Tampering that cannot be traced or reversed with confidence.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: 'The Brazil release (GA Nov 2026) adds identifier-first, policy-based login in Multi-Provider SSO: users enter a username
+        first and ordered policies route them to a specific IdP or to password login. It is on by default for new Brazil instances
+        and must be enabled on upgraded ones, so review these policies alongside 1.1''s local-login restrictions.'
+      date: Nov 2026
+      sources:
+      - vc-servicenow-com-bba803
+      - vc-downloads-docs-servicenow-com-16bca4
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO users can no longer fall back to a local password.
     basis: The SSO hardening item requires multi-provider SSO and review of user records with local login.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-disable-local-login-for-users-with-single-sign-on-sso-enabled.html
-      configuration: Capture the explicit glide.authenticate.multisso.enabled prerequisite in the instance property
-        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Capture the explicit glide.authenticate.multisso.enabled prerequisite in the instance property record.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a retained per-user local login exception assessment and federated sign-in separately.
       trigger: After SSO changes and weekly.
       failure: The multi-provider property differs from the approved instance configuration.
-      unknown: An enabled property cannot establish that local credentials are disabled on every governed account.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An enabled property cannot establish that local credentials are disabled on every governed account. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-servicenow-1-1-multi-sso-property
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Account recovery is held by a designated admin with registered MFA.
     basis: Account recovery enrollment requires an administrator with local credentials and registered MFA.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/authentication/config-acr.html
-      configuration: Compare confirmed enrolled recovery administrator aliases with the independently approved recovery
-        roster. Exclude credentials and factors. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: Compare confirmed enrolled recovery administrator aliases with the independently approved recovery roster.
+        Exclude credentials and factors. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Review a retained recovery exercise disposition and current duty ownership separately.
       trigger: On admin departure or SSO changes and monthly.
       failure: The complete enrolled roster differs from approved recovery holders.
-      unknown: A name in a plan without enrollment or unresolved recovery MFA is insufficient. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A name in a plan without enrollment or unresolved recovery MFA is insufficient. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-servicenow-1-2-recovery-roster
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users in privileged roles must pass MFA at sign-in.
     basis: Role-based MFA depends on both the property and active criteria listing covered roles.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-activate-role-based-multi-factor-authentication.html
-      configuration: Review the explicit glide.authenticate.multifactor Boolean and retain the criteria/role list
-        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review existing MFA decision evidence for a covered role; IdP-authenticated users need separate
-        IdP evidence.
+      configuration: Review the explicit glide.authenticate.multifactor Boolean and retain the criteria/role list separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing MFA decision evidence for a covered role; IdP-authenticated users need separate IdP evidence.
       trigger: Weekly and after criteria or IdP changes.
       failure: The property value differs from the approved role-based MFA setting.
-      unknown: Expired enrollment grace, SSO coverage and active criteria cannot be inferred from the property. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Expired enrollment grace, SSO coverage and active criteria cannot be inferred from the property. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-servicenow-1-3-role-mfa-property
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Security Center flags hardening items that drift from compliant.
     basis: Security Center reports compliance at the hardening-item level, sometimes across multiple dependencies.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it inventories instance settings against a hardening baseline.'
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/security-center/hardening-settings-overview.html
       configuration: From the latest assessed detail of a specific applicable item retain the reported compliant/noncompliant
-        result only. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+        result only. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile its underlying properties and accepted risk with the instance owner's review.
       trigger: After assessment, upgrade or remediation and monthly.
       failure: The assessed result differs from the approved item expectation.
-      unknown: Unevaluated, exempt or stale results and composite score alone cannot qualify. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Unevaluated, exempt or stale results and composite score alone cannot qualify. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-servicenow-2-1-item-compliance
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The high-security plugin turns on stricter default security properties.
     basis: The catalog identifies com.glide.high_security as the applicable plugin.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-high-security-plugin.html
       configuration: Review activation of that exact plugin in the scoped instance plugin inventory. Compare the minimized
@@ -264,42 +385,47 @@ controls:
       functional: Check each intended downstream restriction against its own configuration and retained decision evidence.
       trigger: After install or instance clone and monthly.
       failure: Plugin activation differs from the independent requirement.
-      unknown: Plugin presence alone does not establish any individual restriction. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Plugin presence alone does not establish any individual restriction. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-servicenow-2-2-high-security-plugin
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Repeated failed logins lock the account, ending password guessing.
     basis: Failed-login lockout depends on the attempt limit and at least one documented active lockout script action.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-managing-failed-login-attempts.html
-      configuration: Retain glide.user.max_unlock_attempts and the active state of the independently designated lockout
-        action. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review existing lockout outcomes and separately evaluate session, network and SOAP settings in the
-        published control.
+      configuration: Retain glide.user.max_unlock_attempts and the active state of the independently designated lockout action.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing lockout outcomes and separately evaluate session, network and SOAP settings in the published
+        control.
       trigger: After a property or script action change and weekly.
       failure: The configured threshold or selected action state differs from the approved lockout profile.
-      unknown: Unknown overrides or a missing designated action record leave the outcome unresolved. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unknown overrides or a missing designated action record leave the outcome unresolved. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-servicenow-2-3-lockout-profile
   '2.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Guardian set to block stops a flagged agent interaction instead of only logging it.
     basis: Australia documents separate Log and Block and log detection impacts for the AI-agent offensiveness guardrail.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: the guardrail filters agent content that matches a policy.'
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/intelligent-experiences/enable-aia-na-guardian.html
-      configuration: Project the enabled switch and detection impact for this specific guardrail from AI Agent Studio.
-        Omit prompts and logs. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Project the enabled switch and detection impact for this specific guardrail from AI Agent Studio. Omit
+        prompts and logs. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review existing disposition metadata for the governed workflow; review prompt injection and external-agent
         settings separately.
       trigger: After agent or guardrail changes and weekly.
@@ -309,63 +435,77 @@ controls:
       status: pack
       technique: monitor-servicenow-2-4-guardian-impact
   '3.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Roles come through groups mapped to duties, so stray direct grants stand out.
     basis: Users may receive roles directly and through groups.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-administration/user-administration/t_AssignARoleToAUser.html
-      configuration: Project the full direct role alias set for one approved user; keep group grants separate. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Project the full direct role alias set for one approved user; keep group grants separate. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective inherited permissions and actual duties with the role owner.
       trigger: After group or role changes and monthly.
       failure: The direct role set differs from the independent assignment.
-      unknown: An incomplete source or unknown inheritance precludes a conclusion about effective access. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An incomplete source or unknown inheritance precludes a conclusion about effective access. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-servicenow-3-1-direct-roles
   '3.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Few users hold admin, and elevated roles must be turned on per session.
     basis: Assignment of an elevated role is distinct from elevation during a session.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/c_ElevatedPrivilege.html
-      configuration: Review whether the approved privileged role definition is designated elevated; separately retain
-        its assignment review. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Review whether the approved privileged role definition is designated elevated; separately retain its
+        assignment review. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Compare retained session elevation decisions with approved administrators and change windows.
       trigger: After privileged assignment changes and weekly.
       failure: The role designation differs from the approved privilege policy.
-      unknown: Role designation does not establish current holders or recent elevation activity. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Role designation does not establish current holders or recent elevation activity. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-servicenow-3-2-elevated-designation
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Audited tables and fields keep a history of who changed what.
     basis: Auditing can be configured at the table and field level.
     d3fend: []
+    d3fend_note: D3FEND has no technique for turning on record change history; it models the analysis that would use it.
+    public_use: []
     monitoring:
       source: https://www.servicenow.com/docs/r/platform-security/t_EnableAuditingForATable.html
-      configuration: Review the Audit flag on the dictionary collection entry for one approved table. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Compare independent changes against retained audit metadata for included fields, including downstream
-        retention.
+      configuration: Review the Audit flag on the dictionary collection entry for one approved table. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare independent changes against retained audit metadata for included fields, including downstream retention.
       trigger: After schema changes and weekly.
       failure: Table Audit flag differs from approved scope.
-      unknown: Field exclusions or unconfirmed forwarding leave effective evidence coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Field exclusions or unconfirmed forwarding leave effective evidence coverage unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-servicenow-4-1-table-audit
 guide_gaps:
-- Clone exclusion lists govern which records move to a target instance. The published instance-hardening review has
-  no dedicated clone-exclusion control. https://www.servicenow.com/docs/r/platform-administration/clone-options.html
+- Clone exclusion lists govern which records move to a target instance. The published instance-hardening review has no dedicated
+  clone-exclusion control. https://www.servicenow.com/docs/r/platform-administration/clone-options.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-downloads-docs-servicenow-com-16bca4
+  - vc-raw-githubusercontent-com-0b0af2
+  - vc-servicenow-com-bba803

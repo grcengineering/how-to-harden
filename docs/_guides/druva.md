@@ -6,9 +6,9 @@ slug: "druva"
 tier: "2"
 category: "IT Operations"
 description: "Harden Druva administrative sign-in, audit coverage, and deletion recovery."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Standardize on SAML for ordinary administrators, with IdP MFA and independently 
 **Why This Matters:**
 
 - Ransomware response depends on backup administration remaining accessible to legitimate staff but not stolen credentials.
+
+**Attack Prevented:** Stolen administrator credentials, password-only console sign-in, unmonitored failsafe administrator use
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Collect selected cloud platform events and compare console audit and recovery vi
 
 - Suspicious backup data access or administrative activity is easier to respond to when observable independently of the backup console.
 
+**Attack Prevented:** Undetected administrative changes, unreviewed backup data access, unnoticed API misuse
+
 #### Prerequisites
 
 A Druva Cloud customer and an approved API token authorized to read commercial platform events. Use the narrowest role documented for your workload.
@@ -139,6 +143,8 @@ Retain a rollback window for supported entities and exercise recovery without us
 **Why This Matters:**
 
 - Fast, approved rollback may recover from unintended or malicious administrative deletions.
+
+**Attack Prevented:** Malicious or accidental deletion of backup entities, ransomware destruction of backups
 
 #### Prerequisites
 
@@ -188,5 +194,6 @@ The rollback window, cooling periods and retention policy affect deletion timeli
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

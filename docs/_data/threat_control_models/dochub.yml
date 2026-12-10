@@ -1,146 +1,194 @@
+ai_components: false
+sources:
+  vc-help-dochub-com-149e81:
+    title: 'DocHub Help: SSO (Single Sign-On)'
+    date: Undated, read Dec 2026
+    by: DocHub
+    url: https://help.dochub.com/knowledge-base/account-settings/sso-single-sign-on
+  vc-help-dochub-com-e529ce:
+    title: 'DocHub Help: Organization roles and permissions'
+    date: Undated, read Dec 2026
+    by: DocHub
+    url: https://help.dochub.com/knowledge-base/organizations/organization-roles-and-permissions
 scope: DocHub organization domain verification, organization roles, document recipients and sign requests.
 caveats:
-- Business and academic role names differ. Public links, organization ownership and signer links can confer different
-  access.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against DocHub, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Business and academic role names differ. Public links, organization ownership and signer links can confer different access.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved document workflow
+    label: Outside identity
+    sub: Outsider or ex-member
     kind: actor
     zone: Caller
   boundary-1:
-    label: Domain verification and SAML
+    label: Domain and SAML
+    sub: Verified domain, IdP
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Organization session
+    sub: Org members signed in
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization role and document grants
+    label: Roles and grants
+    sub: Org roles, doc sharing
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Document access
+    sub: Org documents
     kind: asset
     zone: Product
   boundary-3:
-    label: Signer verification and expiration
+    label: Signer checks
+    sub: Access code, expiry
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Signature authorization
+    label: Signing authority
+    sub: Pending sign requests
     kind: asset
     zone: Product
   entry-1:
     label: Organization sign-in
+    sub: Login to the org
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Member or recipient assignment
+    label: Member or recipient
+    sub: Role or share grant
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Outstanding sign request
+    label: Open sign request
+    sub: Link sent to signer
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets assigned]
+  reach-2: [boundary-2, asset-2, opens docs]
+  cross-3: [actor, entry-3, opens link]
+  reach-3: [boundary-3, asset-3, signs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, checked by]
 threats:
   t1:
     title: Unmanaged sign-in route
     impact: A domain without working federation can leave organization users outside the intended identity policy.
+    description: Members of an unverified or unenforced domain keep signing in with a DocHub password, outside the IdP's MFA
+      and offboarding.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Document tools hold contracts and personal data, and password logins are the easy way in.
+      weakness: A domain with no verified SAML route, so passwords keep working.
+      attack_path: Reuse a leaked password on the DocHub login, bypassing the IdP.
+      impact: Access to the member's documents and sign requests.
+    incidents: []
   t2:
     title: Broader document audience than approved
     impact: Ownership or public sharing can widen access beyond named recipients.
+    description: A public link or an over-broad role lets people outside the named recipients open, edit or forward a document.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared document links get forwarded and indexed well beyond the intended audience.
+      weakness: Public links on sensitive documents and owner or admin roles held too widely.
+      attack_path: Obtain a forwarded public link or a privileged role, then open the documents.
+      impact: Contracts and personal data exposed outside the organization.
+    incidents: []
   t3:
     title: Signature request remains available beyond its review window
     impact: An outstanding request can outlive the intended opportunity to sign.
+    description: A sign request stays open after the signer should no longer act, so whoever holds the link can still sign.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Repudiation]
+    attack:
+    - id: T1114.002
+      tactic: Collection
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Sign request links travel by email and stay valid until signed, voided or expired.
+      weakness: No signer access code and no expiry on outstanding requests.
+      attack_path: Find a pending request link in a mailbox and sign as the intended person.
+      impact: A signature that does not reflect the authorized signer.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Verified domains sign in through the IdP, so its MFA and offboarding apply.
     basis: Each DocHub SSO domain must be verified before it can use the configured SAML provider.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.dochub.com/knowledge-base/account-settings/sso-single-sign-on
-      configuration: Capture the verification result for one bound domain as a boolean after the portal check has
-        settled. Exclude DNS values and certificates. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile SAML settings and an existing fresh login decision for that domain. Verification alone
-        cannot establish enforcement.
+      configuration: Capture the verification result for one bound domain as a boolean after the portal check has settled.
+        Exclude DNS values and certificates. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile SAML settings and an existing fresh login decision for that domain. Verification alone cannot
+        establish enforcement.
       trigger: After DNS, IdP or domain changes and weekly.
       failure: The explicit verified state differs from the approved domain requirement.
-      unknown: A pending verification without a settled result or an unresolved IdP binding leaves federation unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A pending verification without a settled result or an unresolved IdP binding leaves federation unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-dochub-1-1-domain-verification
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few members hold Owner or Admin, so fewer accounts can widen document access.
     basis: Business organization roles distinguish Owner, Admin, Content Manager and Agent. Academic roles differ.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.dochub.com/knowledge-base/organizations/organization-roles-and-permissions
-      configuration: Retain the displayed role for one business organization member. Keep academic assignments outside
-        this check. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Retain the displayed role for one business organization member. Keep academic assignments outside this
+        check. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review an existing access decision considering document ownership and privacy for the same member.
       trigger: At membership changes and monthly.
       failure: The business role differs from approved duties.
@@ -149,47 +197,58 @@ controls:
       status: pack
       technique: monitor-dochub-1-2-business-role
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Explicit recipients and public sharing are separate ways to reach a document. Organization ownership also
-      affects access.
+    coverage_notes:
+      t2: Named recipients replace public links, so a forwarded link no longer opens the document.
+    basis: Explicit recipients and public sharing are separate ways to reach a document. Organization ownership also affects
+      access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.dochub.com/knowledge-base/document-permissions-and-sharing/share-or-send-documents-and-pdfs
-      configuration: For one approved document record whether public link access is enabled. Exclude links, recipients
-        and document contents. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: For one approved document record whether public link access is enabled. Exclude links, recipients and
+        document contents. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review direct grants and inherited organization privileges against the authorized audience.
       trigger: After sharing or ownership changes and weekly.
       failure: Public-link availability differs from the authorized setting.
-      unknown: A private link state alone leaves named and inherited access unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A private link state alone leaves named and inherited access unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-dochub-2-1-public-link
   '2.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: An access code and expiry stop a stale or intercepted request from being signed.
     basis: A sign request may expire after an inactivity period measured from its last email reminder.
-    d3fend: []
+    d3fend:
+    - id: D3-OTP
+      fit: 'Closest fit: a separately delivered access code gates the signing link.'
+    public_use: []
     monitoring:
       source: https://help.dochub.com/knowledge-base/document-signing-and-sign-requests/sign-requests-getting-started
       configuration: Capture inactivity expiration enablement and the configured number of days for one request. Distinguish
-        the actual request from organizer defaults. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile the last reminder and existing completion or expiry evidence with the approved deadline.
-        Verify signer checks and audit-copy custody separately.
+        the actual request from organizer defaults. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile the last reminder and existing completion or expiry evidence with the approved deadline. Verify
+        signer checks and audit-copy custody separately.
       trigger: At request setup or policy changes and before a scheduled review.
       failure: The expiration setting is disabled contrary to approval or its interval differs from the approved inactivity
         period.
-      unknown: Absent enablement evidence or an unknown last-reminder time leaves the actual deadline unresolved.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Absent enablement evidence or an unknown last-reminder time leaves the actual deadline unresolved. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-dochub-2-2-request-expiration
 guide_gaps:
-- No numbered control covers voiding a pending sign request when authorization is withdrawn before inactivity expiry.
-  https://help.dochub.com/knowledge-base/document-signing-and-sign-requests/void-sign-request
+- No numbered control covers voiding a pending sign request when authorization is withdrawn before inactivity expiry. https://help.dochub.com/knowledge-base/document-signing-and-sign-requests/void-sign-request
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-dochub-com-149e81
+  - vc-help-dochub-com-e529ce

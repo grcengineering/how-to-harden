@@ -6,7 +6,7 @@ slug: "uipath-automation-cloud"
 tier: "2"
 category: "DevOps"
 description: "Restrict Automation Cloud identity and network access, and verify audit visibility."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -49,6 +49,8 @@ Use approved organization federation for humans and separate robot or applicatio
 **Why This Matters:**
 
 - Sharing human administrative credentials with automations defeats individual accountability and lifecycle controls.
+
+**Attack Prevented:** Robot misuse of shared human credentials, local sign-in that bypasses IdP MFA, orphaned access after offboarding
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ On entitled Enterprise plans, enforce the trusted network policy for users, robo
 
 - An independently enforced network boundary reduces risk from a leaked access token or credential.
 
+**Attack Prevented:** Reuse of a leaked token or credential from an untrusted network, access from unmanaged locations
+
 #### Prerequisites
 
 Enterprise entitlement, approved egress list including recovery access, and separate testing organization.
@@ -141,6 +145,8 @@ Review organization-level events and verify independent retention for sources on
 **Why This Matters:**
 
 - Protected records let operators corroborate high-risk changes and investigate access.
+
+**Attack Prevented:** Unreviewed administrative changes, audit coverage gaps, loss of investigation history during migration
 
 #### Prerequisites
 
@@ -188,5 +194,6 @@ The sample is not a complete audit export, and the coverage of classic and unifi
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-07 | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

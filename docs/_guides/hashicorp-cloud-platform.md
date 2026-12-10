@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "2"
 category: "IaC"
 description: "Harden HCP organization sign-in, scoped project authorization and audit delivery."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -67,6 +67,8 @@ Configure SAML or OIDC with the approved central IdP and use its supported MFA p
 
 - Shared cross-product administration makes incorrect metadata, audience or broad default membership consequential.
 
+**Attack Prevented:** Password theft and reuse, sign-in outside the approved identity provider, administrative access retained after offboarding
+
 #### ClickOps Implementation
 
 1. Follow [HCP’s organization SSO setup](https://developer.hashicorp.com/hcp/docs/hcp/iam/sso) for your IdP and test metadata and identity mapping on a small group.
@@ -105,6 +107,8 @@ Reduce broad organization-level roles and delegate service-specific roles on pro
 **Why This Matters:**
 
 - A correctly scoped project policy is not sufficient if the same identity has privilege inherited from the organization.
+
+**Attack Prevented:** Privilege escalation through inherited organization roles, over-broad standing access to project resources
 
 #### ClickOps Implementation
 
@@ -145,6 +149,8 @@ Stream the documented HCP platform and relevant product events to an approved de
 
 - A misconfigured or unauthorized sink can lose events. Product logs and platform events have distinct coverage.
 
+**Attack Prevented:** Undetected administrative changes, silent loss of audit evidence through a misconfigured or unauthorized sink
+
 #### ClickOps Implementation
 
 1. Open the organization’s **Audit log streaming** page in the Portal and select an approved destination. Follow the vendor-documented least-privilege credential prerequisites.
@@ -176,5 +182,6 @@ These mappings describe control intent, not certification.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. | Claude Code |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial HCP organization and project baseline | Jai |

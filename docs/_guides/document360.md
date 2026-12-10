@@ -6,9 +6,9 @@ slug: "document360"
 tier: "3"
 category: "Productivity"
 description: "Harden Document360 project roles, API keys, reader boundaries and audit review."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Minimize project and content roles and enforce IdP MFA for supported managed edi
 
 - Reader permission is not equivalent to editor authorization; portal and content permissions can both affect access.
 
+**Attack Prevented:** Unauthorized content edits through excess portal or content roles, privilege escalation by team accounts
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.document360.com/docs/user-overview).
@@ -94,6 +96,8 @@ Create separate v3 keys for specific projects and required permissions, and reta
 **Why This Matters:**
 
 - An account-wide key can reach multiple projects; a successful call alone does not prove least privilege.
+
+**Attack Prevented:** Abuse of a leaked or over-scoped API key, cross-project access from one account-wide token
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Make restricted documentation visible only to approved reader groups.
 
 - A mixed site can have both public and private areas; testing only the home page does not establish article access.
 
+**Attack Prevented:** Unauthenticated reading of private articles, data exposure through a misconfigured mixed site
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.document360.com/docs/reader-management).
@@ -175,6 +181,8 @@ Select relevant project audit categories and retain approved filtered evidence.
 
 - A filtered export can omit events; MCP events are not separately visible in this view.
 
+**Attack Prevented:** Undetected editorial or permission changes, gaps in audit evidence from disabled categories
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.document360.com/docs/team-auditing).
@@ -208,6 +216,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Validate team auditing coverage | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 

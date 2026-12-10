@@ -1,90 +1,116 @@
+ai_components: false
+sources: {}
 scope: Black Kite ecosystem access, integration output and Bridge engagement oversight.
 caveats:
-- Public materials describe integration and Bridge capabilities. Exact tenant grants, credential scopes, retention
-  and a mandatory pre-send approval facility remain unverified.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Public materials describe integration and Bridge capabilities. Exact tenant grants, credential scopes, retention and a mandatory
+  pre-send approval facility remain unverified.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the authorized portfolio
+    label: Out-of-scope principal
+    sub: User or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Ecosystem authority and output recipients
+    label: Ecosystem roles
+    sub: Roles, output recipients
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Portfolio risk information
+    label: Portfolio risk data
+    sub: Ratings, vendor findings
     kind: asset
     zone: Product
   boundary-2:
-    label: Recipient review and tracked history
+    label: Recipient review
+    sub: Approval, history
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Vendor remediation record
+    label: Remediation record
+    sub: Bridge activities
     kind: asset
     zone: Product
   entry-1:
-    label: Portfolio identity or integration
+    label: Portfolio identity
+    sub: User or integration
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Proposed Bridge engagement
+    label: Bridge engagement
+    sub: Outreach to a vendor
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, requests data]
+  reach-1: [boundary-1, asset-1, scopes access]
+  cross-2: [actor, entry-2, proposes outreach]
+  reach-2: [boundary-2, asset-2, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: Risk information reaches an unintended audience
     impact: A portfolio or downstream recipient can exceed the customer-approved boundary.
+    description: A broad role or an integration sends vendor ratings and findings to people or systems outside the approved
+      ecosystem.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Third-party risk data maps a company's suppliers and their weak spots, which helps plan supply chain
+        attacks.
+      weakness: Cross-instance roles and integration output with no recipient limits.
+      attack_path: Use a broad role or integration to read and forward portfolio data.
+      impact: Vendor weaknesses and procurement plans disclosed.
+    incidents: []
   t2:
     title: An external engagement loses approval or traceability
     impact: Recipients or recorded remediation may differ from the owner’s intent.
+    description: Bridge outreach goes to an unverified recipient or carries more findings than approved, and closed items
+      are taken as proof of a fix.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1684.001
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Someone posing as a vendor contact can collect findings about that vendor's weaknesses.
+      weakness: Recipients and shared findings are not checked before sending, and closure is not verified.
+      attack_path: Receive outreach as an unverified contact, or close items without evidence.
+      impact: Findings leaked and risk wrongly recorded as remediated.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The guide calls for ecosystem-specific access. The Trust Center describes provider controls; the guide’s
-      linked role PDF redirected to a blog index.
-    d3fend: []
+    coverage_notes:
+      t1: Admin roles stay with named staff and narrower work uses ecosystem-scoped roles, so fewer people see the whole portfolio.
+    basis: The guide calls for ecosystem-specific access. The Trust Center describes provider controls; the guide’s linked
+      role PDF redirected to a blog index.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://trust.blackkite.com/controls
       configuration: Have the owner review actual roles and ecosystem assignments against the authorized portfolio.
@@ -94,57 +120,77 @@ controls:
       unknown: Public sources did not establish an authoritative current tenant role matrix or export.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each integration has its own identity and approved destinations for risk data.
     basis: Black Kite documents integrations that distribute risk intelligence beyond the portal.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets which integration identities may receive risk data. D3FEND has no output-destination technique
+        for SaaS data.'
+    public_use: []
     monitoring:
       source: https://blackkite.com/integrate
-      configuration: Record the approved service owner, permitted portfolio and approved downstream audience. Omit
-        credential material.
+      configuration: Record the approved service owner, permitted portfolio and approved downstream audience. Omit credential
+        material.
       functional: Compare the authorized audience with independently reviewed recipient permissions.
       trigger: On integration change and monthly.
       failure: An active integration has an unapproved destination audience or lacks an owner.
       unknown: An integration catalog does not document tenant-specific scope fields, delivery or revocation.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only verified vendor recipients get outreach, with only the approved findings attached.
     basis: Bridge supports communication and reminders to third parties.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing the recipients and content of a business message before it is sent.
+    public_use: []
     monitoring:
       source: https://blackkite.com/blog/introducing-black-kite-bridge-to-reduce-supply-chain-risk
-      configuration: Review the intended vendor, authorized audience and prior approval case locally, without message
-        content.
+      configuration: Review the intended vendor, authorized audience and prior approval case locally, without message content.
       functional: A separate dated reviewer decision is needed before attributing an authorized communication.
       trigger: Before each outreach and when reminder settings change.
       failure: A retained engagement lacks its required prior review.
       unknown: Public documentation does not establish an enforced pre-send approval gate.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Bridge Activities keep a history of outreach and decisions, so an unapproved send or an unverified closure shows
+        up in review.
     basis: Bridge records communications and actions in an engagement history.
     d3fend: []
+    d3fend_note: D3FEND models technical detections, not a business record of remediation decisions.
+    public_use: []
     monitoring:
       source: https://blackkite.com/blog/introducing-black-kite-bridge-to-reduce-supply-chain-risk
-      configuration: Have a custodian count one approved class of actions visible in one engagement over a bounded
-        interval. Retain no vendor names or text. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile against a nonempty independent change register. A matching count does not prove a particular
-        issue was remediated.
+      configuration: Have a custodian count one approved class of actions visible in one engagement over a bounded interval.
+        Retain no vendor names or text. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile against a nonempty independent change register. A matching count does not prove a particular issue
+        was remediated.
       trigger: Weekly and at closure.
       failure: A complete history yields a count different from the approved register.
-      unknown: Unknown history coverage, attribution or retention precludes comparison. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Unknown history coverage, attribution or retention precludes comparison. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-black-kite-2-2-audit-window-count
 guide_gaps:
-- Bridge also documents reminder automation. Reminder recipients and stopping conditions have no separately numbered
-  control; a machine-readable configuration was not verified. https://blackkite.com/blog/introducing-black-kite-bridge-to-reduce-supply-chain-risk
+- Bridge also documents reminder automation. Reminder recipients and stopping conditions have no separately numbered control;
+  a machine-readable configuration was not verified. https://blackkite.com/blog/introducing-black-kite-bridge-to-reduce-supply-chain-risk
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: unchecked
+  sources: []
+  reason: Black Kite publishes no public admin documentation, release notes or changelog for tenant roles, integrations or
+    Bridge settings; its help content is behind the customer sign-in. A search of blackkite.com found only press releases
+    and marketing blog posts, which are not admin docs and say nothing dated after the baseline about these settings. The
+    guide itself cites a 2021 PDF and blog posts for the same reason.

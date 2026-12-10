@@ -9,9 +9,9 @@ product: "Microsoft Defender for Office 365"
 tier: "3"
 category: "Security"
 description: "Harden Microsoft Defender for Office 365 preset scope, mail protections and validation."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -59,6 +59,8 @@ Assign appropriate Standard and Strict baseline recipient coverage and review ex
 
 - Rule state is not equivalent to coverage. Preset rules can exist while disabled, or be absent until activated; built-in cloud-mailbox and Defender protection rules differ.
 
+**Attack Prevented:** Phishing and malware delivered to mailboxes outside preset policy coverage
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/defender-office-365/preset-security-policies).
@@ -97,6 +99,8 @@ Use supported Safe Links, Safe Attachments and relevant anti-phishing settings f
 **Why This Matters:**
 
 - Built-in protection, custom policies and Standard/Strict presets differ; supported SharePoint, OneDrive and Teams protection is a separate global setting.
+
+**Attack Prevented:** Malicious links, weaponized attachments, sender impersonation, phishing in Teams and SharePoint
 
 #### ClickOps Implementation
 
@@ -139,6 +143,8 @@ Define who can review and release quarantined content, and preserve analyst acco
 
 - A quarantine policy affects recipient actions, while threat and mail policies decide what gets quarantined.
 
+**Attack Prevented:** Release of quarantined phishing or malware by recipients, unaccountable analyst release decisions
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/defender-office-365/quarantine-policies).
@@ -168,6 +174,7 @@ These mappings support control design; they are not evidence of certification or
 
 ## Changelog
 
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

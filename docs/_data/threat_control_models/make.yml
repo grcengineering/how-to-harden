@@ -1,160 +1,225 @@
-scope: Make Enterprise organization sign-in and audit evidence with sharing and history settings scoped to individual
-  scenarios.
+ai_components: false
+sources:
+  vc-help-make-com-de4aa9:
+    title: Single sign-on (SSO)
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/single-sign-on
+  vc-help-make-com-900f82:
+    title: Scenario sharing
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/scenario-sharing
+  vc-help-make-com-2d5201:
+    title: Scenario settings
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/scenario-settings
+  vc-help-make-com-76f9fc:
+    title: Audit logs
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/audit-logs
+scope: Make Enterprise organization sign-in and audit evidence with sharing and history settings scoped to individual scenarios.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Make, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - A claimed domain, an SSO configuration and actual member enrollment are three different observations.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Organization member or scenario viewer
+    label: Member or viewer
+    sub: Staff or link holder
     kind: actor
     zone: Caller
   boundary-1:
-    label: Enterprise identity policy
+    label: Enterprise identity
+    sub: SSO and claimed domain
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization administration
+    label: Organization admin
+    sub: Roles and connections
     kind: asset
     zone: Product
   boundary-2:
-    label: Scenario publication and history settings
+    label: Scenario sharing
+    sub: Public page, run logs
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Scenario definition or execution metadata
+    label: Scenario data
+    sub: Design and run payloads
     kind: asset
     zone: Product
   entry-1:
     label: Organization member
+    sub: Signs in to Make
     kind: entry
     zone: Control boundary
   entry-2:
     label: Scenario viewer
+    sub: Opens page or history
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, views scenario]
+  reach-2: [boundary-2, asset-2, reveals data]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, limited by]
 threats:
   t1:
     title: Sign-in is available outside the approved identity route
     impact: An unintended identity can retain organization access.
+    description: A user signs in with Make credentials instead of the company IdP, or registers on the corporate domain outside
+      SSO, so IdP MFA and offboarding never apply to that account.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Make organizations hold connections to many other apps, so one account reaches many systems.
+      weakness: SSO not required and the corporate domain not claimed.
+      attack_path: Sign in with a reused password, or keep an account after leaving, outside the IdP.
+      impact: Access to scenarios and the app connections they hold.
+    incidents: []
   t2:
     title: Scenario information remains visible beyond its audience
     impact: A public scenario page or retained execution details can disclose restricted information.
+    description: A scenario left on a public page can be viewed and copied by anyone with the link, and execution logs keep
+      the data each run processed for anyone who can see the history.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Scenario designs and run payloads show internal systems and the data moving between them.
+      weakness: Public sharing left on and execution data kept for sensitive scenarios.
+      attack_path: Open a public scenario link, or read a sensitive run's payload from its history.
+      impact: Workflow logic and processed personal or business data disclosed.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enterprise SSO and a claimed domain route corporate users through the IdP and its MFA.
     basis: Make uses domain claims for recognition and enrollment alongside Enterprise SSO.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: verified domains decide which accounts fall under enterprise sign-in policy.'
+    public_use: []
     monitoring:
       source: https://help.make.com/domain-claim
-      configuration: From the Enterprise organization's complete confirmed domain claims expressed as case aliases,
-        retain only claimed_domains. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Enterprise organization's complete confirmed domain claims expressed as case aliases, retain
+        only claimed_domains. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile SSO configuration and actual member sign-in separately.
       trigger: Review monthly and after domain or identity-provider changes.
       failure: The complete observation differs from the approved claimed_domains for this subject.
-      unknown: A pending domain, wrong organization or incomplete list prevents a domain verdict. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A pending domain, wrong organization or incomplete list prevents a domain verdict. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-make-1-1-claimed-domains
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: With the public page off, the scenario is no longer viewable from a link.
     basis: A public page makes the shared scenario available to people with the link.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it removes the anonymous audience from the scenario''s access policy.'
+    public_use: []
     monitoring:
       source: https://help.make.com/scenario-sharing
-      configuration: From the saved public sharing toggle for one internal scenario, without its URL, retain only
-        public_sharing. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the saved public sharing toggle for one internal scenario, without its URL, retain only public_sharing.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review republication history and copies separately with the scenario owner.
       trigger: Review after scenario changes and monthly.
       failure: The complete observation differs from the approved public_sharing for this subject.
-      unknown: The setting cannot establish deletion of previously copied material. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The setting cannot establish deletion of previously copied material. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-make-2-1-public-sharing
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keep data confidential withholds processed payloads from execution logs.
     basis: This setting limits the execution data Make stores after processing.
     d3fend: []
+    d3fend_note: D3FEND has no technique for suppressing payloads from application logs.
+    public_use: []
     monitoring:
       source: https://help.make.com/scenario-settings
       configuration: From the scenario owner's saved Keep data confidential setting on one scenario, retain only keep_data_confidential.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing retention evidence and downstream destinations separately without reading payloads.
       trigger: Review after scenario changes and monthly.
       failure: The complete observation differs from the approved keep_data_confidential for this subject.
-      unknown: Earlier history or another service's retention is outside the observed setting. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Earlier history or another service's retention is outside the observed setting. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-make-2-2-keep-data-confidential
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Audit events show sign-in and role changes that bypass the intended route.
     basis: Make provides organization audit events on eligible plans.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: account and role changes are reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://help.make.com/audit-logs
-      configuration: From the deduplicated count for one covered organization audit action during a closed interval,
-        excluding payloads, retain only count. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the deduplicated count for one covered organization audit action during a closed interval, excluding
+        payloads, retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the matching class against an independent administrative change ledger.
       trigger: Review monthly and after domain or identity-provider changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Team-only scope, incomplete pagination or an unsupported event class leaves this review unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Team-only scope, incomplete pagination or an unsupported event class leaves this review unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-make-3-1-audit-window-count
 guide_gaps:
-- The sharing documentation explains that re-enabling a public page restores the previous link. No numbered control
-  separately governs review before republication. https://help.make.com/scenario-sharing
+- The sharing documentation explains that re-enabling a public page restores the previous link. No numbered control separately
+  governs review before republication. https://help.make.com/scenario-sharing
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-make-com-de4aa9
+  - vc-help-make-com-900f82
+  - vc-help-make-com-2d5201
+  - vc-help-make-com-76f9fc

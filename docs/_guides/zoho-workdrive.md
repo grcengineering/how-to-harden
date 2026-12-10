@@ -9,9 +9,9 @@ product: "WorkDrive"
 tier: "2"
 category: "Productivity"
 description: "Restrict external sharing, delegate narrowly scoped roles, and verify team audit evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -57,6 +57,8 @@ Disable external sharing when no approved workflows require it; otherwise retain
 
 - A team-level allow can enable multiple external methods. Turning it off can also make previously shared items unavailable, so plan the rollout.
 
+**Attack Prevented:** Oversharing through external links, Data leakage to outside recipients, Public download links
+
 #### ClickOps Implementation
 
 1. Open **Admin Console → Settings → Sharing** and review **Allow files and folders to be shared outside this team** alongside existing business exceptions.
@@ -95,6 +97,8 @@ Avoid global Team Admin grants for single functions. Assign roles such as Securi
 **Why This Matters:**
 
 - Team and Team Folder roles are separate, and delegated WorkDrive roles don’t imply organization-wide directory powers.
+
+**Attack Prevented:** Excess Team Admin privileges, Unauthorized sharing policy changes, Privilege creep
 
 #### ClickOps Implementation
 
@@ -135,6 +139,8 @@ Review team sharing and file activity in the Business plan and retain only appro
 
 - The report may contain sensitive names and file metadata. WorkDrive caps exported CSV records, so an export alone is not proof of complete history.
 
+**Attack Prevented:** Unnoticed external sharing, Unreviewed file activity, Undetected data exfiltration
+
 #### ClickOps Implementation
 
 1. In **Admin Console → Audit Logs & Reports**, set folder, actor, time window and relevant activity. Click **Generate Report** and **Export** only for approved purposes.
@@ -170,5 +176,6 @@ These are implementation mappings, not certification claims.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. | Claude Code |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and read-only Code Pack | Jai |

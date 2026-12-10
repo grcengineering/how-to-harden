@@ -1,127 +1,184 @@
+ai_components: false
+sources:
+  vc-experienceleague-adobe-com-fe21f8:
+    title: Security update available for Adobe Commerce - APSB26-153
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-49323
+  vc-experienceleague-adobe-com-db0b59:
+    title: Adobe Commerce 2.4.8 Security Patch Release Notes
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-operations/release/notes/security-patches/2-4-8-patches
+  sansec-cosmicsting:
+    title: Thousands of Adobe Commerce stores hacked in competing CosmicSting campaigns
+    date: Oct 2024
+    by: Sansec
+    url: https://sansec.io/research/cosmicsting-fallout
 scope: Adobe Commerce native Admin, PaaS project roles and integration resource grants.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Adobe Commerce, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - The native Commerce Admin, cloud infrastructure project and SaaS IMS tenant each require their own evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account outside the approved commerce operations team
+    label: Outside account
+    sub: Not on commerce ops team
     kind: actor
     zone: Caller
   boundary-1:
-    label: Native Admin authentication
+    label: Native Admin auth
+    sub: Commerce 2FA
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Store administration
+    sub: Catalog, CMS, checkout
     kind: asset
     zone: Product
   boundary-2:
-    label: Cloud project authorization
+    label: Cloud project roles
+    sub: Project and env access
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Commerce infrastructure
+    label: Commerce infra
+    sub: Code, SSH, environments
     kind: asset
     zone: Product
   boundary-3:
-    label: Commerce resource grant
+    label: Resource grant
+    sub: Allowed API resources
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Store API resources
+    sub: Orders, customers, CMS
     kind: asset
     zone: Product
   entry-1:
-    label: Administrative account
+    label: Admin account
+    sub: Commerce Admin user
     kind: entry
     zone: Control boundary
   entry-2:
     label: Project membership
+    sub: Cloud Console user
     kind: entry
     zone: Control boundary
   entry-3:
     label: Integration identity
+    sub: API token or OAuth app
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, joins project]
+  reach-2: [boundary-2, asset-2, deploys to]
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, 'reads, writes']
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, scoped by]
 threats:
   t1:
     title: Unapproved store administration
     impact: A valid administrative identity may reach store settings without the intended authentication assurance.
+    description: Stolen or guessed Admin credentials open the store back office where 2FA is off, letting the attacker change
+      catalog, CMS and checkout content.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Store admins can edit checkout pages, which is where payment skimmers are placed.
+      weakness: Native Admin sign-in without 2FA, or IMS sign-in assumed to have MFA.
+      attack_path: Reuse or guess an Admin password, then edit store content.
+      impact: Skimmed payment cards and altered orders.
+    incidents: []
   t2:
     title: Excess project authority
     impact: A project or environment role can exceed the operator’s approved responsibility.
+    description: A Project Admin or environment role held by someone who no longer needs it is used to push code or reach
+      production over SSH.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Project access reaches source code and runtime, below any storefront control.
+      weakness: Broad Project Admin roles and stale environment access.
+      attack_path: Use a retained project role to change code or open SSH to production.
+      impact: Backdoored code or data taken from production.
+    incidents: []
   t3:
     title: Overbroad integration access
     impact: An integration may have administrative resource access beyond its business purpose.
+    description: An integration granted all API resources, or a token forged or left behind after a breach, is used to change
+      CMS blocks and checkout content or read customer data.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Elevation of privilege, Tampering]
+    attack:
+    - id: T1606
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1671
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In 2024, CosmicSting groups minted API tokens on thousands of stores and used them to plant skimmers.
+      weakness: Integrations with all resources, and tokens that outlive key rotation.
+      attack_path: Obtain or forge an API token, then edit CMS blocks through the API.
+      impact: Payment skimmers on checkout and customer data exposure.
+    incidents:
+    - source: sansec-cosmicsting
+      summary: Attackers stole stores' secret keys, minted API tokens and edited CMS blocks to inject payment skimmers, and
+        Sansec told merchants to remove unknown integrations whose tokens survive key rotation.
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Native 2FA stops a stolen Admin password alone from opening the back office.
     basis: Native 2FA protects Commerce Admin on supported PaaS and on-premises installations. IMS delegates authentication
       separately.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/commerce-admin/systems/security/tfa/security-two-factor-authentication
-      configuration: Confirm deployment type, active authentication route and required providers. Retain only provider
-        aliases for one native non-IMS installation. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: Confirm deployment type, active authentication route and required providers. Retain only provider aliases
+        for one native non-IMS installation. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Match existing identity records to the actual route and second factor used by a covered administrator.
       trigger: Monthly and after an IMS or provider change.
       failure: The complete native provider set differs from the approved providers.
@@ -130,49 +187,59 @@ controls:
       status: pack
       technique: monitor-adobe-commerce-1-1-native-admin-providers
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Project Admin is kept to a few owners and others get only the environments they need.
     basis: The cloud project role and the role for each environment type govern different administrative boundaries.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/project/user-access?lang=en
-      configuration: Capture one project user’s project role and production environment-type role from a complete
-        PaaS access review. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Reconcile an existing production administration decision with its project membership and environment
-        authorization.
+      configuration: Capture one project user’s project role and production environment-type role from a complete PaaS access
+        review. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an existing production administration decision with its project membership and environment authorization.
       trigger: Weekly and after project transfers.
       failure: The project or production assignment differs from the independently approved pair.
-      unknown: A project-level listing without the production assignment leaves this pair unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A project-level listing without the production assignment leaves this pair unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-adobe-commerce-1-2-paas-project-roles
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Native Commerce integrations permit all resources or a custom resource selection. SaaS uses its own IMS
-      integration roles.
+    coverage_notes:
+      t3: Integrations get only the API resources they need, so a stolen token cannot edit CMS or checkout.
+    basis: Native Commerce integrations permit all resources or a custom resource selection. SaaS uses its own IMS integration
+      roles.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+      fit: 'Closest fit: a resource selection decides what the integration''s token may call.'
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/commerce-admin/systems/integrations
-      configuration: Record the native integration’s Resource Access mode. Review the selected resource tree separately
-        when Custom is active. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Record the native integration’s Resource Access mode. Review the selected resource tree separately when
+        Custom is active. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Compare a pre-existing authorization decision to the approved resource and actual integration identity.
       trigger: Monthly and on integration changes.
       failure: The captured resource-access mode differs from the approved selection.
-      unknown: An unmapped SaaS identity or absent resource tree leaves actual API privileges unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unmapped SaaS identity or absent resource tree leaves actual API privileges unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-adobe-commerce-1-3-integration-resource-mode
 guide_gaps:
-- Missing numbered coverage for periodic review of machine users and cloud account API tokens used with project-level
-  MFA. https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/project/user-access?lang=en
-- Evidence for native resource selection cannot establish the separately administered Commerce SaaS integration role.
-  https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/access-control
+- Missing numbered coverage for periodic review of machine users and cloud account API tokens used with project-level MFA.
+  https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/project/user-access?lang=en
+- Evidence for native resource selection cannot establish the separately administered Commerce SaaS integration role. https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/access-control
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-experienceleague-adobe-com-fe21f8
+  - vc-experienceleague-adobe-com-db0b59

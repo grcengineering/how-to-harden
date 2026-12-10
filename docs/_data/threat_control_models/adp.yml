@@ -1,169 +1,239 @@
+ai_components: false
+sources:
+  vc-support-adp-com-c21463:
+    title: ADP Registration Best Practices (PDF)
+    date: Undated, read Dec 2026
+    by: ADP
+    url: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Registration_Best_Practices.pdf
+  vc-support-adp-com-f36103:
+    title: ADP Security Management Service Online Help (PDF)
+    date: Undated, read Dec 2026
+    by: ADP
+    url: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Security_Management_OnlineHelp.pdf
+  krebs-adp-2016:
+    title: Fraudsters Steal Tax, Salary Data From ADP
+    date: May 2016
+    by: KrebsOnSecurity
+    url: https://krebsonsecurity.com/2016/05/fraudsters-steal-tax-salary-data-from-adp/
 scope: ADP Security Management Service, federated sign-in, third-party delegation and employee W-2 registration.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ADP, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Confirm product, country and available reports. This model uses minimized report projections. It does not require registration
   codes, tax records or employee identifiers.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account outside approved payroll duties
+    label: Outside account
+    sub: Beyond payroll duties
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity and recovery policy
+    label: Identity and recovery
+    sub: SSO, codes, suspension
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Payroll account
+    sub: Employee or admin login
     kind: asset
     zone: Product
   boundary-2:
-    label: Security roles and delegated profiles
+    label: Roles and delegation
+    sub: Security roles, profiles
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Payroll administration
+    label: Payroll admin
+    sub: Pay, bank, tax settings
     kind: asset
     zone: Product
   boundary-3:
-    label: Employee registration boundary
+    label: Registration check
+    sub: Identity verification
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Tax documents
+    sub: W-2 and pay statements
     kind: asset
     zone: Product
   boundary-4:
-    label: Historical security reports
+    label: Security reports
+    sub: Access history reports
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Access review evidence
+    label: Review evidence
+    sub: Access change records
     kind: asset
     zone: Product
   entry-1:
-    label: Federation or registration
+    label: Federation or signup
+    sub: SSO or self-registration
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Administrative assignment
+    label: Admin assignment
+    sub: Role or service profile
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Tax document request
+    label: Tax form request
+    sub: Online W-2 access
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative change
+    label: Admin change
+    sub: Role or delegation edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, registers]
+  reach-1: [boundary-1, asset-1, opens account]
+  cross-2: [actor, entry-2, gets role]
+  reach-2: [boundary-2, asset-2, administers]
+  cross-3: [actor, entry-3, requests form]
+  reach-3: [boundary-3, asset-3, downloads]
+  cross-4: [actor, entry-4, changes access]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, verified by]
+  apply-4: [entry-4, boundary-4, reported by]
 threats:
   t1:
     title: An account is admitted outside the intended identity policy
     impact: An unintended user can enter an employee or administrator account.
+    description: Someone registers or signs in to an ADP account outside the company IdP, for example by using a company signup
+      code posted online and an employee's stolen personal data.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1136.003
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In 2016 fraudsters registered ADP accounts in employees' names using company codes posted online.
+      weakness: Static company codes treated as secret, and self-registration open to anyone holding one.
+      attack_path: Register as an employee who never signed up, using stolen personal data.
+      impact: Access to that employee's pay and tax records.
+    incidents:
+    - source: krebs-adp-2016
+      summary: Fraudsters created ADP portal accounts for employees of more than a dozen customers, using signup links and
+        company codes those customers had published online.
   t2:
     title: Delegated authority exceeds the approved service
     impact: An administrator or partner retains access outside the intended product or responsibility.
+    description: An administrator or third-party partner keeps a security role or service profile beyond its approved product
+      or duty, and uses it to change payroll, bank or tax settings.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1199
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Payroll administration can redirect pay or change bank details.
+      weakness: Broad security roles and delegations to partners that are never reviewed.
+      attack_path: Use retained admin or partner access to change payroll settings.
+      impact: Diverted pay and exposure of employee data.
+    incidents: []
   t3:
     title: Tax information reaches the wrong recipient
     impact: Incorrect identity binding can disclose a tax document.
+    description: A W-2 or pay statement is released to someone who passed weak identity checks, who then uses it to file a
+      fraudulent tax return.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1657
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: W-2 data feeds tax refund fraud every filing season.
+      weakness: Registration and verification that rely on static personal data.
+      attack_path: Pass the registration check with stolen data, then download the W-2.
+      impact: Tax fraud and identity theft against employees.
+    incidents:
+    - source: krebs-adp-2016
+      summary: The fraudsters viewed or downloaded W-2 forms through the accounts they registered, which could be used to
+        file false tax returns.
   t4:
     title: A payroll access change escapes review
     impact: Expired or unread reports leave a change in payroll authority unexplained.
+    description: A change to payroll administrator rights or delegations is made, but the security report that shows it expires
+      or is never read.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Quiet rights changes let payroll fraud continue across pay periods.
+      weakness: Security reports not pulled and reviewed on a schedule.
+      attack_path: Grant or raise access and rely on nobody reading the report.
+      impact: Unexplained changes to who controls payroll.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Covered sign-ins go through the corporate IdP and its MFA.
     basis: Federation places covered ADP sign-ins under the customer's identity provider.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+      fit: 'Closest fit: federation hands sign-in to the IdP, where MFA is enforced.'
+    public_use: []
     monitoring:
       source: https://support.adp.com/netsecure/pages/pub/docs/fed/en_us/ADP_Federation_Guide.pdf
-      configuration: Identity owner records covered services, federation trust, exceptions and the IdP's applicable MFA
-        rule.
+      configuration: Identity owner records covered services, federation trust, exceptions and the IdP's applicable MFA rule.
       functional: Match a prior ADP sign-in to a factor decision for an in-scope population.
       trigger: After federation changes and monthly.
       failure: A covered sign-in used an excluded authentication route.
       unknown: ADP federation documentation does not establish the IdP's effective MFA decisions.
       status: gap
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Security roles limit who can administer accounts or delegate service profiles.
     basis: Security roles govern who can administer accounts or delegate service profiles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Security_Management_OnlineHelp.pdf
-      configuration: Security Master compares a scoped Admin User Status report entry with the independently approved
-        role.
+      configuration: Security Master compares a scoped Admin User Status report entry with the independently approved role.
       functional: Review a completed privileged action and the associated service profile and authorization.
       trigger: On role changes and monthly.
       failure: The role on the report differs or the action exceeded approved responsibilities.
@@ -171,85 +241,108 @@ controls:
       status: pack
       technique: monitor-adp-1-2-reported-security-role
   '1.3':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: ADP's undated registration guide now says Setup > Profile > Identity Verification Options only shows the option, which
+        an ADP representative selects (personal code only, or personal or organization code). Automatic codes for terminated employees
+        are set on Setup > Profile > Personal Registration Code. Step 1's self-service toggles may not match.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-support-adp-com-c21463
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Personal codes sent through a verified channel stop registration with a shared company code.
     basis: Personal registration codes bind enrollment to an identified associate when issued through a verified channel.
-    d3fend: []
+    d3fend:
+    - id: D3-OTP
+      fit: 'Closest fit: a code issued to one person is needed to register.'
+    public_use: []
     monitoring:
       source: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Registration_Best_Practices_AVS_W2.pdf
-      configuration: Registration owner reviews code issuance policy, issue status and independent identity verification
-        without retaining a code.
-      functional: Correlate one pre-existing registration case with completed identity verification and delivery to the
-        intended person.
+      configuration: Registration owner reviews code issuance policy, issue status and independent identity verification without
+        retaining a code.
+      functional: Correlate one pre-existing registration case with completed identity verification and delivery to the intended
+        person.
       trigger: On registration changes and each exceptional issuance.
       failure: A code was issued to an unverified recipient.
       unknown: No privacy-preserving machine record was confirmed for delivery and identity assurance.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Suspended accounts of leavers and inactive users cannot sign in.
     basis: Suspension limits continued access by an account that should be inactive.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Security_Management_OnlineHelp.pdf
       configuration: Security administrator compares a selected retired account's User Information status with the suspension
         decision and reviews service defaults.
-      functional: Review subsequent access history against the effective suspension time and separately examine password
-        and lockout behavior.
+      functional: Review subsequent access history against the effective suspension time and separately examine password and
+        lockout behavior.
       trigger: At suspension and weekly.
       failure: Status differs or reviewed access continued after suspension.
       unknown: A status snapshot cannot distinguish automatic from administrative suspension or establish password settings.
       status: pack
       technique: monitor-adp-1-4-suspended-account
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Partners get only the service profiles assigned to their client ID.
     basis: ADP delegation assigns service profiles to a third party identified by client ID.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Security_Management_OnlineHelp.pdf
-      configuration: Security Master records the selected delegate, approved service profile, owner and expiry in the
-        delegation review.
+      configuration: Security Master records the selected delegate, approved service profile, owner and expiry in the delegation
+        review.
       functional: Compare actual service access for that third party with the agreement after changes or termination.
       trigger: On authorization, contract termination and quarterly.
       failure: The delegate retains an unapproved service profile.
       unknown: No verified report schema ties a complete delegate roster to use across every service.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Registration and identity checks must pass before an employee can open tax forms online.
     basis: Registration and identity verification restrict employee access to online tax forms.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a verification policy gates access to tax documents.'
+    public_use: []
     monitoring:
       source: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Registration_Best_Practices_AVS_W2.pdf
-      configuration: Payroll owner records enrollment scope, verification and the approved distribution channel without
-        retaining W-2 content.
-      functional: Reconcile prior delivery or access evidence with a verified recipient using a non-identifying case
-        reference.
+      configuration: Payroll owner records enrollment scope, verification and the approved distribution channel without retaining
+        W-2 content.
+      functional: Reconcile prior delivery or access evidence with a verified recipient using a non-identifying case reference.
       trigger: Before tax season and after delivery exceptions.
       failure: An access or delivery case is attributable to an unintended recipient.
       unknown: No documented tenant-wide W-2 access export was confirmed for this product and region.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Fresh security reports show recent changes to admin access for review.
     basis: Fresh security reports support detection of unapproved administrative access.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: changes to administrative accounts are reviewed from security reports.'
+    public_use: []
     monitoring:
       source: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Security_Management_OnlineHelp.pdf
-      configuration: Audit owner records scheduled reports, selected service and retention of exported results outside
-        the short online history.
+      configuration: Audit owner records scheduled reports, selected service and retention of exported results outside the
+        short online history.
       functional: Match one role assignment in a retained Admin User Status report to its approved change and dated reviewer
         disposition.
       trigger: Weekly and after privileged changes.
@@ -260,3 +353,10 @@ controls:
 guide_gaps:
 - Marketplace data-consent approvals have a separate lifecycle from delegated service profiles. No numbered control reconciles
   both inventories. https://marketplace-cdn.adp.com/dev-portal/pdf/Using_Consent_Manager_to_Control_Access_to_Your_Data_chapter_1
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-support-adp-com-f36103
+  - vc-support-adp-com-c21463

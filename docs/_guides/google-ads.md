@@ -6,9 +6,9 @@ slug: "google-ads"
 tier: "3"
 category: "Marketing"
 description: "Harden Google Ads account access, manager ownership and sign-in mandates."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Require approved authentication strength and restrict domains for new invitation
 
 - Manager mandates apply to administratively owned accounts, not every linked advertiser; an invite-domain rule is not evidence that previously admitted users were removed.
 
+**Attack Prevented:** Credential phishing, account takeover, invitations to unapproved domains
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.google.com/google-ads/answer/12865295?hl=en).
@@ -94,6 +96,8 @@ Review approved active users, links, roles and pending invitations separately.
 **Why This Matters:**
 
 - Confirmed user access queries omit pending invitations and requests awaiting multiparty approval. Manager relationships can confer separate access.
+
+**Attack Prevented:** Stale user and manager access, unapproved admin persistence
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Review unexpected account changes and govern the integrations that maintain Ads 
 
 - Account change history is not a comprehensive identity audit and does not itself prevent campaign or budget changes.
 
+**Attack Prevented:** Unnoticed campaign and budget changes, over-privileged integrations
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.google.com/google-ads/answer/2375456?hl=en).
@@ -168,6 +174,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Review account changes and limit integration authority | AU-6, IA-5 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1.
 

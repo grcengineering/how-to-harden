@@ -1,194 +1,249 @@
-scope: Workfront instances administered in Adobe Admin Console, Workfront access levels, API technical identities
-  and supported audit events.
+ai_components: false
+sources:
+  vc-experienceleague-adobe-com-54fcef:
+    title: Fourth Quarter 2026 Administrator enhancements
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/product-announcements/product-releases/release-26-q4/26-q4-admin-and-setup
+  vc-experienceleague-adobe-com-60f367:
+    title: Migrate from Workfront OAuth2 applications to Adobe Developer Console
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/migrate-oauth2-to-developer-console
+  vc-experienceleague-adobe-com-6c465c:
+    title: View and Export Audit Logs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/create-manage-users/view-and-export-audit-logs
+scope: Workfront instances administered in Adobe Admin Console, Workfront access levels, API technical identities and supported
+  audit events.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Workfront, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - The Workfront product profile, access level and individual object share must be resolved for the same instance.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity operating outside its approved Workfront assignment
+    label: Outside identity
+    sub: Beyond approved access
     kind: actor
     zone: Caller
   boundary-1:
-    label: Instance administration and object grants
+    label: Admin and grants
+    sub: Access levels, sharing
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workfront projects and settings
+    label: Projects, settings
+    sub: Work, documents, setup
     kind: asset
     zone: Product
   boundary-2:
-    label: Technical account assignment
+    label: Technical account
+    sub: Integration assignment
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workfront API authority
+    label: API authority
+    sub: What the API can change
     kind: asset
     zone: Product
   boundary-3:
-    label: Workfront audit export
+    label: Audit export
+    sub: Change Tracking logs
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Change review evidence
+    label: Change evidence
+    sub: User and access changes
     kind: asset
     zone: Product
   entry-1:
     label: Workforce assignment
+    sub: Profile and access level
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Application identity
+    label: App identity
+    sub: Developer Console app
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative change
+    label: Admin change
+    sub: User or access edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, acts with]
+  cross-3: [actor, entry-3, changes access]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: Unapproved Workfront authority
     impact: A user with a valid cloud account can retain excess instance or project access.
+    description: A user keeps a System Administrator assignment, a broad access level or object shares after their role changes,
+      and uses them to read or change projects and settings.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Work management systems hold plans, documents and approvals across the company.
+      weakness: Admin assignments and access levels not trimmed after role changes.
+      attack_path: Use retained rights to read or change work outside the role.
+      impact: Exposure or alteration of projects and instance settings.
+    incidents: []
   t2:
     title: Integration retains excessive authority
     impact: A technical account can carry broader access than its workload needs.
+    description: A technical account for one integration holds broad access or admin rights, and its stolen credential is
+      used to read or change data across the instance.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration credentials work without MFA and often have wide reach.
+      weakness: One technical account shared by many workloads, with admin rights.
+      attack_path: Steal the integration credential and call the Workfront API.
+      impact: Instance-wide data access or changes.
+    incidents: []
   t3:
     title: Missing change evidence
     impact: An eligible system or access change can be absent from the review window.
+    description: A user or access-level change is never matched to approved work before its audit record ages out after 90
+      days.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An unreviewed access change is an easy way to keep access quietly.
+      weakness: Audit logs not exported or reconciled within the window.
+      attack_path: Raise an account's access and let the record expire.
+      impact: Privilege changes that cannot be explained later.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admin Console reviews remove Workfront administrator assignments that are no longer approved.
     basis: Adobe Admin Console administers system administrator assignment for an onboarded Workfront instance. Membership
       alone does not confer the same authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/create-manage-users/admin-console
-      configuration: Retain the complete, pseudonymized administrator roster for the intended Workfront product profile.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Reconcile an existing privileged action with the correct instance and administrator assignment at
-        the time.
+      configuration: Retain the complete, pseudonymized administrator roster for the intended Workfront product profile. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile an existing privileged action with the correct instance and administrator assignment at the time.
       trigger: Weekly and after profile changes.
       failure: The profile administrator roster differs from the independent approval.
-      unknown: A member-only list or a different instance leaves the assignment unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A member-only list or a different instance leaves the assignment unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-adobe-workfront-1-1-profile-administrators
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Narrow access levels and object shares cap what each user can see and change.
     basis: Workfront access levels set the maximum available access. Object sharing controls access within that ceiling.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/access-levels/access-level-overview
-      configuration: Record the assigned access-level reference for one user. Separately review the project’s share
-        and inherited access. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Use an existing project permission review to reconcile the access level, inherited permissions and
-        direct shares.
+      configuration: Record the assigned access-level reference for one user. Separately review the project’s share and inherited
+        access. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Use an existing project permission review to reconcile the access level, inherited permissions and direct
+        shares.
       trigger: Monthly and when the access level or sharing changes.
-      failure: The assigned level differs from the approval or an independently reviewed share exceeds its allowed
-        audience.
-      unknown: Unresolved inheritance or a missing object share leaves actual access unknown. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The assigned level differs from the approval or an independently reviewed share exceeds its allowed audience.
+      unknown: Unresolved inheritance or a missing object share leaves actual access unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-adobe-workfront-1-2-user-access-level
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Server-to-server integrations use a technical account. Admin rights can be separately assigned through
-      the applicable product profile.
+    coverage_notes:
+      t2: Each integration gets its own technical account with only the access it needs.
+    basis: Server-to-server integrations use a technical account. Admin rights can be separately assigned through the applicable
+      product profile.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/migrate-oauth2-to-developer-console
-      configuration: For an existing Developer Console workload and confirmed technical account, record whether that
-        account is an administrator of the selected Workfront profile. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile a retained API action with that account, its access level and approved workload. Review
-        retirement of the old credential separately.
+      configuration: For an existing Developer Console workload and confirmed technical account, record whether that account
+        is an administrator of the selected Workfront profile. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Reconcile a retained API action with that account, its access level and approved workload. Review retirement
+        of the old credential separately.
       trigger: On migration or profile changes and monthly.
       failure: The technical account’s profile administrator membership differs from its workload approval.
-      unknown: Unresolved account-to-project binding or a remaining legacy client leaves migration assurance unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unresolved account-to-project binding or a remaining legacy client leaves migration assurance unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-adobe-workfront-1-3-technical-admin
   '1.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
-    basis: Workfront logs specific types of administrative changes. A filtered export can support review of covered
-      changes.
-    d3fend: []
+    coverage_notes:
+      t3: Exported audit records let access changes be matched to approved work before they expire.
+    basis: Workfront logs specific types of administrative changes. A filtered export can support review of covered changes.
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: account and access-level changes are reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/create-manage-users/audit-logs
-      configuration: Confirm the instance, eligible change type, closed interval and full export before recording
-        a deduplicated count. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Compare with a positive independently recorded count of approved changes of that class for the same
-        interval.
+      configuration: Confirm the instance, eligible change type, closed interval and full export before recording a deduplicated
+        count. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Compare with a positive independently recorded count of approved changes of that class for the same interval.
       trigger: Weekly after the export is available and after audit access changes.
       failure: A complete export differs from the independent expected count.
       unknown: Uncovered actions, date filters or incomplete export pages leave the reconciliation unknown. An incomplete
@@ -196,5 +251,13 @@ controls:
       status: pack
       technique: monitor-adobe-workfront-1-4-audit-window-count
 guide_gaps:
-- Missing dedicated coverage for retiring the legacy OAuth application after confirming the new integration identity
-  and approved access. https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/migrate-oauth2-to-developer-console
+- Missing dedicated coverage for retiring the legacy OAuth application after confirming the new integration identity and approved
+  access. https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/migrate-oauth2-to-developer-console
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-experienceleague-adobe-com-54fcef
+  - vc-experienceleague-adobe-com-60f367
+  - vc-experienceleague-adobe-com-6c465c

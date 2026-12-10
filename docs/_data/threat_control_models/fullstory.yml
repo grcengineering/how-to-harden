@@ -1,309 +1,405 @@
+ai_components: false
+sources:
+  vc-help-fullstory-com-55fff3:
+    title: 'Fullstory Release Notes: SCIM provisioning for Microsoft Entra ID'
+    date: Oct 2026
+    by: Fullstory
+    url: https://help.fullstory.com/hc/en-us/articles/4410282600343-Fullstory-Release-Notes
 scope: Fullstory account authentication, teammate provisioning, capture privacy and separate plan retention windows.
 caveats:
-- SSO setup begins in optional mode. SCIM, JIT and SAML role mapping have different prerequisites. Privacy rules must
-  reach the capture client.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Fullstory, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- SSO setup begins in optional mode. SCIM, JIT and SAML role mapping have different prerequisites. Privacy rules must reach
+  the capture client.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Teammate or capture client beyond approval
+    label: Unapproved teammate
+    sub: Or capture client
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO and factor enforcement
+    label: SSO and factors
+    sub: SAML, 2FA, SSO required
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Account session
+    sub: Fullstory web app
     kind: asset
     zone: Product
   boundary-2:
-    label: Provisioning and roles
+    label: Provisioning, roles
+    sub: SCIM, role mapping
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Account privileges
+    sub: Admin and other roles
     kind: asset
     zone: Product
   boundary-3:
-    label: Element and network rules
+    label: Privacy rules
+    sub: Exclude, mask, network
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Captured analytics
+    sub: Sessions, events, pages
     kind: asset
     zone: Product
   boundary-4:
-    label: Subscription retention windows
+    label: Retention windows
+    sub: Plan replay and index
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Historical data
+    sub: Old replays, events
     kind: asset
     zone: Product
   entry-1:
     label: Teammate sign-in
+    sub: SSO, Google or password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Seat assignment
+    sub: Invite, SCIM, SAML role
     kind: entry
     zone: Control boundary
   entry-3:
     label: Client capture
+    sub: Browser or mobile SDK
     kind: entry
     zone: Control boundary
   entry-4:
     label: Recorded session
+    sub: Stored replay
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens account]
+  cross-2: [actor, entry-2, gets a seat]
+  reach-2: [boundary-2, asset-2, grants role]
+  cross-3: [actor, entry-3, captures]
+  reach-3: [boundary-3, asset-3, stores]
+  cross-4: [actor, entry-4, is retained]
+  reach-4: [boundary-4, asset-4, keeps]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, set by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, expired by]
 threats:
   t1:
     title: A sign-in falls outside the IdP policy
     impact: A seat retains an unapproved entry route.
+    description: A teammate keeps a local password or Google login alongside SSO, so a phished or reused password opens the
+      account without the IdP's MFA.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Session replay shows what real users typed and saw, which is valuable to an attacker.
+      weakness: Optional SSO that leaves a password or social login route open.
+      attack_path: Phish or stuff a teammate password and sign in outside the IdP.
+      impact: Replays and analytics viewed by an outsider.
+    incidents: []
   t2:
     title: A seat inherits excess authority
     impact: A former or misclassified teammate retains privileges.
+    description: A departed or misclassified teammate keeps an Admin seat because provisioning or role mapping did not remove
+      it, and can still change privacy, capture or user settings.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Admins can loosen privacy rules, so a stray Admin seat widens what is collected.
+      weakness: Manual seats, many Admins and role mapping that falls back unexpectedly.
+      attack_path: Keep using an old Admin seat, or land on a higher role at login.
+      impact: Privacy settings changed and data reached by the wrong person.
+    incidents: []
   t3:
     title: A sensitive surface is captured
     impact: Information outside the collection boundary is retained.
+    description: Session capture records form fields, payment details or personal data on pages without element privacy rules,
+      so the data is stored in Fullstory for anyone who can replay sessions.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Captured sensitive fields turn the analytics account into a second store of personal data.
+      weakness: Pages and fields captured without exclude or mask rules.
+      attack_path: Replay sessions from any account with access to the captured pages.
+      impact: Personal or payment data exposed outside its intended system.
+    incidents: []
   t4:
     title: Data outlasts the intended window
     impact: Replay or indexed analytics remain available beyond approval.
+    description: Session replays and indexed events stay stored longer than approved, so a later account takeover or vendor
+      breach exposes more history.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The longer data is kept, the more any later compromise exposes.
+      weakness: Plan retention left at its longest default.
+      attack_path: Browse months of old replays after gaining any account access.
+      impact: Larger breach scope and retention beyond policy.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Since October 2026 Umbrella Managers can configure SSO once and assign it to chosen sub-accounts instead of setting
+        it up in each sub-account. The guide describes per-account SSO setup only.
+      date: Oct 2026
+      sources:
+      - vc-help-fullstory-com-55fff3
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Connecting the SAML IdP puts teammate sign-in under the IdP's MFA and lifecycle.
     basis: A configured identity connection allows the account to accept the selected SAML provider.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/360020623014-How-do-I-configure-SSO
       configuration: An account Admin reviews the saved connection and confirms which IdP application owns its certificate.
       functional: Reconcile an existing SAML authentication decision for the correct account and IdP.
       trigger: At setup, certificate changes and monthly.
       failure: A connection points to an unapproved IdP or an accepted session lacks its approved issuer.
-      unknown: Optional mode permits local sign-in. A saved connection alone does not establish required authentication.
-        No machine-readable issuer binding verified.
+      unknown: Optional mode permits local sign-in. A saved connection alone does not establish required authentication. No
+        machine-readable issuer binding verified.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforcing a second factor blocks sign-in with a password alone.
     basis: Fullstory supports MFA through the SSO provider or Google authentication.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/360020623014-How-do-I-configure-SSO
-      configuration: The IdP policy owner reviews the covered Fullstory application and required factor for its sign-in
-        population.
+      configuration: The IdP policy owner reviews the covered Fullstory application and required factor for its sign-in population.
       functional: Review a retained sign-in factor decision and any applicable exception.
       trigger: After IdP policy changes and monthly.
       failure: A required population lacks a factor requirement or a retained decision shows an unapproved exception.
       unknown: No native all-teammate MFA flag established. IdP-specific policy evidence needs manual review.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Requiring SSO closes the local password route for covered seats.
     basis: Requiring SSO closes the optional local route for covered seats.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/360020623014-How-do-I-configure-SSO
       configuration: Record the account Require SSO for all teammates toggle and review seat coverage and linked accounts.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile an existing sign-in route for a covered seat and separately establish exception behavior.
       trigger: After connection or partner changes and weekly.
       failure: The toggle differs from approval or a covered seat took an unapproved route.
-      unknown: A toggle does not establish guest behavior or upstream factor enforcement. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A toggle does not establish guest behavior or upstream factor enforcement. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-fullstory-1-3-required-sso
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Assigning the least role keeps most seats away from security settings.
     basis: A teammate’s assigned role limits access to account configuration and analyses.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/360020624774-What-user-roles-are-available-for-Fullstory-teammates
-      configuration: An Admin compares the selected teammate seat role with its approved duties in this account. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: An Admin compares the selected teammate seat role with its approved duties in this account. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile an existing administrative action with the effective seat and related umbrella rights.
       trigger: At role changes and monthly.
       failure: The assigned role differs from approval or an action exceeded its intended duties.
-      unknown: Umbrella authority and other accounts require separate evidence. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Umbrella authority and other accounts require separate evidence. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-fullstory-2-1-teammate-role
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Fewer Admin seats means fewer accounts that can change privacy and capture settings.
     basis: Admin seats can change security-sensitive account settings.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/360020624774-What-user-roles-are-available-for-Fullstory-teammates
-      configuration: An independent reviewer reconciles the complete Admin roster to named approvals and recovery
-        owners.
+      configuration: An independent reviewer reconciles the complete Admin roster to named approvals and recovery owners.
       functional: Reconcile a previous privileged change with a current accountable owner.
       trigger: Weekly and after seat or recovery changes.
       failure: An Admin seat lacks independent approval or an owner cannot account for a privileged change.
-      unknown: One seat or a count cannot identify substituted or inherited administrators. Full roster reconciliation
-        is manual.
+      unknown: One seat or a count cannot identify substituted or inherited administrators. Full roster reconciliation is
+        manual.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: A single supported fullstoryRole value can determine a login-time assignment. Multiple values can fall
-      back to Standard.
+    coverage_notes:
+      t2: Sending one supported role value per user keeps seats from landing on an unintended role at login.
+    basis: A single supported fullstoryRole value can determine a login-time assignment. Multiple values can fall back to
+      Standard.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/360020623014-How-do-I-configure-SSO
-      configuration: For None or JIT provisioning, the administrator records the mapping toggle and exactly one redacted
-        role from the assigned IdP rule. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: For None or JIT provisioning, the administrator records the mapping toggle and exactly one redacted role
+        from the assigned IdP rule. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Reconcile the teammate role recorded after the corresponding SAML login.
       trigger: After IdP mapping, login policy or provisioning changes.
       failure: The mapping switch or selected role conflicts with approval, or the resulting seat differs.
-      unknown: Ambiguous or multi-valued roles, a different provisioning mode or a non-SSO login cannot establish
-        an effective assignment. An incomplete or stale capture is UNKNOWN.
+      unknown: Ambiguous or multi-valued roles, a different provisioning mode or a non-SSO login cannot establish an effective
+        assignment. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-fullstory-2-3-saml-role-rule
   '2.4':
-    at:
-    - boundary-2
+    changed_since_guide:
+    - note: Since October 2026 Fullstory's SCIM provisioning also works with Microsoft Entra ID, not only Okta, provisioning and
+        deprovisioning users and syncing roles and groups. The guide's advice to verify support for any non-Okta IdP is now out
+        of date for Entra ID.
+      date: Oct 2026
+      sources:
+      - vc-help-fullstory-com-55fff3
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: SCIM deactivates a seat when the directory removes the user.
     basis: SCIM enables directory-driven provisioning and deactivation.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deprovisioning disables the account when the directory removes the user.'
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/30544962047383-Configuring-SCIM-for-Automated-User-Provisioning-in-Fullstory
       configuration: An Admin records the selected provisioning mode and separately reviews IdP assignment and downstream
-        synchronization. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+        synchronization. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Match an existing leaver change to the resulting disabled or removed Fullstory seat.
       trigger: On provisioning changes and at every leaver review.
       failure: The configured mode conflicts with approval or the previously removed identity retains a seat.
-      unknown: A saved mode cannot show delivery or resolution of outstanding provisioning errors. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A saved mode cannot show delivery or resolution of outstanding provisioning errors. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-fullstory-2-4-provisioning-mode
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Excluding or masking elements on the device keeps sensitive values from reaching Fullstory.
     basis: Element privacy rules are applied on the device before captured data is sent.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: it removes sensitive content before the data leaves the device.'
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/34807885576215-Privacy-Settings-in-Fullstory
-      configuration: The privacy owner records the selected rule action for one approved element alias and reviews
-        URL, header and network rules separately. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: The privacy owner records the selected rule action for one approved element alias and reviews URL, header
+        and network rules separately. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Reconcile an approved prior privacy assessment for the same release without viewing captured content.
       trigger: After markup, capture SDK or privacy rule changes.
       failure: The selected rule permits a wider action than approved or the prior assessment shows a coverage exception.
-      unknown: One rule omits selector precedence, layout changes, consent and other data surfaces. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: One rule omits selector precedence, layout changes, consent and other data surfaces. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-fullstory-3-1-element-rule
   '3.2':
-    at:
-    - boundary-4
+    changed_since_guide:
+    - note: Since December 2026 teammates can save a session so its replay stays available after the plan's retention period ends
+        (Tools > Saved Sessions). The guide says replays outside the window are purged and unrecoverable; saved sessions are an
+        exception to review and to cover in erasure handling.
+      date: Dec 2026
+      sources:
+      - vc-help-fullstory-com-55fff3
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A shorter retention window deletes old replays and indexed data sooner.
     basis: The plan determines separate replay and indexed analytics retention.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention limits.
+    public_use: []
     monitoring:
       source: https://help.fullstory.com/hc/en-us/articles/4559287110039-Fullstory-Plan-Retention
-      configuration: The account owner compares both displayed subscription durations to the approved plan, normalized
-        to whole days only when both units are unambiguous. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: The account owner compares both displayed subscription durations to the approved plan, normalized to
+        whole days only when both units are unambiguous. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile vendor deletion completion or dated expiration evidence for each data class.
       trigger: After plan changes and monthly.
       failure: Either duration differs from approval or a completed retention review identifies overdue data.
-      unknown: Indeterminate or calendar-dependent unit conversions are unknown. The plan does not prove deletion.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Indeterminate or calendar-dependent unit conversions are unknown. The plan does not prove deletion. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-fullstory-3-2-plan-retention
 guide_gaps:
 - Guest session-sharing links have no dedicated numbered lifecycle control. https://help.fullstory.com/hc/en-us/articles/360020624294-Sharing-Sessions-with-Guests
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-help-fullstory-com-55fff3

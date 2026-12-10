@@ -1,150 +1,250 @@
+ai_components: false
+sources:
+  vc-twilio-com-b4c1bf:
+    title: Webhook Configuration API is now Generally Available
+    date: Oct 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog/webhook-configuration-api-is-now-generally-available
+  vc-twilio-com-a944cc:
+    title: Twilio Changelog
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog
+  vc-twilio-com-c0e421:
+    title: Twilio Changelog (page 3)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=3
+  vc-twilio-com-68b580:
+    title: Twilio Changelog (page 4)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=4
+  vc-twilio-com-ca1d8c:
+    title: Twilio Changelog (page 5)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=5
+  vc-twilio-com-e89b3a:
+    title: Twilio Changelog (page 6)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=6
+  vc-twilio-com-b02ca4:
+    title: Twilio Changelog (page 7)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=7
+  vc-twilio-com-384def:
+    title: Twilio Changelog (page 8)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=8
+  twilio-2022:
+    title: 'Incident Report: Employee and Customer Account Compromise'
+    date: Aug to Oct 2022
+    by: Twilio
+    url: https://www.twilio.com/en-us/blog/archive/2022/august-2022-social-engineering-attack
 scope: Twilio organization and account IAM, API integrations, stored media, Voice geography, Monitor and Bulk Export.
 caveats:
-- Organization roles, account roles and subaccounts are distinct. Edition-dependent features need entitlement evidence.
-  Export job state does not identify downstream retention or successful ingestion.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Twilio, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Organization roles, account roles and subaccounts are distinct. Edition-dependent features need entitlement evidence. Export
+  job state does not identify downstream retention or successful ingestion.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or application beyond approved communications scope
+    label: Beyond approved scope
+    sub: User, app or caller
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization and account access policy
+    label: Org and account access
+    sub: SSO, 2FA, roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Communication administration
+    label: Comms administration
+    sub: Users, settings, numbers
     kind: asset
     zone: Product
   boundary-2:
-    label: Key, callback and media access boundaries
+    label: Keys, webhooks, media
+    sub: API keys, signatures
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Communication services
+    sub: Messaging, Voice, media
     kind: asset
     zone: Product
   boundary-3:
-    label: Country and number-range permissions
+    label: Voice geo permissions
+    sub: Countries, number ranges
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Approved calling scope
+    sub: Destinations allowed
     kind: asset
     zone: Product
   boundary-4:
-    label: Edition retention and downstream reconciliation
+    label: Retention and export
+    sub: Audit edition, exports
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Retained operational evidence
+    label: Operational evidence
+    sub: Audit and call records
     kind: asset
     zone: Product
   entry-1:
     label: Console identity
+    sub: User or org admin
     kind: entry
     zone: Control boundary
   entry-2:
     label: Application request
+    sub: API call or webhook
     kind: entry
     zone: Control boundary
   entry-3:
     label: Voice destination
+    sub: Outbound call number
     kind: entry
     zone: Control boundary
   entry-4:
     label: Audit or export record
+    sub: Event or export job
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, uses service]
+  cross-3: [actor, entry-3, dials]
+  reach-3: [boundary-3, asset-3, places call]
+  cross-4: [actor, entry-4, generates]
+  reach-4: [boundary-4, asset-4, kept as]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, verified by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, retained by]
 threats:
   t1:
     title: A principal retains access beyond its role
     impact: Account governance and privileged settings can change outside approval.
+    description: A user keeps an Owner or admin role after a role change, or signs in without SSO or 2FA, and changes account
+      settings, users or subaccounts without approval.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Twilio's own 2022 breach began with SMS phishing that stole staff logins to reach customer data.
+      weakness: Too many Owners and admins, and logins outside SSO or 2FA.
+      attack_path: Phish a console login, then use or widen the roles it holds.
+      impact: Account settings, numbers and subaccounts controlled by an attacker.
+    incidents:
+    - source: twilio-2022
+      summary: Text messages sent staff to fake Okta login pages, and the stolen logins reached internal tools and data of
+        209 customer accounts.
   t2:
     title: An integration exceeds its authorized capabilities
     impact: Unapproved operations or access to stored objects become possible.
+    description: A Main API key, an unsigned webhook or unauthenticated media URLs let an integration or outsider send messages,
+      read stored media or forge requests to your app.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1530
+      tactic: Collection
+    - id: T1565.002
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys sit in application code and CI, where they leak, and reach every message and call.
+      weakness: Main keys used where a restricted key would do, and receivers that skip signature checks.
+      attack_path: Use a leaked key, fetch media by URL, or post forged webhooks to the app.
+      impact: Messages sent in your name, stored media read, and app state changed by forged events.
+    incidents: []
   t3:
     title: Voice permission includes unapproved destinations
     impact: An application can create cost exposure outside its assigned geography.
+    description: Voice geographic permissions allow high-cost or toll-fraud destinations, so a compromised app or account
+      places calls that run up charges.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Denial of service]
+    attack:
+    - id: T1496
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Toll fraud turns any app that places calls into revenue for the attacker.
+      weakness: Permissions left open to high-risk and special-rate number ranges.
+      attack_path: Trigger calls to premium or high-cost numbers through the app.
+      impact: Large unexpected bills and possible service suspension.
+    incidents: []
   t4:
     title: Expected records disappear before review
     impact: Responders lack sufficient history for an investigation.
+    description: Audit events or communication records age out or fail to export before anyone reviews them, so responders
+      cannot reconstruct what happened.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Short retention lets attacker activity fall out of view before it is found.
+      weakness: Default audit retention and export jobs nobody checks.
+      attack_path: Act and wait until the records expire or an export silently fails.
+      impact: Investigations without the history they need.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users from verified domains sign in through the IdP, its MFA and its offboarding.
     basis: Organization SSO links verified domain identities to an identity provider.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: SSO puts console sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/single-sign-on
       configuration: Identity owner checks domain verification, federation enforcement and recovery exceptions.
@@ -154,14 +254,16 @@ controls:
       unknown: Domain verification alone does not prove enforcement or session policy.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A second factor stops a stolen password alone from opening the console.
     basis: Twilio documents mandatory two-factor authentication for its account login. The decision for a federated login
       depends on its identity-provider policy.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.twilio.com/articles/223136307-Enabling-two-factor-authentication-on-your-Twilio-project
       configuration: Account owner checks the required factor policy and exceptions separately from IdP-managed identities.
@@ -171,13 +273,15 @@ controls:
       unknown: An enrollment flag alone cannot establish challenge or inherited policy.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each user gets the narrowest role their duties need.
     basis: Twilio roles distinguish duties and administrative scope.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/access-control/types-of-roles
       configuration: Account owner compares effective assignments and resource scope to approved user duties.
@@ -187,16 +291,20 @@ controls:
       unknown: Role name alone may omit permissions inherited through other assignments.
       status: gap
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Subaccounts separate workloads, so one account's users and keys do not reach the others.
     basis: A subaccount has its own lifecycle status under a parent owner.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: subaccounts split credentials and resources by workload.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/api/subaccounts
-      configuration: 'Account owner binds the observed child to its parent, authorized workload and approved lifecycle
-        state. Offline input: Subaccount resource / selected child under approved owner.'
+      configuration: 'Account owner binds the observed child to its parent, authorized workload and approved lifecycle state.
+        Offline input: Subaccount resource / selected child under approved owner.'
       functional: Reconcile a prior suspension case with the later child status and workload inventory.
       trigger: Weekly and after federation, factor, account or role changes.
       failure: A child approved for suspension is still active.
@@ -205,13 +313,15 @@ controls:
       status: pack
       technique: monitor-twilio-2-2-subaccount-status
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few Owners and admins leave fewer powerful accounts to steal or misuse.
     basis: Owner and administrative roles should have distinct, limited assignments.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/access-control/types-of-roles
       configuration: Account owner reconciles privileged holders, delegated responsibilities and recovery coverage.
@@ -221,13 +331,15 @@ controls:
       unknown: A current count cannot identify historical access or validate limiting controls.
       status: gap
   '2.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Organization-level governance covers users and accounts above each single account.
     basis: An organization governs users and accounts above the individual account boundary.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/organizations
       configuration: Organization owner reviews organization roles, managed users and included accounts.
@@ -237,12 +349,17 @@ controls:
       unknown: Account-level role inventories omit organization-wide authority.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Restricted, rotated keys limit what a leaked key can do and for how long.
     basis: API key type and permissions govern the operations an integration can perform.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: a restricted key holds only the permissions the integration needs.'
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/api-keys
       configuration: Workload owner reviews key class, permission policy, parent account, custody and expiry where applicable.
@@ -252,28 +369,41 @@ controls:
       unknown: An inventory without grant detail does not establish least privilege.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    changed_since_guide:
+    - note: Twilio's Webhook Configuration API went GA in October 2026 (public beta from September). It lets you set per-URL authentication
+        for outbound webhooks, including OAuth 2.0 client-credentials Bearer tokens and Shared Key signatures, plus timeouts and
+        retries. Control 3.2 relies only on X-Twilio-Signature validation and does not cover this option.
+      date: Oct 2026
+      sources:
+      - vc-twilio-com-b4c1bf
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The receiver rejects webhook requests without a valid Twilio signature.
     basis: Twilio documents signature verification at the receiving application.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/usage/security
-      configuration: Application owner reviews validation at each deployed receiver and its canonical request context
-        without callback data.
+      configuration: Application owner reviews validation at each deployed receiver and its canonical request context without
+        callback data.
       functional: Review an existing redacted receiver decision classified as valid or rejected.
       trigger: Weekly and after app, key, signature or media-policy changes.
       failure: A protected receiver accepts an event without its required validation.
       unknown: Provider webhook configuration cannot attest receiver implementation.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Twilio accepts only API requests signed with the registered public key.
     basis: Public Key Client Validation adds signed-request verification where supported.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/pkcv/quickstart
       configuration: Integration owner reviews feature entitlement, enforcement scope, registered key aliases and retirement
@@ -284,12 +414,15 @@ controls:
       unknown: A registered key alone does not establish that every covered request was validated.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Third parties get scoped delegated tokens instead of shared account credentials.
     basis: OAuth Apps separate delegated grants from shared account credentials.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/iam/oauth-apps/overview
       configuration: App owner reviews grant type, assigned permissions, account scope and token custody.
@@ -299,17 +432,21 @@ controls:
       unknown: App registration alone omits authorization and effective use.
       status: gap
   '3.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Stored media URLs require account credentials, so a leaked URL alone does not open them.
     basis: Twilio documents account-level HTTP authentication for Programmable Messaging media. Programmable Voice recordings
       have separate settings.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: requests for stored media must authenticate before the file is served.'
+    public_use: []
     monitoring:
       source: https://help.twilio.com/articles/223183748-Prevent-Unauthorized-Access-to-Your-Media-with-HTTP-Basic-Auth
-      configuration: 'Account owner reviews the documented media authentication setting for the applicable product and
-        account. Offline input: Programmable Messaging settings / stored media HTTP authentication (custodian transcription).'
+      configuration: 'Account owner reviews the documented media authentication setting for the applicable product and account.
+        Offline input: Programmable Messaging settings / stored media HTTP authentication (custodian transcription).'
       functional: Review prior authorization outcome metadata for the relevant media class without retrieving any object.
       trigger: Weekly and after app, key, signature or media-policy changes.
       failure: The covered media setting is off despite the access requirement.
@@ -318,61 +455,85 @@ controls:
       status: pack
       technique: monitor-twilio-3-5-media-authentication
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Calls to countries and number ranges outside the approved list are refused.
     basis: Country permissions distinguish low-risk, high-risk special and high-risk toll-fraud ranges.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: outbound calls are filtered by destination.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/voice/api/dialingpermissions-country-resource
-      configuration: 'Voice owner reviews the explicit account and selected country flags plus any inherited defaults.
-        Offline input: Country resource / high-risk toll-fraud number permission.'
+      configuration: 'Voice owner reviews the explicit account and selected country flags plus any inherited defaults. Offline
+        input: Country resource / high-risk toll-fraud number permission.'
       functional: Review a prior aggregate dialing-permission decision for the same destination class.
       trigger: Weekly and after geographic permission changes.
       failure: A disallowed high-risk toll-fraud range is enabled.
-      unknown: The selected country flag cannot establish all countries, range classes or actual calls. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: The selected country flag cannot establish all countries, range classes or actual calls. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-twilio-4-1-country-tollfraud-permission
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Longer audit retention keeps admin events available for investigation.
     basis: Advanced Audit Insights retention depends on the subscribed Twilio edition.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: user and setting changes are kept and watched in Twilio''s audit log.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/usage/monitor-events
-      configuration: Audit owner verifies the subscribed edition and eligible Monitor events. Twilio documents 30 days
-        of history for the free version and 13 months for Administration, Security or Enterprise editions.
+      configuration: Audit owner verifies the subscribed edition and eligible Monitor events. Twilio documents 30 days of
+        history for the free version and 13 months for Administration, Security or Enterprise editions.
       functional: Reconcile an older known administrative event with the required retention window using metadata only.
       trigger: Daily and after edition, export or receiver changes.
       failure: A known in-scope event is unavailable before the approved retention horizon.
       unknown: A recent Monitor event alone cannot prove extended retention or complete indexing.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Checking export job status shows when communication records failed to export.
     basis: Bulk Export Job status distinguishes completed, failed and empty results.
     d3fend: []
+    d3fend_note: D3FEND has no technique for exporting and retaining communication records; this guideline preserves evidence
+      rather than defending a resource.
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/usage/bulkexport/job
       configuration: 'Export owner binds a known job to an authorized account, resource type, closed interval and expected
-        presence of records. Offline input: Bulk Export Job / selected completed-window job with expected records. The
-        owner projects the status group covering the approved single closed UTC day from the job details, and verifies
-        that this day appears exactly once. A mixed or incomplete group is insufficient.'
-      functional: Compare terminal job result with a separate downstream receipt manifest, retaining neither records
-        nor download links.
+        presence of records. Offline input: Bulk Export Job / selected completed-window job with expected records. The owner
+        projects the status group covering the approved single closed UTC day from the job details, and verifies that this
+        day appears exactly once. A mixed or incomplete group is insufficient.'
+      functional: Compare terminal job result with a separate downstream receipt manifest, retaining neither records nor download
+        links.
       trigger: Daily and after edition, export or receiver changes.
       failure: A job expected to produce records failed or no downstream receipt arrived by deadline.
-      unknown: Pending status, an unconfirmed interval or no evidence of expected records leaves the outcome unresolved.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+      unknown: Pending status, an unconfirmed interval or no evidence of expected records leaves the outcome unresolved. The
+        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-twilio-5-2-export-job-status
 guide_gaps:
-- Usage Triggers support threshold notifications beyond Voice geographic restrictions. No numbered control covers their
-  lifecycle. https://www.twilio.com/docs/usage/api/usage-trigger
+- Usage Triggers support threshold notifications beyond Voice geographic restrictions. No numbered control covers their lifecycle.
+  https://www.twilio.com/docs/usage/api/usage-trigger
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-twilio-com-a944cc
+  - vc-twilio-com-c0e421
+  - vc-twilio-com-68b580
+  - vc-twilio-com-ca1d8c
+  - vc-twilio-com-e89b3a
+  - vc-twilio-com-b02ca4
+  - vc-twilio-com-384def
+  - vc-twilio-com-b4c1bf

@@ -1,179 +1,240 @@
+ai_components: false
+sources:
+  vc-docs-cribl-io-1ce9ca:
+    title: Authenticate with the Cribl API
+    date: Undated, read Dec 2026
+    by: Cribl
+    url: https://docs.cribl.io/cribl-as-code/api-auth/
+  vc-docs-cribl-io-05bcff:
+    title: Cloud Identity Event Logs
+    date: Undated, read Dec 2026
+    by: Cribl
+    url: https://docs.cribl.io/iam/cloud-identity-event-logs/
+  vc-docs-cribl-io-ba5116:
+    title: SSO on Cribl.Cloud (4.19)
+    date: Undated, read Dec 2026
+    by: Cribl
+    url: https://docs.cribl.io/iam/4.19/sso-cloud/
 scope: Organization API credentials, federated workspaces and Cloud identity evidence.
 caveats:
 - Entitlements affect available permissions. Cloud identity reporting covers documented event classes.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal with organization or workspace access
+    label: Org or workspace user
+    sub: User or API client
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization permission
+    label: Org permission
+    sub: Owner, Admin, IAM Admin
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace management
+    sub: Pipelines and sources
     kind: asset
     zone: Product
   boundary-2:
     label: SSO group mapping
+    sub: IdP groups to roles
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Product access
+    sub: Stream, Edge, Search
     kind: asset
     zone: Product
   boundary-3:
-    label: Cloud identity evidence
+    label: Identity evidence
+    sub: Identity event logs
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Access review
+    sub: Retained event history
     kind: asset
     zone: Product
   entry-1:
-    label: Organization credential
+    label: Org credential
+    sub: API client ID, secret
     kind: entry
     zone: Control boundary
   entry-2:
     label: Federated identity
+    sub: SAML or OIDC login
     kind: entry
     zone: Control boundary
   entry-3:
     label: Identity change
+    sub: Login, role, user event
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, calls API]
+  reach-1: [boundary-1, asset-1, manages workspaces]
+  cross-2: [actor, entry-2, signs in]
+  reach-2: [boundary-2, asset-2, grants role]
+  cross-3: [actor, entry-3, changes access]
+  reach-3: [boundary-3, asset-3, feeds review]
+  apply-1: [entry-1, boundary-1, checks permission]
+  apply-2: [entry-2, boundary-2, maps groups]
+  apply-3: [entry-3, boundary-3, logs event]
 threats:
   t1:
     title: Organization credential extends across workspaces
     impact: Elevated organization permissions can authorize management outside the intended workspace.
+    description: An API credential issued with organization Admin or Owner rights leaks from a pipeline or script, and its
+      holder can manage every workspace, not just the one it serves.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Telemetry pipelines route security and business data, so control of them is valuable.
+      weakness: Organization-level permissions on credentials that serve one workspace.
+      attack_path: Reuse a leaked client secret to call the API across workspaces.
+      impact: Pipelines changed or data rerouted in every workspace.
+    incidents: []
   t2:
     title: Unapproved federated access
     impact: Mapped identity groups can receive a broader product role than intended.
+    description: An oversized IdP group is mapped to Owner or Admin, so anyone added to that group gets organization-wide
+      administration at their next sign-in.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Group mappings turn one IdP change into broad Cribl access.
+      weakness: Owner or Admin mapped to large or loosely managed IdP groups.
+      attack_path: Join or compromise a member of the mapped group, then sign in.
+      impact: Organization-wide administration for unapproved people.
+    incidents: []
   t3:
     title: Identity changes escape review
     impact: An incomplete identity history can leave significant changes unaccounted for.
+    description: Failed logins, permission grants or new users are not forwarded beyond the console's recent window, so a
+      suspicious change cannot be traced later.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1136.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers add users or roles to keep access and rely on short log retention.
+      weakness: Identity events kept only in the console's limited window.
+      attack_path: Grant a role or create a user, then wait for the record to age out.
+      impact: Persistent access with no history to investigate.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each credential holds only its workload's permissions, so a leak stays inside one workspace.
     basis: Organization permissions apply before narrower workspace assignments. Without the appropriate license credentials
       receive Admin.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.cribl.io/cribl-as-code/api-auth/
-      configuration: Organization Owner retains one credential’s Organization Permission and IPv4 allowlist. For a
-        case requiring an allowlist, project the saved role and complete list of one to ten canonical CIDRs. Exclude
-        client identifiers and secrets. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
-      functional: Reconcile the credential’s actual workspace and product assignments against the approved scope.
-        No bearer token is needed for the fixture.
+      configuration: Organization Owner retains one credential’s Organization Permission and IPv4 allowlist. For a case requiring
+        an allowlist, project the saved role and complete list of one to ten canonical CIDRs. Exclude client identifiers and
+        secrets. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile the credential’s actual workspace and product assignments against the approved scope. No bearer
+        token is needed for the fixture.
       trigger: Weekly and after credential or license changes.
       failure: An observed organization role exceeds approval or its scoped workspace grants exceed the case.
-      unknown: Edition, credential identity or workspace grants unavailable leave effective scope unknown. An absent
-        allowlist needs independent confirmation before being classified as a policy failure. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Edition, credential identity or workspace grants unavailable leave effective scope unknown. An absent allowlist
+        needs independent confirmation before being classified as a policy failure. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cribl-cloud-1-1-organization-permission
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Deliberate group mapping keeps Owner and Admin away from oversized IdP groups.
     basis: Cribl.Cloud maps IdP SSO groups to Teams or Roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.cribl.io/iam/4.19/sso-cloud/
-      configuration: Identity owner compares the selected IdP protocol and group-claim mapping with each workspace
-        and product permission. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Identity owner compares the selected IdP protocol and group-claim mapping with each workspace and product
+        permission. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile a previously approved cohort’s assigned permissions after synchronization, including overlapping
         groups.
       trigger: Monthly and on group claim or workspace changes.
       failure: An unmatched or overlapping claim results in access outside the approved workspace.
-      unknown: Missing IdP-side mapping, license or resulting workspace membership leaves effective access unknown.
-        The protocol comparison evaluates only the selected provider configuration. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Missing IdP-side mapping, license or resulting workspace membership leaves effective access unknown. The protocol
+        comparison evaluates only the selected provider configuration. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cribl-cloud-1-2-federation-protocol
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Forwarded identity events keep a record of logins, permission changes and new users.
     basis: Cloud identity events classify supported authentication and identity changes.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it monitors account logins and changes. D3FEND scopes it to domain accounts, not a SaaS identity
+        store.'
+    public_use: []
     monitoring:
       source: https://docs.cribl.io/iam/cloud-identity-event-logs/
       configuration: An Enterprise Organization Owner can download the last 30 days. The custodian selects one documented
-        channel and action class and records completeness for the settled review window. Forwarding requires Enterprise
-        Owner or Admin. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Compare an independently recorded identity change with a minimized aggregate for its class and window.
-        No raw events or user identifiers.
+        channel and action class and records completeness for the settled review window. Forwarding requires Enterprise Owner
+        or Admin. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Compare an independently recorded identity change with a minimized aggregate for its class and window. No
+        raw events or user identifiers.
       trigger: After identity administration changes and weekly within available history.
       failure: A known in-scope change is missing from a complete retained window after normal delivery.
-      unknown: An empty window without a known change, incomplete export or undocumented retention is inconclusive.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An empty window without a known change, incomplete export or undocumented retention is inconclusive. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cribl-cloud-1-3-audit-window-count
 guide_gaps:
-- Independent custody and approval of organization Owner grants deserve review beyond federated group mapping. Only
-  an Owner can assign the organization Owner permission. https://docs.cribl.io/iam/permissions/
+- Independent custody and approval of organization Owner grants deserve review beyond federated group mapping. Only an Owner
+  can assign the organization Owner permission. https://docs.cribl.io/iam/permissions/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-cribl-io-1ce9ca
+  - vc-docs-cribl-io-05bcff
+  - vc-docs-cribl-io-ba5116

@@ -1,151 +1,218 @@
-scope: Harness account, organization and project administration, secret managers, AWS connectors, pipelines and Supply
-  Chain Security.
+ai_components: false
+sources:
+  vc-developer-harness-io-299d91:
+    title: Harness Platform release notes, v1.167.x (PL-68982)
+    date: Sep 2026
+    by: Harness
+    url: https://developer.harness.io/release-notes/platform/platform
+  vc-developer-harness-io-721e33:
+    title: Harness release notes index
+    date: Undated, read Dec 2026
+    by: Harness
+    url: https://developer.harness.io/release-notes/platform
+scope: Harness account, organization and project administration, secret managers, AWS connectors, pipelines and Supply Chain
+  Security.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Harness, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Account and project scope, identity-provider obligations and installed module entitlements matter. UI toggles are custodian
   transcriptions. Connector YAML is read as data.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or pipeline outside approved Harness scope
+    label: Out-of-scope identity
+    sub: User, service, pipeline
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML, two-factor and network policy
+    label: Sign-in policy
+    sub: SAML, 2FA, IP allowlist
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Harness account session
+    sub: Console and API access
     kind: asset
     zone: Product
   boundary-2:
-    label: Role binding and resource group
+    label: Roles and scopes
+    sub: Role, resource group
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Scoped Harness resources
+    label: Harness resources
+    sub: Pipelines, connectors
     kind: asset
     zone: Product
   boundary-3:
-    label: Secret manager and connector trust
+    label: Secret and cloud trust
+    sub: Secret manager, OIDC
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Secret or cloud role
+    sub: Secrets, AWS role
     kind: asset
     zone: Product
   boundary-4:
-    label: Policy evaluation and audit review
+    label: Governance and audit
+    sub: OPA policy, audit trail
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Release decision
+    sub: Deploy to production
     kind: asset
     zone: Product
   entry-1:
     label: Account sign-in
+    sub: Password, SSO, API key
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Account or project assignment
+    label: Role assignment
+    sub: Account, org or project
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Pipeline resource request
+    label: Pipeline request
+    sub: Secret or connector use
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Proposed pipeline or artifact
+    label: Pipeline change
+    sub: Pipeline YAML, artifact
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets assigned]
+  reach-2: [boundary-2, asset-2, manages]
+  cross-3: [actor, entry-3, runs pipeline]
+  reach-3: [boundary-3, asset-3, uses credential]
+  cross-4: [actor, entry-4, proposes change]
+  reach-4: [boundary-4, asset-4, releases]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, resolved by]
+  apply-4: [entry-4, boundary-4, evaluated by]
 threats:
   t1:
     title: A cloud identity obtains access outside the approved login boundary
     impact: An unintended principal could reach protected platform resources.
+    description: A phished, guessed or reused password, or a stolen API key used from outside approved networks, opens a Harness
+      session that can start deployments and read pipeline settings.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Harness can push code to production and holds cloud connectors, so one login reaches the whole delivery
+        chain.
+      weakness: Local passwords without 2FA, and console or API access from any network.
+      attack_path: Phish or spray a password, or replay a leaked API key, and sign in from attacker infrastructure.
+      impact: Unauthorized deployments and access to connectors and pipeline secrets.
+    incidents: []
   t2:
     title: A principal receives excessive administrative scope
     impact: Project or organization resources may be exposed to unapproved operators.
+    description: A user or service account holds account-level admin or broad resource groups, so one compromised identity
+      can change pipelines, connectors and RBAC across every organization and project.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who land on any account look for standing admin rights to widen their reach.
+      weakness: Account-scope roles and wide resource groups granted for convenience.
+      attack_path: Use a broadly scoped identity, or grant it more roles, to act on other teams' projects.
+      impact: Account-wide control of pipelines, connectors and authentication settings.
+    incidents: []
   t3:
     title: A workload obtains secrets or cloud access outside its assignment
     impact: The workload could exercise unintended authority in the target environment.
+    description: A pipeline step or a user with secret view rights reads credentials outside its project, or a static cloud
+      key stored as a secret leaks and works from anywhere.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1555
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CI/CD platforms store cloud and registry credentials, which open production directly.
+      weakness: Secrets scoped at account level and long-lived AWS access keys in the built-in store.
+      attack_path: Run or edit a pipeline that resolves the secret, then use the credential from outside Harness.
+      impact: Cloud and registry access far beyond the pipeline's purpose.
+    incidents: []
   t4:
     title: A pipeline or artifact advances without required evidence
     impact: An unreviewed release may proceed or lose its audit trail.
+    description: A pipeline is edited to skip approvals or use unapproved steps, or a substituted artifact is deployed, and
+      the change is not attributable afterward.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1677
+      tactic: Execution
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Delivery pipelines are a direct route to plant code in every downstream environment.
+      weakness: No policy gate on pipeline changes, no provenance check and no reviewed audit trail.
+      attack_path: Change a pipeline or swap an artifact, deploy it, then rely on gaps in audit review.
+      impact: Malicious or unreviewed code in production with no clear record of who changed what.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-ins go through the corporate IdP, so its MFA, conditional access and offboarding apply.
     basis: SAML must be selected as the account's authentication method to govern covered logins.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets SAML as the accepted authentication method. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/authentication/single-sign-on-saml/
       configuration: Account identity owner reviews default authentication method, IdP mapping and exceptions.
@@ -155,13 +222,22 @@ controls:
       unknown: A configured SAML provider alone cannot establish default assignment.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: A notice on the release notes page says that from January 5, 2027 a user will have one password for email and password
+        sign-in across all their Harness accounts. The notice itself is undated; it matters wherever this guide allows password
+        sign-in with 2FA rather than SSO only.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-developer-harness-io-299d91
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen or guessed password alone no longer opens a session.
     basis: Harness distinguishes account-wide two-factor enforcement from individual profile enrollment.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/authentication/two-factor-authentication/
       configuration: 'Account identity owner reviews Enforce Two Factor Authentication in account authentication settings
@@ -169,18 +245,20 @@ controls:
       functional: Review an existing eligible account login and the responsible factor decision.
       trigger: After authentication or network policy changes and monthly.
       failure: The account flag differs or an eligible login lacked its required factor.
-      unknown: An enrollment email does not establish challenge completion. The reviewer needs a complete, successful
-        capture with matching case and scope inside the approved freshness window.
+      unknown: An enrollment email does not establish challenge completion. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-harness-1-2-account-two-factor
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Stolen credentials or API keys fail from outside the allowed ranges.
     basis: Harness allowlists have individual enablement and network scope.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/security/add-manage-ip-allowlist/
       configuration: Account identity owner reviews enablement, covered resource and address ranges of the selected allowlist
@@ -191,13 +269,22 @@ controls:
       unknown: One enabled list cannot establish coverage of all clients, delegates or scopes.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    changed_since_guide:
+    - note: 'Release v1.167.x (Sep 1, 2026) adds OPA governance for users and user groups: policies can now control user invitations,
+        role assignments, user group creation and membership changes. This gives a native guardrail for the RBAC assignments this
+        control reviews by hand.'
+      date: Sep 2026
+      sources:
+      - vc-developer-harness-io-299d91
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Custom roles on narrow resource groups limit what one identity can change.
     basis: Role assignments combine permissions with resource groups at an account, organization or project scope.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/role-based-access-control/rbac-in-harness/
       configuration: Access owner reviews the selected principal, role and resource group with their parent scope.
@@ -207,12 +294,16 @@ controls:
       unknown: An isolated role definition omits assignment and inherited grants.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separate organizations and projects keep a team's access from reaching other teams' resources.
     basis: Resources and grants at broader scopes can affect nested projects.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: project-level scoping limits the resources an account can act on.'
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/role-based-access-control/rbac-in-harness/
       configuration: Access owner reviews account, organization and project relationships and inherited resource grants.
@@ -222,13 +313,15 @@ controls:
       unknown: One project inventory omits account-wide roles and shared resources.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few account admins means fewer identities that can rewrite RBAC and authentication.
     basis: Administrative roles and resource groups determine the reach of privileged duties.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/role-based-access-control/rbac-in-harness/
       configuration: Access owner reviews account-wide administrator bindings, emergency exceptions and narrower alternatives.
@@ -238,12 +331,16 @@ controls:
       unknown: A user-group roster does not resolve inherited bindings.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Secrets sit in a dedicated manager and are injected at runtime instead of living in pipeline YAML.
     basis: An external secret-manager connector delegates retrieval to a specific manager and identity.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: moving secrets out of pipeline definitions removes credentials from stored configuration.'
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/secrets/secrets-management/add-an-aws-secret-manager/
       configuration: Connector owner reviews manager type, scope, connector identity and approved secret references without
@@ -254,48 +351,61 @@ controls:
       unknown: Connector presence alone cannot establish rotation or successful retrieval.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Project-scoped secrets and restricted view rights keep credentials from other pipelines and users.
     basis: Secret permissions depend on resource groups and scope as well as possession of a reference.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/role-based-access-control/rbac-in-harness/
-      configuration: Connector owner reviews effective use and management grants for the selected secret and pipeline
-        scope.
+      configuration: Connector owner reviews effective use and management grants for the selected secret and pipeline scope.
       functional: Trace a prior secret use to the authorized principal, delegate and resource group.
       trigger: After connector or secret changes and weekly.
       failure: A workload used a secret outside its assigned group.
       unknown: A secret reference in a pipeline does not establish effective permission.
       status: gap
   '3.3':
-    at:
-    - boundary-3
+    changed_since_guide:
+    - note: Release v1.174.x (Oct 30, 2026) adds workload identity for Shell Script and Run steps, so pipeline steps can authenticate
+        to cloud providers without stored long-lived credentials, not only cloud connectors.
+      date: Oct 2026
+      sources:
+      - vc-developer-harness-io-299d91
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: OIDC replaces stored AWS keys with short-lived per-run tokens, so nothing standing can leak.
     basis: An AWS connector can use OIDC with a cloud role instead of stored access keys.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: the connector authenticates with a short-lived federated token instead of a static key.'
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/connectors/cloud-providers/ref-cloud-providers/aws-connector-settings-reference/
-      configuration: 'Connector owner reviews credential.type in approved AWS connector YAML and cloud-side subject and
-        audience constraints. Offline input: AWS connector YAML / spec.credential subobject.'
+      configuration: 'Connector owner reviews credential.type in approved AWS connector YAML and cloud-side subject and audience
+        constraints. Offline input: AWS connector YAML / spec.credential subobject.'
       functional: Reconcile a previous role assumption with the Harness account, project and connector identity.
       trigger: After connector or secret changes and weekly.
       failure: The credential type differs or the role was issued to an unapproved scope.
-      unknown: An OIDC connector setting cannot establish the external role trust policy. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: An OIDC connector setting cannot establish the external role trust policy. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-harness-3-3-aws-credential-type
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: OPA policies can warn or fail non-compliant pipelines before they run.
     basis: Harness binds a policy to an entity event through a policy set and can warn or fail.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/platform/governance/policy-as-code/harness-governance-overview/
       configuration: Governance owner reviews pipeline policy set, event, enforcement severity, scope and exemptions.
@@ -305,12 +415,16 @@ controls:
       unknown: Stored policy text cannot establish assignment or enforcement.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: The audit trail records pipeline, permission and secret changes for review.
     basis: The account Audit Trail records supported events and requires access at account scope.
-    d3fend: []
+    d3fend:
+    - id: D3-AZET
+      fit: 'Closest fit: audit review looks for unexpected changes rather than counting events.'
+    public_use: []
     monitoring:
       source: https://developer.harness.io/3k-docs/code-repository/config-repos/security/
       configuration: Governance owner reviews account entitlement, event filters, retention and destination for the relevant
@@ -321,21 +435,31 @@ controls:
       unknown: Repository events alone cannot establish coverage of every Harness module.
       status: gap
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: SBOM and SLSA provenance checks reject artifacts not built by the approved pipeline.
     basis: SCS can generate and govern SBOM and provenance evidence for CI artifacts.
-    d3fend: []
+    d3fend:
+    - id: D3-SBV
+      fit: 'Closest fit: provenance verification checks an artifact came from the approved build.'
+    public_use: []
     monitoring:
       source: https://developer.harness.io/docs/continuous-integration/secure-ci/security-hardening/
-      configuration: Governance owner reviews artifact selection, attestation requirement, verification policy and SCS
-        entitlement.
+      configuration: Governance owner reviews artifact selection, attestation requirement, verification policy and SCS entitlement.
       functional: Compare a retained release decision with the exact artifact digest, SBOM and verified provenance.
       trigger: After policy changes and at release review.
       failure: A release passed its gate with missing or mismatched required evidence.
       unknown: Ingestion alone does not establish enforcement or the builder's identity.
       status: gap
 guide_gaps:
-- Continuous synchronization of SAML group membership and deprovisioning via SCIM is documented separately from enabling
-  SSO and has no dedicated control. https://developer.harness.io/docs/platform/authentication/single-sign-on-saml/
+- Continuous synchronization of SAML group membership and deprovisioning via SCIM is documented separately from enabling SSO
+  and has no dedicated control. https://developer.harness.io/docs/platform/authentication/single-sign-on-saml/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-developer-harness-io-299d91
+  - vc-developer-harness-io-721e33

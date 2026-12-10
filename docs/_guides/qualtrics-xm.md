@@ -6,7 +6,7 @@ slug: "qualtrics-xm"
 tier: "2"
 category: "Data"
 description: "Limit Qualtrics sign-in and proxy access, minimize brand administration and inspect user evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -47,7 +47,11 @@ Require the appropriate second factor on both applicable login paths.
 
 #### Rationale
 
+**Why This Matters:**
 - Native 2FA does not apply to SSO users; leaving both paths open without separate tests can give a user a weaker alternative.
+- Each login type needs its own second factor, or an attacker with a password takes the path without one.
+
+**Attack Prevented:** Credential stuffing, password reuse, account takeover through a weaker login path
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Allow direct sign-in to another user's account only under a reviewed, documented
 
 #### Rationale
 
+**Why This Matters:**
 - Proxy login gives an administrator direct access as another user and can expand the exposure of surveys, dashboards and respondent data.
+- Turning proxy login off means each administrator acts only under their own identity, which keeps actions attributable.
+
+**Attack Prevented:** Impersonation by a compromised administrator, unauthorized access to another user's surveys
 
 #### ClickOps Implementation
 
@@ -111,7 +119,11 @@ Reconcile the known organization's user type in the UI and corroborate tenant, d
 
 #### Rationale
 
+**Why This Matters:**
 - Administrative user types and division assignment impact which project and brand data are visible. An API token inherits capability from its owning identity; fetching someone else's record requires Brand Administrator access.
+- An account with a set expiry and the right division stops granting access when the work ends.
+
+**Attack Prevented:** Stale account access, excess division access after a role change
 
 #### ClickOps Implementation
 
@@ -150,5 +162,6 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-07 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |

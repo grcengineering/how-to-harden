@@ -6,9 +6,9 @@ slug: "anodot"
 tier: "2"
 category: "Data"
 description: "Harden Anodot monitoring identities, data streams, notification routes and collector credentials."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Use signed SAML assertions, IdP MFA and policy-aligned session timeouts for work
 **Why This Matters:**
 
 - A local sign-in bypass or unreasonably persistent session can defeat IdP access decisions.
+
+**Attack Prevented:** Credential theft, phishing, local sign-in bypass, session hijacking
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Minimize active Administrator privileges and reconcile membership against approv
 
 - Administrators are not constrained by stream RBAC. Broad privileges therefore increase access to monitored datasets.
 
+**Attack Prevented:** Privilege misuse, orphaned administrator access, insider data access
+
 #### Prerequisites
 
 Authorized Anodot admin with an approved roster and permitted read access to account users if running the pack.
@@ -139,6 +143,8 @@ Assign sensitive streams and notification channels to only the groups that shoul
 **Why This Matters:**
 
 - An alert integration can forward sensitive metrics outside the intended audience even when access inside the dashboard is controlled.
+
+**Attack Prevented:** Data leakage through alert channels, overshared metric streams
 
 #### Prerequisites
 
@@ -184,6 +190,8 @@ Use authenticated internal dashboard links and revoke prior public links for sen
 
 - Public links can be opened by anyone with the URL without signing in.
 
+**Attack Prevented:** Unauthenticated dashboard access, data exposure through leaked public links
+
 #### Prerequisites
 
 Approved dashboard owner and a list of dashboards and authorized public exceptions.
@@ -225,6 +233,8 @@ Separate administrative API access, metric ingestion keys and credentials that r
 **Why This Matters:**
 
 - A compromised monitoring integration credential may be effective against the connected source outside the monitoring console.
+
+**Attack Prevented:** Integration credential theft, lateral movement into connected data sources
 
 #### Prerequisites
 
@@ -272,5 +282,6 @@ Rotating upstream credentials or modifying firewall rules may interrupt ingestio
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.5 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

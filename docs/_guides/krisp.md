@@ -6,7 +6,7 @@ slug: "krisp"
 tier: "3"
 category: "AI/ML Platform"
 description: "Krisp exposes distinct voice, Call Center AI and meeting administration planes"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -54,7 +54,11 @@ Verify centrally owned domains in the specific Krisp Call Center AI team where d
 
 #### Rationale
 
+**Why This Matters:**
 - Domain verification helps team admins find users; multiple teams can verify the same domain. It does not establish SSO or prove exclusive domain ownership inside Krisp.
+- A verified domain helps admins find and claim users from the organization instead of letting them sit in unmanaged teams.
+
+**Attack Prevented:** Unmanaged personal accounts on corporate domains, joining of unapproved domains to the team
 
 #### Prerequisites
 
@@ -103,7 +107,11 @@ Configure separate retention for transcripts, screen recordings, and full call d
 
 #### Rationale
 
+**Why This Matters:**
 - Redaction and retention are not equivalent to preventing capture. Krisp redaction does not apply when Voice Translation is used.
+- Short retention for transcripts, screen recordings and full calls shrinks what a compromised account or bad share can expose.
+
+**Attack Prevented:** Excess exposure of retained call recordings, retention beyond approved periods, capture of sensitive calls
 
 #### Prerequisites
 
@@ -149,7 +157,11 @@ For sensitive meetings, choose Invite only and grant the least access necessary 
 
 #### Rationale
 
+**Why This Matters:**
 - A public meeting link can work without a Krisp sign-in. Work-domain or team access can also be broader than the meeting owner expects.
+- Invite-only shares keep meeting notes and transcripts with named recipients instead of anyone holding the link.
+
+**Attack Prevented:** Transcript exposure through public links, over-broad internal meeting access
 
 #### Prerequisites
 
@@ -198,7 +210,11 @@ Review team audit events in the Portal and keep the API key pair in an approved 
 
 #### Rationale
 
+**Why This Matters:**
 - The documented key pair is team-specific and Portal API capabilities also include administrative operations. A read-only script is not proof the key is read-only.
+- Audit events such as transcript export show who took meeting data out of Krisp.
+
+**Attack Prevented:** Undetected transcript export, unattributed administrative changes, misuse of the team API key pair
 
 #### Prerequisites
 
@@ -260,6 +276,7 @@ Do not reuse Call Center AI Portal credentials in the other Krisp APIs. Call Con
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

@@ -1,96 +1,132 @@
+ai_components: false
+sources:
+  vc-support-grammarly-com-bc0d21:
+    title: Manage application controls
+    date: Undated, read Dec 2026
+    by: Grammarly (Superhuman)
+    url: https://support.grammarly.com/hc/en-us/articles/27454187430029-Manage-application-controls
+  vc-support-grammarly-com-3977a2:
+    title: Configure Managed Mode
+    date: Undated, read Dec 2026
+    by: Grammarly (Superhuman)
+    url: https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
 scope: Grammarly Enterprise SAML and SCIM, desktop application controls and the macOS desktop Managed Mode preference.
 caveats:
-- A membership reconciliation report, an application block rule and a managed preference describe different boundaries.
-  None establishes the handling of actual writing content.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Grammarly, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. Grammarly's writing assistance runs on AI, but this model draws only membership
+  and deployment boundaries and no AI part, so both show as not applicable.
+- A membership reconciliation report, an application block rule and a managed preference describe different boundaries. None
+  establishes the handling of actual writing content.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or desktop client outside the authorized deployment
+    label: Outside member or app
+    sub: Not in the deployment
     kind: actor
     zone: Caller
   boundary-1:
     label: SCIM reconciliation
+    sub: Matches IdP assignments
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Grammarly subscription membership
+    label: Subscription members
+    sub: Seats and org access
     kind: asset
     zone: Product
   boundary-2:
-    label: Application restrictions and managed preferences
+    label: App restrictions
+    sub: Block rules, Mac prefs
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Organizational writing context
+    label: Writing context
+    sub: Text sent to Grammarly
     kind: asset
     zone: Product
   entry-1:
-    label: Federated user assignment
+    label: Federated user
+    sub: SAML or JIT sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Desktop client
+    sub: Grammarly for Mac, Win
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, keeps seat]
+  cross-2: [actor, entry-2, runs in apps]
+  reach-2: [boundary-2, asset-2, reads text]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: An unreconciled member retains subscription access
     impact: JIT sign-in alone cannot reconcile existing membership with assignments in the identity provider.
+    description: A user removed from the IdP group keeps a Grammarly seat, because just-in-time sign-in added them and nothing
+      removed them. The account stays inside the organization's subscription.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Former staff accounts are an easy, unnoticed foothold.
+      weakness: Membership created by just-in-time sign-in is never reconciled with the IdP.
+      attack_path: Keep using a seat that was never removed after offboarding.
+      impact: Organization settings and shared writing assets reachable by someone no longer authorized.
+    incidents: []
   t2:
     title: Desktop assistance or personal-account use extends beyond policy
     impact: A rule for the wrong OS or an unmanaged installation may apply different account and application restrictions.
+    description: Grammarly runs in an app where policy forbids it, or a user signs in with a personal account on a managed
+      Mac. Text typed there is handled under rules the organization did not set.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Writing in confidential apps can include contracts, code and customer data.
+      weakness: Block rules use the wrong OS filename, or the Managed Mode preference is missing.
+      attack_path: Type sensitive text in an app or account the policy does not cover.
+      impact: Confidential text processed under personal terms outside company control.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: The report lists members the IdP has not assigned, so they can be removed.
     basis: The report identifies members who have not been reconciled with the identity provider.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: subscription membership is compared with directory assignments.'
+    public_use: []
     monitoring:
       source: https://support.grammarly.com/hc/en-us/articles/4403054674829-Configure-SCIM-provisioning
-      configuration: From the complete unreconciled-member inventory from the Provisioning report for one Enterprise
-        subscription using SAML and SCIM, retain only unreconciled_users. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the complete unreconciled-member inventory from the Provisioning report for one Enterprise subscription
+        using SAML and SCIM, retain only unreconciled_users. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check lifecycle outcomes for specific approved assignments against existing membership and IdP records.
       trigger: Review on provisioning or employment changes and weekly.
       failure: The complete observation differs from the approved unreconciled_users for this subject.
@@ -99,46 +135,58 @@ controls:
       status: pack
       technique: monitor-grammarly-1-1-unreconciled-users
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Grammarly is blocked in the listed applications for the assigned users.
     basis: A matching OS-specific filename restricts Grammarly in that application for the assigned audience.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.grammarly.com/hc/en-us/articles/27454187430029-Manage-application-controls
-      configuration: From the complete organization-wide blocklist of application filenames for the selected desktop
-        OS, mapped to distinct case aliases, retain only blocked_applications. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the complete organization-wide blocklist of application filenames for the selected desktop OS, mapped
+        to distinct case aliases, retain only blocked_applications. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review group-specific rules and existing effective client settings independently.
       trigger: Review after an application, OS, deployment or group change and monthly.
       failure: The complete observation differs from the approved blocked_applications for this subject.
-      unknown: One OS rule cannot establish protection for the other OS, a browser domain or a different filename.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: One OS rule cannot establish protection for the other OS, a browser domain or a different filename. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grammarly-2-1-blocked-applications
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The managed preference ties the desktop client to the organization instead of a personal account.
     basis: A correctly shaped preference is a prerequisite for the client to resolve its organization settings.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
       configuration: From a custodian's value-free classification of GrammarlyEnrollmentToken in the com.grammarly.ProjectLlama
         preference for the selected macOS deployment, retain only token_shape. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review an existing device enrollment outcome and organizational account restriction separately.
       trigger: Review after an application, OS, deployment or group change and monthly.
       failure: The complete observation differs from the approved token_shape for this subject.
-      unknown: No token is accepted by this evaluator. A valid-looking string cannot confirm tenant ownership, MDM
-        delivery or successful enrollment. An incomplete or stale capture is UNKNOWN.
+      unknown: No token is accepted by this evaluator. A valid-looking string cannot confirm tenant ownership, MDM delivery
+        or successful enrollment. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grammarly-2-2-token-shape
 guide_gaps:
-- Managed Mode Analytics separately reports devices connecting during the last seven days and active accounts. Fleet
-  coverage reconciliation has no numbered control. https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
+- Managed Mode Analytics separately reports devices connecting during the last seven days and active accounts. Fleet coverage
+  reconciliation has no numbered control. https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-grammarly-com-bc0d21
+  - vc-support-grammarly-com-3977a2

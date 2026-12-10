@@ -1,288 +1,568 @@
-scope: "Asana organization membership, Enterprise administration, content release and delegated applications. Verify entitlement, division and super-admin or service-account visibility for the selected observation."
+ai_components: true
+sources:
+  vc-forum-asana-com-48ab53:
+    title: Role-based access control now available for Divisions
+    date: Nov 2026
+    by: Asana
+    url: https://forum.asana.com/t/role-based-access-control-now-available-for-divisions/1156955
+  vc-developers-asana-com-76a4cf:
+    title: Using Asana's MCP server
+    date: Feb 2026
+    by: Asana
+    url: https://developers.asana.com/docs/using-asanas-mcp-server
+  vc-forum-asana-com-362b3d:
+    title: Product Updates - Asana Community
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://forum.asana.com/c/forum-en/news/product-updates/60
+  vc-forum-asana-com-b56e7f:
+    title: Asana Release Notes October 2026
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://forum.asana.com/t/asana-release-notes-october-2026/1161706
+  vc-forum-asana-com-bc22e9:
+    title: A clearer way to find your Admin settings
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://forum.asana.com/t/a-clearer-way-to-find-your-admin-settings/1157252
+  register-asana-mcp:
+    title: Asana's cutting-edge AI feature ran into a little data leakage problem
+    date: Jun 2025
+    by: The Register
+    url: https://theregister.com/2025/06/18/asana_mcp_server_bug/
+scope: Asana organization membership, Enterprise administration, content release and delegated applications. Verify entitlement,
+  division and super-admin or service-account visibility for the selected observation.
 caveats:
-  - "The workspace record uses workspaces:read. Audit observations require an eligible service account on Enterprise+, legacy Enterprise, or Enterprise with the Compliance Management Add-on. Audit retention is 90 days. AI Studio seats require an entitled service account and the explicit division."
-  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
-zones: ["Caller","Asana organization","Work data"]
+- The workspace record uses workspaces:read. Audit observations require an eligible service account on Enterprise+, legacy
+  Enterprise, or Enterprise with the Compliance Management Add-on. Audit retention is 90 days. AI Studio seats require an
+  entitled service account and the explicit division.
+- The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
+  and independent outcome. A pack verdict covers only its named capture.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Asana, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Asana organization, Work data]
+zone_styles:
+  Caller: external
+  Asana organization: tenant
+  Work data: tenant
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
-  sso: {label: "Login policy", kind: entry, zone: "Asana organization"}
-  user: {label: "Member assignment", kind: identity, zone: "Asana organization"}
-  roles: {label: "Organization role", kind: boundary, zone: "Asana organization"}
-  project: {label: "Project data", kind: asset, zone: "Work data"}
-  sharing: {label: "Release permissions", kind: boundary, zone: "Asana organization"}
-  apps: {label: "Delegated application", kind: service, zone: "Asana organization"}
-  admin: {label: "Security settings", kind: asset, zone: "Work data"}
+  actor:
+    label: Outside approval
+    sub: Person, app or agent
+    kind: actor
+    zone: Caller
+  sso:
+    label: Login policy
+    sub: SAML, 2FA, timeouts
+    kind: entry
+    zone: Asana organization
+  user:
+    label: Member assignment
+    sub: Member, guest, license
+    kind: identity
+    zone: Asana organization
+  roles:
+    label: Organization role
+    sub: Admin, super admin
+    kind: boundary
+    zone: Asana organization
+  project:
+    label: Project data
+    sub: Tasks, files, comments
+    kind: asset
+    zone: Work data
+  sharing:
+    label: Release permissions
+    sub: Links, export, mobile
+    kind: boundary
+    zone: Asana organization
+  apps:
+    label: Delegated application
+    sub: Apps, MCP, AI Studio
+    kind: service
+    zone: Asana organization
+  admin:
+    label: Security settings
+    sub: Admin console settings
+    kind: asset
+    zone: Work data
 edges:
-  actor-sso: ["actor","sso"]
-  sso-user: ["sso","user"]
-  user-project: ["user","project"]
-  actor-user: ["actor","user"]
-  user-roles: ["user","roles"]
-  roles-admin: ["roles","admin"]
-  user-sharing: ["user","sharing"]
-  sharing-project: ["sharing","project"]
-  actor-apps: ["actor","apps"]
-  apps-project: ["apps","project"]
+  actor-sso: [actor, sso, signs in]
+  sso-user: [sso, user, maps member]
+  user-project: [user, project, works in]
+  actor-user: [actor, user, uses account]
+  user-roles: [user, roles, holds role]
+  roles-admin: [roles, admin, changes settings]
+  user-sharing: [user, sharing, 'shares, exports']
+  sharing-project: [sharing, project, releases]
+  actor-apps: [actor, apps, authorizes app]
+  apps-project: [apps, project, 'reads, writes']
 threats:
   t1:
-    title: "Unmanaged organization session"
-    impact: "A member can retain access outside approved authentication or lifecycle policy."
+    title: Unmanaged organization session
+    impact: A member can retain access outside approved authentication or lifecycle policy.
+    description: A member signs in outside required SAML, keeps a long session, or stays active after leaving because SCIM
+      did not deactivate them. They can still open projects and tasks.
     target: project
-    path: ["actor-sso","sso-user","user-project"]
-    mappings: ["T1078.004"]
+    marker: sso
+    path: [actor-sso, sso-user, user-project]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: This is identity and permission administration; no AI part sits on this path.
+    pasta:
+      threat_analysis: Work management tools hold plans, customer details and internal discussion in one place.
+      weakness: Password sign-in, long sessions and deprovisioning that is never verified.
+      attack_path: Use a phished password or a departed member's account to sign in.
+      impact: Access to every project the account can see.
+    incidents: []
   t2:
-    title: "Excess organization privileges"
-    impact: "A privileged member can change sensitive settings outside their assignment."
+    title: Excess organization privileges
+    impact: A privileged member can change sensitive settings outside their assignment.
+    description: A member keeps admin or super admin status after their role changes, and can change SSO, app, sharing and
+      security settings for the whole organization.
     target: admin
-    path: ["actor-user","user-roles","roles-admin"]
-    mappings: ["T1078.004"]
+    marker: roles
+    path: [actor-user, user-roles, roles-admin]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1484
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    ai_note: This is identity and permission administration; no AI part sits on this path.
+    pasta:
+      threat_analysis: An admin account can switch off the controls that protect everyone else.
+      weakness: Admin status granted widely and changes to settings not reviewed.
+      attack_path: Use an admin account to loosen login, app or sharing policy.
+      impact: Organization-wide weakening of security settings.
+    incidents: []
   t3:
-    title: "Unapproved release of project data"
-    impact: "Sharing, export or mobile download permissions can disclose project content beyond its approved boundary."
+    title: Unapproved release of project data
+    impact: Sharing, export or mobile download permissions can disclose project content beyond its approved boundary.
+    description: Public read-only links, project exports or mobile attachment downloads move project content outside the organization
+      and its controls.
     target: project
-    path: ["actor-user","user-sharing","sharing-project"]
-    mappings: ["T1213"]
+    marker: sharing
+    path: [actor-user, user-sharing, sharing-project]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    ai_note: This is identity and permission administration; no AI part sits on this path.
+    pasta:
+      threat_analysis: Links and exports are the quickest way to move many tasks and files at once.
+      weakness: Every role allowed to create public links, export projects or download on mobile.
+      attack_path: Export a project or share a public link to it, then take the content elsewhere.
+      impact: Project data outside the organization.
+    incidents: []
   t4:
-    title: "Application exceeds its remit"
-    impact: "A connected application or delegated service identity can process project data beyond its approved purpose."
+    title: Application exceeds its remit
+    impact: A connected application or delegated service identity can process project data beyond its approved purpose.
+    description: A connected app, MCP client or AI assistant acts with a member's full Asana access, or a flaw on the vendor
+      side exposes data across organizations. It can read or change projects beyond its purpose.
     target: project
-    path: ["actor-apps","apps-project"]
-    mappings: ["T1550.001"]
+    marker: apps
+    path: [actor-apps, apps-project]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Task and comment text read by an assistant can carry instructions.
+    - letter: M
+      why: MCP connections inherit the member's full access, and the vendor's own MCP server once leaked data across tenants.
+    pasta:
+      threat_analysis: In June 2025 Asana took its MCP server offline after finding a bug that could expose one customer's
+        data to other MCP users.
+      weakness: Apps and AI clients allowed broadly, acting with full member access.
+      attack_path: Authorize or steer a connected app or assistant to read or change projects.
+      impact: Project data read or changed outside its approved purpose.
+    incidents:
+    - source: register-asana-mcp
+      summary: Asana found a bug in its new MCP server that could expose information from one customer's domain to other MCP
+        users, took it offline for about two weeks and reset all connections.
 controls:
   '1.1':
     at: [sso]
-    coverage: {t1: limits}
-    basis: "Required SAML directs covered members to the corporate provider."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Covered members sign in through the corporate IdP instead of a password.
+    basis: Required SAML directs covered members to the corporate provider.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/docs/audit-log-events
-      configuration: "Record SAML mode, domain and users excluded from enforcement."
-      functional: "Check the dated SAML request for the selected member. Match the later session to its IdP outcome separately."
-      trigger: "On provider or SSO-mode changes."
-      failure: "The matched event for the member and time records a different action from SAML request generation. Separately investigate any unapproved sign-in route."
-      unknown: "An IdP success alone cannot establish that SAML is mandatory."
+      configuration: Record SAML mode, domain and users excluded from enforcement.
+      functional: Check the dated SAML request for the selected member. Match the later session to its IdP outcome separately.
+      trigger: On provider or SSO-mode changes.
+      failure: The matched event for the member and time records a different action from SAML request generation. Separately
+        investigate any unapproved sign-in route.
+      unknown: An IdP success alone cannot establish that SAML is mandatory.
       status: pack
       technique: monitor-asana-1-1-saml-request
   '1.2':
     at: [sso]
-    coverage: {t1: limits}
-    basis: "Factor requirements protect native accounts and upstream IdP sessions on their respective routes."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: A second factor guards native accounts and the IdP session on their routes.
+    basis: Factor requirements protect native accounts and upstream IdP sessions on their respective routes.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/docs/audit-log-events
-      configuration: "Review native 2FA enforcement, applicable user classes and upstream MFA for federated users."
-      functional: "Match the recorded transition requiring native two-factor authentication. Review current settings, exemptions and federated sign-ins separately."
-      trigger: "After login policy or exemption changes."
-      failure: "The known workspace change records an action other than requiring two-factor authentication. Separately investigate a covered sign-in that used only one factor."
-      unknown: "Federation settings do not reveal which factor the IdP used."
+      configuration: Review native 2FA enforcement, applicable user classes and upstream MFA for federated users.
+      functional: Match the recorded transition requiring native two-factor authentication. Review current settings, exemptions
+        and federated sign-ins separately.
+      trigger: After login policy or exemption changes.
+      failure: The known workspace change records an action other than requiring two-factor authentication. Separately investigate
+        a covered sign-in that used only one factor.
+      unknown: Federation settings do not reveal which factor the IdP used.
       status: pack
       technique: monitor-asana-1-2-factor-policy
   '1.3':
     at: [sso]
-    coverage: {t1: limits}
-    basis: "Timeout settings can bound the life of a covered Asana session."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Timeouts end idle or long-lived Asana sessions.
+    basis: Timeout settings can bound the life of a covered Asana session.
+    d3fend:
+    - id: D3-APA
+    - id: D3-ST
+      fit: 'Closest fit: timeouts end sessions after the set period.'
+    public_use: []
     monitoring:
       source: https://help.asana.com/s/article/global-authentication-settings
-      configuration: "Record applicable session duration and reauthentication policy for the organization."
-      functional: "Compare a prior expiry and subsequent reauthentication against the session's timestamps."
-      trigger: "On timeout or identity-provider changes."
-      failure: "A covered session exceeds the approved duration without its required reauthentication."
-      unknown: "An active session without its start time does not demonstrate expiry."
+      configuration: Record applicable session duration and reauthentication policy for the organization.
+      functional: Compare a prior expiry and subsequent reauthentication against the session's timestamps.
+      trigger: On timeout or identity-provider changes.
+      failure: A covered session exceeds the approved duration without its required reauthentication.
+      unknown: An active session without its start time does not demonstrate expiry.
       status: gap
   '1.4':
     at: [user]
-    coverage: {t1: limits}
-    basis: "SAML group mappings can determine a user's license assignment at login. SCIM updates must be reconciled separately."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: IdP groups set license assignment at login, so access follows the directory.
+    basis: SAML group mappings can determine a user's license assignment at login. SCIM updates must be reconciled separately.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.asana.com/s/article/saml-group-mapping-and-scim-interaction
-      configuration: "Compare IdP group-to-license mappings and SCIM assignments for the identified division."
-      functional: "Review the resulting license after a prior group change and qualifying login."
-      trigger: "On license rule or group changes."
-      failure: "A covered user receives a license outside the approved mapping."
-      unknown: "A license is not a project permission, and a SAML assertion alone cannot prove provisioning."
+      configuration: Compare IdP group-to-license mappings and SCIM assignments for the identified division.
+      functional: Review the resulting license after a prior group change and qualifying login.
+      trigger: On license rule or group changes.
+      failure: A covered user receives a license outside the approved mapping.
+      unknown: A license is not a project permission, and a SAML assertion alone cannot prove provisioning.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: Since November 2026, Division Admins can assign roles and create custom roles (built on Member or Guest) from their
+        Division admin console. This needs Enterprise with the Permissions add-on, or Enterprise+, not only Enterprise+ as the
+        guide says. Include Division Admins and Division-level custom roles in the admin and role review.
+      date: Nov 2026
+      sources:
+      - vc-forum-asana-com-48ab53
     at: [roles]
-    coverage: {t2: limits}
-    basis: "A workspace membership exposes whether a given person has administrative status."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Shows exactly who holds admin status, so extra admins can be removed.
+    basis: A workspace membership exposes whether a given person has administrative status.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getworkspacemembership
-      configuration: "Compare the selected membership's admin flag with independent non-admin approval; review super-admin and custom roles separately."
-      functional: "Match an existing admin action with the role assigned at its timestamp."
-      trigger: "On promotion, departure or role change."
-      failure: "The identified ordinary member has the admin flag."
-      unknown: "An absent optional field, wrong workspace or indirect privileges leave broader authority unresolved."
+      configuration: Compare the selected membership's admin flag with independent non-admin approval; review super-admin
+        and custom roles separately.
+      functional: Match an existing admin action with the role assigned at its timestamp.
+      trigger: On promotion, departure or role change.
+      failure: The identified ordinary member has the admin flag.
+      unknown: An absent optional field, wrong workspace or indirect privileges leave broader authority unresolved.
       status: pack
       technique: monitor-asana-2-1-member-admin
   '2.2':
     at: [user]
-    coverage: {t1: limits}
-    basis: "Associated organization domains affect the boundary between members and guests."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Only company domains count as members, so outsiders join as guests.
+    basis: Associated organization domains affect the boundary between members and guests.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getworkspace
-      configuration: "Compare the organization's returned email_domains with its approved domain set without retaining member addresses."
-      functional: "Reconcile a previously admitted user with their actual membership class."
-      trigger: "After domain ownership or approved-domain changes."
-      failure: "The identified organization's nonempty domain set differs from approval."
-      unknown: "A workspace without organization status cannot establish domain enforcement."
+      configuration: Compare the organization's returned email_domains with its approved domain set without retaining member
+        addresses.
+      functional: Reconcile a previously admitted user with their actual membership class.
+      trigger: After domain ownership or approved-domain changes.
+      failure: The identified organization's nonempty domain set differs from approval.
+      unknown: A workspace without organization status cannot establish domain enforcement.
       status: pack
       technique: monitor-asana-2-2-org-domains
   '2.3':
     at: [user]
-    coverage: {t1: limits}
-    basis: "SCIM active state provides evidence of a selected leaver's account disposition."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Confirms a leaver's account is actually deactivated.
+    basis: SCIM active state provides evidence of a selected leaver's account disposition.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.asana.com/docs/scim
-      configuration: "Compare the expected departed user's active flag in the organization-scoped SCIM capture."
-      functional: "Match the earlier IdP deprovisioning decision and product account transition times."
-      trigger: "After offboarding and provisioning changes."
-      failure: "The expected departed user remains active."
-      unknown: "The Asana service account is outside the SCIM user inventory. A missing user is inconclusive."
+      configuration: Compare the expected departed user's active flag in the organization-scoped SCIM capture.
+      functional: Match the earlier IdP deprovisioning decision and product account transition times.
+      trigger: After offboarding and provisioning changes.
+      failure: The expected departed user remains active.
+      unknown: The Asana service account is outside the SCIM user inventory. A missing user is inconclusive.
       status: pack
       technique: monitor-asana-2-3-leaver-state
   '2.4':
     at: [sso]
-    coverage: {t1: limits}
-    basis: "Organization IP allowlisting can restrict covered access to approved networks."
-    d3fend: ["D3-ITF"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Covered access works only from approved networks.
+    basis: Organization IP allowlisting can restrict covered access to approved networks.
+    d3fend:
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://developers.asana.com/docs/audit-log-events
-      configuration: "Review enforced ranges, entitlement and applicable exclusions with the administrator."
-      functional: "For a previously identified denial, compare the audit outcome for the affected user with the independent incident record. Retain no addresses."
-      trigger: "On egress, VPN or allowlist changes."
-      failure: "The independently identified denial records an action other than user_access_denied. Compare the effective range and route before attributing a policy failure."
-      unknown: "Unknown NAT or a route outside the documented enforcement scope cannot demonstrate denial."
+      configuration: Review enforced ranges, entitlement and applicable exclusions with the administrator.
+      functional: For a previously identified denial, compare the audit outcome for the affected user with the independent
+        incident record. Retain no addresses.
+      trigger: On egress, VPN or allowlist changes.
+      failure: The independently identified denial records an action other than user_access_denied. Compare the effective
+        range and route before attributing a policy failure.
+      unknown: Unknown NAT or a route outside the documented enforcement scope cannot demonstrate denial.
       status: pack
       technique: monitor-asana-2-4-ip-denial
   '2.5':
     at: [apps]
-    coverage: {t4: limits}
-    basis: "App management can limit which third-party integrations the organization permits."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: Only approved third-party apps can connect to the organization.
+    basis: App management can limit which third-party integrations the organization permits.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/docs/audit-log-events
-      configuration: "Compare installed apps and permit or block decisions with the integration register."
-      functional: "Match a known user app-revocation event and reconcile the app and other outstanding grants separately."
-      trigger: "After new app approval or retirement."
-      failure: "The expected user app-revocation event records a different action. Review the app's outstanding grants independently."
-      unknown: "A blocked listing cannot by itself prove removal of every earlier grant."
+      configuration: Compare installed apps and permit or block decisions with the integration register.
+      functional: Match a known user app-revocation event and reconcile the app and other outstanding grants separately.
+      trigger: After new app approval or retirement.
+      failure: The expected user app-revocation event records a different action. Review the app's outstanding grants independently.
+      unknown: A blocked listing cannot by itself prove removal of every earlier grant.
       status: pack
       technique: monitor-asana-2-5-app-revocation
   '2.6':
+    changed_since_guide:
+    - note: Asana's MCP guide says the beta v1 MCP server is deprecated and shuts down on 05/11/2026 (date as written), after
+        which only the v2 server, with per-client allow or block on Enterprise+, works. The guide's statement that the v1 app
+        stays reachable on other tiers unless Support blocks it should be rechecked against the shutdown.
+      date: Feb 2026
+      sources:
+      - vc-developers-asana-com-76a4cf
     at: [apps]
-    coverage: {t4: limits}
-    basis: "Asana MCP connections inherit user access and depend on the organization's app controls for supported clients."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: App controls decide which AI clients may connect through Asana MCP.
+    basis: Asana MCP connections inherit user access and depend on the organization's app controls for supported clients.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/docs/using-asanas-mcp-server.md
-      configuration: "Record the MCP app decision, client generation and applicable subscription controls."
-      functional: "Reconcile an existing authorized connection with its user and approved workspace audience."
-      trigger: "On MCP client rollout or app policy change."
-      failure: "An unapproved client or MCP app is permitted under an applicable policy."
-      unknown: "A catalog entry alone cannot establish an actual connection or its user's effective rights."
+      configuration: Record the MCP app decision, client generation and applicable subscription controls.
+      functional: Reconcile an existing authorized connection with its user and approved workspace audience.
+      trigger: On MCP client rollout or app policy change.
+      failure: An unapproved client or MCP app is permitted under an applicable policy.
+      unknown: A catalog entry alone cannot establish an actual connection or its user's effective rights.
       status: gap
   '2.7':
     at: [apps]
-    coverage: {t4: detects}
-    basis: "Audit records can identify supported service-account lifecycle changes that SCIM user listings omit."
+    coverage:
+      t4: detects
+    coverage_notes:
+      t4: Audit records show service-account changes that user listings miss.
+    basis: Audit records can identify supported service-account lifecycle changes that SCIM user listings omit.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getauditlogevents
-      configuration: "Reconcile service-account ownership and token lifecycle with the audit capture for the organization."
-      functional: "Compare one independently recorded lifecycle event ID and expected event type with its captured event."
-      trigger: "On service-account creation, token changes or retirement."
-      failure: "The identified lifecycle event has a different action than the approved record."
-      unknown: "A missing event on one page or an identifier for a human account supplies no verdict."
+      configuration: Reconcile service-account ownership and token lifecycle with the audit capture for the organization.
+      functional: Compare one independently recorded lifecycle event ID and expected event type with its captured event.
+      trigger: On service-account creation, token changes or retirement.
+      failure: The identified lifecycle event has a different action than the approved record.
+      unknown: A missing event on one page or an identifier for a human account supplies no verdict.
       status: pack
       technique: monitor-asana-2-7-service-event
   '3.1':
     at: [sharing]
-    coverage: {t3: limits}
-    basis: "Role permissions can restrict who can create read-only project links."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Only permitted roles can create read-only project links.
+    basis: Role permissions can restrict who can create read-only project links.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getrole
-      configuration: "For one approved restricted role, check create_read_only_link; review guest invitations and project audiences separately."
-      functional: "Compare a prior share with the effective role and resulting audience."
-      trigger: "After guest or sharing-role changes."
-      failure: "The reviewed restricted role permits read-only link creation."
-      unknown: "A role flag does not establish an individual project's existing links."
+      configuration: For one approved restricted role, check create_read_only_link; review guest invitations and project audiences
+        separately.
+      functional: Compare a prior share with the effective role and resulting audience.
+      trigger: After guest or sharing-role changes.
+      failure: The reviewed restricted role permits read-only link creation.
+      unknown: A role flag does not establish an individual project's existing links.
       status: pack
       technique: monitor-asana-3-1-link-permission
   '3.2':
     at: [sharing]
-    coverage: {t3: limits}
-    basis: "Role-level project export permission limits a specific data-release route."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Only permitted roles can export projects.
+    basis: Role-level project export permission limits a specific data-release route.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getrole
-      configuration: "Check export_project_data for one role approved to have exports disabled."
-      functional: "Review an existing project export decision for a user assigned to that role."
-      trigger: "On export exception or role changes."
-      failure: "The restricted role permits project export."
-      unknown: "Upload permissions and mobile or organization exports are different surfaces."
+      configuration: Check export_project_data for one role approved to have exports disabled.
+      functional: Review an existing project export decision for a user assigned to that role.
+      trigger: On export exception or role changes.
+      failure: The restricted role permits project export.
+      unknown: Upload permissions and mobile or organization exports are different surfaces.
       status: pack
       technique: monitor-asana-3-2-export-permission
   '3.3':
     at: [sharing]
-    coverage: {t3: limits}
-    basis: "Mobile attachment permission limits downloads through the covered client."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Attachments cannot be downloaded through the mobile app by roles without the permission.
+    basis: Mobile attachment permission limits downloads through the covered client.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getrole
-      configuration: "Check download_mobile_attachments for one restricted role and review mobile device policy separately."
-      functional: "Compare a prior mobile download decision with the applicable role and device."
-      trigger: "On mobile or role-policy changes."
-      failure: "The role grants mobile attachment download contrary to approval."
-      unknown: "A false flag cannot establish device lock, screenshot protection or prior file removal."
+      configuration: Check download_mobile_attachments for one restricted role and review mobile device policy separately.
+      functional: Compare a prior mobile download decision with the applicable role and device.
+      trigger: On mobile or role-policy changes.
+      failure: The role grants mobile attachment download contrary to approval.
+      unknown: A false flag cannot establish device lock, screenshot protection or prior file removal.
       status: pack
       technique: monitor-asana-3-3-mobile-permission
   '3.4':
     at: [apps]
-    coverage: {t4: limits}
-    basis: "AI Studio seat assignments identify people with an eligible license, distinct from AI feature policy."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: Only people with an assigned AI Studio seat can build AI workflows on project data.
+    basis: AI Studio seat assignments identify people with an eligible license, distinct from AI feature policy.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getaistudioseats
-      configuration: "Review the selected user's AI Studio seat in the intended workspace and licensing division against their approved license."
-      functional: "Reconcile a dated workflow use with its user, AI permissions and approved data."
-      trigger: "On AI feature release or seat reallocation."
-      failure: "An assigned license differs from the approved one for this user and division."
-      unknown: "A seat alone cannot establish AI is enabled, a workflow ran or what data it processed."
+      configuration: Review the selected user's AI Studio seat in the intended workspace and licensing division against their
+        approved license.
+      functional: Reconcile a dated workflow use with its user, AI permissions and approved data.
+      trigger: On AI feature release or seat reallocation.
+      failure: An assigned license differs from the approved one for this user and division.
+      unknown: A seat alone cannot establish AI is enabled, a workflow ran or what data it processed.
       status: pack
       technique: monitor-asana-3-4-studio-seat
   '4.1':
     at: [admin]
-    coverage: {t2: detects}
-    basis: "The organization audit feed can corroborate a known administrative event."
+    coverage:
+      t2: detects
+    coverage_notes:
+      t2: The audit feed confirms a known administrative change and who made it.
+    basis: The organization audit feed can corroborate a known administrative event.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getauditlogevents
-      configuration: "Record the workspace, expected event and authorized audit reader's interval."
-      functional: "Match the expected event ID and action in a successful audit capture."
-      trigger: "On collector changes and during delivery review."
-      failure: "The matched event's action conflicts with its independent source record."
-      unknown: "A single page, empty interval or unsupported event cannot establish non-delivery."
+      configuration: Record the workspace, expected event and authorized audit reader's interval.
+      functional: Match the expected event ID and action in a successful audit capture.
+      trigger: On collector changes and during delivery review.
+      failure: The matched event's action conflicts with its independent source record.
+      unknown: A single page, empty interval or unsupported event cannot establish non-delivery.
       status: pack
       technique: monitor-asana-4-1-audit-event
   '4.2':
     at: [admin]
-    coverage: {t2: detects}
-    basis: "Review of supported security-setting changes helps detect drift between approved and observed administration."
-    d3fend: []
+    coverage:
+      t2: detects
+    coverage_notes:
+      t2: Reviewing security-setting changes catches drift from the approved configuration.
+    basis: Review of supported security-setting changes helps detect drift between approved and observed administration.
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: comparing observed security settings with the approved configuration.'
+    public_use: []
     monitoring:
       source: https://developers.asana.com/reference/getauditlogevents
-      configuration: "Compare documented event classes and reviewed changes with the security change register."
-      functional: "Match a known security change by event ID and type, then inspect its approved disposition."
-      trigger: "After a security change and at the scheduled compliance review."
-      failure: "The identified security change records an action inconsistent with the approved change."
-      unknown: "An event does not disclose all effective settings or prove compliance."
+      configuration: Compare documented event classes and reviewed changes with the security change register.
+      functional: Match a known security change by event ID and type, then inspect its approved disposition.
+      trigger: After a security change and at the scheduled compliance review.
+      failure: The identified security change records an action inconsistent with the approved change.
+      unknown: An event does not disclose all effective settings or prove compliance.
       status: pack
       technique: monitor-asana-4-2-security-event
 guide_gaps:
-  - "Role export permission is separate from prior copies and external data handling. No numbered control verifies destruction of exported files."
+- Role export permission is separate from prior copies and external data handling. No numbered control verifies destruction
+  of exported files.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-04'
+  result: changes
+  sources:
+  - vc-forum-asana-com-362b3d
+  - vc-forum-asana-com-b56e7f
+  - vc-forum-asana-com-bc22e9
+  - vc-forum-asana-com-48ab53
+  - vc-developers-asana-com-76a4cf

@@ -9,7 +9,7 @@ product: "MuleSoft Anypoint Platform"
 tier: "3"
 category: "DevOps"
 description: "Harden Anypoint federated access, connected apps and audit coverage."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -61,6 +61,8 @@ Configure external identity at the root and scope users and automation to approp
 
 - Business-group roles or local users may survive an IdP-side change, and role inheritance can expose production resources.
 
+**Attack Prevented:** Retained access after IdP offboarding, Excess production environment authority
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://docs.mulesoft.com/access-management/sso-prerequisites-about).
@@ -102,6 +104,8 @@ Assign each approved integration its own client, scoped to the minimum permissio
 
 - Unowned client credentials can continue accessing integration infrastructure after personnel or service changes.
 
+**Attack Prevented:** Over-scoped Connected App abuse, Stolen integration credential reuse
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://docs.mulesoft.com/access-management/creating-connected-apps-dev).
@@ -141,6 +145,8 @@ Review log visibility in each business group and export records before retention
 
 - A viewer limited to a business group cannot attest to organization-level activity. Certain external login failure modes are not logged here.
 
+**Attack Prevented:** Undetected Access Management changes, Loss of audit evidence after retention expiry
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://docs.mulesoft.com/access-management/audit-logging).
@@ -178,6 +184,8 @@ These mappings support control design; they are not evidence of certification or
 - [Terraform access management resources](https://docs.mulesoft.com/mulesoft-terraform-provider/access-management-resources)
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 2.1 and 2.2 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-07):** Link offline monitoring checks for 2.2.
 

@@ -1,244 +1,305 @@
+ai_components: false
+sources:
+  vc-docs-tenable-com-01ae64:
+    title: Tenable Vulnerability Management 2026 release notes
+    date: Dec 2026
+    by: Tenable
+    url: https://docs.tenable.com/release-notes/Content/vulnerability-management/2026.htm
 scope: Tenable Vulnerability Management administration, scanner configuration and compliance reporting.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Tenable Vulnerability Management, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - A template choice describes intended assessment. No asset, agent, credential, scan output or workload is accessed.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or assessment outside approved scope
+    label: Out-of-scope identity
+    sub: User, API key or scan
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and platform role
+    label: Sign-in and roles
+    sub: SAML, 2FA, roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Tenable administration
+    sub: Users, settings, scope
     kind: asset
     zone: Product
   boundary-2:
-    label: Credential and scanner policy ownership
+    label: Scan credential policy
+    sub: Creds, link keys, checks
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Approved assessment population
+    label: Assessed assets
+    sub: Hosts, agents, networks
     kind: asset
     zone: Product
   boundary-3:
-    label: Benchmark applicability and result coverage
+    label: Benchmark coverage
+    sub: Audit files, platforms
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Hardening posture report
+    label: Posture report
+    sub: Dashboards, compliance
     kind: asset
     zone: Product
   entry-1:
-    label: Cloud user or API identity
+    label: Cloud user or API key
+    sub: Console and API access
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Assessment configuration
+    label: Assessment config
+    sub: Scans, creds, agents
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Compliance baseline selection
+    label: Baseline selection
+    sub: CIS and STIG audits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, configures scan]
+  reach-2: [boundary-2, asset-2, reaches assets]
+  cross-3: [actor, entry-3, selects audit]
+  reach-3: [boundary-3, asset-3, feeds report]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, governed by]
+  apply-3: [entry-3, boundary-3, scoped by]
 threats:
   t1:
     title: Unapproved management access
     impact: An unapproved privileged identity can change assessment scope or administrative settings.
+    description: A former admin, an over-privileged user or a stolen API key signs in to Tenable and changes users, scan scope
+      or settings without approval.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1098.001
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A vulnerability platform maps every weak spot in the estate, so its admin access is worth stealing.
+      weakness: Too many administrators, local logins outside SAML and API keys with no owner.
+      attack_path: Sign in with a phished password or leaked API key, then add roles or keys to keep access.
+      impact: Scan scope and settings changed, and a full list of exploitable weaknesses exposed.
+    incidents: []
   t2:
     title: Assessment exceeds operational scope
     impact: An overly broad credential, agent association or template can exceed the approved boundary.
+    description: A shared scan credential, a leaked agent linking key or a template with unsafe checks lets a scan reach or
+      disrupt systems outside the approved assessment population.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Denial of service]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1078
+      tactic: Privilege Escalation
+    - id: T1499
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Scan credentials are often privileged across many hosts, which makes them a lateral movement prize.
+      weakness: Credentials shared with too many users, linking keys never rotated and Safe Checks off.
+      attack_path: Use a shared credential or linking key outside its approved scope, or run a disruptive check.
+      impact: Privileged access to many hosts, or outages caused by the scanner itself.
+    incidents: []
   t3:
     title: Incomplete evidence presented as compliance
     impact: A dashboard can omit unevaluated systems or apply an unsuitable benchmark.
+    description: Assets are left unevaluated or the wrong benchmark release is applied, and the dashboard still reports the
+      estate as compliant.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Removing hosts or audits from scope hides weaknesses from the people who rely on the report.
+      weakness: Dashboard filters and audit selection with no reconciliation to the eligible asset count.
+      attack_path: Exclude assets or select an unsuitable audit so failing systems drop out of the report.
+      impact: Unhardened systems reported as compliant to auditors and leadership.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer, protected administrator accounts leave fewer admin logins to steal.
     basis: Tenable recommends minimizing administrator accounts and securing access to them.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/best-practices/security/Content/AdministratorAccounts.htm
-      configuration: Compare the complete administrator population using local aliases with the approved roster. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare the complete administrator population using local aliases with the approved roster. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a recorded privileged action with a named owner and authorized duty.
       trigger: After role changes and weekly.
       failure: Administrator population differs from approval.
-      unknown: A partial list or unresolved identity cannot establish the population or login protection. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A partial list or unresolved identity cannot establish the population or login protection. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-1-1-admin-roster
   '1.2':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: 'Since the baseline Tenable added more custom-role privileges that 1.2''s least-privilege review should cover: Platform
+        Settings privileges for exports and read access to the users module (Sep 2026), PCI Workbench per-tab permissions (Sep
+        2026), a Use permission plus an admin AI toggle for Adversary View (Oct 2026), and Patch Management access (Dec 2026).'
+      date: Dec 2026
+      sources:
+      - vc-docs-tenable-com-01ae64
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Roles and access groups confine each user to the permissions and assets their job needs.
     basis: Roles and access groups govern privileges and the assets to which they apply.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/best-practices/RBAC/Content/best-practices.htm
-      configuration: Compare role assignment aliases for the selected VM user with the approved role inventory. Review
-        custom permissions and asset access groups separately. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare role assignment aliases for the selected VM user with the approved role inventory. Review custom
+        permissions and asset access groups separately. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review a previously recorded access decision for an in-scope asset and permission.
       trigger: After assignment changes and monthly.
       failure: A reviewed role or asset grant exceeds the approved job scope.
-      unknown: Role label without effective permissions and asset group membership leaves effective access unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Role label without effective permissions and asset group membership leaves effective access unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-1-2-assigned-roles
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
-    basis: Tenable records platform activity for review. The relevant administrative events must be independently
-      identified.
-    d3fend: []
+    coverage_notes:
+      t1: Activity logs show admin changes so an unapproved change can be found and traced.
+    basis: Tenable records platform activity for review. The relevant administrative events must be independently identified.
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it watches account and permission changes, here in Tenable''s activity log rather than a directory.'
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/best-practices/security/Content/ActivityLogs.htm
-      configuration: Review authorized activity-log filters, timezone and reviewer access. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Review authorized activity-log filters, timezone and reviewer access. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare complete activity records for a known administrative change window with an independent positive
         expected count.
       trigger: Daily and following privileged changes.
       failure: The matched window count differs from the change register.
-      unknown: No known event, missing pagination or unknown retention gives no completeness assurance. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: No known event, missing pagination or unknown retention gives no completeness assurance. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-1-3-audit-window-count
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML puts Tenable sign-in under the IdP, its MFA and its offboarding.
     basis: Tenable documents IdP-initiated SAML and enabling individual SAML configurations.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/Content/Settings/SAML/AddSAMLConfiguration.htm
-      configuration: Record the enabled state of the approved SAML configuration and separately review its identity
-        mapping. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Record the enabled state of the approved SAML configuration and separately review its identity mapping.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing IdP-initiated login metadata and separately reconcile local recovery users.
       trigger: After SAML or identity changes and weekly.
       failure: The selected configuration is in a different state than approved or maps a reviewed identity incorrectly.
-      unknown: Enablement alone cannot establish mandatory SSO or fallback coverage. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Enablement alone cannot establish mandatory SSO or fallback coverage. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-2-1-saml-configuration
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A second factor stops a stolen password alone from opening an account.
     basis: Native two-factor authentication is account-specific and distinct from an IdP assurance requirement.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/Content/Settings/access-control/manage-users.htm
-      configuration: Project the native Two-Factor Required setting for the selected user to a local boolean. Review
-        enrollment, factor strength and the IdP policy separately. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile existing authentication evidence for local and federated identities with the required
-        assurance.
+      configuration: Project the native Two-Factor Required setting for the selected user to a local boolean. Review enrollment,
+        factor strength and the IdP policy separately. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile existing authentication evidence for local and federated identities with the required assurance.
       trigger: After enrollment exceptions or factor changes and monthly.
       failure: A covered user lacks the required enrollment or has a documented authentication outcome below policy.
-      unknown: Missing local user requirement, unresolved federated identity or unknown sign-in route leaves enforcement
-        unknown. A captured requirement cannot establish actual factor use or passkey strength. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Missing local user requirement, unresolved federated identity or unknown sign-in route leaves enforcement unknown.
+        A captured requirement cannot establish actual factor use or passkey strength. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-2-2-user-factor-requirement
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The guide calls for bounded sessions. Review the deployed VM session behavior independently of scanner
-      product settings.
-    d3fend: []
+    coverage_notes:
+      t1: Bounded sessions shorten how long a hijacked or unattended session stays usable.
+    basis: The guide calls for bounded sessions. Review the deployed VM session behavior independently of scanner product
+      settings.
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/best-practices/security/Content/PDF/Tenable_Vulnerability_Management_Security_Best_Practices_Guide.pdf#page=8
-      configuration: Obtain tenant-specific documentation for supported timeout settings and distinguish idle timeout
-        from token or IdP lifetime.
-      functional: Review existing session termination records against the approved idle and absolute lifetime when
-        available.
+      configuration: Obtain tenant-specific documentation for supported timeout settings and distinguish idle timeout from
+        token or IdP lifetime.
+      functional: Review existing session termination records against the approved idle and absolute lifetime when available.
       trigger: After sign-in policy changes and quarterly.
       failure: A documented VM session persists beyond the applicable approved limit.
       unknown: No tenant-configurable VM timeout field or comprehensive session event was verified in the public material.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only named users can manage or use each managed scan credential.
     basis: Managed credentials can be shared for assessments. Review who may manage or use each credential.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/Content/Settings/Credentials/ManagedCredentials.htm
-      configuration: Compare credential permission assignments and owner for the selected object without capturing
-        credential contents. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Compare credential permission assignments and owner for the selected object without capturing credential
+        contents. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review an existing authorization record for credential use against the approved assessment scope.
       trigger: After credential sharing changes and monthly.
       failure: An unapproved identity can manage or use the selected credential.
@@ -247,12 +308,15 @@ controls:
       status: pack
       technique: monitor-tenable-3-1-credential-grants
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rotating linking keys stops an old key from enrolling new agents.
     basis: Agent linking keys authorize enrollment. Rotation alone does not inventory previously linked agents.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/best-practices/security/Content/LinkingKeys.htm
       configuration: Review the custodian, last rotation record and approved agent enrollment population without retaining
@@ -263,102 +327,122 @@ controls:
       unknown: Key availability does not prove rotation time, agent ownership or complete inventory.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Safe Checks skip plugins that can crash or disrupt the systems being scanned.
     basis: Enable Safe Checks is an advanced template setting whose availability depends on the template.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: a template setting hardens how the scanner behaves against targets. D3FEND has no scan safety technique.'
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/Content/Scans/AdvancedSettings.htm
-      configuration: Capture the selected applicable template's Enable Safe Checks setting as a local boolean. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review existing job provenance to confirm which template version applied. Operational impact requires
-        separate evidence.
+      configuration: Capture the selected applicable template's Enable Safe Checks setting as a local boolean. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing job provenance to confirm which template version applied. Operational impact requires separate
+        evidence.
       trigger: After template edits and before its next approved use.
       failure: Safe Checks differs from approval or the recorded job used a different template version.
-      unknown: Unsupported template, unknown inherited setting or absent job binding leaves effective behavior unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unsupported template, unknown inherited setting or absent job binding leaves effective behavior unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-3-3-template-safe-checks
   '3.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Owned, rotated API keys with API access granted only where needed shrink what a leaked key can do.
     basis: Tenable documents API key generation and replacement per user. Custody and per-user privileges affect exposure.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://developer.tenable.com/reference/users-list
-      configuration: Retain the selected user’s API-access permission flag. Review key replacement approval, ownership
-        and dates separately without retaining key material. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: Retain the selected user’s API-access permission flag. Review key replacement approval, ownership and
+        dates separately without retaining key material. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile an existing attributed API activity record with the approved integration lifecycle.
       trigger: At owner changes, replacement and monthly.
       failure: A retired identity retains documented API authority or a due replacement lacks evidence.
-      unknown: A key generation record cannot establish exclusive custody, use or complete attribution. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A key generation record cannot establish exclusive custody, use or complete attribution. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-3-4-api-permission
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Tenable templates can select compliance audit content. CIS benchmark applicability depends on release and
-      platform.
-    d3fend: []
+    coverage_notes:
+      t3: The approved CIS audit release and profile are applied to the right platforms.
+    basis: Tenable templates can select compliance audit content. CIS benchmark applicability depends on release and platform.
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: benchmark audits collect each system''s configuration for comparison with a baseline.'
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/Content/Scans/Compliance.htm?Highlight=compliance+scans
-      configuration: Compare the complete selected CIS audit file aliases, including benchmark version and profile
-        in the local case, with the approved platform baseline. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile previously evaluated asset counts and applicable results with the independently expected
-        eligible population.
+      configuration: Compare the complete selected CIS audit file aliases, including benchmark version and profile in the
+        local case, with the approved platform baseline. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Reconcile previously evaluated asset counts and applicable results with the independently expected eligible
+        population.
       trigger: After benchmark or asset profile changes and monthly.
       failure: Selected CIS content differs from the approved release or eligible assets lack assessment evidence.
-      unknown: A configured audit alone cannot establish authentication, assessment completion or benchmark compliance.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A configured audit alone cannot establish authentication, assessment completion or benchmark compliance. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-4-1-cis-audit-selection
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The approved STIG audit for each product and release is applied.
     basis: Tenable compliance assessment can use DISA audit content for a specific product and release.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: STIG audits collect each system''s configuration for comparison with a baseline.'
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/vulnerability-management/Content/Scans/Compliance.htm?Highlight=compliance+scans
-      configuration: Compare selected STIG audit aliases with independently approved product, release and applicability
-        records. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review existing applicability and evaluated totals including checks requiring independent manual
-        evidence.
+      configuration: Compare selected STIG audit aliases with independently approved product, release and applicability records.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing applicability and evaluated totals including checks requiring independent manual evidence.
       trigger: After STIG updates and monthly.
       failure: The selected audit release differs from approval or an applicable requirement has an unreconciled exclusion.
-      unknown: Missing applicability context or manual checks prevents an overall STIG conclusion. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Missing applicability context or manual checks prevents an overall STIG conclusion. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-tenable-4-2-stig-audit-selection
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Reconciling evaluated assets with the eligible population shows gaps a dashboard hides.
     basis: Compliance dashboards summarize available check results. Their filters affect the reported population.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: the report is checked against an inventory of the assets that should have been assessed.'
+    public_use: []
     monitoring:
       source: https://docs.tenable.com/other/compliance-dashboards-and-reporting.pdf#page=2
-      configuration: Review dashboard filters, last refresh, audit scope and the independently maintained eligible
-        asset denominator.
-      functional: Reconcile passed, failed and unevaluated populations against that denominator at the same reporting
-        time.
+      configuration: Review dashboard filters, last refresh, audit scope and the independently maintained eligible asset denominator.
+      functional: Reconcile passed, failed and unevaluated populations against that denominator at the same reporting time.
       trigger: At each reporting cycle and after filter changes.
       failure: The report omits an expected population or treats missing results as passed.
       unknown: Missing refresh, authentication or applicability data prevents a reliable posture conclusion.
       status: gap
 guide_gaps:
-- Assurance gap for recovery administrator continuity during SAML changes. The guide covers recovery access, but an
-  enabled SAML configuration cannot verify that this access still works. https://docs.tenable.com/vulnerability-management/Content/Settings/SAML/manage-SAML-configurations.htm
+- Assurance gap for recovery administrator continuity during SAML changes. The guide covers recovery access, but an enabled
+  SAML configuration cannot verify that this access still works. https://docs.tenable.com/vulnerability-management/Content/Settings/SAML/manage-SAML-configurations.htm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-tenable-com-01ae64

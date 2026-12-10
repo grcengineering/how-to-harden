@@ -1,178 +1,247 @@
+ai_components: false
+sources:
+  vc-helpdesk-egnyte-com-af3322:
+    title: Share Settings - Egnyte Helpdesk
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/articles/360024616292-Share-Settings
+  vc-helpdesk-egnyte-com-20e37d:
+    title: Single Sign-On (SSO) Configuration - Egnyte Helpdesk
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/articles/201638954-Single-Sign-On-SSO-Configuration
+  vc-helpdesk-egnyte-com-6b2aa5:
+    title: Updates - Egnyte Helpdesk
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/sections/360004607211-Updates
+  vc-helpdesk-egnyte-com-8b5339:
+    title: Web UI - Redesigned Links Dashboard, Update Multiple Metadata Attributes, and Bulk Extraction (Oct 2026, before baseline)
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/articles/49784294675597-Web-UI-Redesigned-Links-Dashboard-Update-Multiple-Metadata-Attributes-and-Bulk-Extraction
 scope: Egnyte domain identities, folder sharing restrictions and Audit Reporting v2 polling.
 caveats:
-- Administrator and Power User authentication type, domain link options, folder restrictions, individual links and file
-  ACLs are separate observations. Audit v2 has a limited historical window.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Egnyte, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Administrator and Power User authentication type, domain link options, folder restrictions, individual links and file ACLs
+  are separate observations. Audit v2 has a limited historical window.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved domain or folder boundary
+    label: Out-of-scope identity
+    sub: Outside domain or folder
     kind: actor
     zone: Caller
   boundary-1:
-    label: User type and authentication assignment
+    label: User type and auth
+    sub: Role and SSO assignment
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Administrative session
+    label: Admin session
+    sub: Domain administration
     kind: asset
     zone: Product
   boundary-2:
-    label: Domain and folder link policies
+    label: Link policies
+    sub: Domain and folder rules
     kind: boundary
     zone: Control boundary
   asset-2:
     label: External audience
+    sub: Link recipients
     kind: asset
     zone: Product
   boundary-3:
-    label: Cursor continuity and checkpoint custody
+    label: Cursor continuity
+    sub: Checkpoint custody
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Received audit history
+    label: Audit history
+    sub: Collected events
     kind: asset
     zone: Product
   entry-1:
     label: Privileged sign-in
+    sub: Admin or Power User
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Folder sharing decision
+    label: Folder share
+    sub: File and folder links
     kind: entry
     zone: Control boundary
   entry-3:
     label: Audit poll
+    sub: Audit Reporting v2
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, creates link]
+  reach-2: [boundary-2, asset-2, reaches]
+  cross-3: [actor, entry-3, polls]
+  reach-3: [boundary-3, asset-3, delivers]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, tracked by]
 threats:
   t1:
     title: A privileged account uses an unintended sign-in route
     impact: Domain administration escapes the intended IdP policy.
+    description: An administrator or Power User still signs in with an Egnyte password instead of the IdP, or holds a privileged
+      role nobody approved. That route skips IdP MFA and offboarding.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Egnyte admins control sharing and access for every file in the domain.
+      weakness: Privileged users left on Egnyte passwords after SSO is set up, and too many admin roles.
+      attack_path: Use a stolen or stale password on a privileged account that SSO never covered.
+      impact: Domain-wide file access and sharing settings in the wrong hands.
+    incidents: []
   t2:
     title: A folder permits public links outside approval
     impact: An audience beyond the approved recipients may gain access.
+    description: A folder allows public links, so anyone holding a forwarded link opens files without signing in. Links made
+      before a restriction keep working.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Public links need no account, so a forwarded or leaked link is enough.
+      weakness: Sensitive folders that still allow public file and folder links.
+      attack_path: Obtain a public link and download the files it points to.
+      impact: Confidential files read by people outside the approved recipients.
+    incidents: []
   t3:
     title: A reporting window goes unreconciled
     impact: An administrative or sharing change is missing from the evidence stream.
+    description: The audit collector loses its cursor or falls behind the retention window, so some admin or sharing events
+      never arrive. An empty poll looks the same as no activity.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Misuse of a valid account only stands out if its events reach the reviewer.
+      weakness: No persisted cursor and no alert on polling lag or missing events.
+      attack_path: Act while the collector is behind or after it lost its place.
+      impact: Admin or sharing changes with no evidence for the investigation.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Privileged users sign in through the IdP and its MFA, and admin roles stay minimal.
     basis: The user response distinguishes role, active state and authentication type. Egnyte documents SSO for administrators
       and Power Users.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.egnyte.com/integration/cfs/api-docs/user-management-api
       configuration: 'Domain identity owner selects an explicitly identified active privileged user and compares authType
-        and userType with approved assignments. Review independent password exceptions separately. Offline input: User
-        Management v2 / selected active privileged user.'
-      functional: Match a retained sign-in decision to the IdP factor policy, application assignment and role effective
-        at the time.
+        and userType with approved assignments. Review independent password exceptions separately. Offline input: User Management
+        v2 / selected active privileged user.'
+      functional: Match a retained sign-in decision to the IdP factor policy, application assignment and role effective at
+        the time.
       trigger: Weekly and after role, IdP or recovery changes.
-      failure: A selected active user's role or authentication method differs from approval, or a covered session used
-        an unapproved route.
+      failure: A selected active user's role or authentication method differs from approval, or a covered session used an
+        unapproved route.
       unknown: A single account row omits other administrators and cannot establish upstream MFA or fallback availability.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-egnyte-1-1-privileged-authentication
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Folders that prohibit public links leave only named-recipient sharing.
     basis: Folder settings can prohibit public file and folder links within the domain sharing policy.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://helpdesk.egnyte.com/hc/en-us/articles/360024616292-Share-Settings
       configuration: 'Folder owner records the public-link toggle for one folder and checks domain options, private-recipient
-        restrictions and maximum expiry separately. Offline input: Folder sharing options / Allow sharing public links
-        for selected folder.'
+        restrictions and maximum expiry separately. Offline input: Folder sharing options / Allow sharing public links for
+        selected folder.'
       functional: Reconcile existing link audience and expiry metadata for that folder with current membership and exceptions.
       trigger: Weekly and after folder policy, exception or ownership changes.
       failure: The folder permits public links against approval or an existing link reaches an unapproved audience.
-      unknown: A folder switch cannot establish all existing link audiences, inherited access or creation-time defaults.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+      unknown: A folder switch cannot establish all existing link audiences, inherited access or creation-time defaults. The
+        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-egnyte-1-2-folder-public-links
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A persisted cursor and lag monitoring reveal gaps in the event stream.
     basis: Audit v2 exposes nextCursor and moreEvents. A consumer must maintain continuity and persist progress.
     d3fend: []
+    d3fend_note: D3FEND has no technique for checking that an audit event collection is complete.
+    public_use: []
     monitoring:
       source: https://developers.egnyte.com/integration/cfs/api-docs/audit-reporting-api/v2
       configuration: 'Reporting owner minimizes a successful poll cycle into ordered request and response cursor aliases,
         terminal flag and saved checkpoint. The reviewer supplies the preceding approved checkpoint independently. Offline
-        input: Audit Reporting v2 / closed poll cycle and saved checkpoint. Use consistent case-local aliases for opaque
-        cursors, a dated previous checkpoint, every page in order and the receiver’s saved terminal cursor. The evaluator
-        accepts at most 128 pages per complete cycle.'
+        input: Audit Reporting v2 / closed poll cycle and saved checkpoint. Use consistent case-local aliases for opaque cursors,
+        a dated previous checkpoint, every page in order and the receiver’s saved terminal cursor. The evaluator accepts at
+        most 128 pages per complete cycle.'
       functional: Reconcile a prior known source event with receiver receipt and retention, outside this cursor comparison.
       trigger: At each poll and checkpoint handoff, inside the v2 seven-day window.
       failure: An otherwise complete cycle skips a checkpoint or persists a different terminal cursor.
-      unknown: Partial pages, stale checkpoints or an unfinished cycle cannot show delivery. Even a contiguous cycle
-        cannot establish receipt of every source event. The reviewer needs a complete, successful capture with matching
-        case and scope inside the approved freshness window.
+      unknown: Partial pages, stale checkpoints or an unfinished cycle cannot show delivery. Even a contiguous cycle cannot
+        establish receipt of every source event. The reviewer needs a complete, successful capture with matching case and
+        scope inside the approved freshness window.
       status: pack
       technique: monitor-egnyte-2-1-audit-cursor-continuity
 guide_gaps:
 - Web session inactivity timeout has no dedicated numbered control. https://helpdesk.egnyte.com/hc/en-us/articles/201637264-How-Do-I-Change-My-Session-Timeout-Duration
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-helpdesk-egnyte-com-af3322
+  - vc-helpdesk-egnyte-com-20e37d
+  - vc-helpdesk-egnyte-com-6b2aa5
+  - vc-helpdesk-egnyte-com-8b5339

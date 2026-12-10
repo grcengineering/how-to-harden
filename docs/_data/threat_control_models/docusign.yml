@@ -1,122 +1,186 @@
-scope: Organization identity administration and one eSignature account, its senders, recipients and retained envelope
-  evidence.
+ai_components: false
+sources:
+  vc-community-docusign-com-f80257:
+    title: 'Docusign eSignature 26.3.02.00 Release Notes: November 2026'
+    date: Oct 2026
+    by: Docusign
+    url: https://community.docusign.com/product-updates/docusign-esignature-26-3-02-00-release-notes-november-2026-27909
+  vc-community-docusign-com-3382bb:
+    title: 'eSignature 26.2.02.00 Release Notes: August 2026'
+    date: Undated, read Dec 2026
+    by: Docusign
+    url: https://community.docusign.com/product-updates/esignature-26-2-02-00-release-notes-august-2026-27367
+scope: Organization identity administration and one eSignature account, its senders, recipients and retained envelope evidence.
 caveats:
-- The fixture base URI represents an NA2 account. Identity-provider policy, account defaults and an individual envelope
-  are separate boundaries.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against DocuSign, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- The fixture base URI represents an NA2 account. Identity-provider policy, account defaults and an individual envelope are
+  separate boundaries.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
     label: Outside approved scope
+    sub: Leaver, phisher, app
     kind: actor
     zone: Caller
   boundary-1:
     label: Organization sign-in
+    sub: SSO, MFA, provisioning
     kind: boundary
     zone: Control boundary
   asset-1:
     label: eSignature membership
+    sub: Users in the account
     kind: asset
     zone: Product
   boundary-2:
-    label: Document and recipient policy
+    label: Envelope policy
+    sub: Signer checks, purge
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Envelope contents
+    sub: Documents, form data
     kind: asset
     zone: Product
   boundary-3:
-    label: Administrative delegation
+    label: Admin delegation
+    sub: Profiles, admins, apps
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Account configuration
+    sub: Settings, users, keys
     kind: asset
     zone: Product
   boundary-4:
     label: Evidence and retention
+    sub: Audit trail, purge timer
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Agreement history
+    sub: Completed envelopes
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - boundary-4
-  reach-4:
-  - boundary-4
-  - asset-4
+  cross-1: [actor, boundary-1, signs in]
+  reach-1: [boundary-1, asset-1, opens account]
+  cross-2: [actor, boundary-2, receives link]
+  reach-2: [boundary-2, asset-2, opens envelope]
+  cross-3: [actor, boundary-3, requests admin]
+  reach-3: [boundary-3, asset-3, changes settings]
+  cross-4: [actor, boundary-4, acts on envelope]
+  reach-4: [boundary-4, asset-4, retains]
 threats:
   t1:
     title: A stale or weakly verified identity retains access
     impact: A workforce identity can continue to see agreements under its existing account assignment.
+    description: A former employee, a phished password or an account outside SSO keeps a working login and can open every
+      agreement that membership still reaches.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: DocuSign accounts hold signed contracts and payment terms, which are useful for fraud and espionage.
+      weakness: Password sign-in outside the IdP, optional MFA and no deprovisioning on exit.
+      attack_path: Reuse or phish a password, or keep a leaver's account, then sign in.
+      impact: Agreements read or sent under a trusted employee's name.
+    incidents: []
   t2:
     title: Documents reach an unintended recipient
     impact: The envelope can expose documents or form data beyond the sender’s approved recipient audience.
+    description: An envelope reaches the wrong or an impersonated recipient, or a signing email is read from a compromised
+      mailbox, and that person opens the document or its form data.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, reach-2]
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1114.002
+      tactic: Collection
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Signing links arrive by email, so whoever holds the link can often open the envelope.
+      weakness: Email-only recipient checks and long retention of completed documents.
+      attack_path: Intercept or forward a signing email and open the envelope with no further proof.
+      impact: Contract terms, personal data and payment details disclosed.
+    incidents: []
   t3:
     title: Administrative authority exceeds its approved scope
     impact: A user or integration can affect an account outside its approved administrative role.
+    description: A user, delegated admin or connected app holds broader admin permissions or API consent than approved, and
+      changes account settings or sends envelopes at scale.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, reach-3]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Admin rights and app consent control who can send binding documents in the company's name.
+      weakness: Broad permission profiles, admins spread across linked accounts and unreviewed app consent.
+      attack_path: Take over an admin or a consented app, then change settings or send envelopes through the API.
+      impact: Account-wide settings changes and envelopes sent under the company's identity.
+    incidents: []
   t4:
     title: Agreement evidence becomes unavailable
     impact: A missing audit record or an inappropriate purge interval can leave a completed transaction unverifiable.
+    description: Audit events are missing or documents purge on the wrong schedule, so a completed agreement cannot be proven,
+      or it is kept longer than policy allows.
     target: asset-4
-    path:
-    - cross-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1485
+      tactic: Impact
+    - id: T1070
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Disputes and fraud cases turn on the envelope's audit trail and certificate of completion.
+      weakness: Purge intervals set without review and audit data nobody exports.
+      attack_path: Delete or let purge a contested envelope, or act where its events are never reviewed.
+      impact: An agreement that cannot be verified in a dispute or audit.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Covered domains sign in only through the IdP, so disabling the IdP account ends DocuSign access.
     basis: Federation routes covered domains through the configured identity provider.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/admin-api/reference/identityproviders/identityproviders/getidentityproviders
       configuration: 'The organization administrator compares the registered provider type with its approval and reconciles
-        claimed domains, login policy and local exceptions against the approved IdP. Vendor configuration reference:
-        https://support.docusign.com/s/document-item?bundleId=cia1688593227427&topicId=nqc1688594877930.html'
+        claimed domains, login policy and local exceptions against the approved IdP. Vendor configuration reference: https://support.docusign.com/s/document-item?bundleId=cia1688593227427&topicId=nqc1688594877930.html'
       functional: Compare an existing federated login with the assigned account membership.
       trigger: On domain or IdP changes.
       failure: The provider type differs from approval or a managed domain permits an unapproved login route.
@@ -124,33 +188,37 @@ controls:
       status: pack
       technique: monitor-docusign-1-1-saml-provider-type
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen or reused password alone no longer opens the account.
     basis: A second factor reduces reliance on a workforce password.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.docusign.com/s/document-item?bundleId=jux1643235969954&language=en_US&topicId=qhx1578456656946.html
-      configuration: Review IdP factor requirements for federated users and two-step verification for applicable local
-        accounts.
+      configuration: Review IdP factor requirements for federated users and two-step verification for applicable local accounts.
       functional: The identity owner reviews a previous sign-in's factor decision for each login route.
       trigger: After login-policy changes and quarterly.
       failure: A covered login succeeds without the required factor or approved exception.
       unknown: An envelope recipient's identity check cannot establish workforce MFA.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Accounts are closed when people leave instead of lingering.
     basis: Lifecycle reconciliation detects account memberships that outlast employment.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deprovisioning disables the account when its owner leaves.'
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/esign-rest-api/reference/users/users/get/
-      configuration: For one account and user, the membership owner compares userStatus with the independently approved
-        status.
+      configuration: For one account and user, the membership owner compares userStatus with the independently approved status.
       functional: Reconcile the departure time with actual membership closure across all assigned accounts.
       trigger: On transfers and departures.
       failure: The observed user status differs from the approved lifecycle state.
@@ -158,12 +226,15 @@ controls:
       status: pack
       technique: monitor-docusign-1-3-membership-status
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle sessions end, so an unattended or hijacked session expires.
     basis: The account session timeout limits how long an idle session can remain available.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/esign-rest-api/reference/accounts/accounts/listsettings
       configuration: Compare the captured sessionTimeout string with the approved account timeout; review mobile settings
@@ -175,51 +246,64 @@ controls:
       status: pack
       technique: monitor-docusign-2-1-web-session-timeout
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Documents and field data purged after the approved period leave less to expose.
     basis: Purging document fields and metadata alongside eligible documents reduces the amount of agreement data retained
       after the approved period.
     d3fend: []
+    d3fend_note: D3FEND has no data retention or purge technique.
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/esign-rest-api/reference/accounts/accounts/listsettings
-      configuration: The account admin checks documentRetentionPurgeTabs against the approved disposition and separately
-        confirms that document retention is configured. Review encryption and user permissions independently.
+      configuration: The account admin checks documentRetentionPurgeTabs against the approved disposition and separately confirms
+        that document retention is configured. Review encryption and user permissions independently.
       functional: Compare a previously eligible envelope’s disposition with its retention rule and any hold.
       trigger: When retention changes and quarterly.
       failure: The sampled field-purge choice differs from approval or a scheduled purge removes held material.
-      unknown: The setting requires an active document retention period. It cannot establish actual deletion, encryption
-        or sender permissions.
+      unknown: The setting requires an active document retention period. It cannot establish actual deletion, encryption or
+        sender permissions.
       status: pack
       technique: monitor-docusign-2-2-document-field-purge
   '2.3':
-    at:
-    - boundary-2
+    changed_since_guide:
+    - note: Docusign's November 2026 eSignature release adds Apple Wallet mobile driver's licences as an ID Verification method
+        and updates ID Verification configuration in eSignature Admin. Step 1 lists only email, access code, phone, SMS and KBA;
+        ID Verification is now a stronger recipient-authentication option for sensitive envelopes.
+      date: Oct 2026
+      sources:
+      - vc-community-docusign-com-f80257
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Recipients must sign in before opening the envelope, so a forwarded link alone is not enough.
     basis: Requiring a signer to log in adds an identity boundary to the signing process.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/esign-rest-api/reference/accounts/accounts/listsettings
       configuration: Compare signerMustLoginToSign with the account's approved setting and review recipient authentication
         for the envelope class.
-      functional: Review a completed envelope's certificate and recipient verification details without retaining signer
-        identifiers.
+      functional: Review a completed envelope's certificate and recipient verification details without retaining signer identifiers.
       trigger: On authentication changes and quarterly.
       failure: The setting differs or an envelope used a weaker method than approved.
       unknown: Login alone cannot prove a particular identity-verification method.
       status: pack
       technique: monitor-docusign-2-3-signer-login
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Permission profiles give each member only the admin functions their job needs.
     basis: Permission profiles constrain which administrative functions a member receives.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/esign-rest-api/reference/users/users/get/
       configuration: The account owner compares one user's permissionProfileId to their approved assignment.
@@ -230,16 +314,20 @@ controls:
       status: pack
       technique: monitor-docusign-3-1-permission-profile
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Org admins review every linked account and its admins in one place, so stray admins are found.
     basis: Centralized organization administration provides a boundary for reviewing linked accounts and administrators.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it maps which administrators hold which accounts.'
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/admin-api/reference/organization/organization/getorganizations
-      configuration: The organization admin compares the default account ID returned for the approved organization and
-        reconciles linked eSignature accounts and delegated administrators with the ownership register.
+      configuration: The organization admin compares the default account ID returned for the approved organization and reconciles
+        linked eSignature accounts and delegated administrators with the ownership register.
       functional: Review a previously completed cross-account change against the approved account list.
       trigger: After an account acquisition or admin change.
       failure: The default account differs from approval, an in-scope account lacks an owner or an unapproved admin controls
@@ -248,32 +336,40 @@ controls:
       status: pack
       technique: monitor-docusign-3-2-default-admin-account
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved apps keep consent, and only with the scopes they need.
     basis: Reviewing integration consent limits delegated access to the approved application and scopes.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: consent policy decides which apps may act for users.'
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/platform/auth/consent/
-      configuration: The application owner compares the approved integration key inventory and consented scopes without
-        collecting keys or tokens.
+      configuration: The application owner compares the approved integration key inventory and consented scopes without collecting
+        keys or tokens.
       functional: Review existing application transactions against the integration's approved account and purpose.
       trigger: On consent, key retirement and quarterly.
       failure: A retired integration retains an unapproved grant.
       unknown: A requested OAuth scope or a configured integration key does not prove current effective consent.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Envelope events show who viewed, signed or changed an agreement and when.
     basis: An envelope audit trail records events used to investigate the signing history.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewing envelope access events for unexpected activity.'
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/esign-rest-api/reference/envelopes/envelopes/listauditevents
-      configuration: The records owner identifies the expected envelope and retains a minimized audit trail with event
-        names and times.
+      configuration: The records owner identifies the expected envelope and retains a minimized audit trail with event names
+        and times.
       functional: Compare a known signing milestone with the envelope history and certificate of completion.
       trigger: At disputed signatures and monthly archive sampling.
       failure: An independently confirmed milestone is absent from a complete retained history.
@@ -281,12 +377,15 @@ controls:
         verdict.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Terminal envelopes stay available for the approved period, then purge on schedule.
     basis: The document retention interval bounds how long terminal envelopes remain available before purge.
     d3fend: []
+    d3fend_note: D3FEND has no record retention technique.
+    public_use: []
     monitoring:
       source: https://developers.docusign.com/docs/esign-rest-api/reference/accounts/accounts/listsettings
       configuration: Compare the account documentRetention string with the approved interval; review holds and field-purge
@@ -298,5 +397,12 @@ controls:
       status: pack
       technique: monitor-docusign-4-2-retention-period
 guide_gaps:
-- The account API distinguishes field and metadata purge from document retention. The guide has no separate numbered
-  field-purge review.
+- The account API distinguishes field and metadata purge from document retention. The guide has no separate numbered field-purge
+  review.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-02-05'
+  result: changes
+  sources:
+  - vc-community-docusign-com-f80257
+  - vc-community-docusign-com-3382bb

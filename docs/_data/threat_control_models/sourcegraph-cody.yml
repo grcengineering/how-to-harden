@@ -1,145 +1,213 @@
-scope: Existing Sourcegraph Enterprise Cody installations during retirement. Free, Pro, Enterprise Starter and successor
-  products have separate lifecycles.
+ai_components: true
+sources:
+  vc-sourcegraph-com-56cdb2:
+    title: Technical Changelog - Sourcegraph docs
+    date: Undated, read Dec 2026
+    by: Sourcegraph
+    url: https://sourcegraph.com/docs/technical-changelog
+  vc-sourcegraph-com-ae5ef7:
+    title: Cody for Enterprise (enable Cody)
+    date: Undated, read Dec 2026
+    by: Sourcegraph
+    url: https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
+  sourcegraph-2023:
+    title: 'Security update: Incident involving unauthorized admin access'
+    date: Aug 2023
+    by: Sourcegraph
+    url: https://sourcegraph.com/blog/security-update-august-2023
+scope: Existing Sourcegraph Enterprise Cody installations during retirement. Free, Pro, Enterprise Starter and successor products
+  have separate lifecycles.
 caveats:
-- Cody end of life is announced for January 31, 2027. Review the remaining licensed installation, active clients and
-  workflows independently of the server configuration.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Cody end of life is announced for January 31, 2027. Review the remaining licensed installation, active clients and workflows
+  independently of the server configuration.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Sourcegraph Cody, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved transition cohort
+    label: Out-of-cohort identity
+    sub: User or stale client
     kind: actor
     zone: Caller
   boundary-1:
-    label: Cody enablement and access roles
+    label: Cody enablement, roles
+    sub: cody.enabled, Cody role
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Retiring Cody service
+    sub: AI chat on your code
     kind: asset
     zone: Product
   boundary-2:
-    label: Token issuance and validity period
+    label: Token validity period
+    sub: 7 to 90 day IDE tokens
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Cody client access
+    sub: IDE and API sessions
     kind: asset
     zone: Product
   entry-1:
-    label: Enterprise client identity
+    label: Enterprise identity
+    sub: Sourcegraph user account
     kind: entry
     zone: Control boundary
   entry-2:
     label: Existing IDE session
+    sub: Issued access token
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, requests Cody]
+  reach-1: [boundary-1, asset-1, uses Cody]
+  cross-2: [actor, entry-2, presents token]
+  reach-2: [boundary-2, asset-2, keeps access]
+  apply-1: [entry-1, boundary-1, checks role]
+  apply-2: [entry-2, boundary-2, checks expiry]
 threats:
   t1:
     title: An account continues to use Cody outside the transition plan
-    impact: An identity can retain access beyond its approved migration window. The Cloud Accounts mapping applies
-      only where that identity is a cloud account.
+    impact: An identity can retain access beyond its approved migration window. The Cloud Accounts mapping applies only where
+      that identity is a cloud account.
+    description: Cody stays on for every user after migration, so people outside the transition cohort keep sending code and
+      questions to an AI service that is about to lose vendor support.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas:
+    - id: AML.T0040
+      tactic: AI Model Access
+    phantom_b:
+    - letter: M
+      why: Cody is on for every user by default, so model access is not tied to an approval.
+    - letter: O
+      why: Teams keep relying on a retiring assistant instead of the approved replacement.
+    pasta:
+      threat_analysis: An enabled AI service with repository context is a ready channel to code and to paid model capacity.
+      weakness: Instance-wide default access and no retirement date for the remaining users.
+      attack_path: Keep using Cody, or reach its model through an account that was never approved for the transition.
+      impact: Source code sent to an unsupported service and unapproved model use.
+    incidents:
+    - source: sourcegraph-2023
+      summary: An attacker with site-admin rights gave outside users a proxy to Sourcegraph's APIs and its underlying LLM.
   t2:
     title: A client credential survives its intended use
     impact: A previously issued application token may remain usable during the transition.
+    description: An IDE or API access token issued for Cody keeps working after its holder no longer needs it. If it is copied
+      from a laptop or a commit, anyone holding it can use Cody as that user.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0040
+      tactic: AI Model Access
+    phantom_b:
+    - letter: M
+      why: Long-lived IDE tokens keep model access open after the user or device has moved on.
+    pasta:
+      threat_analysis: Sourcegraph's own 2023 incident began with an access token committed to a public pull request.
+      weakness: Tokens issued with the longest lifetime and never reviewed during the transition.
+      attack_path: Find a token in code, a laptop or an IDE config and present it to Cody.
+      impact: Cody and code access as the token's user until it expires.
+    incidents:
+    - source: sourcegraph-2023
+      summary: A site-admin access token committed to a pull request was used a month later to make a new account site admin.
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Disabling Cody ends every route to it once approved workflows have moved.
     basis: Disabling the service removes one route for continued use after migration.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: turns off an unneeded feature in the instance configuration.'
+    public_use: []
     monitoring:
       source: https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
-      configuration: From the explicit cody.enabled value in the retiring self-hosted Enterprise instance’s advanced
-        site configuration, retain only cody_enabled. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the explicit cody.enabled value in the retiring self-hosted Enterprise instance’s advanced site
+        configuration, retain only cody_enabled. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile client and API workflow inventories and check independently retained post-cutover activity.
       trigger: Review weekly during transition and on any site or role change.
       failure: The complete observation differs from the approved cody_enabled for this subject.
-      unknown: Sourcegraph Cloud uses an account-team decision. Review its existing confirmation manually. A Cloud
-        record or an absent setting is unknown to this self-hosted check. An incomplete or stale capture is UNKNOWN.
+      unknown: Sourcegraph Cloud uses an account-team decision. Review its existing confirmation manually. A Cloud record
+        or an absent setting is unknown to this self-hosted check. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sourcegraph-cody-1-1-cody-enabled
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only members of the transition role keep Cody, and baseline users lose it.
     basis: Removing default access reduces the transition cohort to additional authorized grants.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
-      configuration: From the Cody Access toggle for the User system role in the same Enterprise instance, retain
-        only default_role_cody_access. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Cody Access toggle for the User system role in the same Enterprise instance, retain only default_role_cody_access.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review every assigned role and the actual identities still permitted to use Cody.
       trigger: Review weekly during transition and on any site or role change.
       failure: The complete observation differs from the approved default_role_cody_access for this subject.
-      unknown: The retired restrictUsersFeatureFlag and default role alone do not identify all effective users. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: The retired restrictUsersFeatureFlag and default role alone do not identify all effective users. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sourcegraph-cody-1-2-default-role-cody-access
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Newly issued IDE tokens expire within the chosen period, so a copied token stops working sooner.
     basis: A shorter issuance duration limits the usable period of newly issued client tokens.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: a short token lifetime forces regular reissue. D3FEND has no token expiry technique.'
+    public_use: []
     monitoring:
       source: https://sourcegraph.com/docs/cody/enterprise/features
-      configuration: From the selected Enterprise IDE access-token lifetime in the Administration settings, retain
-        only duration_days. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected Enterprise IDE access-token lifetime in the Administration settings, retain only duration_days.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm issuance and actual expiry or revocation for the transition cohort independently.
       trigger: Review each IDE access-policy change and each migration milestone.
       failure: The complete observation differs from the approved duration_days for this subject.
-      unknown: This setting does not establish an existing token was shortened or that the server is disabled. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: This setting does not establish an existing token was shortened or that the server is disabled. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sourcegraph-cody-2-1-duration-days
 guide_gaps:
-- Cody provider configuration can use the gateway or a customer-managed provider. Separate retirement of provider
-  access and externally retained records has no numbered control. https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
+- Cody provider configuration can use the gateway or a customer-managed provider. Separate retirement of provider access and
+  externally retained records has no numbered control. https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-sourcegraph-com-56cdb2
+  - vc-sourcegraph-com-ae5ef7

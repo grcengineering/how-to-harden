@@ -6,9 +6,9 @@ slug: "15five"
 tier: "2"
 category: "HR/Finance"
 description: "Harden 15Five administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Move workforce authentication to the managed IdP without locking out administrat
 
 #### Rationale
 
+**Why This Matters:**
+
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+
+**Attack Prevented:** Password sign-in outside IdP policy, Credential stuffing, Retained local access after offboarding
 
 #### ClickOps Implementation
 
@@ -75,7 +79,11 @@ Keep company API keys scoped to the consumer and rotate them before they expire.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Credential separation and overlapping rotation prevent hidden integrations from retaining unrestricted or expired access.
+
+**Attack Prevented:** Over-scoped API key abuse, Stolen integration key replay, Orphaned integration credentials
 
 #### ClickOps Implementation
 
@@ -103,7 +111,11 @@ Determine whether a known user can still access the company account or administe
 
 #### Rationale
 
+**Why This Matters:**
+
 - Identity lifecycle checks prevent access from outlasting approved assignments.
+
+**Attack Prevented:** Retained administrator access, Orphaned accounts after departure
 
 #### ClickOps Implementation
 
@@ -140,4 +152,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

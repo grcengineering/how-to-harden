@@ -6,9 +6,9 @@ slug: "qodo"
 tier: "3"
 category: "AI/ML Platform"
 description: "Qodo adds code review and governance to pull requests"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Qodo 2.x Git review, Qodo portal and supported Git integrations
@@ -53,7 +53,11 @@ Connect an approved organization identity provider on eligible plans; apply acce
 
 #### Rationale
 
+**Why This Matters:**
 - Qodo documents that successful setup enforces SSO and other authentication methods cannot be used in parallel.
+- Routing every portal sign-in through the IdP applies its MFA and offboarding to the people who control review settings.
+
+**Attack Prevented:** Credential theft, orphaned account access to organization settings
 
 #### Prerequisites
 
@@ -102,7 +106,11 @@ Do not automatically activate review rules from non-admin users, repository file
 
 #### Rationale
 
+**Why This Matters:**
 - An imported review rule does not establish organizational intent. Portal defaults also differ by onboarding cohort.
+- A rule file or suggestion from a repository can carry instructions the review agent follows, so approval keeps that input from acting on its own.
+
+**Attack Prevented:** Indirect prompt injection through review rules, unapproved rule changes
 
 #### Prerequisites
 
@@ -148,7 +156,11 @@ Disable Remediation agent and Auto fix by default. If approved for a narrow pilo
 
 #### Rationale
 
+**Why This Matters:**
 - Qodo documents that disabling Open a fix PR can send changes directly to the source branch when remediation is enabled.
+- A fix generated from a steered finding can change code with no human reading it first.
+
+**Attack Prevented:** Unreviewed code changes on protected branches, injected fixes
 
 #### Prerequisites
 
@@ -194,7 +206,11 @@ Publish Qodo summaries as comments instead of modifying the user’s original pu
 
 #### Rationale
 
+**Why This Matters:**
 - Reviewers need to distinguish the author’s change intent from generated descriptions and preserve the original evidence.
+- A generated summary that replaces the author description can hide or reframe what the change does.
+
+**Attack Prevented:** Tampering with pull request descriptions, misleading generated summaries
 
 #### Prerequisites
 
@@ -259,6 +275,7 @@ The TOML fragment controls summary presentation, not source-branch remediation o
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 2.3 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

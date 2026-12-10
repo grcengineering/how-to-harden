@@ -1,143 +1,206 @@
+ai_components: false
+sources:
+  vc-redis-io-0b1ce9:
+    title: Redis Cloud changelog
+    date: Undated, read Dec 2026
+    by: Redis
+    url: https://redis.io/docs/latest/operate/rc/changelog/
+  vc-redis-io-3ee74e:
+    title: Transport Layer Security (TLS) - Redis Cloud docs
+    date: Undated, read Dec 2026
+    by: Redis
+    url: https://redis.io/docs/latest/operate/rc/security/database-security/tls-ssl/
+  vc-redis-io-8b3892:
+    title: Configure ACLs - Redis Cloud docs
+    date: Undated, read Dec 2026
+    by: Redis
+    url: https://redis.io/docs/latest/operate/rc/security/access-control/data-access-control/configure-acls/
 scope: Redis Cloud database transport, database network access and data-plane ACLs.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Redis Cloud, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Redis Cloud database ACLs do not grant account-console access. Plan and database version govern available controls.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Client or identity outside its approved database scope
+    label: Outside client
+    sub: Unapproved app, network
     kind: actor
     zone: Caller
   boundary-1:
-    label: TLS and source network rules
+    label: TLS and source rules
+    sub: Certs, CIDR allow list
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Managed database endpoint
+    label: Database endpoint
+    sub: Public or private
     kind: asset
     zone: Product
   boundary-2:
-    label: Role, database and ACL binding
+    label: Roles and ACLs
+    sub: Commands, keys, channels
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Database operations
+    sub: Reads, writes, pub/sub
     kind: asset
     zone: Product
   entry-1:
     label: Database connection
+    sub: Client network session
     kind: entry
     zone: Control boundary
   entry-2:
     label: Database user
+    sub: Default or named user
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, connects]
+  reach-1: [boundary-1, asset-1, admits to]
+  cross-2: [actor, entry-2, authenticates]
+  reach-2: [boundary-2, asset-2, authorizes]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: Unapproved connection reaches database
     impact: A source or transport outside the approved perimeter can reach the endpoint.
+    description: A client on an unapproved network, or one that skips certificate checks, reaches the database endpoint. A
+      leaked password then works from anywhere, and plaintext traffic can be read or relayed.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078
+      tactic: Initial Access
+    - id: T1557
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Internet-reachable databases are scanned for constantly, and a password is often all that stands in
+        the way.
+      weakness: No CIDR allow list, and clients that connect without TLS or without verifying the certificate.
+      attack_path: Connect from any network with a leaked password, or intercept plaintext traffic to capture it.
+      impact: Reading or changing the application data the database holds.
+    incidents: []
   t2:
     title: Data-plane privileges exceed approval
     impact: A role can authorize commands or data classes outside intended use.
+    description: An application or person uses the shared default user, or an ACL with broad command categories and key patterns,
+      to run commands or read keys outside the workload's need.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure, Tampering]
+    attack:
+    - id: T1078.001
+      tactic: Initial Access
+    - id: T1213.006
+      tactic: Collection
+    - id: T1485
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A shared default credential gives every client the same unrestricted command set.
+      weakness: Default user left on, and ACLs that allow all commands, keys and channels.
+      attack_path: Use the shared or broad credential to run admin or destructive commands, or read other workloads' keys.
+      impact: Data read, altered or flushed across every workload on the database.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Encrypted, verified connections stop interception and connections to a spoofed endpoint.
     basis: TLS and optional client certificate authentication have separate settings. Changes take effect on new connections.
-    d3fend: []
+    d3fend:
+    - id: D3-ET
+    - id: D3-CBAN
+      fit: Applies only where mutual TLS client certificates are turned on.
+    public_use: []
     monitoring:
       source: https://redis.io/docs/latest/operate/rc/security/database-security/tls-ssl/
-      configuration: Database owner projects TLS and mutual TLS switches for one supported database. Retain client
-        trust-store policy separately, without certificates. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile certificate validation and prior evidence of client reconnection after rollout. The server
-        switch cannot establish either.
+      configuration: Database owner projects TLS and mutual TLS switches for one supported database. Retain client trust-store
+        policy separately, without certificates. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Reconcile certificate validation and prior evidence of client reconnection after rollout. The server switch
+        cannot establish either.
       trigger: After certificate or TLS changes and monthly.
       failure: TLS or client authentication differs from the approved database policy.
-      unknown: Existing sessions, missing client verification or unsupported plan features leave actual transport
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: Existing sessions, missing client verification or unsupported plan features leave actual transport unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-redis-cloud-1-1-database-tls
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Connections from networks outside the allow list are refused before any password is tried.
     basis: The database CIDR list applies to both public and private endpoints. Plan-specific limits govern entries.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://redis.io/docs/latest/operate/rc/security/cidr-whitelist/
-      configuration: Database owner retains the complete IPv4 list for one chosen database, projecting canonical IPv4
-        networks within the subscription limit. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile private connectivity, approved service egress and all allowed ranges. No database endpoint
-        is contacted.
+      configuration: Database owner retains the complete IPv4 list for one chosen database, projecting canonical IPv4 networks
+        within the subscription limit. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile private connectivity, approved service egress and all allowed ranges. No database endpoint is
+        contacted.
       trigger: Weekly and on topology changes.
       failure: A permitted network differs from the approved database list.
-      unknown: An unbounded, incomplete or unsupported address representation requires separate review. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unbounded, incomplete or unsupported address representation requires separate review. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-redis-cloud-1-2-database-networks
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Redis Cloud associates ACL rules with databases through a role; application of the ACL is asynchronous.
-      https://redis.io/docs/latest/operate/rc/security/access-control/data-access-control/configure-acls/
+    coverage_notes:
+      t2: Each workload's user can run only the commands, keys and channels it needs.
+    basis: Redis Cloud associates ACL rules with databases through a role; application of the ACL is asynchronous. https://redis.io/docs/latest/operate/rc/security/access-control/data-access-control/configure-acls/
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    - id: D3-CDP
+      fit: 'Closest fit: the guide retires the shared default user instead of only changing its password.'
+    public_use: []
     monitoring:
       source: https://redis.io/docs/latest/operate/rc/security/access-control/data-access-control/create-roles/
-      configuration: Database IAM owner projects all ACL-rule/database associations on one role into case-bound tuple
-        aliases. Retain user assignments and default-user policy separately. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Database IAM owner projects all ACL-rule/database associations on one role into case-bound tuple aliases.
+        Retain user assignments and default-user policy separately. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective commands, key patterns and channel permissions after propagation, including privileges
         of the default user.
       trigger: After ACL or membership changes and monthly.
       failure: An unapproved database/rule pair exists or effective permissions exceed the approved role.
-      unknown: Missing rule contents, outstanding propagation or unavailable plan support prevents effective assurance.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Missing rule contents, outstanding propagation or unavailable plan support prevents effective assurance. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-redis-cloud-1-3-database-acl-bindings
 guide_gaps:
 - Account-console MFA needs separate ownership from database credentials and ACLs. https://redis.io/docs/latest/operate/rc/security/access-control/multi-factor-authentication/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-redis-io-0b1ce9
+  - vc-redis-io-3ee74e
+  - vc-redis-io-8b3892

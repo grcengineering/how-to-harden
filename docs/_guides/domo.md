@@ -6,9 +6,9 @@ slug: "domo"
 tier: "2"
 category: "Data"
 description: "Control Domo analytics roles, personalized data permissions, API clients and audit evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Keep the system Admin role narrowly assigned; use targeted custom grants for del
 
 #### Rationale
 
+**Why This Matters:**
+
 - A broad security role can reach unrelated people, DataSets and governance settings. A role assigned to one profile is not a complete accounting of access.
+
+**Attack Prevented:** Privilege abuse through over-assigned Admin roles, unauthorized governance changes
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Restrict row-level access to sensitive DataSets and reapply policies after trans
 
 #### Rationale
 
+**Why This Matters:**
+
 - Domo does not permit an input DataSet to restrict a DataFlow using PDP. Unprotected outputs can expose rows even if the source is restricted for ordinary users.
+
+**Attack Prevented:** Row-level data exposure through unprotected DataFlow outputs, oversharing of restricted rows
 
 #### ClickOps Implementation
 
@@ -107,7 +115,11 @@ Scope each API client to its workload, record its owner and revoke obsolete clie
 
 #### Rationale
 
+**Why This Matters:**
+
 - The OAuth token may authorize multiple data and governance scopes. It remains a separate access path from ordinary SAML controls.
+
+**Attack Prevented:** Abuse of over-scoped or orphaned OAuth clients, API access outside SAML sign-in controls
 
 #### ClickOps Implementation
 
@@ -139,7 +151,11 @@ Delegate log viewing narrowly and export evidence using scoped filters.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Log exports reflect the selected filters. Absence of a record in a narrow export does not demonstrate absence of a change.
+
+**Attack Prevented:** Undetected privileged changes, missed events from narrow log exports
 
 #### ClickOps Implementation
 
@@ -180,5 +196,6 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.3, 1.4. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |

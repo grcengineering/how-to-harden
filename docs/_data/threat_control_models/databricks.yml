@@ -1,148 +1,229 @@
+ai_components: false
+sources:
+  vc-docs-databricks-com-159b76:
+    title: Databricks release notes, August 2026
+    date: Aug 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/august
+  vc-docs-databricks-com-c7e29f:
+    title: Databricks release notes, September 2026
+    date: Sep 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/september
+  vc-docs-databricks-com-750f4e:
+    title: Databricks release notes, November 2026
+    date: Nov 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/november
+  vc-docs-databricks-com-bfd280:
+    title: Databricks release notes, October 2026
+    date: Undated, read Dec 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/october
+  vc-docs-databricks-com-5d2351:
+    title: Databricks release notes, December 2026
+    date: Undated, read Dec 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/december
 scope: Databricks account and workspace controls, Unity Catalog data, compute, secret scopes, and scheduled review.
 caveats:
-- Cloud, workspace SKU and region determine available controls. Azure Key Vault-backed scopes apply to Azure. A SAT job
-  schedule cannot attest to findings or remediation.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Databricks, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. Databricks AI features are outside this guide's scope, so the model draws none
+  and both show as not applicable.
+- Cloud, workspace SKU and region determine available controls. Azure Key Vault-backed scopes apply to Azure. A SAT job schedule
+  cannot attest to findings or remediation.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or workload outside its approved duties
+    label: Identity or workload
+    sub: Outside approved duties
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity and network admission
+    label: Identity and network
+    sub: SSO, SPs, IP lists
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workspace resources
+    label: Workspace
+    sub: Notebooks, jobs, APIs
     kind: asset
     zone: Product
   boundary-2:
-    label: Data grants and key boundaries
+    label: Grants and keys
+    sub: Unity Catalog, secrets
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Governed data and secrets
+    label: Governed data
+    sub: Tables, secrets, keys
     kind: asset
     zone: Product
   boundary-3:
-    label: Runtime and network policy
+    label: Runtime and network
+    sub: Policies, egress, DBFS
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Workload execution environment
+    label: Compute
+    sub: Clusters, serverless
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit and assessment review
+    label: Audit and review
+    sub: Logs, SAT scans
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Security evidence
+    sub: Audit events, findings
     kind: asset
     zone: Product
   entry-1:
-    label: Account or workspace access
+    label: Workspace access
+    sub: User, SP or token
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Catalog or secret request
+    label: Data or secret request
+    sub: Query, grant, secret read
     kind: entry
     zone: Control boundary
   entry-3:
     label: Compute provisioning
+    sub: Cluster or job create
     kind: entry
     zone: Control boundary
   entry-4:
     label: Workspace activity
+    sub: Data and admin events
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, admits]
+  cross-2: [actor, entry-2, requests data]
+  reach-2: [boundary-2, asset-2, releases]
+  cross-3: [actor, entry-3, starts compute]
+  reach-3: [boundary-3, asset-3, runs]
+  cross-4: [actor, entry-4, generates events]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, constrained by]
+  apply-4: [entry-4, boundary-4, reviewed by]
 threats:
   t1:
     title: An identity reaches an unintended workspace
     impact: An unapproved user, workload or network can reach the workspace.
+    description: A phished user, a retired service principal or a leaked personal access token signs in to the workspace,
+      often from an unapproved network. Without SSO with MFA and IP access lists, the credential alone is enough.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A lakehouse workspace reaches an organization's largest data sets, and tokens for it sit in many pipelines.
+      weakness: Password sign-in, over-scoped personal access tokens and no network restriction.
+      attack_path: Reuse a phished password or leaked token from attacker infrastructure.
+      impact: Workspace access with that identity's full data reach.
+    incidents: []
   t2:
     title: A workload gains access beyond approved data scope
     impact: Misassigned privileges or key access widen exposure of governed data.
+    description: Broad Unity Catalog grants, unmasked sensitive columns or secret scope ACLs open to all users let a notebook
+      or job read data and credentials it should not. Keys held only by Databricks leave no way to cut off access to control-plane
+      data.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213.006
+      tactic: Collection
+    - id: T1530
+      tactic: Collection
+    - id: T1555.006
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Unity Catalog and secret scopes concentrate regulated data and credentials in one place.
+      weakness: Grants to broad groups, unmasked PII columns and open secret scope ACLs.
+      attack_path: Run a notebook as an over-granted principal, then query tables or read secrets.
+      impact: PII or PHI exposure and credential theft.
+    incidents: []
   t3:
     title: A workload runs outside approved isolation
     impact: Noncompliant runtime or egress settings expose data beyond the intended environment.
+    description: A cluster created without a policy runs an unvetted init script or an old runtime, serverless compute calls
+      any internet host, or legacy DBFS mounts bypass Unity Catalog. Data or credentials then leave the intended boundary.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1195.001
+      tactic: Initial Access
+    - id: T1059
+      tactic: Execution
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Compute runs third-party libraries and scripts right next to sensitive data.
+      weakness: No compute policy, open serverless egress and legacy storage paths outside governance.
+      attack_path: Load a malicious library or init script on unconstrained compute, then send data out.
+      impact: Data exfiltration and command-and-control from inside the data plane.
+    incidents: []
   t4:
     title: A material workspace change goes unreviewed
     impact: Gaps in logs or assessments leave access changes and data use unexplained.
+    description: Audit logs are not delivered or nobody reviews them, and SAT findings pile up without action. Bulk exports,
+      service principal misuse and control drift go unnoticed.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Slow data theft looks like normal analytics unless someone watches the logs.
+      weakness: Audit log delivery off or unreviewed, and SAT run without remediation.
+      attack_path: Pull data gradually or change settings while no alert fires.
+      impact: Undetected exfiltration and an incomplete incident record.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO with IdP MFA stops a stolen password alone opening the workspace.
     basis: A federated sign-in under the required IdP factor policy limits unintended workspace access.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
       configuration: Identity owner records SSO assignment, exceptions and IdP MFA policy for this workspace.
@@ -152,13 +233,33 @@ controls:
       unknown: Databricks audit metadata alone does not establish the IdP challenge or all available sign-in routes.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Service principal OAuth secrets can now be limited to specific API scopes such as sql or jobs, and unused service
+        principal OAuth secrets are deleted automatically after 90 days. Step 3 scopes only PATs; scope the preferred OAuth M2M
+        secrets too.
+      date: Aug 2026
+      sources:
+      - vc-docs-databricks-com-159b76
+      - vc-docs-databricks-com-c7e29f
+    - note: Scope modifiers for PATs and OAuth are now GA. They narrow an API scope to a subset of operations, such as read-only,
+        beyond the API-level scoping the guide describes.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
+    - note: OAuth on-behalf-of for service principals is now GA and on by default. Users with the Service Principal Manager role
+        can act as a service principal through U2M OAuth without an OAuth secret, so review who holds that role.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: OAuth for service principals, scoped tokens and disabling retired principals shrink token misuse.
     basis: Disabling a retired service principal limits further use of that identity.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/iam.py
       configuration: Identity owner records the approved active state for the identified workspace service principal.
@@ -169,13 +270,15 @@ controls:
       status: pack
       technique: monitor-databricks-1-2-principal-state
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Requests from outside approved ranges are refused, so leaked credentials fail elsewhere.
     basis: Workspace IP lists constrain eligible source networks when workspace enforcement applies.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/settings.py
       configuration: Network owner records list ID, type, enabled state and separately approved address ranges and global
@@ -187,13 +290,15 @@ controls:
       status: pack
       technique: monitor-databricks-1-3-access-list-state
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Unity Catalog grants limit each principal to the securables it needs.
     basis: Unity Catalog grants constrain access to a named securable.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/catalog.py
       configuration: Data steward records direct privileges for one pseudonymized principal on a named catalog object.
@@ -204,12 +309,16 @@ controls:
       status: pack
       technique: monitor-databricks-2-1-catalog-grants
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Column masks return masked values to everyone but privileged roles.
     basis: An assigned column mask transforms governed values according to its function.
-    d3fend: []
+    d3fend:
+    - id: D3-CNS
+      fit: 'Closest fit: masks substitute protected values at query time. D3FEND has no dynamic data masking technique.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/catalog.py
       configuration: Table owner captures one column's assigned mask function in the approved table.
@@ -220,16 +329,31 @@ controls:
       status: pack
       technique: monitor-databricks-2-2-column-mask
   '2.3':
-    at:
-    - boundary-4
+    changed_since_guide:
+    - note: Query text is now masked by default, including SQL-definition keys in system.access.audit. Only account admins and
+        the databricks_pii_access group see the values. Step 2's point about reading commandText now depends on that group.
+      date: Aug 2026
+      sources:
+      - vc-docs-databricks-com-159b76
+    - note: Configurable system table retention is now GA. Account admins set 30 to 3,650 days, with the first 395 days free.
+        This is the setting behind the guide's step to configure the retention period.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Audit events record catalog reads and grant changes for review.
     basis: Audit events provide records of covered catalog operations.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: the events feed resource access pattern analysis. D3FEND has no audit logging technique.'
+    public_use: []
     monitoring:
       source: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
-      configuration: Audit owner records regional audit coverage, access permissions and the service and workspace of
-        a known data operation.
+      configuration: Audit owner records regional audit coverage, access permissions and the service and workspace of a known
+        data operation.
       functional: Correlate a recent event ID and action with the independently recorded data-access request.
       trigger: Daily after ingestion latency.
       failure: The event differs from the known action or a confirmed covered operation is missing after latency.
@@ -237,16 +361,27 @@ controls:
       status: pack
       technique: monitor-databricks-2-3-data-audit-action
   '3.1':
-    at:
-    - boundary-3
+    changed_since_guide:
+    - note: New jobs compute now defaults to Auto access mode instead of Dedicated. Cluster policies that enforce a mode still
+        take precedence, so set the access mode explicitly in the secure policy. Compliance security profile workspaces get this
+        default in December 2026.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Policies fix runtime versions and settings at cluster creation, blocking unapproved init scripts.
     basis: A fixed runtime rule in a compute policy constrains cluster creation under that policy.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it enforces secure settings on each new cluster.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/compute.py
-      configuration: Compute owner records policy ID and its explicitly fixed spark_version rule. Family-derived rules
-        require separate resolution.
+      configuration: Compute owner records policy ID and its explicitly fixed spark_version rule. Family-derived rules require
+        separate resolution.
       functional: Inspect retained cluster configuration and permissions to create compute outside the policy.
       trigger: After policy edits and weekly.
       failure: Fixed runtime differs from approval or a deployed cluster exceeds the approved policy.
@@ -254,13 +389,15 @@ controls:
       status: pack
       technique: monitor-databricks-3-1-policy-runtime
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Customer-managed workspace networking constrains available routes when subnets and security groups enforce
-      it.
-    d3fend: []
+    coverage_notes:
+      t3: Customer-managed private networking removes public paths to and from compute.
+    basis: Customer-managed workspace networking constrains available routes when subnets and security groups enforce it.
+    d3fend:
+    - id: D3-NI
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/provisioning.py
       configuration: Cloud owner records the AWS workspace ID and approved network ID plus route and endpoint approvals.
@@ -271,12 +408,15 @@ controls:
       status: pack
       technique: monitor-databricks-3-2-workspace-network
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The compliance security profile adds hardened images and monitoring in eligible workspaces.
     basis: The compliance security profile applies additional workspace protections in eligible environments.
-    d3fend: []
+    d3fend:
+    - id: D3-PH
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/settings.py
       configuration: Compliance owner captures the workspace profile enabled flag and separately verifies required standards
@@ -288,12 +428,16 @@ controls:
       status: pack
       technique: monitor-databricks-3-3-compliance-profile
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Turning off DBFS mounts, the legacy metastore and no-isolation clusters closes paths around governance.
     basis: Disabling legacy DBFS narrows access outside the intended governance boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it removes legacy features from the platform configuration.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/settings.py
       configuration: 'Workspace owner records the explicit legacy DBFS workspace setting and separately inventories Hive,
@@ -305,16 +449,18 @@ controls:
       status: pack
       technique: monitor-databricks-3-4-legacy-dbfs
   '3.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Restricted serverless egress allows only listed destinations.
     basis: Restricted serverless egress narrows eligible destinations when assigned and enforced.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/settings.py
-      configuration: Network owner records the account policy ID, restriction mode, allowlist, assignment and log-only
-        scope.
+      configuration: Network owner records the account policy ID, restriction mode, allowlist, assignment and log-only scope.
       functional: Compare past serverless egress decisions with approved destinations and workload mode.
       trigger: On policy or assignment changes and weekly.
       failure: Mode differs or a confirmed enforced workload reached an excluded destination.
@@ -322,17 +468,19 @@ controls:
       status: pack
       technique: monitor-databricks-3-5-serverless-egress
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Secret scope ACLs let only named principals read or manage secrets.
     basis: Scope ACLs limit which principals may read or manage stored secrets.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/workspace.py
-      configuration: Secret custodian captures one scope's ACL entry for a pseudonymized principal without collecting
-        secret values.
+      configuration: Secret custodian captures one scope's ACL entry for a pseudonymized principal without collecting secret
+        values.
       functional: Reconcile historical access with effective group membership and reviewed workload purpose.
       trigger: At ACL changes and monthly.
       failure: An ACL differs or effective access exceeds the custodian's approval.
@@ -340,12 +488,21 @@ controls:
       status: pack
       technique: monitor-databricks-4-1-scope-acl
   '4.2':
-    at:
-    - boundary-2
+    changed_since_guide:
+    - note: External secrets in Unity Catalog (Beta) now connect a schema to AWS Secrets Manager, exposing read-only secrets that
+        are read on demand. This is a native alternative to the integration patterns the control describes.
+      date: Sep 2026
+      sources:
+      - vc-docs-databricks-com-c7e29f
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Key Vault-backed scopes keep secrets in a vault you control and can revoke.
     basis: Azure Key Vault-backed scopes delegate secret storage to an external vault.
     d3fend: []
+    d3fend_note: D3FEND has no technique for delegating secret storage to an external vault.
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/workspace.py
       configuration: Azure workspace owner records one scope name, backend type and separately approved vault identity.
@@ -356,16 +513,20 @@ controls:
       status: pack
       technique: monitor-databricks-4-2-scope-backend
   '4.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Customer-managed keys let you revoke Databricks' access to stored data.
     basis: Customer-managed keys separate key administration from workspace-managed storage.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: data is encrypted under a key you control. D3FEND has no customer-managed key technique.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/provisioning.py
-      configuration: AWS account owner captures the workspace managed-services key assignment and independently reviews
-        storage-key scope.
+      configuration: AWS account owner captures the workspace managed-services key assignment and independently reviews storage-key
+        scope.
       functional: Reconcile provider key-use and rotation records with the workspace and intended use case.
       trigger: On key changes and monthly.
       failure: Assigned key differs or provider history shows unapproved use.
@@ -373,12 +534,16 @@ controls:
       status: pack
       technique: monitor-databricks-4-3-managed-services-key
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Detection queries flag bulk reads, unusual exports and service principal anomalies.
     basis: Review of scoped events supports detection of unusual workspace activity.
-    d3fend: []
+    d3fend:
+    - id: D3-UDTA
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
       configuration: Security owner records audit source, workspace, detection logic, destination and review owner.
@@ -389,16 +554,20 @@ controls:
       status: pack
       technique: monitor-databricks-5-1-security-audit-service
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Recurring SAT runs surface configuration drift and over-permissioning.
     basis: Recurring SAT assessments surface configuration drift for review.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: it enumerates misconfigurations against best practice.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/jobs.py
-      configuration: 'Assessment owner independently identifies the SAT job from task definitions, reviews its read-only
-        scope, cron expression and time zone. Vendor configuration reference: https://github.com/databricks-industry-solutions/security-analysis-tool'
+      configuration: 'Assessment owner independently identifies the SAT job from task definitions, reviews its read-only scope,
+        cron expression and time zone. Vendor configuration reference: https://github.com/databricks-industry-solutions/security-analysis-tool'
       functional: Match the scheduled job to a completed run, retained assessment and triaged findings.
       trigger: Weekly and after job changes.
       failure: The schedule is unexpectedly paused or a due assessment lacks a completed run after its deadline.
@@ -408,3 +577,13 @@ controls:
 guide_gaps:
 - The Unity Catalog table schema separately exposes a row filter. No dedicated leveled control reviews row-filter function
   assignment and effective rows. https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/catalog.py
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-docs-databricks-com-159b76
+  - vc-docs-databricks-com-c7e29f
+  - vc-docs-databricks-com-bfd280
+  - vc-docs-databricks-com-750f4e
+  - vc-docs-databricks-com-5d2351

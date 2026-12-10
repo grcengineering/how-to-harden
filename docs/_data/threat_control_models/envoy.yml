@@ -1,161 +1,229 @@
+ai_components: false
+sources:
+  vc-envoy-help-cb5358:
+    title: Setting up SAML - Envoy Help Center
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://envoy.help/en/articles/3450163-setting-up-saml
+  vc-envoy-help-040689:
+    title: Admin roles & permissions - Envoy Help Center
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://envoy.help/en/articles/6778712-admin-roles-permissions
+  vc-envoy-help-9504a8:
+    title: Data retention policy - Envoy Help Center
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://envoy.help/en/articles/12356182-data-retention-policy
+  vc-developers-envoy-com-eadc62:
+    title: Scopes - Envoy Developers
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://developers.envoy.com/hub/docs/scopes
+  vc-changelog-envoy-com-3d109c:
+    title: Envoy changelog
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://changelog.envoy.com/
 scope: Envoy workforce sign-in, visitor privacy and location audit coverage.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Envoy, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Global administrators retain password sign-in. Visitors Standard and Premium offer location-level retention only.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or site outside the approved visitor program
+    label: Outside visitor program
+    sub: Identity or site
     kind: actor
     zone: Caller
   boundary-1:
-    label: Directory policy and delegated roles
+    label: Directory and roles
+    sub: SAML, delegated roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Visitor administration
+    label: Visitor admin
+    sub: Visitor logs, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Location retention and inventory review
+    label: Retention review
+    sub: Per location and flow
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Visitor record lifecycle
+    label: Visitor records
+    sub: Personal data per visit
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: SAML or admin password
     kind: entry
     zone: Control boundary
   entry-2:
     label: New visitor flow
+    sub: Sign-in fields per site
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants roles]
+  cross-2: [actor, entry-2, adds flow]
+  reach-2: [boundary-2, asset-2, retains]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: Visitor access outside the workforce assignment
     impact: An existing identity can retain permissions across more locations than approved.
+    description: An employee with a global role, or a global admin still on password sign-in, reaches visitor records at every
+      site. A departed user or a stolen password keeps that reach.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1110.003
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Visitor logs hold personal data for everyone who entered each office.
+      weakness: Global roles for daily operators, and password sign-in kept for global admins.
+      attack_path: Use a global role or a stolen admin password to read visitor records across sites.
+      impact: Visitor personal data exposed across every location.
+    incidents: []
   t2:
     title: An unreviewed flow retains personal data
     impact: A new site or field can escape a location owner's retention review.
+    description: A new site or sign-in flow collects visitor fields that no retention policy covers, so personal data stays
+      indefinitely. A later account compromise then exposes years of visitor history.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Old visitor records add breach scope and privacy liability with no business value.
+      weakness: Retention set per flow, with new sites and fields left out of the policy.
+      attack_path: Reach visitor administration and read the full retained history.
+      impact: More personal data exposed than the retention policy allows.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required SAML puts ordinary accounts behind the IdP; global admin passwords stay a guarded exception.
     basis: Required SAML governs ordinary accounts while global admins retain password access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://envoy.help/en/articles/3450163-setting-up-saml
-      configuration: From Directory Settings retain the Required toggle for the selected company. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From Directory Settings retain the Required toggle for the selected company. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing workforce sign-in metadata and separately approved global-admin exceptions.
       trigger: Weekly and after an IdP or recovery change.
       failure: Required differs from the workforce baseline.
-      unknown: A missing global-admin review leaves password access unresolved. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: A missing global-admin review leaves password access unresolved. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-envoy-1-1-saml-required
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Location roles keep daily operators to their own sites' visitor records.
     basis: Global roles span all sites and location roles are constrained to assigned locations.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://envoy.help/en/articles/6778712-admin-roles-permissions
       configuration: From the role roster project assigned location aliases for one location administrator; omit identities.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a retained access review for the sensitive visitor fields and walk-up exception separately.
       trigger: Monthly and on transfer.
       failure: Assigned locations differ from the site owner's roster.
-      unknown: A global or custom role cannot establish site-limited access with this capture. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A global or custom role cannot establish site-limited access with this capture. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-envoy-1-2-local-admin-sites
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Per-flow retention deletes visitor fields after the approved period.
     basis: On eligible plans the retention policy can select fields per flow. Newly added fields need explicit inclusion.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or scheduled deletion of records.
+    public_use: []
     monitoring:
       source: https://envoy.help/en/articles/12356182-data-retention-policy
-      configuration: For one Visitors Enterprise flow with a finite policy capture the complete set of selected field
-        aliases; omit labels and visitor values. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: For one Visitors Enterprise flow with a finite policy capture the complete set of selected field aliases;
+        omit labels and visitor values. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Review anonymization completion for the due cohort under the applicable retention period and holds.
       trigger: At a flow, field, location or retention change and monthly.
       failure: The selected field set differs from the approved flow policy.
-      unknown: Location-only plans or an unconfirmed period leave field-level coverage unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Location-only plans or an unconfirmed period leave field-level coverage unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-envoy-2-1-flow-fields
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: A location inventory shows sites whose flows still need a retention review.
     basis: The location list shows inventory visible to the calling integration.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: the review inventories configured locations so none escapes the retention review.'
+    public_use: []
     monitoring:
       source: https://developers.envoy.com/hub/reference/locations-1
-      configuration: Use a retained successful locations.read list for the intended company without filters; reconcile
-        every page to local aliases. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
-      functional: Have site owners reconcile independently registered sites including inactive sites; visibility does
-        not establish visitor policy.
+      configuration: Use a retained successful locations.read list for the intended company without filters; reconcile every
+        page to local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Have site owners reconcile independently registered sites including inactive sites; visibility does not
+        establish visitor policy.
       trigger: Weekly and on a site opening or closure.
       failure: The complete visible set differs from the independent site register.
-      unknown: A sample, unresolved alias or narrower client scope leaves inventory unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A sample, unresolved alias or narrower client scope leaves inventory unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-envoy-2-2-visible-locations
 guide_gaps:
-- Employee registration data needs a separate retention review where Workplace is in use. A visitor-flow decision
-  does not establish that coverage. https://envoy.help/en/articles/12356182-data-retention-policy
+- Employee registration data needs a separate retention review where Workplace is in use. A visitor-flow decision does not
+  establish that coverage. https://envoy.help/en/articles/12356182-data-retention-policy
 - Visitor block-list decisions are outside the numbered identity, retention and inventory controls. https://envoy.help/en/articles/4119706-block-list-for-visitors
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-envoy-help-cb5358
+  - vc-envoy-help-040689
+  - vc-envoy-help-9504a8
+  - vc-developers-envoy-com-eadc62
+  - vc-changelog-envoy-com-3d109c

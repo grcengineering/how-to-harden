@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "3"
 category: "IT Operations"
 description: "Harden the AWS Organizations control plane, trusted integrations and organization audit trail."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -69,6 +69,8 @@ Keep management-account access exceptional; use reviewed service control policie
 
 - An SCP sets a maximum permissions boundary, not a grant; it does not restrict principals in the management account or service-linked roles.
 
+**Attack Prevented:** Misuse of compromised member-account credentials beyond approved guardrails, disabling of security services in member accounts, actions in unapproved Regions
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html).
@@ -108,6 +110,8 @@ Record each trusted service, delegated administrator, external principal and int
 
 - Third-party roles and StackSets can create access across multiple member accounts, including newly created accounts when automatic deployment is enabled.
 
+**Attack Prevented:** Abuse of a compromised third-party integration role, persistent cross-account access through forgotten trust, organization-wide reach through an unreviewed delegated administrator
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html).
@@ -145,6 +149,8 @@ Maintain a multi-Region organization trail with reviewed event selectors and pro
 
 - Trail presence does not prove delivery; event history alone is not a substitute for protected, centralized evidence.
 
+**Attack Prevented:** Stopping or narrowing the organization trail to hide activity, tampering with delivered log files, unrecorded member-account activity
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html).
@@ -174,4 +180,5 @@ These mappings support control design; they are not evidence of certification or
 
 ## Changelog
 
+- **0.1.1 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.1 for the Threat & Control Model.
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

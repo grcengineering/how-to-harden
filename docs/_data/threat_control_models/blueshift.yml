@@ -1,127 +1,172 @@
+ai_components: false
+sources:
+  vc-support-blueshift-blueconic-com-7cc46c:
+    title: Users & User Roles - Blueshift support
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://support-blueshift.blueconic.com/en/articles/809459-users-user-roles
+  vc-support-blueshift-blueconic-com-5f0cca:
+    title: Email Authentication (SPF, DKIM, DMARC) - Blueshift support
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
 scope: Blueshift account administration and authentication of email from a single approved sending domain. Identity-provider
   policy, account roles, DNS publication and actual message alignment have different evidence owners.
 caveats:
-- The DNS observation describes an explicit policy at the exact sending domain. It cannot establish delivery, SPF/DKIM
-  alignment, policy at a parent domain or how an individual receiver handled mail.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- The DNS observation describes an explicit policy at the exact sending domain. It cannot establish delivery, SPF/DKIM alignment,
+  policy at a parent domain or how an individual receiver handled mail.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved account user or sender using the brand identity
+    label: Unapproved user
+    sub: Or a spoofed sender
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation and user roles
+    label: SAML and user roles
+    sub: Federation, admin roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Campaign and customer administration
+    label: Campaign admin
+    sub: Campaigns, customer data
     kind: asset
     zone: Product
   boundary-2:
-    label: Published DMARC policy
+    label: DMARC policy
+    sub: quarantine or reject
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Recipient trust in the sender
+    label: Recipient trust
+    sub: Mail from your domain
     kind: asset
     zone: Product
   entry-1:
     label: Account sign-in
+    sub: Blueshift login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Message bearing the organization's From domain
+    label: Message as your domain
+    sub: From header
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants role]
+  cross-2: [actor, entry-2, sends mail]
+  reach-2: [boundary-2, asset-2, protects]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: An unauthorized account retains privileged access
     impact: A valid account with excessive permissions can access campaign or customer administration beyond its intended
       duties.
+    description: A former operator or an over-privileged account still signs in and uses admin-only features, such as the
+      User API key, to reach customer data.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Marketing platforms hold large customer lists that attackers can sell or misuse.
+      weakness: Local logins outside the IdP and more admins than the work needs.
+      attack_path: Sign in with a still-valid account and use its admin role or API key.
+      impact: Customer data and campaign settings exposed beyond approved operators.
+    incidents: []
   t2:
     title: A receiver lacks the approved handling policy for unaligned mail
     impact: A missing or weakened policy can reduce protection for mail bearing that domain.
+    description: The From domain has no DMARC record or only p=none, so receivers deliver spoofed mail that claims to come
+      from the brand.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1684.001
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Brands that send marketing mail are trusted by recipients, which makes their domain a good phishing
+        disguise.
+      weakness: DMARC missing or left at monitoring-only policy at the exact From domain.
+      attack_path: Send unaligned mail with the brand's From domain from any server.
+      impact: Customers phished under the brand name.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML ties sign-in to the IdP, and a short admin list limits who reaches customer data.
     basis: Reviewing exact membership identifies administrative access beyond approved operators.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support-blueshift.blueconic.com/en/articles/809459-users-user-roles
-      configuration: From the complete active Admin roster in Blueshift User Management, with each account mapped
-        to a case alias, retain only active_admins. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete active Admin roster in Blueshift User Management, with each account mapped to a case
+        alias, retain only active_admins. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile custom roles, account-specific SAML configuration and existing IdP sign-in decisions separately.
       trigger: Review on role, federation or employment changes and monthly.
       failure: The complete observation differs from the approved active_admins for this subject.
-      unknown: Archived users and an SSO setup screenshot alone cannot establish effective access. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Archived users and an SSO setup screenshot alone cannot establish effective access. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-blueshift-1-1-active-admins
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An explicit quarantine or reject policy asks receivers to refuse unaligned mail claiming the domain.
     basis: An explicit enforcement policy requests stricter recipient handling when authentication does not align.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: DMARC lets receivers authenticate mail from the domain. D3FEND has no published domain policy technique.'
+    public_use: []
     monitoring:
       source: https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
-      configuration: From a retained exact-domain DNS observation with one unambiguous DMARC1 record, projecting its
-        p policy and effective pct, retain only policy, percentage. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Review the sending adapter, SPF/DKIM alignment and separately retained aggregate outcomes with the
-        delivery owner.
+      configuration: From a retained exact-domain DNS observation with one unambiguous DMARC1 record, projecting its p policy
+        and effective pct, retain only policy, percentage. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the sending adapter, SPF/DKIM alignment and separately retained aggregate outcomes with the delivery
+        owner.
       trigger: Review on sending-domain changes, policy rollout and weekly.
       failure: The complete observation differs from the approved policy, percentage for this subject.
-      unknown: Use 100 only for an unambiguous omitted pct or explicit 100. Unknown for a conflicting tag, multiple
-        records, query error or parent-domain-only evidence. An incomplete or stale capture is UNKNOWN.
+      unknown: Use 100 only for an unambiguous omitted pct or explicit 100. Unknown for a conflicting tag, multiple records,
+        query error or parent-domain-only evidence. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-blueshift-2-1-policy-percentage
 guide_gaps:
-- The vendor documents privacy implications for forensic DMARC reporting. Approval of report recipients and handling
-  of these reports has no dedicated numbered control. https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
+- The vendor documents privacy implications for forensic DMARC reporting. Approval of report recipients and handling of these
+  reports has no dedicated numbered control. https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-blueshift-blueconic-com-7cc46c
+  - vc-support-blueshift-blueconic-com-5f0cca

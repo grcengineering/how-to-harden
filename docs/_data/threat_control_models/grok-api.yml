@@ -1,203 +1,302 @@
-scope: Grok API team management, inference clients and stateful services. Region and retention guarantees apply only
-  to the documented features and contract.
+ai_components: true
+sources:
+  vc-docs-grok-com-6d5ede:
+    title: Watermarking - Grok API docs (Last updated November 30, 2026)
+    date: Nov 2026
+    by: SpaceXAI (xAI)
+    url: https://docs.grok.com/developers/advanced-api-usage/watermarking
+  vc-docs-grok-com-87149c:
+    title: Release Notes - Grok API docs
+    date: Undated, read Dec 2026
+    by: xAI / SpaceXAI (Grok API)
+    url: https://docs.grok.com/developers/release-notes
+  vc-docs-grok-com-9f4339:
+    title: Regions - Grok API docs
+    date: Undated, read Dec 2026
+    by: xAI / SpaceXAI (Grok API)
+    url: https://docs.grok.com/developers/advanced-api-usage/regions
+  vc-docs-grok-com-509de6:
+    title: Management API guide - Grok API docs
+    date: Undated, read Dec 2026
+    by: xAI / SpaceXAI (Grok API)
+    url: https://docs.grok.com/developers/management-api-guide
+  krebs-xai-dev:
+    title: xAI Dev Leaks API Key for Private SpaceX, Tesla LLMs
+    date: May 2025
+    by: Krebs on Security
+    url: https://krebsonsecurity.com/2025/05/xai-dev-leaks-api-key-for-private-spacex-tesla-llms/
+  krebs-xai-doge:
+    title: DOGE Denizen Marko Elez Leaked API Key for xAI
+    date: Jul 2025
+    by: Krebs on Security
+    url: https://krebsonsecurity.com/2025/07/doge-denizen-marko-elez-leaked-api-key-for-xai/
+scope: Grok API team management, inference clients and stateful services. Region and retention guarantees apply only to the
+  documented features and contract.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Grok API, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - Configuration captures cover one team, release or resource. A client setting cannot demonstrate service-side enforcement.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Application or credential outside approved scope
+    label: Outside app or key
+    sub: Not in approved scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Key scope and lifecycle
+    label: Key scope
+    sub: Scope, expiry, owner
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Management and inference authority
+    label: API authority
+    sub: Management, inference
     kind: asset
     zone: Product
   boundary-2:
-    label: Region, transport and storage policy
+    label: Data policy
+    sub: Region, mTLS, retention
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Team inference and retained media
+    label: Team data
+    sub: Prompts, files, media
     kind: asset
     zone: Product
   boundary-3:
-    label: Tool, voice and moderation settings
+    label: Request controls
+    sub: Tools, voice, moderation
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Downstream actions and generation
+    label: Actions and output
+    sub: Tool calls, generations
     kind: asset
     zone: Product
   entry-1:
     label: Team credentials
+    sub: API, management keys
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Application request or persistent file
+    label: App request
+    sub: Call or stored file
     kind: entry
     zone: Control boundary
   entry-3:
     label: Request template
+    sub: Tools and settings sent
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, presents key]
+  reach-1: [boundary-1, asset-1, authorizes]
+  cross-2: [actor, entry-2, sends data]
+  reach-2: [boundary-2, asset-2, stores]
+  cross-3: [actor, entry-3, builds request]
+  reach-3: [boundary-3, asset-3, drives]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
 threats:
   t1:
     title: A retained credential carries excessive authority
     impact: An unintended caller could act with the rights of an existing application token.
+    description: An API key committed to a public repository, or a management key used where an inference key would do, keeps
+      working for anyone who finds it. Keys with no expiry or owner are rarely noticed.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1550.001
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0055
+      tactic: Credential Access
+    - id: AML.T0040
+      tactic: AI Model Access
+    phantom_b:
+    - letter: M
+      why: Keys with broad scope and no expiry outlive their use.
+    pasta:
+      threat_analysis: Krebs on Security reported xAI keys leaked on GitHub in May and July 2025 that reached private Grok
+        models.
+      weakness: Keys are broadly scoped, never expire and have no named owner.
+      attack_path: Find a leaked key in code and call the API as the team.
+      impact: Model access, spend and team data in an outsider's hands.
+    incidents:
+    - source: krebs-xai-dev
+      summary: An xAI staff member left an API key in a public GitHub repository for about two months, and it could reach
+        more than 60 private and unreleased Grok models.
+    - source: krebs-xai-doge
+      summary: A government staffer published an xAI API key on GitHub that could reach at least 52 xAI models and still worked
+        when the story ran.
   t2:
     title: Team data crosses an unintended processing boundary
     impact: A feature or file may remain accessible outside the approved location or period.
+    description: Prompts, files or generated media are kept longer than intended, processed outside the approved region, or
+      shared by a public link that never expires. Stored files and collections stay readable to any key in the team.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.000
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Retention, region and link expiry each need their own setting.
+    pasta:
+      threat_analysis: Uploaded files and stored responses gather sensitive business data in one place.
+      weakness: Retention left on, public media links with no expiry, and stale collection files.
+      attack_path: Open a public media link, or use a team key to read stored files.
+      impact: Business data exposed or kept outside contract terms.
+    incidents: []
   t3:
     title: A client grants more capability than the use case requires
     impact: A request can reach an unintended tool or omit required generation controls.
+    description: An application offers the model every tool or a remote MCP server with no approval gate of its own, so crafted
+      input can trigger actions. Long-lived voice tokens and skipped moderation widen what a request can do.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0051
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Prompts and tool results can carry instructions.
+    - letter: M
+      why: No application-side gate between the model and its tools.
+    pasta:
+      threat_analysis: Tool-enabled models act on whatever text reaches them.
+      weakness: No tool allowlist, long-lived voice credentials and no per-request moderation.
+      attack_path: Craft input that makes the model call an unneeded tool.
+      impact: Unintended downstream actions or unmarked generated output.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Inference keys cannot manage the team, so a leaked one cannot create keys.
     basis: A restricted inference key narrows available operations.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/management-api-guide
-      configuration: From an individual inference key’s full endpoint and model ACL set, with grants mapped to approved
-        aliases, retain only inference_acls. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Review a retained authorization decision for the application identity and independent management
-        key custody evidence.
+      configuration: From an individual inference key’s full endpoint and model ACL set, with grants mapped to approved aliases,
+        retain only inference_acls. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a retained authorization decision for the application identity and independent management key custody
+        evidence.
       trigger: Review daily and after a key, role or owner change.
       failure: The complete observation differs from the approved inference_acls for this subject.
-      unknown: The ACL alone cannot establish secret separation or rule out a second broader key. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: The ACL alone cannot establish secret separation or rule out a second broader key. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-grok-api-1-1-inference-acls
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Expiry and owner review retire keys that outlived their use.
     basis: A disabled key constrains continued use after retirement.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/rest-api-reference/management/auth
-      configuration: From the management key-inventory record’s disabled flag for one retired inference key, retain
-        only disabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the management key-inventory record’s disabled flag for one retired inference key, retain only disabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile expiry, rate limits, other keys and any later usage against the owner’s departure record.
       trigger: Review daily and after a key, role or owner change.
       failure: The complete observation differs from the approved disabled for this subject.
-      unknown: A partial inventory or unbound key owner leaves the retirement case unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A partial inventory or unbound key owner leaves the retirement case unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-grok-api-1-2-disabled
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Zero Data Retention keeps covered requests from being stored.
     basis: Team retention mode limits storage on covered inference surfaces.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/faq/security
-      configuration: From the API team’s verified ZDR badge or explicit settings state confirmed by the administrator,
-        retain only team_zdr. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the API team’s verified ZDR badge or explicit settings state confirmed by the administrator, retain
+        only team_zdr. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review contract and eligible workload inventory plus any migration or deletion confirmation.
       trigger: Review on deployment, feature or retention changes and weekly.
       failure: The complete observation differs from the approved team_zdr for this subject.
-      unknown: A missing badge on an inaccessible settings panel is unknown. ZDR does not describe customer storage.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A missing badge on an inaccessible settings panel is unknown. ZDR does not describe customer storage. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-api-2-1-team-zdr
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Regional endpoints keep eligible text requests in the approved region.
     basis: The regional endpoint constrains processing for eligible text requests.
     d3fend: []
+    d3fend_note: D3FEND has no data residency technique.
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/advanced-api-usage/regions
-      configuration: From a deployed text-only client’s configured endpoint classified as documented US or global,
-        retain only text_endpoint. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a deployed text-only client’s configured endpoint classified as documented US or global, retain
+        only text_endpoint. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Match retained service routing evidence to the covered model and feature set.
       trigger: Review on deployment, feature or retention changes and weekly.
       failure: The complete observation differs from the approved text_endpoint for this subject.
-      unknown: Files, media, tools and network paths fall outside the text guarantee. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Files, media, tools and network paths fall outside the text guarantee. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-api-2-2-text-endpoint
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only clients with an approved certificate can reach the team API.
     basis: Required client certificates narrow which clients can reach the team API.
-    d3fend: []
+    d3fend:
+    - id: D3-CBAN
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/advanced-api-usage/mtls
-      configuration: The owner reviews the enterprise support confirmation of mTLS requirement, covered key scope
-        and exceptions against the signed-off case scope.
+      configuration: The owner reviews the enterprise support confirmation of mTLS requirement, covered key scope and exceptions
+        against the signed-off case scope.
       functional: Review existing handshake decisions and the certificate lifecycle without collecting private material.
       trigger: Review on deployment, feature or retention changes and weekly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the enterprise support confirmation
@@ -205,123 +304,158 @@ controls:
       unknown: An mTLS hostname in client config cannot establish support-side enforcement.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Public media links expire, ending outside access.
     basis: Finite link lifetime bounds the duration of public access.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: link lifetime is part of the file access policy. D3FEND has no sharing-link technique.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/files/public-urls
       configuration: From the complete generated file metadata for an explicitly public link, projecting whether public_url_expires_at
         is finite, retain only finite_public_expiry. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the timestamp with the approved deadline and review revocation history independently.
       trigger: Review on deployment, feature or retention changes and weekly.
       failure: The complete observation differs from the approved finite_public_expiry for this subject.
-      unknown: An unclassified file, omitted expiry field or missing visibility metadata is unknown. A finite expiry
-        may still be too late. An incomplete or stale capture is UNKNOWN.
+      unknown: An unclassified file, omitted expiry field or missing visibility metadata is unknown. A finite expiry may still
+        be too late. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-api-3-1-finite-public-expiry
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Removing stale files and stored responses shrinks what a team key can read.
     basis: Reviewing persistent membership narrows the set of files available to a collection consumer.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/files/collections
-      configuration: From the complete file membership of one existing API team collection, with file IDs replaced
-        by aliases, retain only collection_files. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete file membership of one existing API team collection, with file IDs replaced by aliases,
+        retain only collection_files. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile deletion records and the application’s end-user authorization for this collection.
       trigger: Review on deployment, feature or retention changes and weekly.
       failure: The complete observation differs from the approved collection_files for this subject.
-      unknown: Membership cannot establish individual file expiry, search authorization or stored response cleanup.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Membership cannot establish individual file expiry, search authorization or stored response cleanup. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-api-3-2-collection-files
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only allowlisted tools are offered to the model.
     basis: The tool allowlist restricts the tools offered to the model.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/tools/remote-mcp
-      configuration: From one explicit allowed_tools list from a released remote MCP request definition for one reviewed
-        server, retain only allowed_tools. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one explicit allowed_tools list from a released remote MCP request definition for one reviewed server,
+        retain only allowed_tools. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review service-side authorization and independent action approval evidence for that server.
       trigger: Review each released request template and after model or tool changes.
       failure: The complete observation differs from the approved allowed_tools for this subject.
-      unknown: An omitted allowlist, ambiguous server or unverified deployed revision is unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: An omitted allowlist, ambiguous server or unverified deployed revision is unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-grok-api-4-1-allowed-tools
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Short-lived voice tokens limit how long a stolen one works.
     basis: A short credential lifetime reduces the period of delegated voice access.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: short token lifetimes force regular replacement.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens
-      configuration: From a released Voice client-secret request template’s explicit expires_after.seconds without
-        any token, retain only ttl_seconds. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a released Voice client-secret request template’s explicit expires_after.seconds without any token,
+        retain only ttl_seconds. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Match issuance metadata to the intended issuer and review separate custom voice and telephony permissions.
       trigger: Review each released request template and after model or tool changes.
       failure: The complete observation differs from the approved ttl_seconds for this subject.
-      unknown: The check compares a locally approved interval. Issuance, client delivery and effective expiry need
-        separate evidence. An incomplete or stale capture is UNKNOWN.
+      unknown: The check compares a locally approved interval. Issuance, client delivery and effective expiry need separate
+        evidence. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-api-4-2-ttl-seconds
   '4.3':
-    at:
-    - boundary-3
+    changed_since_guide:
+    - note: The watermarking docs no longer give a rollout date. They now say text watermarking is off by default and team admins
+        turn it on per model under Team settings > Model output watermarking, with changes applying within 5 minutes; some models
+        may be locked on. Voice audio is watermarked by default. Treat x-watermark as opt-in for text, not a pending rollout.
+      date: Nov 2026
+      sources:
+      - vc-docs-grok-com-6d5ede
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Per-request moderation screens content, and provenance marking labels eligible output.
     basis: The model-specific setting requests provenance marking on eligible text output.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: moderation screens each request and its output.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/advanced-api-usage/watermarking
-      configuration: From the team’s saved text watermark checkbox for one supported model, retain only text_watermark.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team’s saved text watermark checkbox for one supported model, retain only text_watermark. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review request-specific decline guidelines and retained provenance verification independently.
       trigger: Review each released request template and after model or tool changes.
       failure: The complete observation differs from the approved text_watermark for this subject.
-      unknown: A saved checkbox does not establish watermark presence, moderation or coverage for other models. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A saved checkbox does not establish watermark presence, moderation or coverage for other models. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-api-4-3-text-watermark
   '5.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Exported management events show key creation and changes for review.
     basis: Matching known management events can reveal incomplete coverage of credential changes.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: logged key changes are compared with approved changes.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/developers/rest-api-reference/management/audit
-      configuration: From a completed team administrative audit export filtered to the approved event class and closed
-        interval, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile with independent approved changes in the same period and verify incident cleanup on each
-        credential plane.
+      configuration: From a completed team administrative audit export filtered to the approved event class and closed interval,
+        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile with independent approved changes in the same period and verify incident cleanup on each credential
+        plane.
       trigger: Review daily and after a key, role or owner change.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Zero expected actions, truncated pages or unclassified audit events leave coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Zero expected actions, truncated pages or unclassified audit events leave coverage unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-api-5-1-audit-window-count
 guide_gaps:
-- The team postpaid monthly spending limit is distinct from per-key usage limits and lacks a numbered team-billing
-  control. https://docs.x.ai/developers/rest-api-reference/management/billing
+- The team postpaid monthly spending limit is distinct from per-key usage limits and lacks a numbered team-billing control.
+  https://docs.x.ai/developers/rest-api-reference/management/billing
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-docs-grok-com-87149c
+  - vc-docs-grok-com-6d5ede
+  - vc-docs-grok-com-9f4339
+  - vc-docs-grok-com-509de6

@@ -6,9 +6,9 @@ slug: "perplexity"
 tier: "3"
 category: "AI/ML Platform"
 description: "Perplexity Enterprise connects organization members, Projects, search, and Computer to enterprise content and third-party tools"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Perplexity Enterprise Pro and Enterprise Max, where feature entitlements are assigned
@@ -54,7 +54,12 @@ Keep protected Admin privileges with approved administrators. Remove unnecessary
 
 #### Rationale
 
+**Why This Matters:**
+
 - Perplexity grants the union of all direct and group-assigned roles. A restrictive role does not deny access already granted elsewhere, including the default Member role.
+- Narrow custom roles keep Computer, API access and organization management with the people who need them.
+
+**Attack Prevented:** Privilege escalation through stacked group roles, Unauthorized organization administration, Excess connector and Computer access
 
 #### Prerequisites
 
@@ -104,7 +109,12 @@ Set New connectors to Disabled, inventory currently enabled integrations and gra
 
 #### Rationale
 
+**Why This Matters:**
+
 - Connector access does not revoke existing third-party OAuth grants. Enabling a connector with All Members defeats the intended custom-role boundary.
+- Disabling new connectors and granting existing ones to selected roles keeps enterprise content out of reach of unapproved members.
+
+**Attack Prevented:** Unauthorized access to connected enterprise data, Over-broad connector exposure, Unapproved custom connectors
 
 #### Prerequisites
 
@@ -154,7 +164,12 @@ Use session retention settings and consider forced Incognito where required and 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Aging sessions creates a retained data surface. Session retention can delete older conversations on configuration change and does not define retention for separate copies, such as exported audit logs.
+- A defined retention period limits how much past conversation content a compromised account or legal request can reach.
+
+**Attack Prevented:** Exposure of aged conversation data, Retention of sensitive sessions beyond policy
 
 #### Prerequisites
 
@@ -201,7 +216,12 @@ Enable organization audit logging and issue a separate, org-scoped Audit API key
 
 #### Rationale
 
+**Why This Matters:**
+
 - Audit records establish evidence of covered administrative changes, not complete visibility into every action. Metadata may contain captured content and personal data even after specific credential redactions.
+- Stored audit events let administrators reconstruct who changed roles, connectors and settings.
+
+**Attack Prevented:** Undetected administrative changes, Repudiation of configuration changes
 
 #### Prerequisites
 
@@ -264,6 +284,7 @@ The documented Enterprise Audit API has a dedicated key and is not the Sonar or 
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1, 2.1, 3.1 and 3.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 3.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

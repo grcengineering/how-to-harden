@@ -1,97 +1,161 @@
+ai_components: true
+sources:
+  vc-perplexity-ai-164e95:
+    title: Enterprise roles and permissions - Perplexity Help Center
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://www.perplexity.ai/help-center/en/articles/11187754-enterprise-roles-and-permissions
+  vc-perplexity-ai-02ae8c:
+    title: Role-based access control for connectors - Perplexity Help Center
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://www.perplexity.ai/help-center/en/articles/2026100201-role-based-access-control-for-connectors
+  vc-perplexity-ai-ea27a0:
+    title: Data Retention for Enterprise - Perplexity Help Center
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://www.perplexity.ai/help-center/en/articles/11652701-data-retention-for-enterprise
+  vc-docs-perplexity-ai-ef0988:
+    title: Audit API - Perplexity docs
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://docs.perplexity.ai/docs/admin/audit-api
+  vc-docs-perplexity-ai-af376a:
+    title: Changelog - Perplexity docs
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://docs.perplexity.ai/docs/resources/changelog
 scope: Perplexity Enterprise organization roles, connector defaults, session retention and administrative audit evidence.
 caveats:
-- A connector may also require provider consent and tool-level grants. Audit collection entitlement and retention
-  entitlement must be established separately.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A connector may also require provider consent and tool-level grants. Audit collection entitlement and retention entitlement
+  must be established separately.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Perplexity Enterprise, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member outside the authorized role
+    label: Out-of-role member
+    sub: User or synced group
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization permissions and connector settings
+    label: Roles and connectors
+    sub: Roles, connector access
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Enterprise connectors and administration
+    label: Connectors and admin
+    sub: Apps, data, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Retention and audit settings
+    label: Retention and audit
+    sub: Session age, audit log
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Session and administrative records
+    label: Sessions and records
+    sub: Threads, admin events
     kind: asset
     zone: Product
   entry-1:
-    label: Member or group assignment
+    label: Member or group grant
+    sub: Direct or SCIM group
     kind: entry
     zone: Control boundary
   entry-2:
     label: Enterprise activity
+    sub: Searches, admin edits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, is assigned]
+  reach-1: [boundary-1, asset-1, reaches data]
+  cross-2: [actor, entry-2, 'searches, changes']
+  reach-2: [boundary-2, asset-2, keeps records]
+  apply-1: [entry-1, boundary-1, unions roles]
+  apply-2: [entry-2, boundary-2, 'ages, logs']
 threats:
   t1:
     title: An existing account has excessive reach
     impact: A cloud account outside the approved cohort could access a connector or management function.
+    description: A member inherits a broad role through a group, or a connector is open to All Members. Perplexity can then
+      search connected enterprise content, or change organization settings, for someone outside the approved cohort.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.001
+      tactic: Collection
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: M
+      why: Roles add up across groups, and new connectors can default to every member.
+    - letter: P
+      why: Content returned by connectors can carry instructions the assistant reads.
+    pasta:
+      threat_analysis: An AI search over connected apps turns one over-broad grant into easy access to many sources.
+      weakness: Stacked group roles, All Members connector access and custom connectors left open.
+      attack_path: Use an ordinary account with inherited access to query connected sources or admin pages.
+      impact: Enterprise documents and settings exposed beyond the approved cohort.
+    incidents: []
   t2:
     title: Evidence survives too long or is unavailable when needed
     impact: Retention errors can expose historical work or leave administrators unable to reconstruct a change.
+    description: Conversation sessions are kept longer than policy allows, or audit logging is off when a change needs to
+      be traced. Old threads stay readable, and administrators cannot show who changed what.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Session history is kept unless an admin sets a retention period.
+    pasta:
+      threat_analysis: Stored AI threads hold the questions and documents people worked on.
+      weakness: No retention period set, and audit logging not enabled or not collected.
+      attack_path: Read old sessions through a compromised account, or change settings with no record.
+      impact: Exposure of past conversations and no evidence trail for changes.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Narrow roles and scoped groups keep admin and Computer access with approved people.
     basis: Custom roles limit what assigned users and groups can do.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.perplexity.ai/help-center/en/articles/11187754-enterprise-roles-and-permissions
-      configuration: From the complete enabled permission set of one custom Enterprise role mapped to stable case
-        aliases, retain only role_permissions. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete enabled permission set of one custom Enterprise role mapped to stable case aliases,
+        retain only role_permissions. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective membership across all roles and protected base permissions.
       trigger: Review at each role or connector change and monthly.
       failure: The complete observation differs from the approved role_permissions for this subject.
@@ -99,64 +163,82 @@ controls:
       status: pack
       technique: monitor-perplexity-1-1-role-permissions
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New connectors start disabled, and existing ones are granted to selected roles only.
     basis: A disabled default bounds future connector availability.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.perplexity.ai/help-center/en/articles/2026100201-role-based-access-control-for-connectors
-      configuration: From the organization’s New connectors default, normalized from Disabled or Enabled, retain only
-        new_connectors_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the organization’s New connectors default, normalized from Disabled or Enabled, retain only new_connectors_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Inspect existing connector role grants and each connector’s permitted tools separately.
       trigger: Review at each role or connector change and monthly.
       failure: The complete observation differs from the approved new_connectors_enabled for this subject.
-      unknown: Unknown when the observer can only see a member’s personal connector page. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Unknown when the observer can only see a member’s personal connector page. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-perplexity-2-1-new-connectors-enabled
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Sessions are deleted after the approved period of inactivity.
     basis: The period governs session retention measured from last activity.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or deletion schedules.
+    public_use: []
     monitoring:
       source: https://www.perplexity.ai/help-center/en/articles/11652701-data-retention-for-enterprise
-      configuration: From the eligible organization’s explicit finite session retention period in days, retain only
-        retention_days. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review existing lifecycle evidence for a due session including the documented deletion delay and
-        pre-membership exception.
+      configuration: From the eligible organization’s explicit finite session retention period in days, retain only retention_days.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing lifecycle evidence for a due session including the documented deletion delay and pre-membership
+        exception.
       trigger: Review retention changes immediately and audit reconciliation daily.
       failure: The complete observation differs from the approved retention_days for this subject.
-      unknown: Applies to organizations with 50 or more seats or at least one Enterprise Max user. File and Project
-        storage have other rules. An incomplete or stale capture is UNKNOWN.
+      unknown: Applies to organizations with 50 or more seats or at least one Enterprise Max user. File and Project storage
+        have other rules. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-perplexity-3-1-retention-days
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Stored audit events show covered admin changes for a given window.
     basis: Comparing received events with known changes reveals omissions in that interval.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than store them.
+    public_use: []
     monitoring:
       source: https://www.perplexity.ai/help-center/en/articles/11652747-audit-logs
-      configuration: From a completed organization audit capture of the approved administrative event type and closed
-        window, without event bodies, retain only count. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From a completed organization audit capture of the approved administrative event type and closed window,
+        without event bodies, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm log enablement and that the protected destination actually retained the expected changes.
       trigger: Review retention changes immediately and audit reconciliation daily.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: An empty expectation, missing page or interval outside availability is unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An empty expectation, missing page or interval outside availability is unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-perplexity-3-2-audit-window-count
 guide_gaps:
 - Organization-wide public sharing remains a separate control without a numbered requirement here. https://www.perplexity.ai/help-center/en/articles/11187754-enterprise-roles-and-permissions
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-perplexity-ai-164e95
+  - vc-perplexity-ai-02ae8c
+  - vc-perplexity-ai-ea27a0
+  - vc-docs-perplexity-ai-ef0988
+  - vc-docs-perplexity-ai-af376a

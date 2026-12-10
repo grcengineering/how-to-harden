@@ -9,9 +9,9 @@ product: "Microsoft Power Platform"
 tier: "3"
 category: "Productivity"
 description: "Harden tenant-wide Power Platform governance, data policies and cross-tenant connector boundaries."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 This product is listed under the [Microsoft platform](/guides/microsoft-365/). It requires its own control-plane settings.
@@ -61,6 +61,8 @@ Track environment IDs, owners, type, geographic scope and authorized maker popul
 
 - Admin Center visibility depends on role and environment membership; a single operator output may omit environments.
 
+**Attack Prevented:** Production apps and flows running in ungoverned environments, unowned shadow environments
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/troubleshoot/power-platform/dataverse/environment-app-access/troubleshoot-missing-environments).
@@ -99,6 +101,8 @@ Use reviewed tenant-wide defaults and documented connector grouping and blocked 
 **Why This Matters:**
 
 - Non-business grouping is not a universal deny; eligible connector blocking, overlapping policies and applicable environments need separate review.
+
+**Attack Prevented:** Data exfiltration through flows that join business and consumer connectors
 
 #### ClickOps Implementation
 
@@ -141,6 +145,8 @@ Use tenant isolation for applicable Microsoft Entra-authenticated connectors and
 
 - Tenant isolation is not equivalent to inspecting every connection or constraining every authentication mechanism.
 
+**Attack Prevented:** Cross-tenant data exfiltration through connectors, inbound connections from untrusted tenants
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/data-protection).
@@ -174,6 +180,7 @@ These mappings support control design; they are not evidence of certification or
 
 ## Changelog
 
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

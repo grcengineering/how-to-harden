@@ -1,127 +1,194 @@
-scope: Cisco Security Cloud Control organization with an AI Defense Runtime subscription and regional application
-  connections.
+ai_components: true
+sources:
+  vc-developer-cisco-com-e40e87:
+    title: AI Defense Management API changelog
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://developer.cisco.com/docs/ai-defense-management/api-changelog/
+  vc-developer-cisco-com-b72773:
+    title: 'AI Defense Management API: Getting started'
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://developer.cisco.com/docs/ai-defense-management/getting-started/
+  vc-securitydocs-cisco-com-9ade3a:
+    title: 'Security Cloud Control: AI Defense Updates'
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://securitydocs.cisco.com/docs/scc/whatsnew/129686.dita
+scope: Cisco Security Cloud Control organization with an AI Defense Runtime subscription and regional application connections.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cisco AI Defense, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - Security Cloud Control roles, Management API keys, Runtime associations and Inspection API responses belong to different
   planes.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Operator or application outside the approved runtime boundary
+    label: Out-of-scope caller
+    sub: Operator or AI app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Security Cloud Control roles
+    label: Control Cloud roles
+    sub: Users, groups, API keys
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: AI Defense administration
+    label: AI Defense admin
+    sub: Policies, connections
     kind: asset
     zone: Product
   boundary-2:
-    label: Runtime connection and policy association
+    label: Connection and policy
+    sub: Runtime association
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Protected application
+    label: Protected AI app
+    sub: LLM app or agent
     kind: asset
     zone: Product
   boundary-3:
-    label: Application event stream
+    label: Event stream
+    sub: Violations to the SOC
     kind: boundary
     zone: Control boundary
   asset-3:
     label: SOC review
+    sub: Triage and response
     kind: asset
     zone: Product
   entry-1:
     label: Administrator
+    sub: Console or admin API
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Application traffic
+    label: App traffic
+    sub: Prompts and responses
     kind: entry
     zone: Control boundary
   entry-3:
     label: Runtime violation
+    sub: Guardrail hit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, sends prompts]
+  reach-2: [boundary-2, asset-2, reaches]
+  cross-3: [actor, entry-3, triggers]
+  reach-3: [boundary-3, asset-3, alerts]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, inspected by]
+  apply-3: [entry-3, boundary-3, delivered by]
 threats:
   t1:
     title: An operator retains excess control-plane authority
     impact: User and group grants can independently authorize administration.
+    description: An operator or integration keeps a direct role or Management API key with more authority than its job, and
+      a stolen copy can disable guardrails or detach policies.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1685
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    ai_note: The threat is to the admin plane's roles and keys, not to a model.
+    pasta:
+      threat_analysis: Whoever administers AI Defense decides which AI traffic gets inspected.
+      weakness: Direct roles and management keys granted beyond need, or shared with inspection integrations.
+      attack_path: Use an over-privileged role or key to change policies or connections.
+      impact: Guardrails switched off for protected applications.
+    incidents: []
   t2:
     title: An application misses the intended protection
     impact: The connection and an enabled policy association are separate prerequisites.
+    description: Prompts and responses reach an AI application whose connection is missing or whose policy is not associated,
+      so prompt injection, jailbreaks and sensitive data leakage pass uninspected.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1699
+      tactic: Execution
+    - id: T1698
+      tactic: Execution
+    atlas:
+    - id: AML.T0051
+      tactic: Execution
+    - id: AML.T0054
+      tactic: Defense Evasion
+    phantom_b:
+    - letter: P
+      why: Injected prompts reach the model with no guardrail in front of it.
+    - letter: M
+      why: Protection depends on a connection and an association someone has to set up.
+    pasta:
+      threat_analysis: LLM apps take untrusted text by design, so prompt injection and jailbreaks are their main attack.
+      weakness: A disconnected app or an unassociated policy leaves its traffic uninspected.
+      attack_path: Send injected or jailbreak prompts to an app that AI Defense is not inspecting.
+      impact: Unsafe outputs, leaked sensitive data or unauthorized agent actions.
+    incidents: []
   t3:
     title: An expected violation misses review
     impact: Runtime events cover only eligible application traffic.
+    description: AI Defense flags a violation, but the event never reaches a named reviewer, so an ongoing injection attempt
+      or data leak goes unhandled.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1699
+      tactic: Execution
+    atlas:
+    - id: AML.T0051
+      tactic: Execution
+    phantom_b:
+    - letter: O
+      why: Trusting the guardrail to block without anyone reviewing what it flagged.
+    - letter: M
+      why: Runtime events with no routed owner.
+    pasta:
+      threat_analysis: Repeated injection attempts are a sign of an attacker probing the app.
+      weakness: Runtime events with no SOC owner and no reconciliation of delivery.
+      attack_path: Keep probing the app while violations pile up unread.
+      impact: A successful bypass found late, after data or actions are lost.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only approved users and groups hold direct admin roles, and inspection keys can't administer the tenant.
     basis: A direct role grants administrative privileges on integrated products.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/docs/security-cloud-control/
-      configuration: From the named SCC user's direct roles in the subscription-owning organization reduced to role
-        aliases, retain only direct_roles. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the named SCC user's direct roles in the subscription-owning organization reduced to role aliases,
+        retain only direct_roles. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review group-derived access, credential holders and separate management and inspection authority.
       trigger: On role and credential changes and quarterly.
       failure: The complete observation differs from the approved direct_roles for this subject.
@@ -129,66 +196,82 @@ controls:
       status: pack
       technique: monitor-cisco-ai-defense-1-1-direct-roles
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reconciling connections with the app inventory finds apps whose traffic isn't inspected.
     basis: The connection binds an integration to an application and reports its state.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: it inventories protected applications and their connection state.'
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/docs/ai-defense-management/list-connections/
       configuration: From the connection_id-matched application_id alias and connection_status from the regional Management
-        API list, retain only application_alias, connection_state. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Reconcile workload routing and connection inventory against the independently approved application
-        list.
+        API list, retain only application_alias, connection_state. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile workload routing and connection inventory against the independently approved application list.
       trigger: On regional application or policy changes and weekly.
       failure: The complete observation differs from the approved application_alias, connection_state for this subject.
-      unknown: Use schema states only. The example spelling active, unspecified status or a missing page is unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Use schema states only. The example spelling active, unspecified status or a missing page is unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cisco-ai-defense-1-2-application-alias-connection-state
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Associating guardrails with each connection puts its prompts and responses through inspection.
     basis: Enabling an association attaches this policy to the connection.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-CF
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/docs/ai-defense-management/api-changelog/
-      configuration: From the policy association's application alias and enabled status for the identified connection,
-        retain only application_alias, enabled. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the policy association's application alias and enabled status for the identified connection, retain
+        only application_alias, enabled. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review rule directions and actions alongside a historical Runtime disposition.
       trigger: On regional application or policy changes and weekly.
       failure: The complete observation differs from the approved application_alias, enabled for this subject.
-      unknown: Policy existence alone cannot establish association or effective enforcement. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Policy existence alone cannot establish association or effective enforcement. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cisco-ai-defense-2-1-application-alias-enabled
   '2.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Routing violations to a named SOC owner gets each guardrail hit reviewed.
     basis: Comparing known Runtime violations to received events can expose a delivery discrepancy.
     d3fend: []
+    d3fend_note: D3FEND has no technique for routing and reconciling security events; this is a SOC process.
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/docs/ai-defense-management/
-      configuration: From the settled deduplicated Runtime event count for an approved application and review interval,
-        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the settled deduplicated Runtime event count for an approved application and review interval, retain
+        only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review SOC receipt and disposition without collecting interaction content.
       trigger: Daily after event ingestion and on routing changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Direct Inspection API responses do not create Runtime events. An uncorroborated quiet window is unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Direct Inspection API responses do not create Runtime events. An uncorroborated quiet window is unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cisco-ai-defense-2-2-audit-window-count
 guide_gaps:
-- The Agent Gateway's upstream MCP authentication mode and identity provider are separate from the numbered application
-  connection controls. https://developer.cisco.com/docs/ai-defense-management/api-changelog/
+- The Agent Gateway's upstream MCP authentication mode and identity provider are separate from the numbered application connection
+  controls. https://developer.cisco.com/docs/ai-defense-management/api-changelog/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-developer-cisco-com-e40e87
+  - vc-developer-cisco-com-b72773
+  - vc-securitydocs-cisco-com-9ade3a

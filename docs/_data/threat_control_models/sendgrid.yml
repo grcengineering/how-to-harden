@@ -1,151 +1,244 @@
+ai_components: false
+sources:
+  vc-twilio-com-d9bf24:
+    title: Two-factor authentication
+    date: Jul 2026
+    by: Twilio SendGrid
+    url: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/two-factor-authentication
+  vc-twilio-com-91cd1d:
+    title: One Twilio Login for Existing SendGrid Customers
+    date: Jul 2024
+    by: Twilio
+    url: https://www.twilio.com/en-us/blog/insights/sendgrid-twilio-single-login
+  vc-twilio-com-417e68:
+    title: SendGrid Single Sign-On
+    date: Undated, read Dec 2026
+    by: Twilio SendGrid
+    url: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/sso
+  vc-support-sendgrid-com-f14fb0:
+    title: Proactive Steps for Customers Experiencing Account Takeover on SendGrid Accounts
+    date: Undated, read Dec 2026
+    by: Twilio SendGrid
+    url: https://support.sendgrid.com/hc/en-us/articles/37988342265243-Proactive-Steps-for-Customers-Experiencing-Account-Takeover-on-SendGrid-Accounts
+  vc-twilio-com-a9ceda:
+    title: Twilio Product Changelog and Announcements (SendGrid filter did not apply; first page only)
+    date: Undated, read Dec 2026
+    by: Twilio SendGrid
+    url: https://www.twilio.com/en-us/changelog?product=sendgrid-email-api%2Ctwilio-sendgrid-platform
+  krebs-sendgrid-2020:
+    title: Sendgrid Under Siege from Hacked Accounts
+    date: Aug 2020
+    by: Krebs on Security
+    url: https://krebsonsecurity.com/2020/08/sendgrid-under-siege-from-hacked-accounts/
 scope: Twilio SendGrid account, teammates, API integrations, authenticated domains and email telemetry.
 caveats:
-- The SendGrid API and Twilio account APIs have separate scopes. A DNS policy, valid domain or enabled webhook describes
-  a specific configuration. Delivery, alignment and receiver processing need separate metadata.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against SendGrid, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- The SendGrid API and Twilio account APIs have separate scopes. A DNS policy, valid domain or enabled webhook describes a
+  specific configuration. Delivery, alignment and receiver processing need separate metadata.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or workload outside its approved sending role
+    label: Outside sending role
+    sub: Teammate, key, workload
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation, factor, origin and teammate grants
+    label: Sign-in and grants
+    sub: SSO, 2FA, IP, teammates
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: SendGrid administration
+    label: SendGrid admin
+    sub: Account settings, keys
     kind: asset
     zone: Product
   boundary-2:
     label: Key custody and scope
+    sub: Named, scoped API keys
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Sending authority
+    sub: Mail send, API calls
     kind: asset
     zone: Product
   boundary-3:
-    label: Domain validation and alignment policy
+    label: Domain authentication
+    sub: SPF, DKIM, DMARC
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Authenticated sender
+    sub: Your sending domain
     kind: asset
     zone: Product
   boundary-4:
-    label: Statistics, webhook and incident review
+    label: Activity review
+    sub: Stats, webhooks, alerts
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Account oversight
+    sub: What responders see
     kind: asset
     zone: Product
   entry-1:
     label: Account login
+    sub: Web app sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Sending integration
+    sub: API key or SMTP client
     kind: entry
     zone: Control boundary
   entry-3:
     label: Sender identity
+    sub: From domain on mail
     kind: entry
     zone: Control boundary
   entry-4:
     label: Sending event
+    sub: Sends, bounces, reports
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants access]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, sends mail]
+  cross-3: [actor, entry-3, claims domain]
+  reach-3: [boundary-3, asset-3, authenticates]
+  cross-4: [actor, entry-4, generates events]
+  reach-4: [boundary-4, asset-4, informs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, key checked]
+  apply-3: [entry-3, boundary-3, validated by]
+  apply-4: [entry-4, boundary-4, reported to]
 threats:
   t1:
     title: A teammate retains unapproved access
     impact: Account administration exceeds the intended identity or network boundary.
+    description: A reused or phished password, a fallback login beside SSO or a departed teammate never removed gives someone
+      the SendGrid account. From there they can create keys or change sender settings.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In 2020 access to hundreds of cracked SendGrid accounts was sold, because their mail passed spam filters.
+      weakness: Optional two-factor, local passwords beside SSO and teammates not removed with the IdP.
+      attack_path: Reuse a leaked password on an account without two-factor, then act as that teammate.
+      impact: Account control, new API keys and phishing sent under the company name.
+    incidents:
+    - source: krebs-sendgrid-2020
+      summary: Criminals took over SendGrid customer accounts through password reuse while two-factor was optional, then sold
+        them for sending spam and phishing.
   t2:
     title: A workload retains more authority than required
     impact: Sending or account operations remain available outside a workload approval.
+    description: A full-access API key leaked from code, CI logs or a breached host keeps working after the workload changes,
+      so whoever holds it can send mail or read account settings.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1586.003
+      tactic: Resource Development
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A trusted sending account is a ready-made phishing platform, so its keys are worth stealing.
+      weakness: Shared, unscoped keys with no owner, rotation date or exposure alert.
+      attack_path: Find a key in a repository or host, then call the Mail Send API with it.
+      impact: Phishing or spam sent as the company, and account settings exposed.
+    incidents: []
   t3:
     title: Sender identity loses its authorization basis
     impact: Receiving systems may no longer distinguish approved senders.
+    description: Missing or broken SPF and DKIM records, or a DMARC policy left at none, let others send mail that looks like
+      it came from your domain, and receivers cannot tell approved mail from spoofed.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing]
+    attack:
+    - id: T1684.002
+      tactic: Stealth
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A well-known sender domain makes phishing far more convincing.
+      weakness: Unvalidated domain records and a DMARC policy that asks receivers to take no action.
+      attack_path: Send mail claiming your domain from any server, and let receivers deliver it.
+      impact: Customers and staff phished in the company name, and domain reputation lost.
+    incidents: []
   t4:
     title: An unexpected change in activity escapes review
     impact: Responders miss a meaningful change or lose a delivery event.
+    description: A burst of sends from a stolen key, a disabled event webhook or an untriaged compromise alert goes unnoticed,
+      so abuse runs until receivers or blocklists react.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Abusers send as much as they can before anyone looks at the account.
+      weakness: No owner for sending statistics, webhook health or compromise alerts.
+      attack_path: Send from a hijacked account while event delivery is off or nobody reviews it.
+      impact: Longer abuse, blocklisting and lost delivery for legitimate mail.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Predates the baseline, but the guide still gives only Settings > Two-Factor Authentication. SendGrid's 2FA docs now
+        say that path applies only to users not yet on Twilio Unified Login; Unified Login users manage 2FA in the Twilio Console.
+        Unified Login began rolling out to existing SendGrid users in Jul 2024.
+      date: Jul 2026
+      sources:
+      - vc-twilio-com-d9bf24
+      - vc-twilio-com-91cd1d
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A cracked or reused password alone no longer opens the account.
     basis: SendGrid documents two-factor authentication for password-based access.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/two-factor-authentication
       configuration: Identity owner reviews coverage for password-based teammates separately from federated authentication.
@@ -155,12 +248,16 @@ controls:
       unknown: Enrollment or SSO configuration alone does not establish a session challenge.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Teammates sign in through the IdP, so its MFA and session policy apply.
     basis: SAML binds covered teammates to their identity provider.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: SSO puts sign-in under the IdP''s central access policy. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/sso
       configuration: Identity owner reconciles the installed SSO integration, entitlement and fallback accounts.
@@ -170,12 +267,16 @@ controls:
       unknown: A configured connection alone cannot prove universal SSO enforcement.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Removing someone from the IdP group removes their SendGrid teammate access.
     basis: SSO teammates have a distinct provisioning and removal lifecycle.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: provisioning ties each teammate''s permissions to an IdP assignment.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/sso
       configuration: Identity owner reconciles the SSO teammate inventory against assigned IdP groups.
@@ -185,13 +286,15 @@ controls:
       unknown: A current list cannot distinguish prior activity or alternate teammate accounts.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Valid credentials used from outside the allowed IP ranges are refused.
     basis: IP Access Management lists allowed origins for this account.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/api-reference/ip-access-management/retrieve-a-list-of-currently-allowed-ips
       configuration: 'Network owner reviews the full allowlist and selects one approved IP record for comparison. Offline
@@ -204,28 +307,35 @@ controls:
       status: pack
       technique: monitor-sendgrid-1-4-allowed-origin
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Integrations use revocable API keys, not a teammate password that also opens the web app.
     basis: SendGrid documents API key authentication for API and SMTP integrations.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: API keys are bearer tokens used in place of account passwords.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/for-developers/sending-email/upgrade-your-authentication-method-to-api-keys
-      configuration: Workload owner inventories the authentication method and owner of each sending integration without
-        key material.
+      configuration: Workload owner inventories the authentication method and owner of each sending integration without key
+        material.
       functional: Review an existing deployment attestation identifying the credential mechanism.
       trigger: Weekly and after credential or workload changes.
       failure: An integration still uses a prohibited legacy credential configuration.
       unknown: A key inventory alone cannot identify the method a client actually used.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: One named key per workload can be rotated or revoked alone when it leaks.
     basis: Separate named keys enable independent retirement and storage review.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys
       configuration: Integration owner reconciles key aliases, custody, workload and review dates.
@@ -235,16 +345,20 @@ controls:
       unknown: Key names do not establish storage, rotation completion or present consumer use.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A leaked key can only do what its scopes allow, such as Mail Send only.
     basis: The key metadata response lists granted scopes independently of the secret.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: scopes are the permissions granted to the key''s identity.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/api-reference/api-keys/retrieve-an-existing-api-key
-      configuration: 'API owner compares the full selected key scope set with approved workload duties. Offline input:
-        Key metadata / complete scopes for one key alias.'
+      configuration: 'API owner compares the full selected key scope set with approved workload duties. Offline input: Key
+        metadata / complete scopes for one key alias.'
       functional: Review an existing authorized operation classification against the grant in effect.
       trigger: Weekly and after credential or workload changes.
       failure: The complete scope set differs from the approved set.
@@ -253,12 +367,15 @@ controls:
       status: pack
       technique: monitor-sendgrid-2-3-key-scopes
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: An exposure alert prompts revoking the key before it is abused for long.
     basis: SendGrid documents account security and credential protection; alert delivery needs its own evidence.
     d3fend: []
+    d3fend_note: D3FEND has no technique for acting on a third party's leaked-credential alert.
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/concepts/security/secure-account
       configuration: Security owner records the alert source, covered key aliases, recipient role and escalation deadline.
@@ -268,13 +385,15 @@ controls:
       unknown: No verified per-key alert policy readback or complete usage feed was established.
       status: gap
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few named admins means one stolen login rarely carries full account control.
     basis: The specific teammate response distinguishes an administrator grant.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/api-reference/teammates/retrieve-specific-teammate
       configuration: 'Account owner reviews admin grants, factor coverage and approved exceptions by role. Offline input:
@@ -282,18 +401,20 @@ controls:
       functional: Match a prior administrative action to the grant and approval then in effect.
       trigger: Weekly and after identity, network or role changes.
       failure: A selected ordinary teammate holds an administrator grant.
-      unknown: One teammate cannot establish the count or conduct of all administrators. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: One teammate cannot establish the count or conduct of all administrators. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-sendgrid-3-1-teammate-admin
   '3.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each teammate holds only the scopes their duties need.
     basis: Non-admin teammate permissions have discrete scopes.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/api-reference/teammates/retrieve-specific-teammate
       configuration: 'Account owner compares the non-admin grant and complete scope set to approved duties. Offline input:
@@ -301,17 +422,21 @@ controls:
       functional: Review a prior teammate operation against its authorized scope.
       trigger: Weekly and after identity, network or role changes.
       failure: The selected non-admin teammate holds an unapproved scope set.
-      unknown: Parent accounts and subuser access can require separate review. The reviewer needs a complete, successful
-        capture with matching case and scope inside the approved freshness window.
+      unknown: Parent accounts and subuser access can require separate review. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-sendgrid-3-2-teammate-scopes
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Validated SPF and DKIM let receivers confirm that mail sent through SendGrid is yours.
     basis: Authenticated domain metadata includes an overall validation flag.
-    d3fend: []
+    d3fend:
+    - id: D3-TAAN
+      fit: 'Closest fit: SPF and DKIM let receivers authenticate the sending mail service.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/api-reference/domain-authentication/retrieve-an-authenticated-domain
       configuration: 'Domain owner reviews validation for the chosen account and domain alias plus individual DNS records.
@@ -319,54 +444,65 @@ controls:
       functional: Review prior aggregate sender authentication outcomes for that domain.
       trigger: Weekly and after DNS or domain changes.
       failure: An approved production domain is reported invalid.
-      unknown: The validation flag gives no evidence of alignment on every sent message. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: The validation flag gives no evidence of alignment on every sent message. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-sendgrid-3-3-domain-validation
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: An enforced DMARC policy asks receivers to quarantine or reject mail that fails alignment.
     basis: DMARC publishes a requested receiver action for alignment failures.
-    d3fend: []
+    d3fend:
+    - id: D3-EF
+      fit: 'Closest fit: DMARC asks receiving servers to filter mail that fails authentication.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/ui/sending-email/dmarc
-      configuration: 'DNS owner reviews the unique policy record, percentage, organizational domain and approved rollout
-        phase. Offline input: DNS custodian / parsed unique DMARC TXT record for selected owner.'
+      configuration: 'DNS owner reviews the unique policy record, percentage, organizational domain and approved rollout phase.
+        Offline input: DNS custodian / parsed unique DMARC TXT record for selected owner.'
       functional: Reconcile historical aggregate reports with the approved domain and policy stage.
       trigger: Weekly and after DNS or domain changes.
       failure: The published policy differs from the approved stage.
-      unknown: A policy tag alone cannot establish receiver actions or alignment success. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: A policy tag alone cannot establish receiver actions or alignment success. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-sendgrid-3-4-domain-policy
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Daily request counts show sending volume that does not match the expected total.
     basis: Global statistics expose daily aggregate request counts.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: it compares a resource''s use over time against what is expected.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/api-reference/stats/retrieve-global-email-statistics
-      configuration: 'Operations owner compares the closed-day count to an independently retained reconciliation total
-        for the same account and account-local date. Offline input: Global stats / complete closed account-local day
-        and aggregate request count. The owner supplies the effective account time zone for this reporting day. https://www.twilio.com/docs/sendgrid/ui/analytics-and-reporting/email-insights/differences-from-stats'
+      configuration: 'Operations owner compares the closed-day count to an independently retained reconciliation total for
+        the same account and account-local date. Offline input: Global stats / complete closed account-local day and aggregate
+        request count. The owner supplies the effective account time zone for this reporting day. https://www.twilio.com/docs/sendgrid/ui/analytics-and-reporting/email-insights/differences-from-stats'
       functional: Investigate documented variance against receiver and workload summaries without message identifiers.
       trigger: Daily and after telemetry or receiver changes.
       failure: The complete daily total differs from the independently approved reconciliation count.
-      unknown: Missing or partial days and unknown reporting zones cannot be interpreted as zero. The reviewer needs
-        a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: Missing or partial days and unknown reporting zones cannot be interpreted as zero. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-sendgrid-4-1-daily-requests
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Webhook events give responders delivery, bounce and spam report signals per message.
     basis: Event webhook configuration reports whether a selected hook is enabled.
     d3fend: []
+    d3fend_note: D3FEND models the analysis of events, not their delivery; the analysis runs in the receiving system.
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/api-reference/webhooks/get-all-event-webhooks
       configuration: 'Logging owner reviews hook enablement, selected event classes and receiver authentication separately.
@@ -374,17 +510,21 @@ controls:
       functional: Reconcile an existing receiver receipt with the appropriate event class and interval.
       trigger: Daily and after telemetry or receiver changes.
       failure: The subscribed hook is disabled or a known window is missing at the receiver.
-      unknown: An enabled hook alone gives no delivery, signature-validation or complete coverage evidence. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: An enabled hook alone gives no delivery, signature-validation or complete coverage evidence. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-sendgrid-4-2-webhook-enabled
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Compromise signals such as volume spikes or new keys are triaged against credentials and admins.
     basis: Account security review combines changes in activity with credential and administrator review.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: account activity is reviewed against its normal pattern.'
+    public_use: []
     monitoring:
       source: https://www.twilio.com/docs/sendgrid/concepts/security/secure-account
       configuration: Incident owner reviews account alert coverage, assigned responders and operating intervals.
@@ -394,5 +534,15 @@ controls:
       unknown: High or low sending volume alone is insufficient to classify compromise.
       status: gap
 guide_gaps:
-- SendGrid documents Enforced TLS separately from sender authentication. No dedicated outbound TLS enforcement control
-  appears here. https://www.twilio.com/docs/sendgrid/for-developers/sending-email/enforced-tls
+- SendGrid documents Enforced TLS separately from sender authentication. No dedicated outbound TLS enforcement control appears
+  here. https://www.twilio.com/docs/sendgrid/for-developers/sending-email/enforced-tls
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-twilio-com-d9bf24
+  - vc-twilio-com-417e68
+  - vc-support-sendgrid-com-f14fb0
+  - vc-twilio-com-91cd1d
+  - vc-twilio-com-a9ceda

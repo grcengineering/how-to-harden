@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "Data"
 description: "Harden Gainsight Product Experience login, publication access and analytics tracking boundaries."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -59,6 +59,8 @@ Select the SAML-only sign-in mode and require the identity provider to enforce M
 
 - An exception in the PX allowlist can retain an alternate sign-in path even while the subscription is set to SAML Only.
 
+**Attack Prevented:** Password-only administrator compromise, Bypass of identity provider MFA.
+
 #### ClickOps Implementation
 
 1. In **Administration → SSO / SAML**, configure the trusted IdP metadata and validate the SAML setup from a second session.
@@ -97,6 +99,8 @@ Grant production launch privileges only to approved release operators. Use produ
 **Why This Matters:**
 
 - An administrator or Production Launcher can affect end users through production engagements. An Editor can prepare changes without launching them.
+
+**Attack Prevented:** Unauthorized production engagement releases, Malicious in-app content pushed to users.
 
 #### ClickOps Implementation
 
@@ -139,6 +143,8 @@ Exclude pages that carry sensitive information from the PX SDK's automatic track
 
 - Analytics events can contain paths or query parameters. Do not rely on a secret-bearing URL or assume downstream processing will redact it.
 
+**Attack Prevented:** Collection of secrets and personal data in URLs, Over-collection from sensitive pages.
+
 #### ClickOps Implementation
 
 1. Inventory sensitive routes and select exact product-specific exclusions in **Administration → SDK Settings → Tracking**. Test with non-sensitive synthetic data. [SDK tracking settings](https://support.gainsight.com/docs/exclude-and-mask-tracked-data).
@@ -178,6 +184,8 @@ Use an approved synthetic user to verify recorded usage and email analytics pref
 
 - Preference fields control specific data paths; opting out of email analytics does not suppress operational delivery or unsubscribe processing.
 
+**Attack Prevented:** Tracking users who opted out, Silent consent mismatches.
+
 #### ClickOps Implementation
 
 1. Open **Administration → REST API** and review key ownership and scope. The [documented preference read](https://support.gainsight.com/PX/Security_and_Compliance/Enablement/User_Preferences_for_Tracking_and_Engagement) requires **User Read/Write**, even to make a GET call. Use a narrowly scoped test tenant credential and do not deploy broader ongoing access solely for this check.
@@ -214,5 +222,6 @@ The vendor also documents a [strict CSP path](https://support.gainsight.com/v1/d
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial PX-specific roles, SAML and tracking controls | Jai |

@@ -6,9 +6,9 @@ slug: "cyera"
 tier: "1"
 category: "Security"
 description: "Harden the customer-operated Cyera DSPM deployment and connected data sources."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ For each discovered data environment, identify the exact Cyera authorization, sc
 
 - Authorization that exceeds scanning needs can extend exposure across source environments.
 
+**Attack Prevented:** Abuse of over-privileged scan roles, cross-environment data access through the connector
+
 #### Prerequisites
 
 Cyera DSPM access, source IAM administrator, approved inventory and connector-specific setup instructions.
@@ -98,6 +100,8 @@ Compare Datastores Scan Status with the approved inventory and investigate missi
 **Why This Matters:**
 
 - An apparently healthy connector does not establish that every intended datastore is classified.
+
+**Attack Prevented:** Sensitive data hidden in unscanned datastores, false assurance from stale or failed scans
 
 #### Prerequisites
 
@@ -147,6 +151,8 @@ Assign issues to owners and require approval before access revocation, masking o
 
 - An automated action may disrupt applications or disclose a sensitive data location to an inappropriate destination.
 
+**Attack Prevented:** Disclosure of sensitive data locations to unapproved destinations, disruptive unapproved remediation
+
 #### Prerequisites
 
 Test datastore and downstream tool owner, approved routing, documented rollback.
@@ -188,6 +194,8 @@ Review the approved DataPort and MCP clients and who may query sensitive datasto
 **Why This Matters:**
 
 - Query access can expose sensitive asset, entitlement and risk intelligence even without source writes.
+
+**Attack Prevented:** Reconnaissance of sensitive datastores through query access, use of unapproved DataPort or MCP clients
 
 #### Prerequisites
 
@@ -232,6 +240,7 @@ Public product evidence supports the customer workflows described. The REST refe
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and verification guidance | How to Harden Community |
 

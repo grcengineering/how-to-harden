@@ -6,9 +6,9 @@ slug: "syncplicity"
 tier: "3"
 category: "Productivity"
 description: "Harden Syncplicity Enterprise user access, application credentials, external folders, and evidence collection."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Use organization authentication for managed users and enforce MFA at the approve
 
 - An unmanaged or exempt identity may not be subject to the enterprise login policy.
 
+**Attack Prevented:** Password attacks on unmanaged logins, access by accounts disabled at the IdP, MFA bypass through exempt identities
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.syncplicity.com/hc/en-us/articles/12069948158733-About-user-authentication).
@@ -94,6 +96,8 @@ Give each organization integration a dedicated, authorized application credentia
 **Why This Matters:**
 
 - Broad application scopes can disclose or change organization resources independently of interactive SSO.
+
+**Attack Prevented:** Abuse of over-scoped API tokens, data access through a compromised integration
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Review external members on company-managed folders and extent of access.
 
 - Folder-level access can survive changes to defaults for new shares.
 
+**Attack Prevented:** Data exposure to former or unapproved external collaborators, unapproved re-sharing of company folders
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.syncplicity.com/hc/en-us/articles/12060525107341-Managing-your-company-s-folders).
@@ -175,6 +181,8 @@ Capture the vendor user report and reconcile active accounts and privileged acce
 
 - A directory group list alone does not demonstrate effective SaaS access.
 
+**Attack Prevented:** Use of orphaned accounts after offboarding, unnoticed privilege retention
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.syncplicity.com/hc/en-us/articles/12602899828621-Syncplicity-user-reports).
@@ -208,6 +216,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Reconcile identity evidence | AU-6, AC-2 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2, 2.1 and 2.2 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 

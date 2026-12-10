@@ -1,269 +1,375 @@
+ai_components: true
+sources:
+  vc-support-microsoft-com-cd0f55:
+    title: Smart App Control Frequently Asked Questions
+    date: Nov 2026
+    by: Microsoft
+    url: https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions
 scope: Windows 11 device policy, firmware and runtime reports, identity protection, storage, privacy and network controls.
   Device build, edition, hardware eligibility and authority are part of the evidence case.
 caveats:
-- Consumer features, managed Pro/Enterprise/Education devices and Copilot+ hardware have different prerequisites.
-  Local, MDM and domain configuration can conflict. No device inspection or policy application is performed.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Windows 11 itself, so no campaign badge shows.
+- ATLAS and PHANTOM-B apply to the AI features in scope (Recall and Copilot), drawn under the collection policy. Threats with
+  no AI angle say why.
+- Consumer features, managed Pro/Enterprise/Education devices and Copilot+ hardware have different prerequisites. Local, MDM
+  and domain configuration can conflict. No device inspection or policy application is performed.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Device user or system service
+    label: Device user or service
+    sub: Local user, app, peer
     kind: actor
     zone: Caller
   boundary-1:
-    label: Local identity and credential protections
+    label: Credential protections
+    sub: Hello, Credential Guard
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Privileged device session
+    label: Privileged session
+    sub: Local admin rights
     kind: asset
     zone: Product
   boundary-2:
-    label: Boot integrity and endpoint security
+    label: Boot and code integrity
+    sub: Secure Boot, HVCI, ASR
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Operating system
+    sub: Kernel, drivers, files
     kind: asset
     zone: Product
   boundary-3:
-    label: Volume encryption and recovery custody
+    label: Volume encryption
+    sub: BitLocker, recovery key
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Device data
+    sub: System and user files
     kind: asset
     zone: Product
   boundary-4:
-    label: OS collection and connected-experience policy
+    label: Collection policy
+    sub: Diagnostics, Recall, AI
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Personal and diagnostic data
+    label: Personal data
+    sub: Usage, Recall snapshots
     kind: asset
     zone: Product
   boundary-5:
-    label: Host firewall, SMB and servicing policy
+    label: Network policy
+    sub: Firewall, SMB, updates
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Device resources
+    sub: Shares and services
     kind: asset
     zone: Product
   boundary-6:
-    label: Audit subcategory and forwarding
+    label: Audit policy
+    sub: Events and forwarding
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Review evidence
+    sub: Security event log
     kind: asset
     zone: Product
   entry-1:
     label: Device sign-in
+    sub: Password, PIN, Hello
     kind: entry
     zone: Control boundary
   entry-2:
     label: Executable or driver
+    sub: Apps, scripts, drivers
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Offline storage or recovery principal
+    label: Offline or recovery
+    sub: Stolen drive, recovery
     kind: entry
     zone: Control boundary
   entry-4:
     label: User activity
+    sub: Apps, browsing, screen
     kind: entry
     zone: Control boundary
   entry-5:
     label: Network peer
+    sub: Inbound and SMB
     kind: entry
     zone: Control boundary
   entry-6:
     label: Endpoint event
+    sub: Logon, process, change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, protects]
+  cross-2: [actor, entry-2, runs code]
+  reach-2: [boundary-2, asset-2, verifies]
+  cross-3: [actor, entry-3, reads disk]
+  reach-3: [boundary-3, asset-3, encrypts]
+  cross-4: [actor, entry-4, generates data]
+  reach-4: [boundary-4, asset-4, limits capture]
+  cross-5: [actor, entry-5, connects]
+  reach-5: [boundary-5, asset-5, filters]
+  cross-6: [actor, entry-6, raises event]
+  reach-6: [boundary-6, asset-6, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, checked by]
+  apply-5: [entry-5, boundary-5, checked by]
+  apply-6: [entry-6, boundary-6, checked by]
 threats:
   t1:
     title: A local account exceeds its intended authority
     impact: Privileged credentials or administrative sessions remain exposed.
+    description: Malware or a local user dumps cached credentials, or reuses a shared local administrator password, to gain
+      admin rights on this and other devices.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1003.001
+      tactic: Credential Access
+    - id: T1550.002
+      tactic: Lateral Movement
+    - id: T1078.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    ai_note: This threat is about credential theft on the device, not Recall or Copilot.
+    pasta:
+      threat_analysis: Credentials on one endpoint often unlock many others and the domain.
+      weakness: Credentials readable in memory and the same local admin password on every device.
+      attack_path: Run code as the user, dump credentials, then reuse them on other devices.
+      impact: Admin control of the device and lateral movement across the fleet.
+    incidents: []
   t2:
     title: Unapproved execution reaches protected device state
     impact: A missing control or unsupported device can leave code and data unprotected.
+    description: Unsigned malware, a vulnerable signed driver or a bootkit runs on the device, then switches off Defender
+      or loads code into the kernel.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1204.002
+      tactic: Execution
+    - id: T1068
+      tactic: Privilege Escalation
+    - id: T1542.003
+      tactic: Persistence
+    - id: T1685
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    ai_note: This threat is about code running on the device, not Recall or Copilot.
+    pasta:
+      threat_analysis: Endpoints are the first foothold for ransomware and most intrusions.
+      weakness: Secure Boot, memory integrity, tamper protection or ASR rules off or only in audit mode.
+      attack_path: Get a user to run a file, load a vulnerable driver, then disable defenses.
+      impact: Full control of the device and a launch point for ransomware.
+    incidents: []
   t3:
     title: An unauthorized principal obtains retained data
     impact: Encryption state or recovery-key custody can expose an otherwise protected volume.
+    description: A lost or stolen laptop's drive is read offline because it is not encrypted, or the recovery key is held
+      by someone outside the approved custodians.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1005
+      tactic: Collection
+    - id: T1006
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    ai_note: This threat is about offline access to the drive, not Recall or Copilot.
+    pasta:
+      threat_analysis: Laptops are lost and stolen often, and the data on them outlives the hardware.
+      weakness: Drives left unencrypted or recovery keys escrowed where nobody controls them.
+      attack_path: Remove or boot the drive elsewhere, or obtain the recovery key, and read the files.
+      impact: Disclosure of everything stored on the device.
+    incidents: []
   t4:
     title: Data collection exceeds the approved purpose
     impact: Activity or device information may be retained or transmitted outside the approved scope.
+    description: Recall snapshots, activity history and optional diagnostics collect screen content and usage, and a standard
+      user or malware on the device can read the Recall snapshot store.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Information disclosure]
+    attack:
+    - id: T1005
+      tactic: Collection
+    - id: T1113
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Recall keeps a searchable store of screen snapshots on the device, which the guide notes a standard user can extract.
+    - letter: O
+      why: Users may rely on Recall's sensitive-information filter, which by design does not hide every password or account
+        number.
+    pasta:
+      threat_analysis: A local store of screen snapshots concentrates passwords and sensitive content in one place.
+      weakness: Recall saving snapshots, activity history on and diagnostics above the lowest level.
+      attack_path: Run as the user or a malware payload and copy the snapshot store and activity data.
+      impact: Disclosure of on-screen credentials, messages and personal history.
+    incidents: []
   t5:
     title: Device traffic crosses an unintended boundary
     impact: A profile change or legacy transport can expose services or data.
+    description: A device on a public network accepts inbound connections, or SMB without signing lets an attacker relay NTLM
+      authentication, exposing shares and services.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: entry-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1557.001
+      tactic: Credential Access
+    - id: T1021.002
+      tactic: Lateral Movement
+    - id: T1210
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    ai_note: This threat is about network exposure, not Recall or Copilot.
+    pasta:
+      threat_analysis: Relay and remote-service attacks spread quickly between Windows devices.
+      weakness: Firewall profiles left open, SMB signing not required and NTLM still allowed.
+      attack_path: Poison name resolution or reach an open port, relay authentication and reach shares.
+      impact: Access to files and services, and movement to other devices.
+    incidents: []
   t6:
     title: Endpoint activity is missing from review
     impact: Incomplete audit settings or delivery can obscure a relevant change.
+    description: Audit policy leaves out key subcategories or events are not forwarded, so a malicious logon or a Defender
+      change leaves no record a reviewer can see.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    marker: boundary-6
+    path: [cross-6, apply-6, reach-6]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.001
+      tactic: Defense Impairment
+    - id: T1685.005
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    ai_note: This threat is about endpoint audit coverage, not Recall or Copilot.
+    pasta:
+      threat_analysis: Attackers clear or avoid local logs so the intrusion cannot be reconstructed.
+      weakness: Default audit settings and events kept only on the device.
+      attack_path: Act in categories that are not audited, or clear the local log before it is collected.
+      impact: An intrusion that cannot be detected or investigated.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A Microsoft security baseline removes insecure defaults and standing admin rights.
     basis: Microsoft publishes build-specific baselines. Applicability and local exceptions need reconciliation.
-    d3fend: []
+    d3fend:
+    - id: D3-PH
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines
-      configuration: The owner reviews the managed device's baseline comparison against the approved Microsoft baseline
-        for its build, or the consumer owner's account review against the signed-off case scope.
+      configuration: The owner reviews the managed device's baseline comparison against the approved Microsoft baseline for
+        its build, or the consumer owner's account review against the signed-off case scope.
       functional: Review resulting policy precedence and actual privilege assignments separately.
       trigger: Review monthly and after baseline or identity policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the managed device's baseline
-        comparison against the approved Microsoft baseline for its build, or the consumer owner's account review.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the managed device's baseline comparison
+        against the approved Microsoft baseline for its build, or the consumer owner's account review.
       unknown: A baseline package name cannot attest applied settings or cover consumer accounts.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Credential Guard and LSA protection keep credentials out of reach of memory dumping.
     basis: Credential Guard isolates supported credentials using virtualization-based security.
-    d3fend: []
+    d3fend:
+    - id: D3-CH
+    - id: D3-HBPI
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/
-      configuration: From the Credential Guard running status from one eligible device's virtualization-based security
-        report, retain only credential_guard_running. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the Credential Guard running status from one eligible device's virtualization-based security report,
+        retain only credential_guard_running. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review LSA protection and Windows Hello enrollment as distinct surfaces.
       trigger: Review monthly and after baseline or identity policy changes.
       failure: The complete observation differs from the approved credential_guard_running for this subject.
-      unknown: A configured flag or an edition without the required capability is unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A configured flag or an edition without the required capability is unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-windows-11-1-2-credential-guard-running
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Unique, rotated local admin passwords stop one stolen password from unlocking other devices.
     basis: Windows LAPS supports rotation and backup of managed local administrator credentials.
-    d3fend: []
+    d3fend:
+    - id: D3-PR
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview
-      configuration: The owner reviews the device administrator's LAPS backup policy and existing password-rotation
-        event metadata without passwords against the signed-off case scope.
+      configuration: The owner reviews the device administrator's LAPS backup policy and existing password-rotation event
+        metadata without passwords against the signed-off case scope.
       functional: Reconcile the latest successful backup and effective retrieval rights independently.
       trigger: Review monthly and after baseline or identity policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the device administrator's
-        LAPS backup policy and existing password-rotation event metadata without passwords.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the device administrator's LAPS backup
+        policy and existing password-rotation event metadata without passwords.
       unknown: A backup target alone cannot establish a current recoverable password.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Secure Boot and the TPM let only signed boot components load, which stops bootkits.
     basis: The result reports UEFI Secure Boot state on supported hardware.
-    d3fend: []
+    d3fend:
+    - id: D3-BA
+    - id: D3-TBI
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/powershell/module/secureboot/confirm-securebootuefi
-      configuration: From one successful Confirm-SecureBootUEFI boolean result from the selected device, retain only
-        secure_boot_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one successful Confirm-SecureBootUEFI boolean result from the selected device, retain only secure_boot_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review TPM version, readiness and ownership separately.
       trigger: Review weekly and following firmware, driver, OS or security-platform changes.
       failure: The complete observation differs from the approved secure_boot_enabled for this subject.
@@ -271,18 +377,20 @@ controls:
       status: pack
       technique: monitor-windows-11-2-1-secure-boot-enabled
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Memory integrity blocks unsigned and known-vulnerable drivers from loading into the kernel.
     basis: Memory integrity protects code integrity in the virtualized security environment.
-    d3fend: []
+    d3fend:
+    - id: D3-DLIC
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
-      configuration: From the running HVCI service indication in a supported device's Device Guard runtime report,
-        retain only memory_integrity_running. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the running HVCI service indication in a supported device's Device Guard runtime report, retain
+        only memory_integrity_running. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare deployed policy, driver compatibility and restart state separately.
       trigger: Review weekly and following firmware, driver, OS or security-platform changes.
       failure: The complete observation differs from the approved memory_integrity_running for this subject.
@@ -290,36 +398,51 @@ controls:
       status: pack
       technique: monitor-windows-11-2-2-memory-integrity-running
   '2.3':
-    at:
-    - boundary-2
+    changed_since_guide:
+    - note: Microsoft's Smart App Control FAQ now says recent Windows updates let Smart App Control be turned on, or back on,
+        without a clean install. A reset or reinstall is still needed only when optional diagnostic data is off. Steps in 2.3
+        that say it can only be enabled by a clean install or reset are now out of date.
+      date: Nov 2026
+      sources:
+      - vc-support-microsoft-com-cd0f55
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Smart App Control in enforcement blocks untrusted, unsigned apps on consumer devices.
     basis: Evaluation and enforcement are distinct states.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: it lets only signed or known-good apps run.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview
-      configuration: From one eligible consumer device's Smart App Control state from Windows Security, retain only
-        smart_app_control. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one eligible consumer device's Smart App Control state from Windows Security, retain only smart_app_control.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review application-control decisions and platform eligibility independently.
       trigger: Review weekly and following firmware, driver, OS or security-platform changes.
       failure: The complete observation differs from the approved smart_app_control for this subject.
-      unknown: Unreported state or a managed alternative cannot attest consumer enforcement. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Unreported state or a managed alternative cannot attest consumer enforcement. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-windows-11-2-3-smart-app-control
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Tamper protection stops malware from switching off Defender settings.
     basis: Tamper protection guards eligible Defender security settings.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it locks the security application''s own configuration against change.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection
-      configuration: From the Defender Antivirus tamper-protection status on the selected eligible endpoint, retain
-        only tamper_protection_enabled. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Defender Antivirus tamper-protection status on the selected eligible endpoint, retain only tamper_protection_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review cloud protection, PUA settings, health and update state separately.
       trigger: Review weekly and following firmware, driver, OS or security-platform changes.
       failure: The complete observation differs from the approved tamper_protection_enabled for this subject.
@@ -327,17 +450,21 @@ controls:
       status: pack
       technique: monitor-windows-11-3-1-tamper-protection-enabled
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: ASR rules in block mode stop common malware behaviors such as Office spawning processes and LSASS access.
     basis: ASR rule actions have different enforcement effects.
-    d3fend: []
+    d3fend:
+    - id: D3-PSA
+    - id: D3-SEA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-configure
-      configuration: From the effective configured action for one specifically identified supported ASR rule, retain
-        only rule_action. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective configured action for one specifically identified supported ASR rule, retain only
+        rule_action. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing rule-specific decision events and exclusions independently.
       trigger: Review weekly and following firmware, driver, OS or security-platform changes.
       failure: The complete observation differs from the approved rule_action for this subject.
@@ -345,17 +472,23 @@ controls:
       status: pack
       technique: monitor-windows-11-3-2-rule-action
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Controlled folder access stops untrusted apps writing to protected folders, and network protection blocks known
+        bad hosts.
     basis: Folder protection and network protection are distinct Defender features.
-    d3fend: []
+    d3fend:
+    - id: D3-LFP
+      fit: 'Closest fit: it limits which apps may write to protected folders.'
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-endpoint/controlled-folder-access-configure
       configuration: From the selected device's documented Controlled Folder Access mode, retain only folder_protection_mode.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review protected folders, allowed apps, network-protection state and existing events separately.
       trigger: Review weekly and following firmware, driver, OS or security-platform changes.
       failure: The complete observation differs from the approved folder_protection_mode for this subject.
@@ -363,194 +496,228 @@ controls:
       status: pack
       technique: monitor-windows-11-3-3-folder-protection-mode
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: BitLocker keeps an offline drive unreadable without its key.
     basis: Protection status reports whether key protectors protect the scoped volume.
-    d3fend: []
+    d3fend:
+    - id: D3-DENCR
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
-      configuration: From the BitLocker protection status of the operating system volume from an existing authorized
-        status report, retain only volume_protection. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the BitLocker protection status of the operating system volume from an existing authorized status
+        report, retain only volume_protection. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Verify encryption completion, cipher and any suspension independently.
       trigger: Review monthly and after encryption, ownership or recovery changes.
       failure: The complete observation differs from the approved volume_protection for this subject.
-      unknown: A different volume or a missing protection status leaves OS drive coverage unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A different volume or a missing protection status leaves OS drive coverage unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-windows-11-4-1-volume-protection
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Recovery keys sit only with approved custodians, so nobody else can unlock the drive.
     basis: Recovery information may be held by different authorities for personal and managed devices.
     d3fend: []
+    d3fend_note: D3FEND has no technique for custody of disk recovery keys.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-      configuration: The owner reviews the recovery custodian's escrow metadata and approved recovery-reader inventory
-        without recovery material against the signed-off case scope.
+      configuration: The owner reviews the recovery custodian's escrow metadata and approved recovery-reader inventory without
+        recovery material against the signed-off case scope.
       functional: Reconcile device and protector metadata with an escrow record and authorized access review.
       trigger: Review monthly and after encryption, ownership or recovery changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the recovery custodian's escrow
-        metadata and approved recovery-reader inventory without recovery material.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the recovery custodian's escrow metadata
+        and approved recovery-reader inventory without recovery material.
       unknown: A configured backup policy cannot prove escrow succeeded or that access is restricted.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: The lowest diagnostic level the edition allows cuts what usage data leaves the device.
     basis: Diagnostic data settings vary by edition; a requested off level can resolve differently.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: it reduces data the OS sends to Microsoft. D3FEND has no telemetry minimization technique.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization
-      configuration: From the effective supported diagnostic data level of one identified edition and build, retain
-        only diagnostic_level. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective supported diagnostic data level of one identified edition and build, retain only diagnostic_level.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the supported effective level and any separate optional-data settings independently.
       trigger: Review monthly and after edition, feature or user-policy changes.
       failure: The complete observation differs from the approved diagnostic_level for this subject.
-      unknown: An unsupported requested value does not establish effective collection. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An unsupported requested value does not establish effective collection. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-windows-11-5-1-diagnostic-level
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: The restricted-traffic baseline turns off connected experiences that send data to Microsoft.
     basis: Microsoft identifies multiple independent connected experiences and service dependencies.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: it stops traffic from OS features to Microsoft services.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services
-      configuration: The owner reviews the organization's reviewed restricted-traffic baseline and applicable connection
-        settings for the selected build against the signed-off case scope.
+      configuration: The owner reviews the organization's reviewed restricted-traffic baseline and applicable connection settings
+        for the selected build against the signed-off case scope.
       functional: Review approved exceptions and already available aggregate network evidence with the service owner.
       trigger: Review monthly and after edition, feature or user-policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the organization's reviewed
-        restricted-traffic baseline and applicable connection settings for the selected build.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the organization's reviewed restricted-traffic
+        baseline and applicable connection settings for the selected build.
       unknown: A subset of disabled experiences cannot establish that all optional traffic stopped.
       status: gap
   '5.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Turning off the advertising ID and activity history stops a usage history building up.
     basis: The activity-feed setting governs a narrower feature than all personalization.
     d3fend: []
+    d3fend_note: D3FEND has no technique for turning off collection of user activity history.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy
       configuration: From the effective EnableActivityFeed policy for one supported Windows device, retain only activity_feed_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review advertising ID and tailored-experience settings at their own user and device scopes.
       trigger: Review monthly and after edition, feature or user-policy changes.
       failure: The complete observation differs from the approved activity_feed_enabled for this subject.
-      unknown: Unresolved user overrides or unavailable CSP support leave other features unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Unresolved user overrides or unavailable CSP support leave other features unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-windows-11-5-3-activity-feed-enabled
   '5.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: With Recall off or removed, no snapshot store exists to read.
     basis: Recall has device and user controls and hardware requirements.
     d3fend: []
+    d3fend_note: D3FEND has no technique for removing an AI feature that records the screen.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/client-management/manage-recall
-      configuration: From the effective Recall snapshot-saving policy on one supported Copilot+ device, retain only
-        snapshot_saving_allowed. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective Recall snapshot-saving policy on one supported Copilot+ device, retain only snapshot_saving_allowed.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing retention settings and Copilot availability independently without any snapshots.
       trigger: Review monthly and after edition, feature or user-policy changes.
       failure: The complete observation differs from the approved snapshot_saving_allowed for this subject.
-      unknown: Policy state cannot establish historical deletion or Copilot service behavior. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Policy state cannot establish historical deletion or Copilot service behavior. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-windows-11-5-4-snapshot-saving-allowed
   '6.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Firewall profiles block unsolicited inbound connections, strictest on public networks.
     basis: Windows Firewall has separate Domain, Private and Public profiles.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line
-      configuration: From the active effective Windows Firewall profile's enablement and default inbound action, retain
-        only firewall_enabled, inbound_default. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the active effective Windows Firewall profile's enablement and default inbound action, retain only
+        firewall_enabled, inbound_default. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the other profiles, active rules and firewall logging separately.
       trigger: Review monthly and following network or servicing changes.
       failure: The complete observation differs from the approved firewall_enabled, inbound_default for this subject.
-      unknown: A single profile cannot attest the others or individual allow exceptions. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A single profile cannot attest the others or individual allow exceptions. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-windows-11-6-1-firewall-enabled-inbound-default
   '6.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Required SMB signing and blocked NTLM stop relayed authentication.
     basis: Signing requirements differ by client, server, version and edition.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing
-      configuration: From the effective signing requirement on the scoped SMB client, retain only smb_signing_required.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective signing requirement on the scoped SMB client, retain only smb_signing_required. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review negotiated signing, NTLM restrictions and exceptions independently.
       trigger: Review monthly and following network or servicing changes.
       failure: The complete observation differs from the approved smb_signing_required for this subject.
-      unknown: A client requirement cannot attest every connection or SMB server configuration. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A client requirement cannot attest every connection or SMB server configuration. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-windows-11-6-2-smb-signing-required
   '6.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Updates stay current and peer download stays on the local network or off.
     basis: Download mode determines the eligible peering behavior.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference
-      configuration: From the supported Delivery Optimization download mode for the selected device and build, retain
-        only delivery_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the supported Delivery Optimization download mode for the selected device and build, retain only
+        delivery_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual peer boundaries and update currency separately.
       trigger: Review monthly and following network or servicing changes.
       failure: The complete observation differs from the approved delivery_mode for this subject.
-      unknown: An undocumented mode or unknown build cannot establish supported behavior. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An undocumented mode or unknown build cannot establish supported behavior. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-windows-11-6-3-delivery-mode
   '7.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Advanced audit records logons, process creation and policy changes for forwarding and review.
     basis: Advanced audit policy selects which categories of events are recorded.
-    d3fend: []
+    d3fend:
+    - id: D3-OSM
+      fit: 'Closest fit: audit events are how the OS is monitored for these changes.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/advanced-security-audit-policy-settings
       configuration: From the effective success auditing state for the Process Creation subcategory, retain only audit_success.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review event presence, command-line policy and delivery completeness without collecting command
-        lines.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review event presence, command-line policy and delivery completeness without collecting command lines.
       trigger: Review weekly and after audit or forwarding changes.
       failure: The complete observation differs from the approved audit_success for this subject.
       unknown: Policy alone does not attest recorded or forwarded events. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-windows-11-7-1-audit-success
 guide_gaps:
-- Microsoft documents testing and validating baseline changes before broad deployment. The guide has no independent
-  numbered control for expiring baseline exceptions when a new release is adopted. https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines
+- Microsoft documents testing and validating baseline changes before broad deployment. The guide has no independent numbered
+  control for expiring baseline exceptions when a new release is adopted. https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-15'
+  result: changes
+  sources:
+  - vc-support-microsoft-com-cd0f55

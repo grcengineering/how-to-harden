@@ -6,9 +6,9 @@ slug: "alertmedia"
 tier: "2"
 category: "Security"
 description: "Harden AlertMedia administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Use the organization’s identity provider for verified workforce sign-in while 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+
+**Attack Prevented:** Password-only sign-in, Retained access after offboarding, Lockout of emergency operators
 
 #### ClickOps Implementation
 
@@ -75,7 +79,11 @@ Limit who can manage incident response and ensure provisioning does not grant se
 
 #### Rationale
 
+**Why This Matters:**
+
 - Constrain effective entitlement to the minimum needed and review privileged claims rather than assuming UI and API access are identical.
+
+**Attack Prevented:** Unauthorized emergency notifications, Excess incident or directory privileges
 
 #### ClickOps Implementation
 
@@ -103,7 +111,11 @@ Verify the exact Entra service principal has the expected AlertMedia SAML bindin
 
 #### Rationale
 
+**Why This Matters:**
+
 - Access must be enforced at the actual caller or request boundary, not inferred from a role label.
+
+**Attack Prevented:** Sign-in through the wrong application binding, Access by unassigned users
 
 #### ClickOps Implementation
 
@@ -140,4 +152,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

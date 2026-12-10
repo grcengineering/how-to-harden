@@ -1,148 +1,238 @@
+ai_components: false
+sources:
+  vc-learn-microsoft-com-e5e0a6:
+    title: What is Microsoft Fabric admin?
+    date: Sep 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/fabric/admin/admin-overview
+  vc-learn-microsoft-com-75cf80:
+    title: Developer tenant settings
+    date: Sep 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-developer
+  vc-learn-microsoft-com-d73c0e:
+    title: Export and sharing tenant settings
+    date: Undated, read Dec 2026
+    by: Microsoft Power BI (Fabric)
+    url: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing
+  nokod-techradar:
+    title: Microsoft Power BI is apparently exposing user data online
+    date: Jun 2024
+    by: TechRadar, on Nokod Security research
+    url: https://techradar.com/pro/security/microsoft-power-bi-is-apparently-exposing-user-data-online
+  ms-insidetrack-pbi:
+    title: Protecting Against Oversharing Power BI Reports with Microsoft Sentinel
+    date: Jan 2024
+    by: Microsoft Inside Track
+    url: https://microsoft.com/insidetrack/blog/protecting-against-oversharing-power-bi-reports-with-microsoft-sentinel
 scope: Power BI and Fabric tenant settings, workspace grants, gateway data sources, semantic models and audit evidence.
 caveats:
-- A Fabric tenant setting can apply to selected security groups. The custodian must record tenant, stable setting name,
-  display title, exceptions and delegation. Workspace, gateway and item reads retain their own resource scope.
-zones:
-- Caller
-- Control boundary
-- Product
+- A Fabric tenant setting can apply to selected security groups. The custodian must record tenant, stable setting name, display
+  title, exceptions and delegation. Workspace, gateway and item reads retain their own resource scope.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Power BI or Fabric, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the reporting boundary
+    label: Outside principal
+    sub: Outside reporting scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity and workspace grants
+    label: Identity, workspaces
+    sub: Cond. Access, roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace content
+    sub: Reports, dashboards
     kind: asset
     zone: Product
   boundary-2:
     label: Fabric tenant switches
+    sub: Export, embed, guests
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Published content and shared data
+    label: Shared content
+    sub: Published, embedded data
     kind: asset
     zone: Product
   boundary-3:
     label: Data access boundary
+    sub: Gateway grants, RLS
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Source data and rows
+    sub: Semantic models, sources
     kind: asset
     zone: Product
   boundary-4:
-    label: Activity event history
+    label: Activity events
+    sub: Unified audit log
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Audit evidence
+    sub: Who shared what
     kind: asset
     zone: Product
   entry-1:
-    label: Entra sign-in or workspace membership
+    label: Entra sign-in
+    sub: Or workspace membership
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Sharing, embedding or API use
+    label: Sharing or API use
+    sub: Embed, export, publish
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Gateway or semantic model
+    label: Gateway or model
+    sub: Data source connection
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Recorded tenant operation
+    label: Tenant operation
+    sub: Recorded activity
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens content]
+  cross-2: [actor, entry-2, 'shares, embeds']
+  reach-2: [boundary-2, asset-2, publishes]
+  cross-3: [actor, entry-3, queries]
+  reach-3: [boundary-3, asset-3, returns rows]
+  cross-4: [actor, entry-4, acts]
+  reach-4: [boundary-4, asset-4, keeps record]
+  apply-1: [entry-1, boundary-1, checks policy]
+  apply-2: [entry-2, boundary-2, checks setting]
+  apply-3: [entry-3, boundary-3, 'checks grant, RLS']
+  apply-4: [entry-4, boundary-4, is logged]
 threats:
   t1:
     title: A principal enters an unintended workspace
     impact: Broad identity or workspace access exposes reports to a wider audience.
+    description: A user signs in from an unmanaged device without MFA, or holds Admin or Member on workspaces outside their
+      team. They can open, edit and reshare reports they should not see.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Reports gather finance, HR and customer data from many systems into one place.
+      weakness: Weak sign-in conditions and broad workspace roles.
+      attack_path: Sign in with a stolen password or use an over-broad role to open other teams' workspaces.
+      impact: Disclosure and editing of business reports.
+    incidents: []
   t2:
     title: A sharing route reaches an unapproved audience
     impact: An enabled capability or an excessive group assignment can permit content to leave the approved tenant boundary.
+    description: Publish to web, export, embedding, guest access or OneLake external sharing is open to everyone in the tenant.
+      A user then sends report data to the internet, an outside tenant or a file outside governance.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1537
+      tactic: Exfiltration
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Nokod found many Power BI reports published to the web and reachable through search engines in 2024.
+      weakness: Tenant sharing and export switches enabled for the whole organization.
+      attack_path: Publish or share a report outward, or call the API as a broadly allowed service principal.
+      impact: Report data visible outside the tenant.
+    incidents:
+    - source: nokod-techradar
+      summary: Researchers found reports published to the web through search engines and pulled sensitive data from them anonymously.
   t3:
     title: A report exposes more source data than intended
     impact: A gateway grant or ineffective row definition can expose restricted data.
+    description: A report viewer reads semantic model data that the visuals hide or filter out, or a gateway grant lets more
+      users query a data source than intended. RLS roles that are missing or untested do not narrow what they see.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213.006
+      tactic: Collection
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Nokod reported in 2024 that a shared report exposes its whole semantic model, not only the visuals.
+      weakness: Models carry more data than the visuals, with no or untested RLS, and broad gateway grants.
+      attack_path: Open a shared report and query the underlying model or data source directly.
+      impact: Restricted rows and hidden columns disclosed to report viewers.
+    incidents:
+    - source: nokod-techradar
+      summary: Shared reports let recipients reach hidden tables, columns and filtered-out records in the semantic model;
+        Microsoft called this by design.
   t4:
     title: An administrative action is misattributed
     impact: Unreconciled activity can delay investigation of an unexpected sharing change.
+    description: Someone enables a sharing setting or shares a report with a large group, and nobody reconciles the activity
+      events. The change is hard to trace to a person when exposure is found.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1098
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Oversharing is usually found late, so the audit trail decides whether it can be traced.
+      weakness: Activity log not retained or reviewed against approved changes.
+      attack_path: Change a sharing setting or permission and rely on nobody reviewing the events.
+      impact: Slow investigation and unattributed exposure.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Microsoft's Fabric admin docs (updated Sep 2026) now reach tenant settings through OneLake catalog > Govern > Configurations
+        > Tenant settings, or Settings > OneLake Catalog | Govern. Settings > Admin portal is now described only as a fallback
+        where Govern has not rolled out. The Admin portal path used in 1.1 and 2.1-2.6 may not match newer tenants.
+      date: Sep 2026
+      sources:
+      - vc-learn-microsoft-com-e5e0a6
+      - vc-learn-microsoft-com-75cf80
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-ins need MFA and a compliant device before Power BI opens.
     basis: A Conditional Access policy can apply access requirements to Power BI sign-ins.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/graph/api/conditionalaccesspolicy-get?view=graph-rest-1.0
       configuration: The Entra owner records the selected policy ID, state, app targets, exclusions and grant controls.
@@ -153,17 +243,18 @@ controls:
       status: pack
       technique: monitor-power-bi-1-1-ca-state
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each user holds only the workspace role their team needs.
     basis: Workspace grants limit the named principal’s workspace authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/power-bi/groups/get-group-users
-      configuration: The workspace owner binds workspace provenance and principal identifier to an approved workspace
-        role.
+      configuration: The workspace owner binds workspace provenance and principal identifier to an approved workspace role.
       functional: Review an existing item action and effective group membership.
       trigger: On workspace assignments and monthly.
       failure: The observed principal has a different workspace role.
@@ -171,17 +262,19 @@ controls:
       status: pack
       technique: monitor-power-bi-1-2-workspace-role
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Publish to web and export are off or limited to named groups.
     basis: Export settings limit distribution of report data.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/fabric/admin/tenants/list-tenant-settings
-      configuration: 'The tenant admin reconciles Export to Excel with the approved switch and scoped group exceptions.
-        Vendor configuration reference: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing'
+      configuration: 'The tenant admin reconciles Export to Excel with the approved switch and scoped group exceptions. Vendor
+        configuration reference: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing'
       functional: Review a retained export decision for a covered member.
       trigger: On tenant changes and quarterly.
       failure: Export enablement or an explicit group scope differs from approval.
@@ -189,13 +282,15 @@ controls:
       status: pack
       technique: monitor-power-bi-2-1-tenant-setting
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved service principals can generate short-lived embed tokens.
     basis: Scoping embedding authority limits who may publish embedded workloads.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/fabric/admin/tenants/list-tenant-settings
       configuration: 'The Fabric owner reviews Embed content in apps and the explicitly permitted groups. Vendor configuration
@@ -207,13 +302,15 @@ controls:
       status: pack
       technique: monitor-power-bi-2-2-tenant-setting
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only named service principals can call Fabric and Power BI APIs.
     basis: The service-principal API setting limits which apps may call Fabric APIs.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/fabric/admin/tenants/list-tenant-settings
       configuration: 'The tenant owner compares the public API switch and its approved application groups. Vendor configuration
@@ -225,13 +322,15 @@ controls:
       status: pack
       technique: monitor-power-bi-2-3-tenant-setting
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The key-only push path is blocked, so a leaked resource key cannot write data.
     basis: Blocking ResourceKey authentication disables a distinct authentication route.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/fabric/admin/tenants/list-tenant-settings
       configuration: 'The tenant admin verifies the block switch using its positive blocking semantics. Vendor configuration
@@ -243,17 +342,19 @@ controls:
       status: pack
       technique: monitor-power-bi-2-4-tenant-setting
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Guests cannot browse, share or invite unless their group is named.
     basis: Fabric guest access is one boundary on B2B content consumption.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/fabric/admin/tenants/list-tenant-settings
-      configuration: 'The tenant owner records the guest-access switch and scoped groups alongside invite and discovery
-        controls. Vendor configuration reference: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing'
+      configuration: 'The tenant owner records the guest-access switch and scoped groups alongside invite and discovery controls.
+        Vendor configuration reference: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing'
       functional: Review a prior guest access decision with the principal’s Entra status.
       trigger: At guest policy changes and monthly.
       failure: Observed guest access or its explicit groups differ from the tenant decision.
@@ -261,13 +362,15 @@ controls:
       status: pack
       technique: monitor-power-bi-2-5-tenant-setting
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only named groups can share OneLake data to another tenant.
     basis: External data sharing controls one direction of OneLake sharing.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/fabric/admin/tenants/list-tenant-settings
       configuration: 'The Fabric owner compares the outbound sharing setting and approved groups. Review inbound acceptance
@@ -279,13 +382,15 @@ controls:
       status: pack
       technique: monitor-power-bi-2-6-tenant-setting
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Few people can use a gateway data source, through service accounts with narrow database rights.
     basis: Gateway data-source grants bound the users that may use a configured data source.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/power-bi/gateways/get-datasource-users
       configuration: The gateway owner binds the gateway and data-source IDs to the approved principal and access right.
@@ -296,12 +401,16 @@ controls:
       status: pack
       technique: monitor-power-bi-3-1-datasource-right
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Tested RLS roles filter the rows each viewer can query.
     basis: Effective identity roles are relevant to RLS when generating embed tokens.
-    d3fend: []
+    d3fend:
+    - id: D3-AMED
+      fit: 'Closest fit: it mediates access per row. D3FEND has no row-level security technique.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-dataset-in-group
       configuration: The model owner records the semantic model ID, role definitions and expected identity-roles requirement.
@@ -312,12 +421,20 @@ controls:
       status: pack
       technique: monitor-power-bi-3-2-identity-roles
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Sharing and permission events are retained, so a change can be tied to who made it.
     basis: A known activity event can corroborate an operation in the tenant.
-    d3fend: []
+    d3fend:
+    - id: D3-UDTA
+      fit: 'Closest fit: the events show sharing and export by user. D3FEND has no audit retention technique.'
+    public_use:
+    - source: ms-insidetrack-pbi
+      company: Microsoft
+      summary: Microsoft Digital sends Power BI audit logs to Sentinel and alerts report owners when a report is shared with
+        an overly large group.
     monitoring:
       source: https://learn.microsoft.com/en-us/rest/api/power-bi/admin/get-activity-events
       configuration: The audit owner records the approved tenant, UTC interval, privileges and capture provenance.
@@ -330,3 +447,11 @@ controls:
 guide_gaps:
 - Fabric documents an independent Publish to web switch for anonymous publication. The embed-token control does not explicitly
   review existing public embed codes. https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-learn-microsoft-com-e5e0a6
+  - vc-learn-microsoft-com-75cf80
+  - vc-learn-microsoft-com-d73c0e

@@ -1,185 +1,243 @@
+ai_components: false
+sources:
+  vc-support-tresorit-com-8af79e:
+    title: Team Policies and Advanced Control
+    date: Undated, read Dec 2026
+    by: Tresorit
+    url: https://support.tresorit.com/hc/en-us/articles/115000237013-Team-Policies-and-Advanced-Control
+  vc-support-tresorit-com-b80b90:
+    title: Microsoft Sentinel event schema
+    date: Undated, read Dec 2026
+    by: Tresorit
+    url: https://support.tresorit.com/hc/en-us/articles/36913629530002-Microsoft-Sentinel-event-schema
 scope: Tresorit Business and Enterprise subscription roles, policy templates and entitled Microsoft Sentinel forwarding.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Tresorit, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Template assignment, effective folder invitations, shared links and devices already in possession of copies are separate
   evidence boundaries. Sentinel forwarding requires the vendor-supported plan and receiver permissions.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or device outside its approved subscription role
+    label: Outside approved role
+    sub: User, device or invitee
     kind: actor
     zone: Caller
   boundary-1:
-    label: Role and authentication policy
+    label: Roles and 2FA policy
+    sub: Owner, Co-Admin, 2FA
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Administration authority
+    label: Admin authority
+    sub: Subscription settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Assigned template and folder-sharing rules
+    label: Policy template
+    sub: Devices, sharing rules
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Folder audience
+    sub: Members, links, devices
     kind: asset
     zone: Product
   boundary-3:
-    label: Integration and Sentinel receipt
+    label: Sentinel forwarding
+    sub: Integration, receipt
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Investigation history
+    sub: TresoritEvents_CL
     kind: asset
     zone: Product
   entry-1:
     label: Subscription identity
+    sub: Admin or member
     kind: entry
     zone: Control boundary
   entry-2:
     label: Device or invite
+    sub: Client, folder invite
     kind: entry
     zone: Control boundary
   entry-3:
     label: Audit event
+    sub: Admin and user action
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, joins folder]
+  cross-3: [actor, entry-3, generates]
+  reach-3: [boundary-3, asset-3, stored in]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, governed by]
+  apply-3: [entry-3, boundary-3, forwarded by]
 threats:
   t1:
     title: An identity receives privileges beyond its duties
     impact: Security settings can be changed outside the approved role.
+    description: A user holds Owner, Co-Owner or Co-Admin rights beyond their duties, or signs in without two-step verification,
+      and changes subscription security settings.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Admin roles control policies, users and recovery for every encrypted folder.
+      weakness: Too many admin roles and policies that do not require two-step verification.
+      attack_path: Take over an admin account and loosen device or sharing policy.
+      impact: Policies changed for the whole subscription.
+    incidents: []
   t2:
     title: An unintended participant or device retains access
     impact: An overly broad assignment extends a folder beyond its approved audience.
+    description: A broad policy template lets members share folders outside the subscription or use unapproved devices, so
+      outsiders or unmanaged devices keep copies of folder content.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: End-to-end encryption does not help once a folder is shared with the wrong person.
+      weakness: Templates that allow external sharing and any device platform.
+      attack_path: Invite an outside account or sync to an unmanaged device, then copy files.
+      impact: Confidential files held outside the approved audience.
+    incidents: []
   t3:
     title: An expected security event escapes review
     impact: Investigators lose visibility into a subscription decision.
+    description: Tresorit events stop reaching Microsoft Sentinel, or arrive without the fields reviewers need, so an admin
+      or sharing change goes unreviewed.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers benefit when the security team cannot see admin and sharing changes.
+      weakness: Forwarding set up once and never checked for delivery.
+      attack_path: Make changes while the integration is broken or unmonitored.
+      impact: Investigations without the history they need.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few admin roles and required two-step verification make admin takeover and misuse harder.
     basis: Owner, Co-Owner and Co-Admin have different subscription powers. A separate policy template can require two-step
       verification. Its assignment and the identity provider determine which factor policy applies.
     d3fend:
-    - D3-MFA
-    - D3-UAP
+    - id: D3-MFA
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.tresorit.com/hc/en-us/articles/360020550214-Admin-roles-in-Tresorit
       configuration: 'Subscription owner checks the selected privileged assignment and applicable template two-step verification
-        or IdP policy (https://support.tresorit.com/hc/en-us/articles/360020362094-Tresorit-policy-settings-explained).
-        Review Advanced Control separately. Offline input: Subscription Admin Center / assigned administrative
-        role.'
-      functional: Reconcile a prior administrative decision and authentication record with the selected assignment and
-        factor policy.
+        or IdP policy (https://support.tresorit.com/hc/en-us/articles/360020362094-Tresorit-policy-settings-explained). Review
+        Advanced Control separately. Offline input: Subscription Admin Center / assigned administrative role.'
+      functional: Reconcile a prior administrative decision and authentication record with the selected assignment and factor
+        policy.
       trigger: Weekly and after role, factor or IdP changes.
       failure: The assigned role differs from approval or a covered sign-in lacks the required factor.
-      unknown: A role comparison cannot show factor enrollment, delegated recovery authority or sign-in enforcement.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+      unknown: A role comparison cannot show factor enrollment, delegated recovery authority or sign-in enforcement. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-tresorit-1-1-subscription-role
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Templates limit allowed devices and keep folder sharing inside the subscription.
     basis: Policy templates restrict allowed platforms and can disable folder sharing or limit it to the subscription.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.tresorit.com/hc/en-us/articles/360020362094-Tresorit-policy-settings-explained
       configuration: 'Policy owner checks the complete allowed-platform selection and folder-sharing mode for one template,
-        then reconciles template assignment, link policy and guest exceptions. Offline input: Assigned policy template
-        / Folder sharing and Allowed devices (normalized selections). Normalize the documented choices Disabled, Only
-        for subscription members, Only allowed users can access and Enabled to disabled, subscription_only, allowed_users
-        and enabled. Review external collaborators’ ability to re-share separately.'
-      functional: Review an existing membership decision and its template context, including folders to which the team
-        was invited.
+        then reconciles template assignment, link policy and guest exceptions. Offline input: Assigned policy template / Folder
+        sharing and Allowed devices (normalized selections). Normalize the documented choices Disabled, Only for subscription
+        members, Only allowed users can access and Enabled to disabled, subscription_only, allowed_users and enabled. Review
+        external collaborators’ ability to re-share separately.'
+      functional: Review an existing membership decision and its template context, including folders to which the team was
+        invited.
       trigger: Weekly and after device, template or membership changes.
-      failure: The template permits an unapproved platform or broader folder sharing, or a reviewed grant exceeds the
-        approved audience.
+      failure: The template permits an unapproved platform or broader folder sharing, or a reviewed grant exceeds the approved
+        audience.
       unknown: One template cannot establish all assignments, existing external grants, link access or whether an offline
-        copy remains. The reviewer needs a complete, successful capture with matching case and scope inside the approved
-        freshness window.
+        copy remains. The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
+        window.
       status: pack
       technique: monitor-tresorit-1-2-template-sharing
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
-    basis: The licensed integration forwards typed events to TresoritEvents_CL. The schema distinguishes source event
-      time and result.
-    d3fend: []
+    coverage_notes:
+      t3: Checking received events in Sentinel shows whether admin and sharing changes arrive for review.
+    basis: The licensed integration forwards typed events to TresoritEvents_CL. The schema distinguishes source event time
+      and result.
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: forwarded Tresorit events feed analysis of user activity in Sentinel.'
+    public_use: []
     monitoring:
       source: https://support.tresorit.com/hc/en-us/articles/36913629530002-Microsoft-Sentinel-event-schema
       configuration: 'On Business Pro or Enterprise, a subscription owner and authorized Sentinel reader bind one independently
-        known event to its workspace and table. Keep only event class, subtype, result and original event timestamp.
-        Vendor configuration reference: https://support.tresorit.com/hc/en-us/articles/7743328659090-Integrate-Tresorit-with-Microsoft-Sentinel
+        known event to its workspace and table. Keep only event class, subtype, result and original event timestamp. Vendor
+        configuration reference: https://support.tresorit.com/hc/en-us/articles/7743328659090-Integrate-Tresorit-with-Microsoft-Sentinel
         Offline input: Sentinel TresoritEvents_CL / selected domain invitation acceptance event.'
-      functional: Compare the receiver copy of a previously recorded invitation decision with its independent outcome
-        and reporting window.
+      functional: Compare the receiver copy of a previously recorded invitation decision with its independent outcome and
+        reporting window.
       trigger: Daily and after forwarding, DCR or workspace changes.
       failure: The matching receiver event has a contrary result, or a known event missed the separately reviewed delivery
         deadline.
-      unknown: A missing or stale row yields UNKNOWN in the evaluator. A single match gives no whole-stream, retention
-        or ingestion-latency assurance. The reviewer needs a complete, successful capture with matching case and scope
-        inside the approved freshness window.
+      unknown: A missing or stale row yields UNKNOWN in the evaluator. A single match gives no whole-stream, retention or
+        ingestion-latency assurance. The reviewer needs a complete, successful capture with matching case and scope inside
+        the approved freshness window.
       status: pack
       technique: monitor-tresorit-2-1-received-invitation-result
 guide_gaps:
 - Lost-device remote wipe is a separate lifecycle decision. No numbered control covers its approval and completion. https://support.tresorit.com/hc/en-us/articles/115000242374-Remote-wipe-user-devices
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-tresorit-com-8af79e
+  - vc-support-tresorit-com-b80b90

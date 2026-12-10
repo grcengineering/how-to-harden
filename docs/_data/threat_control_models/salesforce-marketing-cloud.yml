@@ -1,192 +1,253 @@
-scope: Marketing Cloud Engagement tenant, parent account and business units, Engagement sign-in and server-to-server
-  Installed Packages. Salesforce CRM policies do not configure these surfaces.
+ai_components: false
+sources:
+  vc-help-salesforce-com-cc4dce:
+    title: Review New and Upcoming Security Requirements for Marketing Cloud Engagement (Winter '27 release notes)
+    date: Undated, read Dec 2026
+    by: Salesforce Marketing Cloud
+    url: https://help.salesforce.com/s/articleView?id=release-notes.rn_mce_upcoming_security_requirements.htm&language=en_US&type=5
+  vc-help-salesforce-com-db9a8e:
+    title: Phishing Resistant MFA (PR-MFA) for High-Privilege Marketing Cloud Engagement Administrator Accounts
+    date: Undated, read Dec 2026
+    by: Salesforce Marketing Cloud
+    url: https://help.salesforce.com/s/articleView?id=005389129&language=en_US&type=1
+scope: Marketing Cloud Engagement tenant, parent account and business units, Engagement sign-in and server-to-server Installed
+  Packages. Salesforce CRM policies do not configure these surfaces.
 caveats:
-- Check business-unit inheritance and rollout status at capture time. Installed Package permissions, native human MFA,
-  federated MFA and audit collection are independent evidence surfaces.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Marketing Cloud Engagement, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Check business-unit inheritance and rollout status at capture time. Installed Package permissions, native human MFA, federated
+  MFA and audit collection are independent evidence surfaces.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside an approved Engagement boundary
+    label: Outside identity
+    sub: Outside approved BU
     kind: actor
     zone: Caller
   boundary-1:
-    label: Login source, allowlist mode and MFA
+    label: Login IP and MFA
+    sub: Allowlist, factors
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Engagement user session
+    label: Engagement session
+    sub: Users, BUs, admin
     kind: asset
     zone: Product
   boundary-2:
-    label: Business unit and integration scopes
+    label: BU and package scope
+    sub: API scopes, MIDs
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Engagement API authority
+    label: API authority
+    sub: Contacts, sends, data
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit collection and receipt
+    label: Audit collection
+    sub: Security events, sink
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Engagement access history
+    label: Access history
+    sub: Logins and changes
     kind: asset
     zone: Product
   entry-1:
     label: Engagement sign-in
+    sub: Native or SSO
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Installed Package authorization
+    label: Installed Package
+    sub: Client credentials
     kind: entry
     zone: Control boundary
   entry-3:
     label: Security event
+    sub: Login or setting change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets token]
+  reach-2: [boundary-2, asset-2, authorizes]
+  cross-3: [actor, entry-3, triggers]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, collected by]
 threats:
   t1:
     title: A session starts outside an approved sign-in boundary
     impact: Administrative access may be granted without the required origin or factor.
+    description: Someone signs in from outside the approved egress ranges, or with only a password on a native or federated
+      path that lacks MFA, and gets an Engagement session.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Marketing platforms hold large contact lists and can send email as the brand.
+      weakness: Allowlist left in logging mode, and federated users without MFA at the IdP.
+      attack_path: Sign in with stolen credentials from any network.
+      impact: Contact data exposed and email sent as the company.
+    incidents: []
   t2:
     title: A package retains unnecessary authority
     impact: The integration could perform operations outside its approved workload.
+    description: A server-to-server Installed Package keeps scopes or business-unit access it no longer needs, so a leaked
+      client secret can read or send far more than its workload requires.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Client credentials work with no user, MFA or session, so they are reused wherever they leak.
+      weakness: Packages shared across workloads, with broad scopes and no named owner.
+      attack_path: Use a leaked client ID and secret to get a token and call the API.
+      impact: Bulk contact export or unauthorized sends.
+    incidents: []
   t3:
     title: A security change goes unobserved
     impact: The security team may lack an attributable access record.
+    description: Audit Trail collection is off, or nobody confirms events reach the sink, so a login or security setting change
+      leaves no attributable record.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Without a record, a misused account or package cannot be investigated.
+      weakness: Audit collection never enabled, or enabled but never tested end to end.
+      attack_path: Act in the tenant while collection is off or the sink is broken.
+      impact: No evidence of who signed in or changed security settings.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The Engagement login IP allowlist distinguishes enforcement from logging and can have separate API and UI
-      coverage.
+    coverage_notes:
+      t1: In deny mode, sign-ins from outside approved ranges are refused.
+    basis: The Engagement login IP allowlist distinguishes enforcement from logging and can have separate API and UI coverage.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://help.salesforce.com/s/articleView?id=sf.mc_overview_enable_allowlisting.htm&language=en_US&type=5
-      configuration: 'Engagement admin reviews the effective mode, source ranges by login type, parent inheritance and
-        exception approvals. Offline input: Engagement Security Settings / effective login IP allowlist mode.'
+      configuration: 'Engagement admin reviews the effective mode, source ranges by login type, parent inheritance and exception
+        approvals. Offline input: Engagement Security Settings / effective login IP allowlist mode.'
       functional: Reconcile a retained new-login decision with its origin class and the applicable unit's policy.
       trigger: After login policy, MFA or business-unit changes and weekly.
       failure: Logging-only mode remains after approved enforcement or a covered new login violated its origin policy.
-      unknown: A parent setting alone cannot establish effective child configuration or the rollout stage. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A parent setting alone cannot establish effective child configuration or the rollout stage. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-salesforce-marketing-cloud-1-1-login-allowlist-mode
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each package serves one workload with minimum scopes, so a leaked secret reaches less.
     basis: The server-to-server token's granted scope is bounded by the installed integration and selected business unit.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/integration-s2s-client-credentials.html
-      configuration: 'Package owner reviews allowed scopes and MID. An authorized custodian retains only the scope names
-        from an existing response, with independently verified package and MID aliases. Offline input: Engagement server-to-server
-        / minimized granted scope names. Project the documented space-separated scope string as distinct scope names.
-        Exclude the entire credential response.'
-      functional: Compare a previous authorization decision for the workload with both the granted scopes and the target
-        unit.
+      configuration: 'Package owner reviews allowed scopes and MID. An authorized custodian retains only the scope names from
+        an existing response, with independently verified package and MID aliases. Offline input: Engagement server-to-server
+        / minimized granted scope names. Project the documented space-separated scope string as distinct scope names. Exclude
+        the entire credential response.'
+      functional: Compare a previous authorization decision for the workload with both the granted scopes and the target unit.
       trigger: On package, workload or business-unit changes and weekly.
       failure: An observed grant includes an unapproved scope or uses the wrong business unit.
-      unknown: One grant can request fewer scopes than the package allows. Scope alone does not identify the unit. The
-        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: One grant can request fewer scopes than the package allows. Scope alone does not identify the unit. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-salesforce-marketing-cloud-1-2-granted-scopes
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit collection records security events, and a test login proves they arrive.
     basis: Enable Audit Trail Data Collection controls recording of eligible Engagement audit activity.
     d3fend: []
+    d3fend_note: D3FEND has no technique for turning on or verifying SaaS audit event collection.
+    public_use: []
     monitoring:
       source: https://help.salesforce.com/s/articleView?id=sf.mc_overview_security_settings.htm&language=en_US&type=5
-      configuration: 'Security owner transcribes the effective collection toggle for the specified account or unit and
-        records its entitlement. Offline input: Engagement Security Settings / Audit Trail.'
-      functional: Match an existing expected security event to its downstream receipt and time window using metadata
-        only.
+      configuration: 'Security owner transcribes the effective collection toggle for the specified account or unit and records
+        its entitlement. Offline input: Engagement Security Settings / Audit Trail.'
+      functional: Match an existing expected security event to its downstream receipt and time window using metadata only.
       trigger: Daily and after audit settings or receiver changes.
       failure: The collection flag is off or a known eligible event missed its delivery window.
-      unknown: The enabled flag cannot prove historical coverage, export completeness or ingestion. The reviewer needs
-        a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: The enabled flag cannot prove historical coverage, export completeness or ingestion. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-salesforce-marketing-cloud-1-3-audit-collection
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Every human sign-in path requires MFA, natively or at the IdP.
     basis: Marketing Cloud Engagement distinguishes native authentication from federated identity-provider enforcement.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.salesforce.com/s/articleView?id=release-notes.rn_mce_upcoming_security_requirements.htm&language=en_US&type=5
-      configuration: Identity owner reviews applicable MFA policy by native and SSO route, excluding API-only packages
-        from the human roster.
+      configuration: Identity owner reviews applicable MFA policy by native and SSO route, excluding API-only packages from
+        the human roster.
       functional: Reconcile prior sign-in decisions from each covered human route with factor evidence from the issuer.
       trigger: After login policy, MFA or business-unit changes and weekly.
       failure: A covered human session succeeded without the approved second factor or exception.
       unknown: Native settings cannot establish federated MFA and an API grant cannot establish human sign-in.
       status: gap
 guide_gaps:
-- The separate Export Email Allowlist restricts authorized export destinations. Engagement login allowlisting does not
-  cover this setting. https://help.salesforce.com/s/articleView?id=mktg.mc_overview_export_email_allowlist.htm&language=en_US&type=5
+- The separate Export Email Allowlist restricts authorized export destinations. Engagement login allowlisting does not cover
+  this setting. https://help.salesforce.com/s/articleView?id=mktg.mc_overview_export_email_allowlist.htm&language=en_US&type=5
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-salesforce-com-cc4dce
+  - vc-help-salesforce-com-db9a8e

@@ -10,9 +10,9 @@ platform_baseline_label: "Google Cloud organization hardening"
 tier: "3"
 category: "AI/ML Platform"
 description: "Google Vertex AI provides managed model inference and deployment on Google Cloud"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Vertex AI API (aiplatform.googleapis.com) and the corresponding Gemini Enterprise Agent Platform administration surfaces
@@ -58,7 +58,11 @@ Set an effective organization policy for `vertexai.allowedModels` to approved pu
 
 #### Rationale
 
+**Why This Matters:**
+
 - IAM answers which principal can act, but this constraint limits the Model Garden model actions available to principals in a scope. It does not restrict models in the Model Registry.
+
+**Attack Prevented:** Deployment or tuning of unvetted models, use of model actions outside the approved list
 
 #### Prerequisites
 
@@ -108,7 +112,11 @@ Place supported AI projects and their necessary Google services inside a regular
 
 #### Rationale
 
+**Why This Matters:**
+
 - IAM alone cannot express all contextual data movement restrictions. A service perimeter adds controls but is not a generic web firewall or a replacement for IAM.
+
+**Attack Prevented:** Data exfiltration from AI projects, unauthorized cross-project access to models and datasets
 
 #### Prerequisites
 
@@ -158,7 +166,11 @@ Keep Admin Activity audit trails and explicitly configure necessary Data Access 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Admin Activity cannot substitute for Data Access evidence. Data Access audit logs can incur costs and contain sensitive metadata; auditing should follow a defined collection and retention policy.
+
+**Attack Prevented:** Undetected model and data access, investigation gaps from missing Data Access records
 
 #### Prerequisites
 
@@ -221,6 +233,7 @@ The organization policy and perimeter have REST surfaces as well as gcloud; they
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

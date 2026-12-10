@@ -6,9 +6,9 @@ slug: "tabnine"
 tier: "3"
 category: "AI/ML Platform"
 description: "Tabnine can expose source code context, third-party model endpoints and developer-approved tools to coding workflows"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Tabnine Enterprise SaaS; private deployment and version gates are marked
@@ -54,7 +54,11 @@ On private installations, disable self-registration into the default team unless
 
 #### Rationale
 
+**Why This Matters:**
 - Users with network access to a private installation can otherwise enroll into its default team, granting access that may not have been approved. An active, unassigned account is an investigation lead, not proof of usable IDE access.
+- Requiring an assignment means each new account reaches team context only after someone approves it.
+
+**Attack Prevented:** Unapproved self-enrollment, source context exposure to unassigned accounts
 
 #### Prerequisites
 
@@ -103,7 +107,11 @@ Prefer Block all where MCP is not needed; otherwise restrict it to the admitted 
 
 #### Rationale
 
+**Why This Matters:**
 - Transport restrictions alone still permit unapproved remote servers. A permissive wildcard can admit more services than the team validated, and a local server may inherit sensitive access from its process.
+- An unreviewed MCP server can feed the coding agent untrusted content or run tools with the developer's access.
+
+**Attack Prevented:** Rogue or malicious MCP servers, tool abuse by the coding agent, data exfiltration through unapproved integrations
 
 #### Prerequisites
 
@@ -150,7 +158,11 @@ Allow only the code repositories needed by each team and avoid reusing privilege
 
 #### Rationale
 
+**Why This Matters:**
 - Repository connections widen the source code available to indexing. A successful code-search result does not prove intended team boundaries or correct source permissions.
+- Fewer connections and dedicated credentials keep each team's assistant from drawing on code it should not see.
+
+**Attack Prevented:** Cross-team source code exposure, misuse of shared source control credentials
 
 #### Prerequisites
 
@@ -199,7 +211,11 @@ Review identity, team and authentication events through the version-supported au
 
 #### Rationale
 
+**Why This Matters:**
 - Audit records can contain personal details, request context and changed values. Raw output should not be reused as a general-purpose usage report.
+- Reviewing identity, team and authentication events shows unexpected admin and membership changes after the fact.
+
+**Attack Prevented:** Unnoticed administrative and membership changes, audit token misuse through over-broad PAT scope
 
 #### Prerequisites
 
@@ -263,6 +279,7 @@ Tabnine’s official developer CLI can act as an agent but no tenant-policy admi
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1, 2.1, 2.2 and 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

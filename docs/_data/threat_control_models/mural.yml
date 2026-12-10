@@ -1,113 +1,171 @@
+ai_components: false
+sources:
+  vc-mural-co-406e5f:
+    title: Mural product release notes
+    date: Undated, read Dec 2026
+    by: Mural
+    url: https://www.mural.co/blog/product-release-notes
+  vc-support-mural-co-7fe281:
+    title: Password-protect visitor links
+    date: Undated, read Dec 2026
+    by: Mural
+    url: https://support.mural.co/s/article/password-protect-visitor-links
+  vc-support-mural-co-056cad:
+    title: Visitor link expiration
+    date: Undated, read Dec 2026
+    by: Mural
+    url: https://support.mural.co/s/article/visitor-link-expiration
 scope: Named collaborators, provisioned identities and caller-visible Mural workspaces.
 caveats:
-- The public workspace inventory includes inactive memberships. Named mural users and anonymous visitors have different
-  access routes.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Mural, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- The public workspace inventory includes inactive memberships. Named mural users and anonymous visitors have different access
+  routes.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Outside approved scope
+    label: Outside party
+    sub: Visitor or ex-member
     kind: actor
     zone: Caller
   boundary-1:
     label: Mural sharing
+    sub: Invites, visitor links
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Board contents
+    sub: Murals and their content
     kind: asset
     zone: Product
   boundary-2:
     label: Identity lifecycle
+    sub: SSO and SCIM
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Workspace membership
+    sub: Members and guests
     kind: asset
     zone: Product
   boundary-3:
-    label: OAuth workspace visibility
+    label: OAuth app scope
+    sub: Workspaces it can see
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Workspace inventory
+    sub: Workspace IDs and names
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
+  cross-1: [actor, boundary-1, opens link]
+  reach-1: [boundary-1, asset-1, shows]
+  cross-2: [actor, boundary-2, signs in]
+  reach-2: [boundary-2, asset-2, keeps]
+  cross-3: [actor, boundary-3, authorizes app]
+  reach-3: [boundary-3, asset-3, lists]
 threats:
   t1:
     title: Audience exceeds the invitation list
     impact: A visitor link can expose a board beyond the named collaborators.
+    description: A visitor link forwarded beyond the invited group lets anyone holding it open the board without signing in
+      as a named user.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, reach-1]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Whiteboards often hold plans, diagrams and customer notes that were never meant to leave the team.
+      weakness: Visitor links that work for anyone who has the URL.
+      attack_path: Obtain a forwarded or posted link and open the board.
+      impact: Board content disclosed outside the named collaborators.
+    incidents: []
   t2:
     title: A departed collaborator retains membership
     impact: A stale Mural account can retain assignments after the corresponding IdP entitlement ends.
+    description: A person who left the company keeps a Mural account and workspace roles because the IdP change never reached
+      Mural.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: boundary-2
+    path: [cross-2, reach-2]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Former staff and contractors keep useful knowledge of where sensitive boards live.
+      weakness: No provisioning link, so offboarding in the IdP does not remove Mural access.
+      attack_path: Sign in with the retained account and open workspaces as before.
+      impact: Continued access to boards after employment ends.
+    incidents: []
   t3:
     title: An integration sees unexpected workspaces
     impact: A scoped integration inherits the workspace memberships visible to its authorizing user.
+    description: An app authorized by one user sees every workspace that user belongs to, including ones outside the integration's
+      purpose.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, reach-3]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An integration token is a standing credential that works without the user present.
+      weakness: The app inherits the authorizing user's full workspace membership.
+      attack_path: Use a stolen or over-broad app token to list and read other workspaces.
+      impact: Content exposed in workspaces the integration was never meant for.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Named invitations keep the audience to signed-in people you chose, with visitor links off.
     basis: Named invitations make the mural audience attributable; a visitor link can grant a second route.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.mural.co/public/reference/getmuralusers
-      configuration: The board owner compares the complete first-page users:read collaborator IDs with approved members
-        and guests and separately inspects visitor-link state.
-      functional: Review a prior guest collaboration record alongside the invitation and visitor-link expiry for that
-        mural.
+      configuration: The board owner compares the complete first-page users:read collaborator IDs with approved members and
+        guests and separately inspects visitor-link state.
+      functional: Review a prior guest collaboration record alongside the invitation and visitor-link expiry for that mural.
       trigger: After sharing changes and monthly.
       failure: The collaborator roster differs or an unapproved visitor link remains enabled.
-      unknown: A named roster cannot establish visitor-link state, expiry or actual use. A paged or filtered capture
-        needs manual reconciliation.
+      unknown: A named roster cannot establish visitor-link state, expiry or actual use. A paged or filtered capture needs
+        manual reconciliation.
       status: pack
       technique: monitor-mural-1-1-named-roster
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Provisioning deactivates the Mural account when the IdP removes the person.
     basis: Provisioning can retire access when the organization supports and enables its IdP connection.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: provisioning removes the account''s access when its IdP entitlement ends.'
+    public_use: []
     monitoring:
       source: https://support.mural.co/s/article/automated-scim-provisioning
       configuration: The identity owner records Enterprise provisioning entitlement, directory assignment and deactivation
@@ -115,16 +173,19 @@ controls:
       functional: Reconcile a completed deprovisioning event with the person's subsequent Mural membership state.
       trigger: On departures, connector changes and monthly.
       failure: An identity removed from the approved group retains an unapproved active membership.
-      unknown: Missing organization-side lifecycle evidence or unsupported provisioning leaves the deactivation outcome
-        unknown.
+      unknown: Missing organization-side lifecycle evidence or unsupported provisioning leaves the deactivation outcome unknown.
       status: gap
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A change in the workspaces the credential can see is flagged against the approved list.
     basis: Reconciling caller-visible workspace IDs detects a change in the credential's observed membership scope.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: the credential''s reachable workspaces are modeled and compared with the approved set.'
+    public_use: []
     monitoring:
       source: https://developers.mural.co/public/reference/getworkspaces
       configuration: The integration owner compares the unfiltered initial workspaces:read page with a separately approved
@@ -132,10 +193,18 @@ controls:
       functional: Review workspace activity separately for the same integration identity and interval.
       trigger: At authorization changes and weekly.
       failure: The complete observed workspace set differs from the approved set.
-      unknown: Multiple pages, incomplete provenance or an unknown caller prevent comparison. Membership alone cannot
-        establish active access.
+      unknown: Multiple pages, incomplete provenance or an unknown caller prevent comparison. Membership alone cannot establish
+        active access.
       status: pack
       technique: monitor-mural-2-1-visible-workspaces
 guide_gaps:
-- The named collaborator listing omits visitor-link state. Visitor expiry belongs to the existing sharing review; the
-  guide has no separate periodic expiry-inventory control.
+- The named collaborator listing omits visitor-link state. Visitor expiry belongs to the existing sharing review; the guide
+  has no separate periodic expiry-inventory control.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-mural-co-406e5f
+  - vc-support-mural-co-7fe281
+  - vc-support-mural-co-056cad

@@ -6,9 +6,9 @@ slug: "grafana-cloud"
 tier: "2"
 category: "DevOps"
 description: "Harden portal authentication, scoped Cloud Access Policies and workload service accounts in Grafana Cloud."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Enforce native MFA for the cloud organization and address the documented excepti
 **Why This Matters:**
 
 - Cloud Portal administrators can affect stacks, roles and API credentials across the organization.
+
+**Attack Prevented:** Password-only portal takeover, credential stuffing against portal accounts
 
 #### Prerequisites
 
@@ -92,6 +94,8 @@ Grant telemetry integration tokens only the necessary scopes and stack realms. C
 
 - One multi-stack policy with broad data access increases the scope of a compromised credential.
 
+**Attack Prevented:** Cross-stack telemetry access with leaked tokens, over-scoped token abuse
+
 #### Prerequisites
 
 Cloud Portal admin for organization policies or appropriate stack permission for stack policies. Gather intended scopes, stack and stable egress.
@@ -133,6 +137,8 @@ Assign one stack service account per automation purpose with minimum basic role 
 **Why This Matters:**
 
 - Shared administrator tokens hide ownership and can modify unrelated dashboards or alerting.
+
+**Attack Prevented:** Abuse of shared or over-privileged automation accounts, tampering with alerts and data sources
 
 #### Prerequisites
 
@@ -177,6 +183,8 @@ Maintain a small Cloud Portal admin group and grant stack-local admin roles to o
 **Why This Matters:**
 
 - An operator who only manages a dashboard need not be able to create Cloud API policies or alter billing.
+
+**Attack Prevented:** Unauthorized organization administration, privilege creep in portal roles
 
 #### Prerequisites
 
@@ -227,5 +235,6 @@ Use the repository contribution guide. Include the tested edition, source and va
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Added a local service-account role and status check for control 1.3 |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

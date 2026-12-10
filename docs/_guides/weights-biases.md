@@ -6,9 +6,9 @@ slug: "weights-biases"
 tier: "3"
 category: "AI/ML Platform"
 description: "Weights & Biases, acquired by CoreWeave on May 5, 2025, is now part of CoreWeave Forge"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Enterprise Multi-tenant Cloud; Dedicated Cloud and Self-Managed where stated
@@ -54,7 +54,11 @@ Enforce private projects at the organization level, turn off public sharing for 
 
 #### Rationale
 
+**Why This Matters:**
+
 - New-project defaults do not fix existing visibility. Turning off public report sharing deactivates prior public report links, but cannot recall content previously copied elsewhere. Team-level access is broader than explicitly invited access.
+
+**Attack Prevented:** Public exposure of private project reports, Unintended cross-team access to experiment data, Leaked report links
 
 #### Prerequisites
 
@@ -101,7 +105,11 @@ Disable default code saving for teams and review explicit SDK configuration on a
 
 #### Rationale
 
+**Why This Matters:**
+
 - Experiments can send source-related artifacts beyond the intended data-sharing boundary. A default prevents accidental collection but is not a complete prevention policy.
+
+**Attack Prevented:** Unintended upload of source code to experiment runs, Repository metadata exposure through project sharing
 
 #### Prerequisites
 
@@ -150,7 +158,11 @@ Use team-scoped non-human identities for workload logging that does not require 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Organization-scoped accounts can reach nonrestricted projects across teams even when their default team appears narrow. Team-scoped keys can still interact with open-visibility projects under documented conditions.
+
+**Attack Prevented:** Over-scoped service account access across teams, Stolen workload API key reaching other teams' projects
 
 #### Prerequisites
 
@@ -200,7 +212,11 @@ Collect W&B audit evidence in an access-controlled location using the deployment
 
 #### Rationale
 
+**Why This Matters:**
+
 - Audit records can expose names, email, IP addresses and project metadata. Multi-tenant Cloud does not offer the Dedicated/Self-Managed anonymization filter, and its feed excludes some actions.
+
+**Attack Prevented:** Undetected account or project changes, Unreviewed service account activity
 
 #### Prerequisites
 
@@ -268,6 +284,7 @@ The W&B CLI/SDK primarily administer individual workload/run operations; its doc
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

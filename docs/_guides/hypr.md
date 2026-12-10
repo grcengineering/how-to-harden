@@ -6,9 +6,9 @@ slug: "hypr"
 tier: "1"
 category: "Security"
 description: "HYPR Cloud runs the Control Center for passwordless identity."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -54,6 +54,8 @@ Reserve Admin for full-plane operations. Assign App Manager, User Manager, or Vi
 **Why This Matters:**
 
 - An overprivileged application operator can alter authentication policy for relying parties outside their job.
+
+**Attack Prevented:** Privilege escalation through over-broad administrator roles, unauthorized relying-party policy changes
 
 #### Prerequisites
 
@@ -102,6 +104,8 @@ Where FIDO2 is enabled for Control Center Admin, accept only the authenticator t
 **Why This Matters:**
 
 - A broad authenticator policy can accept credentials outside the intended device-trust model.
+
+**Attack Prevented:** Registration of unapproved or unattested authenticators, administrator sign-in with authenticators outside the device-trust model
 
 #### Prerequisites
 
@@ -153,6 +157,8 @@ Create service-specific tokens in the correct application scope. Give log collec
 
 - A compromised collector should not have power to change FIDO2 policy, issue recoveries, or administer unrelated applications.
 
+**Attack Prevented:** Abuse of a compromised collector token, unauthorized recovery issuance or FIDO2 policy changes
+
 #### Prerequisites
 
 Named token owner, secret manager, approved application inventory and configured HYPR edition.
@@ -201,6 +207,8 @@ Retrieve a bounded sample from the selected relying party and compare with the C
 
 - Missing authentication and administrative signals conceal drift and make incident investigation unreliable.
 
+**Attack Prevented:** Undetected authentication and administrative drift, gaps in incident investigation
+
 #### Prerequisites
 
 HTTPS URL for the approved HYPR tenant, correct RP application ID, scoped token, curl and jq.
@@ -248,6 +256,7 @@ The REST verification pack covers a single bounded page of audit records; it doe
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

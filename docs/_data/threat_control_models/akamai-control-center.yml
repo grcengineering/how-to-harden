@@ -1,115 +1,158 @@
+ai_components: false
+sources:
+  vc-techdocs-akamai-com-2270c3:
+    title: Identity and Access Management API v3 overview
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/iam-api/reference/api
+  vc-techdocs-akamai-com-ead7be:
+    title: Identity and Access Management API changelog
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/iam-api/changelog
 scope: Account-scoped Control Center IAM and EdgeGrid clients.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Akamai Control Center, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Interactive sign-in, API client grants and federated authentication have separate boundaries.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved administrative scope
+    label: Outside principal
+    sub: User or API client
     kind: actor
     zone: Caller
   boundary-1:
-    label: Account network and factor policy
+    label: Network and MFA
+    sub: IP allowlist, factors
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Control Center session
+    sub: Account administration
     kind: asset
     zone: Product
   boundary-2:
-    label: Account and group assignment
+    label: Group assignment
+    sub: Roles, groups, APIs
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Delegated configuration
+    label: Delegated config
+    sub: CDN, security, DNS
     kind: asset
     zone: Product
   entry-1:
     label: Interactive sign-in
+    sub: Local or federated
     kind: entry
     zone: Control boundary
   entry-2:
-    label: User or API client grant
+    label: User or client grant
+    sub: Role or EdgeGrid client
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets grant]
+  reach-2: [boundary-2, asset-2, configures]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: Interactive account reaches administration outside policy
     impact: An unapproved sign-in path can expose account administration.
+    description: A stolen or guessed administrator password is used from an unapproved network to open a Control Center session
+      without a second factor.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Control Center decides how traffic, WAF rules and DNS work for the whole edge estate.
+      weakness: Sign-in open from any network and password-only local users.
+      attack_path: Reuse or phish an admin password and sign in from attacker infrastructure.
+      impact: Edge configuration under attacker control.
+    incidents: []
   t2:
     title: Excess delegated authority
     impact: A principal can reach groups or APIs outside its assigned responsibility.
+    description: A user role or EdgeGrid client with account-wide group access, or APIs it does not need, is used to change
+      delivery or security configuration outside its job.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1686.001
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API credentials for edge platforms work without MFA and can switch off protections.
+      weakness: Roles granted at the top group and clients with every API.
+      attack_path: Use an over-granted client or role to change properties or WAF rules.
+      impact: Weakened edge security or traffic redirected for many sites.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in from outside approved admin egress is refused once the allowlist is on.
     basis: IAM reports allowlist status and CIDR entries separately. An entry alone does not enforce the account policy.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+      fit: 'Closest fit: console sign-in is filtered by source address.'
+    public_use: []
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/api-summary
-      configuration: Account security owner normalizes the account allowlist status to enabled or disabled for the
-        approved rollout stage. Retain the complete approved CIDR inventory separately. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Account security owner normalizes the account allowlist status to enabled or disabled for the approved
+        rollout stage. Retain the complete approved CIDR inventory separately. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the active perimeter, approved administrative egress and recovery arrangements after rollout.
       trigger: At each rollout stage and weekly.
       failure: The switch differs from its approved stage or an active range is outside approval.
-      unknown: Unknown account context, incomplete ranges or an unverified recovery route limit assurance. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unknown account context, incomplete ranges or an unverified recovery route limit assurance. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-akamai-control-center-1-1-allowlist-state
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Roles scoped to the right groups keep each user to the resources they run.
     basis: User details optionally include group and role assignments. Role names alone omit group scope.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/get-ui-identity
-      configuration: IAM owner selects the complete group/role tuple list for one user with assignments explicitly
-        included. Project the tuples to independently bound case aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: IAM owner selects the complete group/role tuple list for one user with assignments explicitly included.
+        Project the tuples to independently bound case aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review inherited group access and parallel grants against the user’s current role.
       trigger: After group or role changes and monthly.
       failure: A returned group-role pair differs from the approved tuple set.
@@ -118,42 +161,55 @@ controls:
       status: pack
       technique: monitor-akamai-control-center-1-2-group-role-assignments
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Account IAM supports additional authentication for interactive users. Federated MFA depends on the upstream
-      IdP.
+    coverage_notes:
+      t1: A second factor stops a stolen password alone from opening the console.
+    basis: Account IAM supports additional authentication for interactive users. Federated MFA depends on the upstream IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/api-summary
-      configuration: Identity owner records local factor requirements or the assigned IdP policy, cohort and exceptions
-        for each login path.
-      functional: Reconcile approved factor coverage with historical authentication assurance for each population,
-        without any sign-in test.
+      configuration: Identity owner records local factor requirements or the assigned IdP policy, cohort and exceptions for
+        each login path.
+      functional: Reconcile approved factor coverage with historical authentication assurance for each population, without
+        any sign-in test.
       trigger: After policy changes and monthly.
       failure: An administrator has a permitted interactive path without the required factor.
       unknown: A factor enrollment flag alone cannot establish enforcement across local and federated paths.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Clients get only the APIs and groups their job needs, so a stolen credential reaches less.
     basis: A client read can include apiAccess and groupAccess. Both are optional expansions.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: API and group grants on the client are its account permissions.'
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/get-api-client
-      configuration: Client owner retains complete API grants with access levels and group grants in the same account.
-        Project the two sets to case-bound grant aliases. Exclude credential records. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Client owner retains complete API grants with access levels and group grants in the same account. Project
+        the two sets to case-bound grant aliases. Exclude credential records. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare effective client reach and client ownership against the integration’s approved duties.
       trigger: At client creation or permission changes and quarterly.
       failure: An extra API grant, access level or group assignment appears.
-      unknown: Omitted expansions, incomplete grants or unresolved client identity prevent comparison. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Omitted expansions, incomplete grants or unresolved client identity prevent comparison. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-akamai-control-center-2-2-client-grants
 guide_gaps:
 - Account switch keys need an independent cross-account lifecycle review beyond per-account client grants. https://techdocs.akamai.com/iam-api/reference/api-summary
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-techdocs-akamai-com-2270c3
+  - vc-techdocs-akamai-com-ead7be

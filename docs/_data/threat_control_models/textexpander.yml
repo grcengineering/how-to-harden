@@ -1,170 +1,227 @@
+ai_components: false
+sources:
+  vc-textexpander-com-b6e4ca:
+    title: 'TextExpander: Publishing Snippets on the web'
+    date: Undated, read Dec 2026
+    by: TextExpander
+    url: https://textexpander.com/learn/using/share/publishing-snippets
+  vc-textexpander-com-467cad:
+    title: 'TextExpander: Setting up SSO'
+    date: Undated, read Dec 2026
+    by: TextExpander
+    url: https://textexpander.com/learn/accounts/installing-textexpander/sso/setup-sso
 scope: Enterprise federation, public individual snippets and the macOS desktop update route.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against TextExpander, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Individual snippet links, published groups and desktop patch installation have different evidence sources.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account or device outside its assigned organization policy
+    label: Outside org policy
+    sub: Account or device
     kind: actor
     zone: Caller
   boundary-1:
-    label: Closed organization and mandatory sign-in
+    label: Closed org and SSO
+    sub: Mandatory IdP sign-in
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Team library
+    sub: Shared snippet groups
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization publishing preference
+    label: Publishing preference
+    sub: Org setting for links
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Public snippet links
+    sub: Readable by anyone
     kind: asset
     zone: Product
   boundary-3:
-    label: Desktop update preference and delivery route
+    label: Update policy
+    sub: MDM prefs, delivery
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Installed desktop version
+    label: Installed desktop app
+    sub: macOS version
     kind: asset
     zone: Product
   entry-1:
-    label: Organization identity
+    label: Org identity
+    sub: Member account
     kind: entry
     zone: Control boundary
   entry-2:
     label: Member publication
+    sub: Publish to web
     kind: entry
     zone: Control boundary
   entry-3:
     label: Managed Mac
+    sub: TextExpander install
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens library]
+  cross-2: [actor, entry-2, publishes]
+  reach-2: [boundary-2, asset-2, creates link]
+  cross-3: [actor, entry-3, runs app]
+  reach-3: [boundary-3, asset-3, updates]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, allowed by]
+  apply-3: [entry-3, boundary-3, managed by]
 threats:
   t1:
     title: Unexpected access to the team library
     impact: An account outside the approved federation policy could retain library access.
+    description: A member signs in with a password outside the IdP, or an account outside the organization keeps access, and
+      reads or edits shared snippets.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared snippets often hold boilerplate with internal links, account details or credentials.
+      weakness: An open organization or sign-in routes that bypass the IdP.
+      attack_path: Sign in with a reused password and open the team library.
+      impact: Shared snippet content read or changed by an unapproved account.
+    incidents: []
   t2:
     title: Public sharing outlasts its approval
     impact: A previously issued link can remain accessible after future publication is disabled.
+    description: A snippet published to the web stays readable by anyone with its link after the team decides to stop publishing,
+      because turning the setting off does not remove existing links.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1593
+      tactic: Reconnaissance
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Public links get pasted into tickets and chats, where outsiders can find them.
+      weakness: Existing public links that nobody reviews after publishing is disabled.
+      attack_path: Find a forwarded or indexed snippet link and open it.
+      impact: Snippet content disclosed outside the organization.
+    incidents: []
   t3:
     title: Desktop update ownership lapses
     impact: An installation can fall behind when self-update is disabled but managed delivery is absent.
+    description: Self-update is turned off but no managed delivery route replaces it, so Macs keep running an old TextExpander
+      release with known fixes missing.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1203
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Text expansion apps see what users type, so a flaw in an old release is worth exploiting.
+      weakness: Updates disabled with no MDM or software delivery owner.
+      attack_path: Target a known flaw in the outdated desktop release.
+      impact: Code running in the context of an app that sees typed text.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members of the closed organization must sign in through the IdP, so its MFA and offboarding apply.
     basis: Mandatory SSO depends on a closed organization and its configured domain.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://textexpander.com/learn/accounts/installing-textexpander/sso
-      configuration: Project the mandatory SSO setting for the approved domain of a confirmed closed organization.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Project the mandatory SSO setting for the approved domain of a confirmed closed organization. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing post-change sign-in metadata and separately reconcile pre-existing individual accounts.
       trigger: At domain or IdP changes and monthly.
       failure: Mandatory SSO differs from the approved domain policy.
-      unknown: An open organization, missing domain match or unclear migration leaves enforcement unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An open organization, missing domain match or unclear migration leaves enforcement unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-textexpander-1-1-mandatory-sso
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Publishing is off for new snippets, and existing public links are reviewed and removed.
     basis: The organization preference controls new individual publications; existing links require separate review.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: an organization policy decides whether members may publish snippets.'
+    public_use: []
     monitoring:
       source: https://textexpander.com/learn/using/share/publishing-snippets
-      configuration: Retain only the organization toggle for publishing snippets to the web. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Compare existing published-link inventory with its authorized owners; keep link targets and snippet
-        text out of evidence.
+      configuration: Retain only the organization toggle for publishing snippets to the web. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare existing published-link inventory with its authorized owners; keep link targets and snippet text
+        out of evidence.
       trigger: After changing publishing rights and weekly.
       failure: The toggle differs from the authorized organization setting.
-      unknown: Public group sharing and the disposition of old links remain unknown from the toggle alone. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Public group sharing and the disposition of old links remain unknown from the toggle alone. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-textexpander-1-2-snippet-publishing
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Every Mac has either self-update on or an owned managed delivery route for new releases.
     basis: The macOS MDM deployment guide documents separate Boolean preferences for automatic checking and downloading.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://textexpander.com/learn/best-practices-for-deploying-textexpander-via-mdm
       configuration: From the approved macOS deployment group and managed preference domain com.smileonmymac.textexpander,
-        retain only the explicit SUEnableAutomaticChecks and SUEnableAutomaticDownload Booleans. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only the explicit SUEnableAutomaticChecks and SUEnableAutomaticDownload Booleans. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the installed pilot version with the version actually delivered by the responsible updater.
       trigger: On an update channel or policy change and each release.
       failure: An explicit preference differs from the independently approved delivery route.
-      unknown: Missing preference, wrong domain or an unverified deployed version leaves update assurance unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Missing preference, wrong domain or an unverified deployed version leaves update assurance unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-textexpander-2-1-mac-update-policy
 guide_gaps:
 - User provisioning and removal through SCIM require their own lifecycle evidence. Mandatory SSO alone does not reconcile
   team membership. https://textexpander.com/learn/accounts/installing-textexpander/sso/setup-sso
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-textexpander-com-b6e4ca
+  - vc-textexpander-com-467cad

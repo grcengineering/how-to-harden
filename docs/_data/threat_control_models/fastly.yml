@@ -1,93 +1,246 @@
-scope: "Fastly organization sign-in, customer-account member permissions and account-level automation tokens."
+ai_components: false
+sources:
+  vc-fastly-com-ac317f:
+    title: Manage organizations with the new Organizations APIs
+    date: Nov 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/reference/changes/2026/11/add-organizations-apis/
+  vc-fastly-com-9ae51d:
+    title: Setting up single sign-on for organizations
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/guides/organizations-and-accounts/organization-settings/setting-up-single-sign-on-for-organizations/
+  vc-fastly-com-42bbdf:
+    title: Enabling organization-wide two-factor authentication
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/guides/organizations-and-accounts/organization-settings/enabling-organization-wide-two-factor-authentication/
+  vc-fastly-com-9d40ae:
+    title: Managing account-level API tokens
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/guides/organizations-and-accounts/account-members-and-permissions/managing-account-level-api-tokens/
+  vc-fastly-com-2b0fd7:
+    title: Fastly Changelog
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/reference/changes/updated/
+scope: Fastly organization sign-in, customer-account member permissions and account-level automation tokens.
 caveats:
-  - "Organization enforcement and customer-account force_2fa are separate settings. Organization Admins retain a native recovery sign-in route. An unlinked WAF console is outside scope."
-  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
-zones: ["People and workloads","Fastly access","Delivery"]
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Fastly, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Organization enforcement and customer-account force_2fa are separate settings. Organization Admins retain a native recovery
+  sign-in route. An unlinked WAF console is outside scope.
+- For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
+  supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
+zones: [People and workloads, Fastly access, Delivery]
+zone_styles:
+  People and workloads: external
+  Fastly access: boundary
+  Delivery: tenant
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "People and workloads"}
-  login: {label: "Organization login", kind: entry, zone: "Fastly access"}
-  roles: {label: "Customer roles", kind: identity, zone: "Fastly access"}
-  token: {label: "Automation token", kind: identity, zone: "Fastly access"}
-  service: {label: "Service configuration", kind: asset, zone: "Delivery"}
+  actor:
+    label: Outside approval
+    sub: Attacker or stale user
+    kind: actor
+    zone: People and workloads
+  login:
+    label: Organization login
+    sub: 2FA or SAML
+    kind: entry
+    zone: Fastly access
+  roles:
+    label: Customer roles
+    sub: Roles, service access
+    kind: identity
+    zone: Fastly access
+  token:
+    label: Automation token
+    sub: Scoped API credential
+    kind: identity
+    zone: Fastly access
+  service:
+    label: Service configuration
+    sub: VCL, TLS, origins
+    kind: asset
+    zone: Delivery
 edges:
-  actor-login: ["actor","login"]
-  login-roles: ["login","roles"]
-  roles-service: ["roles","service"]
-  actor-roles: ["actor","roles"]
-  actor-token: ["actor","token"]
-  token-service: ["token","service"]
+  actor-login: [actor, login, signs in]
+  login-roles: [login, roles, assumes role]
+  roles-service: [roles, service, configures]
+  actor-roles: [actor, roles, holds role]
+  actor-token: [actor, token, presents token]
+  token-service: [token, service, calls API]
 threats:
   t1:
-    title: "Unprotected administrative session"
-    impact: "A password-only administrative session can reach customer-account resources assigned to that user."
-    target: "service"
-    path: ["actor-login","login-roles","roles-service"]
-    mappings: ["T1078.004"]
+    title: Unprotected administrative session
+    impact: A password-only administrative session can reach customer-account resources assigned to that user.
+    description: An administrator signs in with a password alone, so a phished or reused password opens a session with production
+      privileges.
+    target: service
+    marker: login
+    path: [actor-login, login-roles, roles-service]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A Fastly session can change how a company's sites are served to every visitor.
+      weakness: Two-factor not enforced, or SSO configured but not required.
+      attack_path: Reuse a phished or leaked password on the organization login.
+      impact: Production delivery and TLS settings in an attacker's hands.
+    incidents: []
   t2:
-    title: "Excess member authority"
-    impact: "A current member can administer services outside the approved role or service assignment."
-    target: "service"
-    path: ["actor-roles","roles-service"]
-    mappings: ["T1078.004"]
+    title: Excess member authority
+    impact: A current member can administer services outside the approved role or service assignment.
+    description: A member holds superuser or engineer rights on services they don't run. One compromised or careless member
+      can then change production delivery widely.
+    target: service
+    marker: roles
+    path: [actor-roles, roles-service]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Broad roles turn any single account compromise into production-wide access.
+      weakness: Superuser roles and all-service access assigned by default.
+      attack_path: Compromise a broadly privileged member and change services outside their duties.
+      impact: Outage or traffic redirection across many services.
+    incidents: []
   t3:
-    title: "Excess automation authority"
-    impact: "An account automation token can affect a wider set of services than its workload requires."
-    target: "service"
-    path: ["actor-token","token-service"]
-    mappings: ["T1550.001"]
+    title: Excess automation authority
+    impact: An account automation token can affect a wider set of services than its workload requires.
+    description: An automation token has global scope, no expiry and access to every service. A token leaked from a pipeline
+      can then reconfigure or purge any service.
+    target: service
+    marker: token
+    path: [actor-token, token-service]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1552
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Tokens live in pipelines and scripts, where they leak more easily than passwords.
+      weakness: Global scope, all-service access and no expiration on automation tokens.
+      attack_path: Take a leaked token and call the Fastly API against any service.
+      impact: Content, routing or TLS changed across services without a sign-in.
+    incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Fastly added an Organizations API in November 2026 that can read and update organization options requiring SSO or
+        2FA for every member. Organization-tier enforcement can now be read directly through the API, not only in the control
+        panel, which the guide treats as the only evidence source.
+      date: Nov 2026
+      sources:
+      - vc-fastly-com-ac317f
     at: [login]
-    coverage: {t1: limits}
-    basis: "Requiring two factors limits password-only native sign-in. A customer-account flag establishes only that account's setting."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Enforced two-factor stops a password alone from opening an admin session.
+    basis: Requiring two factors limits password-only native sign-in. A customer-account flag establishes only that account's
+      setting.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.fastly.com/documentation/reference/api/account/customer/
-      configuration: "The Fastly administrator records organization enforcement and independently compares the identified customer's force_2fa flag with its required baseline."
-      functional: "Reconcile a prior native member sign-in with its second-factor outcome. Review IdP sign-ins separately."
-      trigger: "After enforcement or account linkage changes."
-      failure: "The reviewed customer account requires native 2FA but its force_2fa flag is false."
-      unknown: "Missing customer ID or flag, SSO-only evidence or uncertain account linkage leaves the affected conclusion unknown."
+      configuration: The Fastly administrator records organization enforcement and independently compares the identified customer's
+        force_2fa flag with its required baseline.
+      functional: Reconcile a prior native member sign-in with its second-factor outcome. Review IdP sign-ins separately.
+      trigger: After enforcement or account linkage changes.
+      failure: The reviewed customer account requires native 2FA but its force_2fa flag is false.
+      unknown: Missing customer ID or flag, SSO-only evidence or uncertain account linkage leaves the affected conclusion
+        unknown.
       status: pack
       technique: monitor-fastly-1-1-customer-2fa
   '1.2':
+    changed_since_guide:
+    - note: The same November 2026 Organizations API lists organization members, filterable by role, and can change roles or remove
+        members, so the organization user review in step 3 can now be done or evidenced through the API as well as the console.
+      date: Nov 2026
+      sources:
+      - vc-fastly-com-ac317f
     at: [roles]
-    coverage: {t2: limits}
-    basis: "Narrow account roles and service assignments limit which delivery settings a member may change."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Narrow roles and service assignments limit which services each member can change.
+    basis: Narrow account roles and service assignments limit which delivery settings a member may change.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.fastly.com/documentation/guides/organizations-and-accounts/account-members-and-permissions/configuring-user-roles-and-access-for-existing-users/
-      configuration: "The Fastly administrator compares organization membership, customer roles and service grants with the owner's roster."
-      functional: "Review a dated authorized service action against the effective account and service grant."
-      trigger: "After role changes or service ownership transfer."
-      failure: "A member has a role or service assignment broader than approved."
-      unknown: "A roster from one customer account cannot establish organization-wide access."
+      configuration: The Fastly administrator compares organization membership, customer roles and service grants with the
+        owner's roster.
+      functional: Review a dated authorized service action against the effective account and service grant.
+      trigger: After role changes or service ownership transfer.
+      failure: A member has a role or service assignment broader than approved.
+      unknown: A roster from one customer account cannot establish organization-wide access.
       status: gap
   '1.3':
     at: [token]
-    coverage: {t3: limits}
-    basis: "Token scopes, service access and expiration constrain what an account automation credential can do."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Scoped, expiring tokens tied to named services cap what a leaked token can do.
+    basis: Token scopes, service access and expiration constrain what an account automation credential can do.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.fastly.com/documentation/guides/organizations-and-accounts/account-members-and-permissions/managing-account-level-api-tokens/
-      configuration: "The Fastly administrator records the token's scope, service restrictions, expiry and owner without token values."
-      functional: "Match an existing workload run to its intended service and the active credential's review record."
-      trigger: "At rotation, expiry or workload retirement."
-      failure: "An active automation token permits unapproved services, scope or lifetime."
-      unknown: "A successful run with an unidentified token cannot demonstrate retirement of an older one."
+      configuration: The Fastly administrator records the token's scope, service restrictions, expiry and owner without token
+        values.
+      functional: Match an existing workload run to its intended service and the active credential's review record.
+      trigger: At rotation, expiry or workload retirement.
+      failure: An active automation token permits unapproved services, scope or lifetime.
+      unknown: A successful run with an unidentified token cannot demonstrate retirement of an older one.
       status: gap
   '1.4':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Requiring SAML after a successful rollout subjects covered members to the organization's IdP policy."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Required SAML sends members through the IdP's MFA and offboarding.
+    basis: Requiring SAML after a successful rollout subjects covered members to the organization's IdP policy.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.fastly.com/documentation/guides/organizations-and-accounts/organization-settings/setting-up-single-sign-on-for-organizations/
-      configuration: "The Fastly administrator records organization SSO mode, covered users and the separately protected Organization Admin exceptions."
-      functional: "Match a prior member SAML session with the IdP result and existing recovery-route evidence."
-      trigger: "On federation changes and before changing optional SSO to required."
-      failure: "A covered member retains an unapproved native route under the required policy."
-      unknown: "Optional SSO or a successful exempt admin login cannot demonstrate member enforcement."
+      configuration: The Fastly administrator records organization SSO mode, covered users and the separately protected Organization
+        Admin exceptions.
+      functional: Match a prior member SAML session with the IdP result and existing recovery-route evidence.
+      trigger: On federation changes and before changing optional SSO to required.
+      failure: A covered member retains an unapproved native route under the required policy.
+      unknown: Optional SSO or a successful exempt admin login cannot demonstrate member enforcement.
       status: gap
 guide_gaps:
-  - "The guide does not cover an independently managed WAF console. Its roles and recovery paths require a separate inventory."
+- The guide does not cover an independently managed WAF console. Its roles and recovery paths require a separate inventory.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-fastly-com-9ae51d
+  - vc-fastly-com-42bbdf
+  - vc-fastly-com-9d40ae
+  - vc-fastly-com-ac317f
+  - vc-fastly-com-2b0fd7

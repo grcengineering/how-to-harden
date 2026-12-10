@@ -6,9 +6,9 @@ slug: "bitdefender-gravityzone"
 tier: "1"
 category: "Security"
 description: "Bitdefender GravityZone Cloud Control Center governs customer administrator access and endpoint-security integrations."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Verify the required factor for human Control Center accounts. GravityZone Cloud 
 
 - A compromised human administrator can change endpoint security policies. A configured sign-in path is not evidence that all alternate access uses equivalent protection.
 
+**Attack Prevented:** Administrator account takeover, password-only sign-in through an alternate route
+
 #### Prerequisites
 
 A supported GravityZone Cloud account, independent recovery administrator and a roster of authentication methods.
@@ -99,6 +101,8 @@ Assign only the rights and tenant/target scope necessary. Limit who can manage u
 **Why This Matters:**
 
 - Security policy write access and API credential lifecycle authority can change many managed devices or tenants.
+
+**Attack Prevented:** Privilege misuse, endpoint policy changes in an unintended company or group
 
 #### Prerequisites
 
@@ -150,6 +154,8 @@ Where the cloud service-key feature supports the integration, configure a dedica
 
 - Purpose-built credentials can prevent a third-party integration from inheriting a full operator’s account scope.
 
+**Attack Prevented:** Integrations inheriting a full operator account, over-scoped API key abuse
+
 #### Prerequisites
 
 GravityZone Cloud with the service-key feature and an operator holding Manage service API keys.
@@ -197,6 +203,8 @@ Use the Control Center activity log to compare service key creation, edit, suspe
 **Why This Matters:**
 
 - An unexpected added key can leave access after the associated human operator has been offboarded.
+
+**Attack Prevented:** Persistent access through unapproved service keys, access that survives operator offboarding
 
 #### Prerequisites
 
@@ -247,6 +255,7 @@ The Accounts API pack performs a read-only JSON-RPC method using HTTP POST, requ
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

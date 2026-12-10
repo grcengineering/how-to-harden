@@ -6,9 +6,9 @@ slug: "alteryx-designer-cloud"
 tier: "2"
 category: "Data"
 description: "Harden Designer Cloud workspaces with centralized sign-in, token hygiene and audit retention."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Enable workspace SSO and route MFA and assignment through the organization's IdP
 **Why This Matters:**
 
 - A common identity lifecycle makes workspace access revocation and assurance more reliable.
+
+**Attack Prevented:** Credential theft, phishing, password reuse, orphaned-account access
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Inventory the authenticated person's tokens and retire stale or overlong integra
 
 - Personal API tokens can retain the originating user's effective permissions and live outside normal interactive sessions.
 
+**Attack Prevented:** API token theft, abuse of stale tokens, persistence through forgotten integrations
+
 #### Prerequisites
 
 API Access entitlement, authorized user token and an approved workspace. Use a minimally privileged user.
@@ -139,6 +143,8 @@ Review account audit events and retain approved copies outside the default 90-da
 **Why This Matters:**
 
 - Native retention alone can leave a gap in investigations and compliance evidence.
+
+**Attack Prevented:** Covering tracks through log expiry, unattributed account changes
 
 #### Prerequisites
 
@@ -188,5 +194,6 @@ Audit records can contain identifiers and metadata. Grant retrieval only to appr
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

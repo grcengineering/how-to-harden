@@ -6,9 +6,9 @@ slug: "fastly"
 tier: "2"
 category: "DevOps"
 description: "Harden Fastly control-panel access, customer account permissions and automation credentials."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Enforce two-factor authentication on the Fastly organization. Separately inspect
 **Why This Matters:**
 
 - MFA reduces account takeover risk for administrators with production privileges.
+
+**Attack Prevented:** Password-only account takeover, credential stuffing against administrator logins
 
 #### Prerequisites
 
@@ -91,6 +93,8 @@ Compare approved operators with customer-account membership, roles and service a
 **Why This Matters:**
 
 - Unnecessary superusers or broad service assignments can turn a single account failure into a production-wide incident.
+
+**Attack Prevented:** Unauthorized production service changes, privilege escalation through superuser roles
 
 #### Prerequisites
 
@@ -136,6 +140,8 @@ Give each integration a distinct automation token with short lifetime, required 
 
 - Sharing broad credentials lets any holder perform unnecessary production or TLS administration.
 
+**Attack Prevented:** Shared token abuse, over-scoped automation credentials, long-lived token reuse
+
 #### Prerequisites
 
 Authorized account administrator; integration owner and secret-manager path.
@@ -175,6 +181,8 @@ Configure organization SAML against the workforce IdP and pilot before enforcing
 **Why This Matters:**
 
 - Centralized identity can apply consistent MFA and timely deprovisioning, but email mismatches can lock out users.
+
+**Attack Prevented:** Sign-in outside IdP MFA policy, stale access after offboarding
 
 #### Prerequisites
 
@@ -225,4 +233,5 @@ Use the repository contribution guide. Include the tested edition, source and va
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

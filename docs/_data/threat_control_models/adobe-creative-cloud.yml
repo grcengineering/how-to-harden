@@ -1,168 +1,223 @@
+ai_components: false
+sources:
+  vc-helpx-adobe-com-05c12c:
+    title: Asset settings (Adobe Admin Console)
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/enterprise/using/asset-settings.html
+  vc-developer-adobe-com-a04213:
+    title: Creative Cloud Content Logs setup (Adobe I/O Events)
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/events/docs/guides/using/contentlogs/contentlogs-setup
 scope: Organization-owned Creative Cloud assets, managed desktop packages and Content Log registrations.
 caveats:
-- Enterprise sharing policy applies to organization-owned assets. Package settings describe one build and subscription
-  settings describe one registration.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Creative Cloud, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Enterprise sharing policy applies to organization-owned assets. Package settings describe one build and subscription settings
+  describe one registration.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Collaborator or desktop user outside approved scope
+    label: Outside user
+    sub: Collaborator or user
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization sharing policy
+    label: Sharing policy
+    sub: Links, trusted domains
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Creative Cloud assets
+    label: Creative assets
+    sub: Org files, libraries
     kind: asset
     zone: Product
   boundary-2:
-    label: Self-service installation options
+    label: Install options
+    sub: Self-service settings
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Managed creative workstation
+    label: Managed workstation
+    sub: Apps and plug-ins
     kind: asset
     zone: Product
   boundary-3:
-    label: Content Log registration
+    label: Content Log events
+    sub: I/O Events registration
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Asset activity evidence
+    label: Activity evidence
+    sub: Asset event records
     kind: asset
     zone: Product
   entry-1:
     label: Asset collaboration
+    sub: Invite or public link
     kind: entry
     zone: Control boundary
   entry-2:
     label: Desktop package
+    sub: Managed CC package
     kind: entry
     zone: Control boundary
   entry-3:
     label: Asset activity
+    sub: Share, edit, delete
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, shares]
+  reach-1: [boundary-1, asset-1, exposes]
+  cross-2: [actor, entry-2, installs]
+  reach-2: [boundary-2, asset-2, runs on]
+  cross-3: [actor, entry-3, acts on asset]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, limited by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: Audience extends beyond the approved boundary
     impact: Public links or invitations can expose organization-owned assets to additional recipients.
+    description: A public link or external invitation on an organization-owned asset is forwarded or found, and unreleased
+      designs or brand files reach people outside the company.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Unreleased creative work and brand assets are valuable to leakers and fraudsters.
+      weakness: Public link sharing allowed for organization-owned assets.
+      attack_path: Open or forward a public link to an organization asset.
+      impact: Early disclosure of campaigns or products.
+    incidents: []
   t2:
     title: Unapproved software availability
     impact: A package can allow end users to install software beyond the managed selection.
+    description: A user installs an unreviewed plug-in or extra app through self-service, bringing in code the organization
+      never approved.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1204.002
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Plug-ins run with the user's rights and can read open files.
+      weakness: Self-service app and plug-in installation left on for managed groups.
+      attack_path: Get a user to install a malicious or vulnerable plug-in.
+      impact: Code running on creative workstations and access to local files.
+    incidents: []
   t3:
     title: Unobserved asset activity
     impact: The registration may omit a class of activity required for review.
+    description: Assets are shared, downloaded or deleted, but the event registration does not include that type of activity,
+      so the change cannot be reviewed.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1485
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Insiders taking or destroying files depend on nobody seeing the activity.
+      weakness: Content Log registration missing event types or never checked for delivery.
+      attack_path: Share out or delete assets in a category that is not collected.
+      impact: Data loss with no evidence for investigation.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Prohibiting public links still permits invitations. The most restrictive setting also uses the organization's
-      trusted and authorized domain boundaries.
+    coverage_notes:
+      t1: Public links are off, and sharing is limited to the organization and trusted domains.
+    basis: Prohibiting public links still permits invitations. The most restrictive setting also uses the organization's trusted
+      and authorized domain boundaries.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://helpx.adobe.com/business/enterprise/settings/asset-settings/configure-sharing-options.html
-      configuration: Record one organization’s Sharing Restrictions Policy using the documented choices normalized
-        to local labels. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Review a retained sharing decision for an organization-owned asset and classify the recipient against
-        the domains in force at that time.
+      configuration: Record one organization’s Sharing Restrictions Policy using the documented choices normalized to local
+        labels. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review a retained sharing decision for an organization-owned asset and classify the recipient against the
+        domains in force at that time.
       trigger: Monthly and after sharing policy or domain changes.
       failure: The observed sharing mode differs from the approved mode.
-      unknown: Unknown ownership, external domains or product exceptions leave recipient-level access unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unknown ownership, external domains or product exceptions leave recipient-level access unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-adobe-creative-cloud-1-1-sharing-mode
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Users cannot self-install apps or plug-ins, so only centrally approved software reaches the fleet.
     basis: Managed package options control self-service app and plug-in installation for the selected build.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: only centrally deployed apps and plug-ins are installed, rather than an allowlist enforced at run
+        time.'
+    public_use: []
     monitoring:
       source: https://helpx.adobe.com/ca/business/enterprise/deploy-apps-updates/customize-end-user-experience/customize-using-managed-packages.html
-      configuration: Capture the two self-service selections for one approved package revision and desktop platform.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Capture the two self-service selections for one approved package revision and desktop platform. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare installed package revision and actual software inventory with the deployment cohort’s approval.
       trigger: On each package build and monthly deployment review.
       failure: Either self-service setting differs from the package approval.
-      unknown: A package definition without deployment and endpoint inventory leaves installed coverage unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A package definition without deployment and endpoint inventory leaves installed coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-adobe-creative-cloud-1-2-desktop-options
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
-    basis: Adobe separates Content Log event subscriptions by provider and selected types. A registration alone cannot
-      show delivery.
-    d3fend: []
+    coverage_notes:
+      t3: A checked registration collects the asset events needed for review.
+    basis: Adobe separates Content Log event subscriptions by provider and selected types. A registration alone cannot show
+      delivery.
+    d3fend:
+    - id: D3-FAPA
+      fit: 'Closest fit: asset activity events feed review of how files are accessed.'
+    public_use: []
     monitoring:
       source: https://developer.adobe.com/events/docs/guides/using/contentlogs/contentlogs-setup
-      configuration: From an existing Creative Cloud Content Logs registration, retain only the complete selected
-        event-type aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Reconcile an existing journal entry and downstream receipt for the same registration and event class
-        without retaining payloads.
+      configuration: From an existing Creative Cloud Content Logs registration, retain only the complete selected event-type
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an existing journal entry and downstream receipt for the same registration and event class without
+        retaining payloads.
       trigger: Daily and on registration or journal consumer changes.
       failure: The registration’s complete event selection differs from approval.
       unknown: An unreadable registration, different provider or unavailable downstream receipt leaves coverage uncertain.
@@ -170,5 +225,12 @@ controls:
       status: pack
       technique: monitor-adobe-creative-cloud-1-3-event-subscriptions
 guide_gaps:
-- Missing separate coverage for the access request policy. Sharing restrictions do not decide whether a recipient
-  can request access. https://helpx.adobe.com/enterprise/using/asset-settings.html
+- Missing separate coverage for the access request policy. Sharing restrictions do not decide whether a recipient can request
+  access. https://helpx.adobe.com/enterprise/using/asset-settings.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-helpx-adobe-com-05c12c
+  - vc-developer-adobe-com-a04213

@@ -9,9 +9,9 @@ product: "Acrobat Sign"
 tier: "2"
 category: "Productivity"
 description: "Harden commercial Acrobat Sign signer authentication, scope and completed agreement evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 This is a product guide in the [Adobe platform](/guides/adobe-admin-console/). Shared identity controls do not configure each product’s separate security settings.
@@ -52,7 +52,11 @@ Keep account administration narrow and use group-scoped delegation for approved 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Group settings inherit account defaults unless overridden. Account-level roles and broad reporting can cross business-unit boundaries.
+
+**Attack Prevented:** Cross-group policy changes by an over-scoped administrator, Unauthorized changes to signing requirements
 
 #### ClickOps Implementation
 
@@ -84,7 +88,11 @@ Choose stronger signer identification policy separately for internal and externa
 
 #### Rationale
 
+**Why This Matters:**
+
 - Possession of a forwarded or shared mailbox link is not strong identity proof. Email one-time passwords are still a single-factor mailbox-dependent control.
+
+**Attack Prevented:** Signing as the wrong recipient through a forwarded link, Mailbox compromise used to sign agreements
 
 #### ClickOps Implementation
 
@@ -116,7 +124,11 @@ Require authentication to see sensitive completed agreement contents.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Controls for creating or signing agreements do not by themselves ensure privacy when a completed agreement is opened later.
+
+**Attack Prevented:** Unauthorized viewing of completed agreements, Exposure of agreement content through forwarded links
 
 #### ClickOps Implementation
 
@@ -144,7 +156,11 @@ Use the exact approved agreement ID when reviewing status or retrieving its Audi
 
 #### Rationale
 
+**Why This Matters:**
+
 - Agreement content or recipient details can be exposed by broad list calls or unnecessary exports; reduce collection to the record under review.
+
+**Attack Prevented:** Misattributed agreement evidence, Excess collection of agreement data during review
 
 #### ClickOps Implementation
 
@@ -184,5 +200,6 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1 and 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

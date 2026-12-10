@@ -1,126 +1,191 @@
+ai_components: false
+sources:
+  vc-sumologic-com-5d6f77:
+    title: Set Up SAML for Single Sign-On
+    date: Nov 2026
+    by: Sumo Logic
+    url: https://www.sumologic.com/help/docs/manage/security/saml/set-up-saml/
+  vc-sumologic-com-fd104a:
+    title: Create an Allowlist of IP/CIDR Addresses
+    date: Undated, read Dec 2026
+    by: Sumo Logic
+    url: https://www.sumologic.com/help/docs/manage/security/create-allowlist-ip-cidr-addresses/
+  sumo-2023:
+    title: Sumo Logic discloses potential breach via compromised AWS credential
+    date: Nov 2023
+    by: Help Net Security
+    url: https://www.helpnetsecurity.com/2023/11/08/sumo-logic-security-incident/
 scope: Organization SAML recovery, login/API allowlisting and Audit Index assurance.
 caveats:
 - Login/API and dashboard allowlists use independent switches. Audit Index and Audit Event Index have different coverage.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Sumo Logic, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or reviewer outside the approved organization scope
+    label: Out-of-scope principal
+    sub: User, key or reviewer
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML enforcement and password exceptions
+    label: SAML enforcement
+    sub: Password exception list
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization session
+    label: Org session
+    sub: Signed-in Sumo user
     kind: asset
     zone: Product
   boundary-2:
-    label: Login and API network policy
+    label: Login, API allowlist
+    sub: Approved CIDR ranges
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Organization services
+    label: Org services
+    sub: Search, APIs, collectors
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit Index coverage
+    label: Audit Index
+    sub: Sumo Logic Auditing
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Evidence review
+    sub: sumologic_audit index
     kind: asset
     zone: Product
   entry-1:
     label: User login
+    sub: SAML or password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Service request
+    sub: Login or API call
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Organization change
+    label: Org change
+    sub: Users, roles, settings
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, reaches service]
+  cross-3: [actor, entry-3, changes org]
+  reach-3: [boundary-3, asset-3, keeps record]
+  apply-1: [entry-1, boundary-1, requires SAML]
+  apply-2: [entry-2, boundary-2, checks source IP]
+  apply-3: [entry-3, boundary-3, is audited]
 threats:
   t1:
     title: A password exception bypasses intended SAML
     impact: Unapproved exceptions can retain an alternate path to the organization.
+    description: An account on the password exception list keeps signing in with a password after SAML is required. A guessed
+      or reused password reaches the org without the IdP's MFA or offboarding.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A SIEM holds logs from across the estate, so its logins are a high-value target.
+      weakness: Password exceptions that grow beyond the tested recovery accounts.
+      attack_path: Spray or reuse a password against an exception account.
+      impact: Search access to security and application logs.
+    incidents: []
   t2:
     title: Requests reach services outside approved networks
     impact: An inactive or overly broad service allowlist weakens the intended perimeter.
+    description: A stolen password or API access key is used from a network the organization never approved, because the Login
+      / API allowlist is off or its ranges are too broad.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API access keys are long-lived and often stored in scripts and integrations.
+      weakness: Login and API traffic accepted from any network.
+      attack_path: Call the API with a leaked access key from attacker infrastructure.
+      impact: Log search, export or configuration changes from outside the perimeter.
+    incidents:
+    - source: sumo-2023
+      summary: After a compromised credential reached one of Sumo Logic's own AWS accounts, Sumo Logic first advised customers
+        to rotate their API access keys.
   t3:
     title: A known change has no accountable history
     impact: Missing or incomplete audit history can obscure administrative drift.
+    description: An admin changes users, roles or security settings while Sumo Logic Auditing is off, or the change is never
+      checked in the Audit Index, so it leaves no reviewable trail.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Turning off auditing in a logging platform hides the attacker's own changes.
+      weakness: Auditing disabled or never reconciled with known changes.
+      attack_path: Switch off auditing or make a change while nobody checks the index.
+      impact: Changes to the SIEM itself that no one can attribute.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Sumo Logic's SAML docs now announce that from 29 January 2027 it will block SAML logins whose response Destination
+        value does not match the Assertion Consumer URL. Check the IdP integration before then, or Require SAML Sign In will lock
+        out all but the password-exception users. 1.1 does not mention this.
+      date: Nov 2026
+      sources:
+      - vc-sumologic-com-5d6f77
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only listed recovery accounts can use a password; everyone else signs in through the IdP with MFA.
     basis: SAML can be required with a separately managed password-access allowlist for recovery.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for moving sign-in to the managed IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://www.sumologic.com/help/docs/manage/security/saml/set-up-saml/
-      configuration: Identity owner retains required SAML sign-in setting and reconciles all password exceptions by
-        case alias. Project only the required sign-in option. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Review prior recovery evidence and independent coverage of the federated population. The vendor
-        recommends retaining a recovery user.
+      configuration: Identity owner retains required SAML sign-in setting and reconciles all password exceptions by case alias.
+        Project only the required sign-in option. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review prior recovery evidence and independent coverage of the federated population. The vendor recommends
+        retaining a recovery user.
       trigger: Monthly and after federation or exception changes.
       failure: SAML is optional contrary to approval or an unapproved password exception exists.
       unknown: An unknown exception set or missing recovery evidence prevents a complete assurance verdict. An incomplete
@@ -128,46 +193,59 @@ controls:
       status: pack
       technique: monitor-sumo-logic-1-1-saml-required
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Login and API calls from outside the allowlisted ranges are refused.
     basis: The Login / API Allowlist switch applies to login and APIs. Dashboard access uses a separate control.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://www.sumologic.com/help/docs/manage/security/create-allowlist-ip-cidr-addresses/
-      configuration: For an IPv4-only case, the owner projects the Login / API switch and complete permitted range
-        list as canonical CIDRs (single addresses as /32). Unrecognized address families or incomplete lists are UNKNOWN.
-        Fixtures use documentation networks. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Review all enabled ranges and independent access-policy assurance for the intended services. Dashboard
-        state cannot substitute for login/API evidence.
+      configuration: For an IPv4-only case, the owner projects the Login / API switch and complete permitted range list as
+        canonical CIDRs (single addresses as /32). Unrecognized address families or incomplete lists are UNKNOWN. Fixtures
+        use documentation networks. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review all enabled ranges and independent access-policy assurance for the intended services. Dashboard state
+        cannot substitute for login/API evidence.
       trigger: Weekly and after allowlist changes.
       failure: The login/API switch is off or a permitted range is outside approved egress.
-      unknown: Missing CIDRs or unresolved service scope leaves the effective perimeter unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Missing CIDRs or unresolved service scope leaves the effective perimeter unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-sumo-logic-1-2-login-api-allowlist
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: The Audit Index records admin and settings changes from the moment auditing is on.
     basis: Sumo Logic Auditing must be enabled for the Audit Index. It records at five-minute intervals without backfill.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://www.sumologic.com/help/docs/manage/security/audit-indexes/audit-index/
-      configuration: Audit owner retains the Auditing enablement, closed window after activation and category. Review
-        the distinct Audit Event Index separately. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Compare a minimized complete aggregate from the settled Audit Index window to independently known
-        in-scope activity. Count agreement does not prove individual attribution.
+      configuration: Audit owner retains the Auditing enablement, closed window after activation and category. Review the
+        distinct Audit Event Index separately. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Compare a minimized complete aggregate from the settled Audit Index window to independently known in-scope
+        activity. Count agreement does not prove individual attribution.
       trigger: Weekly and after auditing changes; allow the documented publication interval.
       failure: The index is disabled or a complete eligible interval differs from its independently expected count.
-      unknown: A pre-enable window, open delivery interval or absent baseline cannot prove an event was missing. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A pre-enable window, open delivery interval or absent baseline cannot prove an event was missing. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sumo-logic-1-3-audit-window-count
 guide_gaps:
 - Temporary support-account enablement, custody and access expiry have no numbered control. https://www.sumologic.com/help/docs/manage/security/enable-support-account/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-sumologic-com-5d6f77
+  - vc-sumologic-com-fd104a

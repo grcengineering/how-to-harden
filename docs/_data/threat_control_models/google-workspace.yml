@@ -1,243 +1,329 @@
-scope: Google Workspace customer, its administrator and user identities, managed Chrome browsers and separately entitled
-  Workspace services.
+ai_components: true
+sources:
+  vc-workspaceupdates-googleblog-com-afa0ed:
+    title: 'Google Workspace Updates: November 2026 (post: Simplifying agent access while keeping organizations in control:
+      MCP servers, CLI, standardized usage tiers, and admin policies, Nov 24, 2026)'
+    date: Nov 2026
+    by: Google
+    url: https://workspaceupdates.googleblog.com/2026/11/
+  gtig-drift:
+    title: Widespread Data Theft Targets Salesforce Instances via Salesloft Drift
+    date: Aug 2025
+    by: Google Threat Intelligence
+    url: https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
+scope: Google Workspace customer, its administrator and user identities, managed Chrome browsers and separately entitled Workspace
+  services.
 caveats:
-- User enrollment, enforcement and effective sign-in methods differ. Group and organizational-unit assignments, service
-  entitlements, policy propagation and delegated privileges must be resolved for the population under review.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Google Workspace, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. The Gemini app is the only AI part drawn, so
+  only T3 carries ATLAS ids.
+- User enrollment, enforcement and effective sign-in methods differ. Group and organizational-unit assignments, service entitlements,
+  policy propagation and delegated privileges must be resolved for the population under review.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or delegated application beyond its approved organizational scope
+    label: Unapproved principal
+    sub: User, app or extension
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity and administrative access policies
+    label: Identity and admin
+    sub: 2SV, roles, context
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workspace control plane
+    label: Admin console
+    sub: Workspace control plane
     kind: asset
     zone: Product
   boundary-2:
-    label: Grant and extension policies
+    label: App access rules
+    sub: OAuth, app passwords
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workspace account data
+    label: Account data
+    sub: Mail, Drive, Calendar
     kind: asset
     zone: Product
   boundary-3:
-    label: Data protection and service access
+    label: Data protection
+    sub: DLP, Gemini access
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Shared or AI-processed information
+    label: Shared or AI data
+    sub: Files, Gemini answers
     kind: asset
     zone: Product
   boundary-4:
     label: Reports audit feed
+    sub: Admin audit events
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Investigation evidence
+    label: Review evidence
+    sub: Reviewed admin changes
     kind: asset
     zone: Product
   entry-1:
     label: Workspace principal
+    sub: User or admin sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Application or browser identity
+    label: App or browser
+    sub: OAuth client, extension
     kind: entry
     zone: Control boundary
   entry-3:
     label: Workspace user
+    sub: Shares, prompts Gemini
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative event
+    label: Admin event
+    sub: Setting or role change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, requests access]
+  reach-2: [boundary-2, asset-2, reads data]
+  cross-3: [actor, entry-3, 'shares, prompts']
+  reach-3: [boundary-3, asset-3, exposes]
+  cross-4: [actor, entry-4, changes settings]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, logged by]
 threats:
   t1:
     title: A principal retains administrative access outside the approved context
     impact: 2SV, role grants and context conditions each cover distinct parts of sign-in and administration.
+    description: A phished admin password, a super administrator used for daily work, or a sign-in from an unmanaged device
+      reaches the Admin console. One admin can then change security settings with no second approver.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    ai_note: Admin sign-in and role abuse involve no AI part.
+    pasta:
+      threat_analysis: A super administrator can read any mailbox and turn off every other control.
+      weakness: 2SV not enforced for every admin, too many super admins, and no context or approval checks.
+      attack_path: Phish an admin password, sign in from anywhere, then grant roles or weaken settings.
+      impact: Domain-wide data access and loss of the controls in this guide.
+    incidents: []
   t2:
     title: An integration keeps unintended access to Workspace data
-    impact: A retained OAuth token can carry an existing grant. The token mapping covers that route. App passwords
-      and managed browser extensions present separate access routes.
+    impact: A retained OAuth token can carry an existing grant. The token mapping covers that route. App passwords and managed
+      browser extensions present separate access routes.
+    description: An OAuth app, a leftover app password or a browser extension keeps reading mail and files after it should
+      have lost access. A token stolen from the app's vendor works against every account that granted it.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    - id: T1199
+      tactic: Initial Access
+    - id: T1176.001
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    ai_note: App grants, app passwords and extensions are not AI parts.
+    pasta:
+      threat_analysis: Google reported in Aug 2025 that stolen Drift Email tokens were used to read Workspace mail.
+      weakness: Third-party apps keep restricted scopes without review, and app passwords skip the second step.
+      attack_path: Steal an integration's tokens from its vendor and call Gmail or Drive as the granted users.
+      impact: Mail and files read with no user sign-in.
+    incidents:
+    - source: gtig-drift
+      summary: Tokens stolen for the Drift Email integration were used to read mail in a few Workspace accounts, and Google
+        revoked them and disabled the integration.
   t3:
     title: Workspace information reaches an unintended audience
     impact: The workload, audience and data rule determine what processing is eligible.
+    description: A user shares a sensitive file outside the domain, or Gemini draws on over-shared files and mail in its answers.
+      Instructions hidden in shared content can also steer what Gemini says or summarizes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0085
+      tactic: Collection
+    phantom_b:
+    - letter: P
+      why: Shared files and mail can carry instructions Gemini reads.
+    - letter: M
+      why: Gemini is turned on by organizational unit, not by how sensitive the data is.
+    pasta:
+      threat_analysis: Shared drives and AI summaries make sensitive content easy to find and move.
+      weakness: No DLP rule blocks external sharing, and Gemini is on for every organizational unit.
+      attack_path: Share a file externally, or plant instructions in content Gemini later reads.
+      impact: Confidential files or summaries reach people outside the intended group.
+    incidents: []
   t4:
     title: An administrative change is missing from review
     impact: Visibility depends on event class, permissions and the closed time window.
+    description: An admin role grant, a 2SV change or an app approval happens and nobody reviews the audit event. Events outside
+      the reviewer's permissions or time window are silently missed.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    ai_note: Audit review gaps involve no AI part.
+    pasta:
+      threat_analysis: Attackers who reach admin rights make quiet changes that keep their access.
+      weakness: Admin audit events are not pulled and compared with approved changes.
+      attack_path: Grant a role or approve an app, then rely on nobody reviewing the event.
+      impact: Persistence and weakened controls go unnoticed.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced 2SV means a stolen password alone no longer signs an admin in.
     basis: Enforcement and enrollment separately identify a user's applicable 2SV posture.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developers.google.com/workspace/admin/directory/reference/rest/v1/users
       configuration: From one Directory user resource's isEnrolledIn2Sv and isEnforcedIn2Sv values, retain only enrolled,
-        enforced. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review the method actually used on an independently authorized sign-in, grace periods and exceptions
-        for the cohort.
+        enforced. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the method actually used on an independently authorized sign-in, grace periods and exceptions for
+        the cohort.
       trigger: Weekly and on identity, device or administrator changes.
       failure: The complete observation differs from the approved enrolled, enforced for this subject.
-      unknown: Missing output-only fields, a delegated limited view or another principal is unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing output-only fields, a delegated limited view or another principal is unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-1-1-enrolled-enforced
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer super administrators means fewer accounts that can change every setting.
     basis: The flags help distinguish super administrator accounts from delegated administrators.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.google.com/workspace/admin/directory/reference/rest/v1/users
       configuration: From one Directory user's isAdmin and isDelegatedAdmin flags, retain only super_admin, delegated_admin.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile role assignments, group membership, the separate emergency roster and the last privileged
-        use.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile role assignments, group membership, the separate emergency roster and the last privileged use.
       trigger: Weekly and on identity, device or administrator changes.
       failure: The complete observation differs from the approved super_admin, delegated_admin for this subject.
-      unknown: One user's flags cannot prove the total number of active super administrators or the delegated role's
-        privileges. An incomplete or stale capture is UNKNOWN.
+      unknown: One user's flags cannot prove the total number of active super administrators or the delegated role's privileges.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-1-2-super-admin-delegated-admin
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Context-Aware Access refuses admin sessions from devices or places outside the approved conditions.
     basis: A condition assignment identifies the evaluated context for this application and user scope.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.google.com/a/answer/18509455?hl=en
-      configuration: From the scoped application's assigned Context-Aware Access levels projected to condition aliases,
-        retain only condition_aliases. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the scoped application's assigned Context-Aware Access levels projected to condition aliases, retain
+        only condition_aliases. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review condition definitions, entitlement, enforcement mode and a historical access decision.
       trigger: Weekly and on identity, device or administrator changes.
       failure: The complete observation differs from the approved condition_aliases for this subject.
-      unknown: A level definition without an app assignment or a policy for a different population is unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A level definition without an app assignment or a policy for a different population is unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-1-3-condition-aliases
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Multi-party approval stops one admin from changing a sensitive setting alone.
     basis: Requiring independent approval limits a single administrator's authority over that change.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://workspaceupdates.googleblog.com/2025/06/more-granular-controls-for-multi-party-approvals-for-sensitive-admin-actions.html
-      configuration: From the selected supported sensitive action's multi-party approval configuration in the owning
-        customer, retain only approval_required. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the selected supported sensitive action's multi-party approval configuration in the owning customer,
+        retain only approval_required. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a prior action, its approver, the decision and the resulting audit record.
       trigger: Weekly and on identity, device or administrator changes.
       failure: The complete observation differs from the approved approval_required for this subject.
-      unknown: Edition, supported action and rollout must match. A general MPA setting cannot establish per-action
-        coverage. An incomplete or stale capture is UNKNOWN.
+      unknown: Edition, supported action and rollout must match. A general MPA setting cannot establish per-action coverage.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-1-4-approval-required
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-ins from outside the approved IP ranges are refused.
     basis: Network restrictions depend on the IP conditions in the assigned policies.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+      fit: 'Closest fit: the policy admits sign-ins by source IP rather than filtering traffic.'
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/security/create-a-context-aware-access-policy-for-the-admin-console
-      configuration: From the context conditions with a verified IP restriction specifically assigned to the Admin
-        console policy for the approved administrator scope, retain only condition_aliases. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: From the context conditions with a verified IP restriction specifically assigned to the Admin console
+        policy for the approved administrator scope, retain only condition_aliases. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review CIDRs, condition combinations, exceptions and a prior decision for the intended network independently.
       trigger: Weekly and on identity, device or administrator changes.
       failure: The complete observation differs from the approved condition_aliases for this subject.
@@ -246,119 +332,142 @@ controls:
       status: pack
       technique: monitor-google-workspace-2-1-condition-aliases
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Restricted scopes are only available to apps an admin has marked trusted.
     basis: This setting affects which restricted services and scopes the selected client may request.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/apps/control-which-apps-access-google-workspace-data
-      configuration: From the configured third-party OAuth client access classification for the approved user scope,
-        retain only app_access. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the configured third-party OAuth client access classification for the approved user scope, retain
+        only app_access. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual granted scopes, existing tokens, service restrictions and authorized client identity.
       trigger: Weekly and after OAuth, app password or browser policy changes.
       failure: The complete observation differs from the approved app_access for this subject.
-      unknown: A consent screen or app name alone does not identify its OAuth client or resolved policy. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A consent screen or app name alone does not identify its OAuth client or resolved policy. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-3-1-app-access
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Revoking leftover app passwords closes a sign-in route that skips 2SV.
     basis: Unexpected remaining app passwords expose a residual sign-in mechanism after LSA removal.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://developers.google.com/workspace/admin/directory/reference/rest/v1/asps/list
-      configuration: From the count of app-specific password entries in a complete authorized Directory ASP list for
-        one account, retain only asp_count. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the count of app-specific password entries in a complete authorized Directory ASP list for one account,
+        retain only asp_count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review which workflows still depend on app passwords and prior sign-in or revocation records.
       trigger: Weekly and after OAuth, app password or browser policy changes.
       failure: The complete observation differs from the approved asp_count for this subject.
-      unknown: An unauthorized or incomplete list cannot be interpreted as zero. The retired LSA toggle has no current
-        state. An incomplete or stale capture is UNKNOWN.
+      unknown: An unauthorized or incomplete list cannot be interpreted as zero. The retired LSA toggle has no current state.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-3-2-asp-count
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only allowlisted extensions install in managed Chrome, so an unapproved one cannot read pages.
     basis: Installation mode constrains whether the managed browser can install or must deploy the extension.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.google.com/chrome/a/answer/9867568?hl=en
-      configuration: From the resolved Chrome ExtensionSettings installation_mode for one extension on one managed
-        browser cohort, retain only installation_mode. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review reported installed versions, permissions, update source, publisher changes and runtime host
-        restrictions.
+      configuration: From the resolved Chrome ExtensionSettings installation_mode for one extension on one managed browser
+        cohort, retain only installation_mode. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review reported installed versions, permissions, update source, publisher changes and runtime host restrictions.
       trigger: Weekly and after OAuth, app password or browser policy changes.
       failure: The complete observation differs from the approved installation_mode for this subject.
-      unknown: The policy does not attest to installed state. Unmanaged clients and an unresolved wildcard override
-        are unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: The policy does not attest to installed state. Unmanaged clients and an unresolved wildcard override are unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-3-3-installation-mode
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A DLP rule blocks external sharing of supported files that match its conditions.
     basis: The action can prevent external sharing of supported items that match active conditions.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: the rule inspects file content and blocks the share.'
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/security/create-dlp-for-drive-rules-and-custom-content-detectors
       configuration: From the reviewed Drive-scoped DLP rule's Block external sharing action, retain only block_external.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review rule applicability, edition and historical match disposition. Chat and other services require
-        separate evidence.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review rule applicability, edition and historical match disposition. Chat and other services require separate
+        evidence.
       trigger: On data protection or AI policy rollout and weekly.
       failure: The complete observation differs from the approved block_external for this subject.
-      unknown: A Drive action cannot prove cross-service DLP or that a specific item matched. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A Drive action cannot prove cross-service DLP or that a specific item matched. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-4-2-block-external
   '4.3':
-    at:
-    - boundary-3
+    changed_since_guide:
+    - note: On Nov 24, 2026 Google announced admin policies for AI agent access to Workspace through MCP servers and a CLI, managed
+        under Security > API controls, with human-in-the-loop confirmations and agent audit logs; direct REST agent access is
+        to be enforced from Feb 1, 2027. Step 4 of this control covers agents only via the AI control center and the OAuth app
+        process.
+      date: Nov 2026
+      sources:
+      - vc-workspaceupdates-googleblog-com-afa0ed
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved organizational units can use the Gemini app.
     basis: Service access bounds eligibility for the Gemini app.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/turn-the-gemini-app-on-or-off
       configuration: From the effective Gemini app service status for one approved user cohort, retain only gemini_service_on.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile group overrides, Workspace embedded Gemini settings and actual permitted data access separately.
       trigger: On data protection or AI policy rollout and weekly.
       failure: The complete observation differs from the approved gemini_service_on for this subject.
-      unknown: The AI Control Center dashboard's availability does not establish this service state or every agent's
-        access. An incomplete or stale capture is UNKNOWN.
+      unknown: The AI Control Center dashboard's availability does not establish this service state or every agent's access.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-workspace-4-3-gemini-service-on
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Comparing admin audit events with approved changes shows unreviewed role grants and setting changes.
     basis: Comparison with independently expected admin activity can reveal missing audit evidence.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: logged configuration changes are compared with approved changes.'
+    public_use: []
     monitoring:
       source: https://developers.google.com/workspace/admin/reports/reference/rest/v1/activities/list
-      configuration: From the complete deduplicated count from the Reports activities list for the admin application,
-        one event class and a closed UTC interval, retain only count. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the complete deduplicated count from the Reports activities list for the admin application, one
+        event class and a closed UTC interval, retain only count. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review downstream retention, investigation access and analyst disposition for the same events.
       trigger: Daily after ingestion and on reporting changes.
       failure: The complete observation differs from the approved count for this subject.
@@ -367,5 +476,11 @@ controls:
       status: pack
       technique: monitor-google-workspace-5-1-audit-window-count
 guide_gaps:
-- Directory account suspension is a separate offboarding control. The numbered identity controls do not reconcile
-  suspended status against an independent leaver roster. https://developers.google.com/workspace/admin/directory/reference/rest/v1/users
+- Directory account suspension is a separate offboarding control. The numbered identity controls do not reconcile suspended
+  status against an independent leaver roster. https://developers.google.com/workspace/admin/directory/reference/rest/v1/users
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-workspaceupdates-googleblog-com-afa0ed

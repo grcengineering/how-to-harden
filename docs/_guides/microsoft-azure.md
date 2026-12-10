@@ -9,9 +9,9 @@ product: "Microsoft Azure"
 tier: "3"
 category: "IT Operations"
 description: "Harden commercial Azure management-group governance, inherited access and Azure activity evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 This product is listed under the [Microsoft platform](/guides/microsoft-365/). It requires its own control-plane settings.
@@ -61,6 +61,8 @@ Establish a reviewed management-group hierarchy and account for assigned policie
 
 - A visible assignment does not necessarily enforce a deny. Effect, enforcement mode, resource selectors, excluded scopes, exemptions and remediation action are separate.
 
+**Attack Prevented:** Policy exemptions that silently widen access, unreviewed inherited policy effects on child subscriptions
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/azure/governance/policy/overview).
@@ -99,6 +101,8 @@ Keep role grants at the smallest management scope that meets documented coverage
 **Why This Matters:**
 
 - Azure RBAC on subscriptions and management groups is distinct from Microsoft Entra directory permissions and workload data-plane roles.
+
+**Attack Prevented:** Privilege escalation through inherited management-group roles, tenant-wide Owner takeover
 
 #### ClickOps Implementation
 
@@ -141,6 +145,8 @@ Route administrative activity to a protected destination on each applicable subs
 
 - Activity Log reports control-plane events; it is not equivalent to resource diagnostic logs or the Entra sign-in log.
 
+**Attack Prevented:** Untraceable control-plane changes, evidence loss after diagnostic settings are removed
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log).
@@ -174,6 +180,7 @@ These mappings support control design; they are not evidence of certification or
 
 ## Changelog
 
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

@@ -6,9 +6,9 @@ slug: "expiration-reminder"
 tier: "1"
 category: "IT Operations"
 description: "Harden the Expiration Reminder customer account."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Minimize Admin, Manager and broad read roles, and use owner-scoped roles where t
 
 - A read-only Viewer can still read all expirations and contacts; a contact notification record is not equivalent to a user login.
 
+**Attack Prevented:** Over-broad record access, unauthorized reading of expiration and contact records
+
 #### Prerequisites
 
 Approved role matrix, authorized account administrator and a test record.
@@ -100,6 +102,8 @@ Prefer SSO with IdP-enforced MFA where entitled. If not using SSO, consider the 
 **Why This Matters:**
 
 - Stale local or provisioned accounts may retain access to personnel and compliance records.
+
+**Attack Prevented:** Password attacks on native sign-in, stale account reuse
 
 #### Prerequisites
 
@@ -149,6 +153,8 @@ Inventory named API keys for entitled accounts and restrict use to approved user
 
 - The documentation does not establish a separate narrow event-read scope for API keys; a read-only script does not make the underlying key read-only.
 
+**Attack Prevented:** Abuse of leaked or orphaned API keys, integration access after decommissioning
+
 #### Prerequisites
 
 Business or Enterprise plan with authorized credential creation and secure storage.
@@ -194,6 +200,8 @@ Monitor sign-ins, material record changes and notification delivery events in th
 **Why This Matters:**
 
 - An account-wide audit response may contain names, emails and other details; summary output should not disclose them.
+
+**Attack Prevented:** Undetected record or sign-in changes, audit gaps hiding unauthorized activity
 
 #### Prerequisites
 
@@ -242,6 +250,7 @@ The read-only pack uses the current per-endpoint reference host api.expirationre
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

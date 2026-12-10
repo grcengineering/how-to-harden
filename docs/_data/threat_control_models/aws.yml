@@ -1,52 +1,165 @@
+ai_components: false
+sources:
+  vc-docs-aws-amazon-com-081441:
+    title: Service control policies (SCPs) - AWS Organizations
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+  vc-docs-aws-amazon-com-117e6d:
+    title: AWS Organizations Release Notes (RSS)
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/aws-organizations-release-notes.rss
+  vc-docs-aws-amazon-com-b9d2e3:
+    title: Creating a trail for an organization - AWS CloudTrail
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html
+  unit42-env-extortion:
+    title: Leaked Environment Variables Allow Large-Scale Extortion Operation in Cloud Environments
+    date: Aug 2024
+    by: Palo Alto Networks Unit 42
+    url: https://unit42.paloaltonetworks.com/large-scale-cloud-extortion-operation/
 scope: AWS Organizations management, delegated services and audit delivery across member accounts.
 caveats:
-  - SCPs bound permissions in member accounts. Management-account principals and service-linked roles are exempt.
-  - A configured organization trail and an enabled policy type each require independent evidence of the intended outcome.
+- SCPs bound permissions in member accounts. Management-account principals and service-linked roles are exempt.
+- A configured organization trail and an enabled policy type each require independent evidence of the intended outcome.
 zones: [Identities, Organization, Member accounts]
+zone_styles:
+  Identities: external
+  Organization: boundary
+  Member accounts: tenant
 nodes:
-  actor: {label: Threat actor, kind: actor, zone: Identities}
-  admin: {label: Cloud principal, kind: identity, zone: Identities}
-  org: {label: Organization root, kind: boundary, zone: Organization}
-  delegate: {label: Delegated service, kind: service, zone: Organization}
-  trail: {label: Organization trail, kind: service, zone: Organization}
-  member: {label: Account resources, kind: asset, zone: Member accounts}
-  records: {label: Audit archive, kind: asset, zone: Member accounts}
+  actor:
+    label: Threat actor
+    sub: Holds stolen credentials
+    kind: actor
+    zone: Identities
+  admin:
+    label: Cloud principal
+    sub: IAM user, role or SSO
+    kind: identity
+    zone: Identities
+  org:
+    label: Organization root
+    sub: SCPs, policy types
+    kind: boundary
+    zone: Organization
+  delegate:
+    label: Delegated service
+    sub: Trusted access, admins
+    kind: service
+    zone: Organization
+  trail:
+    label: Organization trail
+    sub: CloudTrail, all Regions
+    kind: service
+    zone: Organization
+  member:
+    label: Account resources
+    sub: Workloads, data, IAM
+    kind: asset
+    zone: Member accounts
+  records:
+    label: Audit archive
+    sub: Protected S3 log bucket
+    kind: asset
+    zone: Member accounts
 edges:
-  account: [actor, admin]
-  govern: [admin, org]
-  boundary: [org, member]
-  delegate: [org, delegate]
-  authority: [delegate, member]
-  selectors: [org, trail]
-  delivery: [trail, records]
+  account: [actor, admin, steals or abuses]
+  govern: [admin, org, acts under]
+  boundary: [org, member, caps permissions]
+  delegate: [org, delegate, trusts service]
+  authority: [delegate, member, administers]
+  selectors: [org, trail, scopes logging]
+  delivery: [trail, records, delivers logs]
 threats:
   t1:
     title: Member-account authority exceeds the intended boundary
     impact: A cloud principal can exercise permissions outside the reviewed organizational guardrails.
+    description: Leaked access keys or a hijacked role act in a member account beyond the organization's guardrails, for example
+      by creating admin roles, switching off security services or working in unapproved Regions.
     target: member
+    marker: org
     path: [account, govern, boundary]
-    mappings: [T1078.004]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Unit 42 reported AWS keys harvested from exposed .env files and used to create admin roles and empty
+        S3 buckets for extortion in 2024.
+      weakness: No SCP guardrail on role creation, security services or Regions for member accounts.
+      attack_path: Use leaked keys to create an admin role, then act freely inside the account.
+      impact: Data theft, extortion and resource abuse in member accounts.
+    incidents:
+    - source: unit42-env-extortion
+      summary: Attackers used AWS keys found in publicly exposed .env files to create a role with AdministratorAccess, then
+        exfiltrated and deleted S3 data and left ransom notes.
   t2:
     title: Unreviewed delegated authority
     impact: A trusted service can retain access across more accounts than its owner approved.
+    description: A trusted service, third-party integration role or StackSet keeps administrative access across more member
+      accounts than approved, so compromising that service or vendor reaches all of them.
     target: member
+    marker: delegate
     path: [account, govern, delegate, authority]
-    mappings: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1199
+      tactic: Initial Access
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Vendor roles deployed by StackSets often land in every account, including new ones.
+      weakness: Trusted access and delegated administrators that nobody has reviewed since setup.
+      attack_path: Compromise the vendor or service, then assume its role in each member account.
+      impact: Organization-wide access through one trusted relationship.
+    incidents: []
   t3:
     title: Organization activity goes unrecorded
     impact: A change to audit scope or delivery can leave member-account activity missing from the archive.
+    description: Someone narrows the organization trail's event selectors, stops logging or breaks delivery to the log bucket,
+      so member-account activity goes missing from the archive.
     target: records
+    marker: trail
     path: [account, govern, selectors, delivery]
-    mappings: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers in AWS commonly try to stop or alter CloudTrail to hide what they do next.
+      weakness: Trail health and delivery are assumed, not checked against an expected event.
+      attack_path: Stop or reconfigure the trail, or break bucket delivery, before acting.
+      impact: No reliable record of member-account activity for response or audit.
+    incidents: []
 controls:
   '1.1':
     at: [org]
-    coverage: {t1: limits}
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: SCPs cap what any member-account principal can do, so stolen credentials cannot exceed the guardrails; management-account
+        principals are exempt.
     basis: Applicable SCPs cap permissions across a member account's ancestry. Feature mode is only a prerequisite.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/organizations/latest/APIReference/API_Organization.html
-      configuration: Check the expected organization ID and FeatureSet. Review root policy-type enablement and SCP attachments separately.
+      configuration: Check the expected organization ID and FeatureSet. Review root policy-type enablement and SCP attachments
+        separately.
       functional: Review existing scoped authorization decisions alongside the applicable policy ancestry to assess enforcement.
       trigger: After organization or OU changes and at each guardrail review.
       failure: The intended organization reports consolidated billing only. An unapproved attachment gap also requires review.
@@ -55,9 +168,15 @@ controls:
       technique: monitor-aws-1-1-feature-set
   '1.2':
     at: [delegate]
-    coverage: {t2: limits}
-    basis: Removing unnecessary trusted access after dependency review reduces the number of member accounts a service can administer.
-    d3fend: [D3-APA]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Removing unneeded trusted access and delegated admins shrinks the accounts a service or vendor role can administer.
+    basis: Removing unnecessary trusted access after dependency review reduces the number of member accounts a service can
+      administer.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html
       configuration: Reconcile enabled trusted services and registered delegated administrators with approved service owners.
@@ -68,9 +187,14 @@ controls:
       status: gap
   '2.1':
     at: [trail, records]
-    coverage: {t3: detects}
+    coverage:
+      t3: detects
+    coverage_notes:
+      t3: Checking trail status and an expected member-account event reveals a stopped, narrowed or broken trail.
     basis: Reviewing trail health and an expected member-account record can reveal a break in audit delivery.
     d3fend: []
+    d3fend_note: D3FEND has no technique for verifying audit log delivery; its log analysis techniques assume the logs arrive.
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html
       configuration: Review organization scope, Regions, selectors and protected destination for the designated trail.
@@ -80,4 +204,13 @@ controls:
       unknown: Without an expected event, an empty archive interval cannot establish a delivery failure.
       status: gap
 guide_gaps:
-  - The guide identifies the management-account SCP exemption. A dedicated privileged-session review control for that account is outside these three numbered controls.
+- The guide identifies the management-account SCP exemption. A dedicated privileged-session review control for that account
+  is outside these three numbered controls.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-aws-amazon-com-081441
+  - vc-docs-aws-amazon-com-117e6d
+  - vc-docs-aws-amazon-com-b9d2e3

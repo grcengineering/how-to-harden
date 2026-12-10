@@ -1,144 +1,194 @@
+ai_components: false
+sources:
+  vc-helpx-adobe-com-7583ac:
+    title: Access administrative data (Adobe Admin Console)
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/admin-apis/access-administrative-data.html
+  vc-helpx-adobe-com-0a0e02:
+    title: Adobe Admin Console overview
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/setup-onboarding/explore-adobe-admin-console/adobe-admin-console-overview.html
 scope: Adobe enterprise directory identity, delegated product administration and organization audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against the Adobe Admin Console, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Directory ownership, product-profile membership and product-native audit trails have different scopes.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Cloud account outside the approved administrative scope
+    label: Outside account
+    sub: Beyond admin scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Directory and delegated roles
+    label: Directory and roles
+    sub: ID type, admin roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Adobe organization administration
+    label: Org administration
+    sub: Users, products, policy
     kind: asset
     zone: Product
   boundary-2:
-    label: Admin audit retention
+    label: Audit retention
+    sub: Audit log, I/O Events
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Administrative review history
+    label: Review history
+    sub: Admin change records
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: Federated or Adobe ID
     kind: entry
     zone: Control boundary
   entry-2:
     label: Organization change
+    sub: Admin action
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, changes org]
+  reach-2: [boundary-2, asset-2, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, logged by]
 threats:
   t1:
     title: Excess administrative authority
     impact: A valid identity can retain broader administrative reach than its approved job requires.
+    description: A workforce account signs in through an identity type outside the IdP, or keeps System Admin rights it no
+      longer needs, and changes users, products and settings across the organization.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The Admin Console controls every Adobe product the company licenses.
+      weakness: Blanket System Admin roles and identity types that skip the IdP.
+      attack_path: Take over or reuse an admin account, then grant roles or change settings.
+      impact: Organization-wide changes to Adobe users, products and data access.
+    incidents: []
   t2:
     title: Missing organization change evidence
     impact: A covered change may be unavailable when the organization reviews an assignment.
+    description: An admin change happens and its record ages out of the console window, or never reaches retained storage,
+      before anyone reviews it.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Intruders rely on short log windows to hide role changes.
+      weakness: Only the bounded console history, with no export.
+      attack_path: Make an admin change and wait for its record to age out.
+      impact: An unexplained assignment that cannot be traced.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Federated users sign in through the corporate IdP and its MFA, closing other sign-in paths.
     basis: The directory identity type determines whether the corporate IdP authenticates a workforce user.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+      fit: 'Closest fit: the identity type puts sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://helpx.adobe.com/business/enterprise/identity-sso/set-up-identity/identity-types.html
-      configuration: Retain the identity type for one approved workforce account in its claimed directory. Review
-        recovery accounts separately. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: Retain the identity type for one approved workforce account in its claimed directory. Review recovery
+        accounts separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Match an existing IdP sign-in outcome to the same directory, account and required second factor.
       trigger: Monthly and after federation or directory changes.
       failure: The recorded identity type differs from the approved directory assignment.
-      unknown: A Federated ID alone leaves MFA method and alternative login routes unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A Federated ID alone leaves MFA method and alternative login routes unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-adobe-admin-console-1-1-identity-type
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: System administrators can delegate product and profile administration. Each assignment changes the range
-      of resources under an administrator’s control.
+    coverage_notes:
+      t1: Product and profile admin roles replace blanket System Admin.
+    basis: System administrators can delegate product and profile administration. Each assignment changes the range of resources
+      under an administrator’s control.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://helpx.adobe.com/in/business/enterprise/users/manage-admins/admin-roles-hierarchy.html
-      configuration: Record the complete set of role-and-resource assignment aliases for one administrator in one
-        organization. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Reconcile an existing administrative change with the actor’s authorized product and profile at that
-        time.
+      configuration: Record the complete set of role-and-resource assignment aliases for one administrator in one organization.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile an existing administrative change with the actor’s authorized product and profile at that time.
       trigger: Weekly and on delegated role changes.
       failure: An observed assignment is missing or exceeds the approved role and resource set.
-      unknown: A partial UMAPI groups page cannot establish a complete administrator assignment set. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A partial UMAPI groups page cannot establish a complete administrator assignment set. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-adobe-admin-console-1-2-admin-grants
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
-    basis: The organization audit log covers administrative changes. Adobe documents a 90-day console window and I/O
-      Events for external retention.
-    d3fend: []
+    coverage_notes:
+      t2: Admin changes are kept beyond the console window for later review.
+    basis: The organization audit log covers administrative changes. Adobe documents a 90-day console window and I/O Events
+      for external retention.
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: administrative account changes are retained and reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://helpx.adobe.com/business/enterprise/admin-apis/access-administrative-data.html
-      configuration: Review the selected organization, administrative event classes and retention destination. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile a positive count of existing source events to the deduplicated destination for the same
-        class and closed window.
+      configuration: Review the selected organization, administrative event classes and retention destination. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile a positive count of existing source events to the deduplicated destination for the same class
+        and closed window.
       trigger: Daily after delivery settles and after subscription changes.
       failure: A complete destination count differs from the independent source count.
-      unknown: Missing pages, ambiguous class filters or unresolved retries leave delivery unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing pages, ambiguous class filters or unresolved retries leave delivery unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-adobe-admin-console-1-3-audit-window-count
 guide_gaps:
-- Missing numbered coverage for independent review of the Admin APIs developer role that grants administrative data
-  access. https://helpx.adobe.com/business/enterprise/admin-apis/access-administrative-data.html
+- Missing numbered coverage for independent review of the Admin APIs developer role that grants administrative data access.
+  https://helpx.adobe.com/business/enterprise/admin-apis/access-administrative-data.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-helpx-adobe-com-7583ac
+  - vc-helpx-adobe-com-0a0e02

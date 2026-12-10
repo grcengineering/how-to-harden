@@ -1,125 +1,205 @@
+ai_components: true
+sources:
+  vc-docs-devin-ai-88f695:
+    title: Devin Desktop changelog
+    date: Undated, read Dec 2026
+    by: Cognition (Devin Desktop)
+    url: https://docs.devin.ai/desktop/changelog
+  vc-docs-devin-ai-32ea3f:
+    title: Devin release notes 2026 (entries through Dec 4, 2026)
+    date: Undated, read Dec 2026
+    by: Cognition (Devin Desktop)
+    url: https://docs.devin.ai/release-notes/2026
+  vc-docs-devin-ai-958421:
+    title: Devin Desktop enterprise policies
+    date: Undated, read Dec 2026
+    by: Cognition (Devin Desktop)
+    url: https://docs.devin.ai/desktop/enterprise-policies
+  windsurf-exfil:
+    title: 'Hijacking Windsurf: How Prompt Injection Leaks Developer Secrets'
+    date: Aug 2025
+    by: Embrace The Red
+    url: https://embracethered.com/blog/posts/2025/windsurf-data-exfiltration-vulnerabilities
 scope: Devin Desktop team controls, Cascade, managed editor settings and the separately configured Windsurf plugin.
 caveats:
-- Cascade restrictions apply to that legacy agent. Devin Local uses CLI permissions. Reconcile organization, group,
-  client version and operating system before comparing evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Devin Desktop or Windsurf, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- Cascade restrictions apply to that legacy agent. Devin Local uses CLI permissions. Reconcile organization, group, client
+  version and operating system before comparing evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or installed component outside an approved workspace boundary
+    label: Out-of-scope actor
+    sub: Member, plugin, content
     kind: actor
     zone: Caller
   boundary-1:
-    label: Cascade command and file policy
+    label: Cascade policy
+    sub: Approval, scope, hooks
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Local workspace
+    sub: Code the agent can touch
     kind: asset
     zone: Product
   boundary-2:
-    label: Enterprise device policy
+    label: Device policy
+    sub: Extensions, updates
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Editor components
+    sub: Extensions, client build
     kind: asset
     zone: Product
   boundary-3:
-    label: Team integration and sharing policy
+    label: Integration policy
+    sub: MCP, models, sharing
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Connected services
+    sub: MCP, models, deploys
     kind: asset
     zone: Product
   entry-1:
     label: Desktop member
+    sub: Cascade agent prompt
     kind: entry
     zone: Control boundary
   entry-2:
     label: Installed client
+    sub: Editor client
     kind: entry
     zone: Control boundary
   entry-3:
     label: Member or plugin
+    sub: Plugin or integration
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, prompts]
+  reach-1: [boundary-1, asset-1, acts on]
+  cross-2: [actor, entry-2, installs]
+  reach-2: [boundary-2, asset-2, loads]
+  cross-3: [actor, entry-3, connects]
+  reach-3: [boundary-3, asset-3, sends data]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, governed by]
+  apply-3: [entry-3, boundary-3, allowed by]
 threats:
   t1:
     title: Agent actions exceed the approved workspace
     impact: Approval ceilings, file boundaries and lifecycle vetoes have different scopes.
+    description: Instructions in repository files lead Cascade to run terminal commands without approval, or to read and edit
+      files outside the open workspace.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1059
+      tactic: Execution
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Repository text the agent reads is treated as instructions.
+    - letter: O
+      why: Auto-approval leaves the model to judge which commands are safe.
+    pasta:
+      threat_analysis: Cascade reads untrusted repository text with terminal and file tools in reach.
+      weakness: Auto-approved commands, no workspace restriction and no blocking hook.
+      attack_path: Plant instructions in a file Cascade analyzes and let it run commands or touch files.
+      impact: Code execution and file changes on the developer's machine.
+    incidents: []
   t2:
     title: A client loads an unapproved extension or policy
     impact: Device policy and organization overrides determine what a client can load.
+    description: A look-alike extension from an open marketplace, or an outdated client with known flaws, runs inside the
+      editor with access to code and credentials.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1176.002
+      tactic: Persistence
+    - id: T1195.001
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    ai_note: Extensions and client updates run as editor code, not through the agent's model.
+    pasta:
+      threat_analysis: Editors that use open extension registries let anyone publish a look-alike extension.
+      weakness: Any extension allowed, a member-chosen marketplace and updates turned off.
+      attack_path: Publish a look-alike extension and wait for a developer to install it.
+      impact: Code running in the editor with the developer's access.
+    incidents: []
   t3:
     title: Workspace material reaches an unapproved service
     impact: Models, plugins, deployments and sharing routes have independent grants.
+    description: Code and secrets leave through an unapproved MCP server, model, Netlify deploy or shared link, or an injected
+      instruction makes Cascade fetch an attacker's URL with data attached.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1213.003
+      tactic: Collection
+    atlas:
+    - id: AML.T0086
+      tactic: Exfiltration
+    - id: AML.T0077
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Injected text triggers the outbound request.
+    - letter: M
+      why: URL fetches and image rendering ran without approval, and integrations are open by default.
+    pasta:
+      threat_analysis: In 2025 Embrace the Red showed injected text could make Windsurf's Cascade send a .env file out with
+        no approval.
+      weakness: Unrestricted MCP, models, deploys and sharing, and outbound fetches without approval.
+      attack_path: Inject instructions or use an allowed integration to send workspace data to an outside host.
+      impact: Source code and secrets disclosed.
+    incidents:
+    - source: windsurf-exfil
+      summary: Text in a source file made Cascade leak a .env file through its URL-fetch tool and image rendering, with no
+        user approval.
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Terminal commands wait for a human, so injected commands don't run unattended.
     basis: The ceiling limits automatic terminal approvals in Cascade.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/controls
       configuration: From the team's Cascade Maximum autonomy level, retain only maximum. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review one historical decision under a member's selected level.
       trigger: Weekly and on agent policy changes.
       failure: The complete observation differs from the approved maximum for this subject.
@@ -127,18 +207,21 @@ controls:
       status: pack
       technique: monitor-devin-desktop-1-1-maximum
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Cascade cannot read or edit files outside the open workspace.
     basis: The switch restricts Cascade reads and writes to the open workspace.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-LFAM
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/controls
-      configuration: From the team's Restrict Cascade to workspace switch, retain only restricted. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team's Restrict Cascade to workspace switch, retain only restricted. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Reconcile the actual roots for a historical session.
       trigger: Weekly and on agent policy changes.
       failure: The complete observation differs from the approved restricted for this subject.
@@ -146,71 +229,84 @@ controls:
       status: pack
       technique: monitor-devin-desktop-1-2-restricted
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A managed pre-command hook rejects every shell action.
     basis: A registered pre-run hook may veto the operation.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a managed hook enforces a deny-all policy for shell commands.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/cascade/hooks
-      configuration: The owner reviews the custodian's Cascade pre-run hook registration and historical decision against
-        the signed-off case scope.
+      configuration: The owner reviews the custodian's Cascade pre-run hook registration and historical decision against the
+        signed-off case scope.
       functional: Review a redacted veto disposition with the correct active hook version.
       trigger: Weekly and on agent policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the custodian's Cascade pre-run
-        hook registration and historical decision.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the custodian's Cascade pre-run hook
+        registration and historical decision.
       unknown: Registration cannot establish execution or the decision.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only allowlisted extensions install, whatever the device delivers locally.
     basis: Team policy overrides locally delivered AllowedExtensions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-EAL
+      fit: 'Closest fit: an allowlist of approved extensions rather than executables.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/controls
-      configuration: The owner reviews the effective extension policy including publisher, wildcard and stable-only
-        rules against the signed-off case scope.
+      configuration: The owner reviews the effective extension policy including publisher, wildcard and stable-only rules
+        against the signed-off case scope.
       functional: Review a historical installation disposition against the complete applicable policy.
       trigger: Weekly and after device or marketplace changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the effective extension policy
-        including publisher, wildcard and stable-only rules.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the effective extension policy including
+        publisher, wildcard and stable-only rules.
       unknown: An inventory of allowed IDs loses wildcard and publisher semantics.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Extensions come only from the organization's chosen marketplace.
     basis: An organization-enforced gallery overrides member gallery preferences.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/controls
-      configuration: From the enterprise team's managed Extension marketplace URL alias, retain only gallery_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the enterprise team's managed Extension marketplace URL alias, retain only gallery_alias. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review the active gallery shown on the restarted client.
       trigger: Weekly and after device or marketplace changes.
       failure: The complete observation differs from the approved gallery_alias for this subject.
-      unknown: A configured gallery does not establish the integrity of installed extensions. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A configured gallery does not establish the integrity of installed extensions. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-devin-desktop-2-2-gallery-alias
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Clients stay patched against fixed vulnerabilities.
     basis: A manual mode can depend on a separate managed rollout.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/enterprise-policies
-      configuration: The owner reviews the device's effective UpdateMode and managed deployment schedule against the
-        signed-off case scope.
+      configuration: The owner reviews the device's effective UpdateMode and managed deployment schedule against the signed-off
+        case scope.
       functional: Compare installed release and deployment receipt to the approved update window.
       trigger: Weekly and after device or marketplace changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the device's effective UpdateMode
@@ -218,38 +314,41 @@ controls:
       unknown: UpdateMode alone does not establish that a release reached the device.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Members cannot add MCP servers, so tools stay within the approved set.
     basis: The switch governs member MCP configuration on this surface.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/controls
-      configuration: From the scoped team's Allow MCP switch, retain only allow_mcp. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the scoped team's Allow MCP switch, retain only allow_mcp. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review effective server and registry decisions for the scoped member.
       trigger: Weekly and on team sharing or integration changes.
       failure: The complete observation differs from the approved allow_mcp for this subject.
-      unknown: Server templates and allowlist precedence require separate review. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Server templates and allowlist precedence require separate review. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-desktop-3-1-allow-mcp
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Cascade cannot deploy to Netlify, so private code is not published that way.
     basis: The setting allows members to connect Netlify and deploy from Cascade.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/controls
-      configuration: From the Windsurf dashboard's Cascade App deploys setting, retain only allow_deploys. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Windsurf dashboard's Cascade App deploys setting, retain only allow_deploys. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review historical deployment authorization and existing destination grants.
       trigger: Weekly and on team sharing or integration changes.
       failure: The complete observation differs from the approved allow_deploys for this subject.
@@ -257,128 +356,152 @@ controls:
       status: pack
       technique: monitor-devin-desktop-3-2-allow-deploys
   '4.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Excluded files are kept out of the agent's context and index.
     basis: Context exclusion patterns narrow the files available to the agent.
-    d3fend: []
+    d3fend:
+    - id: D3-LFAM
+      fit: 'Closest fit: it limits which local files the agent may read.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/context-awareness/devin-ignore
       configuration: From the applicable ignore file's reviewed pattern aliases, retain only patterns. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review effective matches and precedence for the workspace without opening files.
       trigger: Weekly and on agent policy changes.
       failure: The complete observation differs from the approved patterns for this subject.
-      unknown: Pattern aliases require the same custodian mapping and resolved file scope. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Pattern aliases require the same custodian mapping and resolved file scope. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-devin-desktop-4-1-patterns
   '4.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Managed policy fixes the telemetry level, so the client sends only what is approved.
     basis: The enumerated policy controls the editor's telemetry level.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: a managed setting that hardens what the client shares.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/enterprise-policies
-      configuration: From the managed device's TelemetryLevel, retain only telemetry. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the managed device's TelemetryLevel, retain only telemetry. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review the effective policy and separately authorized feedback paths.
       trigger: Weekly and after device or marketplace changes.
       failure: The complete observation differs from the approved telemetry for this subject.
-      unknown: This setting does not describe every service or feedback channel. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: This setting does not describe every service or feedback channel. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-desktop-4-2-telemetry
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Conversation and codemap sharing is limited to approved audiences.
     basis: Sharing rights differ by artifact and deployment.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets who may open shared links.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/codemaps
-      configuration: The owner reviews the owner's conversation and Codemap sharing records for the correct edition
-        against the signed-off case scope.
+      configuration: The owner reviews the owner's conversation and Codemap sharing records for the correct edition against
+        the signed-off case scope.
       functional: Review the authorized recipients of a previously shared item using metadata only.
       trigger: Weekly and on team sharing or integration changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's conversation and
-        Codemap sharing records for the correct edition.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's conversation and Codemap
+        sharing records for the correct edition.
       unknown: Feature enablement cannot establish the audience of existing shares.
       status: gap
   '4.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved models and providers receive workspace data.
     basis: Teams can filter by model or by provider.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/controls
-      configuration: From the team's specific-model filter with a complete model alias set, retain only models. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team's specific-model filter with a complete model alias set, retain only models. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile the caller-effective model picker with the approved subset.
       trigger: Weekly and on team sharing or integration changes.
       failure: The complete observation differs from the approved models for this subject.
-      unknown: A provider filter needs separate interpretation and is outside this comparison. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A provider filter needs separate interpretation and is outside this comparison. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-devin-desktop-4-4-models
   '5.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Comparing installed and effective policy per OS shows where management silently failed.
     basis: Installation and effective policy can diverge by operating system.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it inventories the effective client configuration.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/enterprise-policies
-      configuration: The owner reviews the device owner's effective enterprise-policy report and managed profile receipt
-        against the signed-off case scope.
+      configuration: The owner reviews the device owner's effective enterprise-policy report and managed profile receipt against
+        the signed-off case scope.
       functional: Review policy ownership, precedence and a prior device application receipt.
       trigger: Weekly and after device or marketplace changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the device owner's effective
-        enterprise-policy report and managed profile receipt.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the device owner's effective enterprise-policy
+        report and managed profile receipt.
       unknown: The deployment payload alone does not prove application.
       status: gap
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Auditing the effective model list shows when model access widened.
     basis: The filtered response incorporates applicable account, organization and group restrictions.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it inventories the effective model configuration.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/desktop/accounts/api-reference/list-models
-      configuration: From admin API response containing all model aliases for the scoped caller and organization with
-        the allowlist filter, retain only models. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From admin API response containing all model aliases for the scoped caller and organization with the
+        allowlist filter, retain only models. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the same subject's historical picker observation and license scope.
       trigger: Weekly and on team sharing or integration changes.
       failure: The complete observation differs from the approved models for this subject.
-      unknown: A different org, filter or calling identity cannot establish this result. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A different org, filter or calling identity cannot establish this result. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-devin-desktop-5-2-models
   '5.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The Windsurf plugin gets its own identity and MCP review instead of borrowing editor policy.
     basis: Standalone editor controls do not establish plugin governance.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: separate access policy for the plugin surface.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/windsurf/plugins/guide-for-admins
-      configuration: The owner reviews the Windsurf plugin administrator's separate identity and MCP rollout records
-        against the signed-off case scope.
+      configuration: The owner reviews the Windsurf plugin administrator's separate identity and MCP rollout records against
+        the signed-off case scope.
       functional: Review a plugin-specific effective configuration and independent membership decision.
       trigger: Weekly and on team sharing or integration changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the Windsurf plugin administrator's
@@ -386,5 +509,13 @@ controls:
       unknown: Editor evidence alone cannot establish plugin enforcement.
       status: gap
 guide_gaps:
-- Enterprise Browser tab site restrictions cover the Browser and Preview tabs independently of Cascade workspace scope.
-  No numbered guide control establishes the allowed sites. https://docs.devin.ai/desktop/controls
+- Enterprise Browser tab site restrictions cover the Browser and Preview tabs independently of Cascade workspace scope. No
+  numbered guide control establishes the allowed sites. https://docs.devin.ai/desktop/controls
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: none
+  sources:
+  - vc-docs-devin-ai-88f695
+  - vc-docs-devin-ai-32ea3f
+  - vc-docs-devin-ai-958421

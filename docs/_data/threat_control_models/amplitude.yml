@@ -1,148 +1,260 @@
+ai_components: false
+sources:
+  vc-amplitude-com-deb689:
+    title: Set up single sign-on (SSO) for Amplitude using Okta
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/api/content/admin/single-sign-on/okta
+  vc-amplitude-com-362464:
+    title: Single sign-on (SSO) in Amplitude
+    date: Nov 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/single-sign-on/sso
+  vc-amplitude-com-b51fc5:
+    title: Passkeys are now available in Amplitude
+    date: Oct 2026
+    by: Amplitude
+    url: https://amplitude.com/releases/passkeys-are-now-available-in-amplitude
+  vc-amplitude-com-4ede9e:
+    title: Centralized Role Based Access Controls (RBAC) with Custom Roles
+    date: Jan 2026
+    by: Amplitude
+    url: https://amplitude.com/releases/centralized-role-based-access-controls-rbac-with-custom-roles
+  vc-amplitude-com-8b043f:
+    title: Role-based Access Controls (RBAC)
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/account-management/role-based-access-controls-rbac
+  vc-amplitude-com-f35b76:
+    title: Manage your API keys and secret keys
+    date: Oct 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/account-management/manage-your-api-keys-and-secret-keys
+  vc-amplitude-com-31cff1:
+    title: Audit Logs
+    date: Mar 2026
+    by: Amplitude
+    url: https://amplitude.com/releases/audit-logs-v1
+  vc-amplitude-com-42a364:
+    title: Audit log
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/audit-log
+  vc-amplitude-com-f779d3:
+    title: Audit Logs API
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/apis/audit-logs
+  vc-amplitude-com-70e318:
+    title: Amplitude Changelog
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/releases
+  vc-amplitude-com-566f6e:
+    title: User roles and permissions in Amplitude
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/account-management/user-roles-permissions
 scope: Amplitude organization access, project-level analytics data, ingestion credentials and audit history.
 caveats:
-- The effective-access API is Early Access for eligible Enterprise organizations. Confirm the organization, region and
-  licensing from the original capture. The taxonomy check applies to one event definition.
-zones:
-- Caller
-- Control boundary
-- Product
+- The effective-access API is Early Access for eligible Enterprise organizations. Confirm the organization, region and licensing
+  from the original capture. The taxonomy check applies to one event definition.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Amplitude, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Person outside approved analytics duties
+    label: Out-of-scope person
+    sub: Outside analytics duties
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization authentication
+    label: Org authentication
+    sub: SAML, 2FA, sessions
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Analytics workspace
+    sub: Dashboards, charts
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization and project roles
+    label: Org and project roles
+    sub: Admin, Manager, Viewer
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Project analytics
+    sub: Per-project datasets
     kind: asset
     zone: Product
   boundary-3:
     label: Project governance
+    sub: API keys, taxonomy
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Analytics dataset
+    sub: Events, user properties
     kind: asset
     zone: Product
   boundary-4:
     label: Audit history
+    sub: Activity log export
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Review evidence
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
     label: Member sign-in
+    sub: Browser login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Access assignment
+    sub: Role or group grant
     kind: entry
     zone: Control boundary
   entry-3:
     label: Event ingestion
+    sub: API keys, SDKs
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative activity
+    label: Admin activity
+    sub: Settings, member changes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is granted]
+  reach-2: [boundary-2, asset-2, 'reads, exports']
+  cross-3: [actor, entry-3, sends events]
+  reach-3: [boundary-3, asset-3, writes]
+  cross-4: [actor, entry-4, changes org]
+  reach-4: [boundary-4, asset-4, keeps record]
+  apply-1: [entry-1, boundary-1, 'checks SSO, 2FA']
+  apply-2: [entry-2, boundary-2, resolves role]
+  apply-3: [entry-3, boundary-3, 'checks key, schema']
+  apply-4: [entry-4, boundary-4, is logged]
 threats:
   t1:
     title: An account retains an unintended sign-in route
     impact: An account outside the intended authentication policy can continue reading organization data.
+    description: A user signs in with a local password that skips SAML and 2FA, or reuses a session left open on a shared
+      device. The session reads dashboards and exports built on user-behavior data.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Product analytics hold detailed behavior data on customers, often with identifiers.
+      weakness: Password logins outside the IdP and long-lived sessions.
+      attack_path: Replay a leaked or phished password, or pick up an unattended session.
+      impact: Reading and exporting analytics data as the user.
+    incidents: []
   t2:
     title: A member receives excess project authority
     impact: Membership or an administrative grant exposes analytics outside the member’s duties.
+    description: A member holds Admin or Manager, or inherits project access through a group, beyond what their work needs.
+      They can export data from projects they do not own or change organization settings.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One over-privileged account opens every project and the export tools.
+      weakness: Broad roles and group-inherited project access that nobody reconciles.
+      attack_path: Use or promote an account with Admin rights and export across projects.
+      impact: Disclosure of analytics data across the organization.
+    incidents: []
   t3:
     title: Unapproved input enters a project
     impact: A misused ingestion credential or inconsistent event definition can affect data quality and privacy.
+    description: A project API key or secret key leaks from client code, or an unmanaged event definition lets new properties
+      in. Someone can inject false events or collect personal data the project should not hold.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1565.001
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Ingestion keys are often embedded in apps, and polluted data skews business decisions.
+      weakness: Secret keys outside a vault and no managed taxonomy for events and properties.
+      attack_path: Take a key from app code and send crafted events, or send properties that carry personal data.
+      impact: Corrupted analytics and over-collected personal data.
+    incidents: []
   t4:
     title: An organization change escapes review
     impact: Incomplete activity records delay review of a sensitive change.
+    description: An admin promotion, project permission change or bulk export happens and the activity log is never exported
+      or reviewed. The change cannot be tied to a person later.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Quiet permission changes are a common way to keep access to data.
+      weakness: Activity records left in the product with no export or review.
+      attack_path: Grant an extra role or export data and rely on nobody checking the log.
+      impact: Undetected misuse and no evidence for an investigation.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Amplitude's SSO guides now place SSO under Settings > Organization settings > Access & SSO Settings, not Organization
+        Settings > Security. Enforcing SSO turns off email and password sign-in, and turning SSO off to recover requires Amplitude
+        Support, so step 3's admin fallback is not self-service.
+      date: Nov 2026
+      sources:
+      - vc-amplitude-com-deb689
+      - vc-amplitude-com-362464
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members sign in through the IdP, so its MFA, conditional access and offboarding apply.
     basis: Requiring SAML narrows the available sign-in paths.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/admin/single-sign-on/sso
       configuration: The identity owner records enforcement, assigned domains and approved exceptions.
@@ -152,46 +264,68 @@ controls:
       unknown: A configured connection alone omits enforcement and recovery exceptions.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: Amplitude added passkey sign-in (device biometrics, passkey managers or hardware keys) in October 2026, managed per
+        user under Personal Settings > Security > Passkeys, with an optional per-user Require passkey setting. Organization SSO
+        requirements still apply. This gives non-SSO admins a phishing-resistant option the guide does not mention.
+      date: Oct 2026
+      sources:
+      - vc-amplitude-com-b51fc5
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer opens the organization.
     basis: A required IdP factor can limit use of an in-scope federated account.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/faq/access-and-sso
       configuration: The identity owner captures the assigned MFA policy and the population using federation.
       functional: Review a prior member login for its factor and policy decision.
       trigger: After IdP changes and monthly for admins.
       failure: A covered login succeeds without its required factor.
-      unknown: The reviewed Amplitude source does not establish a tenant-wide native two-factor switch or factor-result
-        export.
+      unknown: The reviewed Amplitude source does not establish a tenant-wide native two-factor switch or factor-result export.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle and absolute timeouts end sessions left open or stolen.
     basis: A bounded interactive session limits continued access after the approved sign-in period.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: timeouts end sessions after a set idle or total time.'
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/admin/single-sign-on/sso
       configuration: The security owner records the agreed timeout and distinguishes IdP and application sessions.
       functional: Review a retained expiration record for a session opened after the policy date.
       trigger: After identity changes and quarterly.
       failure: An evidenced in-scope session exceeds the approved limit.
-      unknown: A typed Amplitude console-session timeout was not confirmed. Analytics event session length measures a
-        different population.
+      unknown: A typed Amplitude console-session timeout was not confirmed. Analytics event session length measures a different
+        population.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    changed_since_guide:
+    - note: Amplitude made centralized RBAC with custom roles generally available in January 2026. Admins now assign roles under
+        Settings > Organization settings > Members & Groups (not Settings > Members) and, on Enterprise, build custom roles under
+        Org Settings > Role Management. Groups can carry roles, and the Admin role's permissions cannot be edited.
+      date: Jan 2026
+      sources:
+      - vc-amplitude-com-4ede9e
+      - vc-amplitude-com-8b043f
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Admin and Manager roles go only to people who run the organization.
     basis: Organization roles govern access to administrative functions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/admin/account-management/user-roles-permissions
       configuration: The organization owner reconciles named members and role definitions against delegated duties.
@@ -201,17 +335,19 @@ controls:
       unknown: Project-effective roles cannot establish a complete organization-role inventory.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Project access, including what groups grant, matches each member's work.
     basis: Resolved project access includes authority inherited from groups.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/apis/user-management/effective-access/get-project-effective-access
-      configuration: The project owner binds project, principal type and pseudonymous principal to a reviewed effective
-        role UUID.
+      configuration: The project owner binds project, principal type and pseudonymous principal to a reviewed effective role
+        UUID.
       functional: Inspect a retained authorized project action and its assignment source.
       trigger: After role or group changes and monthly.
       failure: The resolved project role differs from the approved role.
@@ -219,13 +355,15 @@ controls:
       status: pack
       technique: monitor-amplitude-2-2-effective-project-role
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reconciling admin promotions and removals shows privilege that should not be there.
     basis: Reconciling admin promotions and removals makes excess privilege visible.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/admin/audit-log
       configuration: The access owner reviews the current admin list against approvals and emergency accounts.
@@ -235,50 +373,74 @@ controls:
       unknown: An audit entry alone gives neither a complete admin roster nor present authority.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    changed_since_guide:
+    - note: API keys now sit under Organization settings > API Keys, not Settings > Projects > API Keys. Managers and Admins can
+        create up to 50 named keys, rotate the legacy key, revoke keys (up to 6 hours to take effect) and create secret keys (beta);
+        each key shows its creator and last action.
+      date: Oct 2026
+      sources:
+      - vc-amplitude-com-f35b76
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Secret keys stay server-side and rotate, so a leaked key has short reach.
     basis: Separating project ingestion identifiers and secret keys helps confine API authority.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/admin/account-management/manage-your-api-keys-and-secret-keys
-      configuration: The integration owner records key class, project, purpose and rotation decision without retaining
-        values.
+      configuration: The integration owner records key class, project, purpose and rotation decision without retaining values.
       functional: Correlate existing project activity and retirement evidence to the owner’s key inventory.
       trigger: On rotation or integration retirement.
       failure: An obsolete secret remains authorized beyond its retirement date.
-      unknown: An ingestion API key and a secret key have different capabilities. A metadata-only per-key usage result
-        was not verified.
+      unknown: An ingestion API key and a secret key have different capabilities. A metadata-only per-key usage result was
+        not verified.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A managed taxonomy flags unexpected events and properties before they spread.
     basis: A managed event definition allows the data owner to identify unexpected taxonomy changes.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: a managed taxonomy inventories which events and properties are collected.'
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/apis/developer/taxonomy-events/get-event-taxonomy-entry
       configuration: The steward records the approved event type, project and active state.
-      functional: Review a retained ingestion disposition for a matching event and review sensitive property handling
-        separately.
+      functional: Review a retained ingestion disposition for a matching event and review sensitive property handling separately.
       trigger: On taxonomy edits and monthly.
       failure: The recorded active flag differs from the project tracking plan.
       unknown: This single definition cannot establish masking, retention or deletion.
       status: pack
       technique: monitor-amplitude-3-2-taxonomy-event-state
   '4.1':
-    at:
-    - boundary-4
+    changed_since_guide:
+    - note: Since March 2026 Amplitude has an Admin-only Audit Logs page under Organization Settings > Audit Logs, with risk-tagged
+        events and CSV export. Retention is fixed at 90 days, so the guide's 'Configure retention' step has no setting. Full records
+        come from the Audit Logs API with an org secret key from Support.
+      date: Mar 2026
+      sources:
+      - vc-amplitude-com-31cff1
+      - vc-amplitude-com-42a364
+      - vc-amplitude-com-f779d3
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: The exported log shows the type and time of each recorded organization action.
     basis: The audit export can corroborate the type and time of a recorded organization action.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://amplitude.com/docs/admin/audit-log
-      configuration: The audit owner records tenant, export interval, retention window and provenance of the minimized
-        row.
+      configuration: The audit owner records tenant, export interval, retention window and provenance of the minimized row.
       functional: Compare the known target and timestamp with the observed action from a retained export.
       trigger: Weekly and at incident review.
       failure: The event for the expected target and time records a different action.
@@ -287,3 +449,19 @@ controls:
       technique: monitor-amplitude-4-1-audit-action
 guide_gaps:
 - SCIM can remove a user after IdP unassignment. The guide has no separately numbered deprovisioning check. https://amplitude.com/docs/admin/account-management/scim-provision
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-02-05'
+  result: changes
+  sources:
+  - vc-amplitude-com-70e318
+  - vc-amplitude-com-362464
+  - vc-amplitude-com-deb689
+  - vc-amplitude-com-b51fc5
+  - vc-amplitude-com-8b043f
+  - vc-amplitude-com-4ede9e
+  - vc-amplitude-com-566f6e
+  - vc-amplitude-com-f35b76
+  - vc-amplitude-com-31cff1
+  - vc-amplitude-com-42a364
+  - vc-amplitude-com-f779d3

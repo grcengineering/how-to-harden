@@ -1,151 +1,215 @@
+ai_components: false
+sources:
+  vc-docs-jfrog-com-4671da:
+    title: Deprecations in Process
+    date: Undated, read Dec 2026
+    by: JFrog
+    url: https://docs.jfrog.com/releases/docs/deprecations-in-process
+  vc-docs-jfrog-com-b5410f:
+    title: 'JFrog docs: Access Tokens'
+    date: Undated, read Dec 2026
+    by: JFrog
+    url: https://docs.jfrog.com/administration/docs/access-tokens
+  vc-docs-jfrog-com-35283c:
+    title: JFrog Security Advisories
+    date: Undated, read Dec 2026
+    by: JFrog
+    url: https://docs.jfrog.com/releases/docs/jfrog-security-advisories
 scope: JFrog Platform identity and Access, Artifactory repositories, Release Bundles v2 and Xray policy review.
 caveats:
-- Resolution behavior varies by package type. Release Bundle v2 signatures, Xray actions and security-audit records each
-  cover a different product surface.
+- Resolution behavior varies by package type. Release Bundle v2 signatures, Xray actions and security-audit records each cover
+  a different product surface.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against JFrog, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or artifact outside its approved JFrog scope
+    label: Out-of-scope principal
+    sub: User, token or package
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML, permission targets and token scope
+    label: Access and tokens
+    sub: SAML, targets, scopes
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: JFrog repository authority
+    label: Repository authority
+    sub: Read, deploy, delete
     kind: asset
     zone: Product
   boundary-2:
-    label: Repository layout, upstream and resolution policy
+    label: Resolution policy
+    sub: Remotes, priority, paths
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Resolved dependency
+    sub: Package a build pulls
     kind: asset
     zone: Product
   boundary-3:
-    label: Signing and overwrite controls
+    label: Signing, no overwrite
+    sub: Bundle keys, permissions
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Distributed release
+    sub: Release Bundle v2
     kind: asset
     zone: Product
   boundary-4:
-    label: Xray watches and Access audit review
+    label: Xray and audit review
+    sub: Watches, policies, log
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Assurance record
+    sub: Violations, audit events
     kind: asset
     zone: Product
   entry-1:
-    label: User or service identity
+    label: User or service
+    sub: UI, CLI, access token
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Package resolution request
+    label: Package request
+    sub: npm, Maven, PyPI pull
     kind: entry
     zone: Control boundary
   entry-3:
     label: Promoted artifact
+    sub: Build to release
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Artifact finding or security change
+    label: Finding or change
+    sub: CVE, permission edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, authenticates]
+  reach-1: [boundary-1, asset-1, grants]
+  cross-2: [actor, entry-2, requests package]
+  reach-2: [boundary-2, asset-2, resolves]
+  cross-3: [actor, entry-3, promotes]
+  reach-3: [boundary-3, asset-3, publishes]
+  cross-4: [actor, entry-4, raises]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, routed by]
+  apply-3: [entry-3, boundary-3, verified by]
+  apply-4: [entry-4, boundary-4, reviewed by]
 threats:
   t1:
     title: An identity gains unintended artifact access
     impact: Private artifacts or publishing rights may become available outside approved duties.
+    description: A leaked non-expiring access token, an anonymous read grant or a broad permission target gives someone read
+      or deploy rights on repositories outside their duties.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Artifact repositories hold private builds and the right to publish what production installs.
+      weakness: Tokens with no expiry or wide scope, and permission targets covering every repository.
+      attack_path: Reuse a token found in CI logs or config, then read or deploy to repositories it reaches.
+      impact: Private artifacts exposed and a path to publish tampered packages.
+    incidents: []
   t2:
     title: A package is resolved from an unintended source
     impact: Consumers may receive an artifact outside the trusted release lineage.
+    description: A build asks for an internal package name and Artifactory resolves a public package of the same name first,
+      or a remote repository caches an upstream nobody vetted.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1195
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Spoofing]
+    attack:
+    - id: T1195
+      tactic: Initial Access
+    - id: T1195.001
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Dependency confusion and typosquatting put attacker code into builds without touching the source.
+      weakness: Virtual repositories that check public remotes before internal ones for internal names.
+      attack_path: Publish a public package with an internal name and a higher version, then wait for a build to pull it.
+      impact: Attacker code runs in builds and ships to consumers.
+    incidents: []
   t3:
     title: Release contents diverge from their approval
     impact: Consumers may receive a modified or unattributed artifact.
+    description: A released artifact is overwritten in place, or a bundle is distributed without a signature check, so consumers
+      get content that differs from what was approved.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1565.001
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Replacing a trusted release reaches every consumer that already trusts its version.
+      weakness: Delete and overwrite rights on release repositories, and unsigned or unverified bundles.
+      attack_path: Use deploy rights to replace a released version, or push an unsigned bundle to distribution.
+      impact: Consumers install modified artifacts with no clear origin.
+    incidents: []
   t4:
     title: An artifact violation or privileged change escapes review
     impact: Remediation or investigation may be delayed.
+    description: An Xray violation is raised but never reaches an owner, or a permission or token change is made with no one
+      reviewing the audit log.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who gain admin rights add access quietly, and known-vulnerable components slip through busy
+        queues.
+      weakness: Watches that cover only some repositories, and audit logs nobody reads.
+      attack_path: Grant a new permission or token and rely on no one reviewing the change.
+      impact: Vulnerable releases ship and investigations lack evidence.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML with IdP MFA means a stolen password alone does not open Artifactory.
     basis: JFrog SAML delegates eligible interactive authentication to its configured identity provider.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/administration/docs/saml-sso
       configuration: Identity owner reviews SAML provider, enforced login paths, group mapping and IdP MFA exceptions.
@@ -155,13 +219,22 @@ controls:
       unknown: SAML configuration alone does not establish MFA or non-interactive token controls.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: 'JFrog''s undated deprecations page now says the Artifactory security REST APIs for access tokens, permissions, users
+        and groups will be removed from SaaS on 30 January 2027 (self-managed: disabled in the January release, removed in April),
+        replaced by the Access REST API. Any permission automation still on the old endpoints must migrate.'
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-jfrog-com-4671da
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Permission targets grant each group only the actions it needs on named repositories and paths.
     basis: Permission targets associate principals and actions with selected repository paths.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/artifactory/docs/permission-targets
       configuration: Identity owner reviews target repository set, include and exclude patterns and group grants.
@@ -171,45 +244,55 @@ controls:
       unknown: A target definition alone omits group membership and overlapping targets.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Scoped, expiring tokens instead of legacy API keys limit what a leaked credential reaches and for how long.
     basis: Access tokens have their own scope, expiry and issuer while legacy API keys have a separate lifecycle.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/administration/docs/access-tokens
-      configuration: Identity owner reviews token scope, expiry, issuer and residual API key inventory without secret
-        material.
+      configuration: Identity owner reviews token scope, expiry, issuer and residual API key inventory without secret material.
       functional: Match a previously authorized retirement with token inventory and a subsequent consumer migration record.
       trigger: On provider, permission or token changes and monthly.
       failure: An unauthorized legacy key or expired exception remained in active use.
       unknown: A single issuer's token inventory omits other credentials.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The tokens endpoint returns records visible to the requesting principal; administrators can see a broader
-      inventory.
-    d3fend: []
+    coverage_notes:
+      t1: An inventory of token types by reach shows which long-lived or broad tokens to cut back.
+    basis: The tokens endpoint returns records visible to the requesting principal; administrators can see a broader inventory.
+    d3fend:
+    - id: D3-CCSA
+      fit: 'Closest fit: it sorts tokens by what each could reach if leaked.'
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/administration/reference/gettokens
-      configuration: Identity owner reviews inventory visibility, token class, issuer, subject and expiry relative to
-        intended use.
+      configuration: Identity owner reviews inventory visibility, token class, issuer, subject and expiry relative to intended
+        use.
       functional: Reconcile an existing token grant or retirement with the responsible service and intended audience.
       trigger: On provider, permission or token changes and monthly.
       failure: An issued token could reach an unauthorized service or outlived its approval.
       unknown: A non-admin response can be complete only for its narrower visibility.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Layouts and include or exclude patterns reject artifacts deployed outside expected paths.
     basis: Repository layout and path patterns influence metadata interpretation and permitted artifact paths.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: path patterns limit what each repository accepts.'
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/artifactory/docs/managing-configuration-entities
       configuration: 'Repository owner reviews repoLayoutRef on a selected local repository, its package type and include/exclude
@@ -217,53 +300,64 @@ controls:
       functional: Trace a prior approved deployment to its intended package path and repository.
       trigger: After repository or upstream changes and weekly.
       failure: The layout differs or content was deployed outside approved paths.
-      unknown: A layout cannot establish read or write permissions. The reviewer needs a complete, successful capture
-        with matching case and scope inside the approved freshness window.
+      unknown: A layout cannot establish read or write permissions. The reviewer needs a complete, successful capture with
+        matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-jfrog-2-1-repository-layout
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Remote repositories bound to vetted upstreams with controlled caching limit what external packages enter.
     basis: Remote repositories have an upstream binding and cache policy specific to the repository type.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: each remote repository reaches only its approved upstream.'
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/artifactory/reference/getrepositoryconfiguration
-      configuration: 'Repository owner reviews the selected remote configuration URL using a consistent alias, plus TLS
-        trust and allowed upstreams. Offline input: Get Repository Configuration / selected non-shared remote repository.'
+      configuration: 'Repository owner reviews the selected remote configuration URL using a consistent alias, plus TLS trust
+        and allowed upstreams. Offline input: Get Repository Configuration / selected non-shared remote repository.'
       functional: Compare a retained resolution record with the approved origin and cache state.
       trigger: After repository or upstream changes and weekly.
       failure: An unexpected upstream supplied a package or the configured origin differs.
-      unknown: A project-scoped shared upstream can return an empty URL and requires separate resolution. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A project-scoped shared upstream can return an empty URL and requires separate resolution. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-jfrog-2-2-remote-origin
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Priority resolution and excluded patterns make internal names resolve from internal repositories first.
     basis: Priority resolution can favor trusted repositories for supported package types.
     d3fend: []
+    d3fend_note: D3FEND has no technique for package resolution order or dependency confusion.
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/artifactory/docs/managing-configuration-entities
-      configuration: 'Repository owner reviews priorityResolution on the selected trusted repository and the virtual
-        repository''s complete membership. Offline input: Get Repository Configuration / trusted supported repository.'
+      configuration: 'Repository owner reviews priorityResolution on the selected trusted repository and the virtual repository''s
+        complete membership. Offline input: Get Repository Configuration / trusted supported repository.'
       functional: Reconcile an earlier dependency resolution with its intended source for a supported package type.
       trigger: After repository or upstream changes and weekly.
       failure: The priority flag differs or an unintended origin supplied the selected dependency.
-      unknown: A priority flag alone does not cover unsupported package types or missing internal packages. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A priority flag alone does not cover unsupported package types or missing internal packages. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-jfrog-2-3-priority-resolution
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Signature verification binds a release bundle to its expected key, so a modified bundle fails.
     basis: Release Bundle v2 verification can bind a manifest to its expected signing key.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: a signature check authenticates the bundle manifest''s contents.'
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/governance/docs/verify-release-bundle-v2-versions
       configuration: Release owner reviews release-bundle version, signer policy and independent trusted public key references.
@@ -273,13 +367,15 @@ controls:
       unknown: Bundle signing does not establish a per-file signature or policy for every package format.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Without Delete/Overwrite, a released version cannot be replaced in place.
     basis: Withholding Delete/Overwrite can prevent replacement of released artifacts under applicable repository semantics.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/administration/docs/permissions
       configuration: 'Release owner reviews effective overwrite permission for the release publisher and separate administrative
@@ -292,49 +388,56 @@ controls:
       status: pack
       technique: monitor-jfrog-3-2-publisher-overwrite
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Xray watches and policies block or flag vulnerable artifacts before release.
     basis: A policy rule's actions require an applicable watch and indexed resource to affect a release.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/security/docs/create-policies
-      configuration: Security operations owner reviews watch assignment, indexed scope, severity thresholds and blocking
-        actions.
+      configuration: Security operations owner reviews watch assignment, indexed scope, severity thresholds and blocking actions.
       functional: Reconcile a retained violation with its scan, rule match and actual build or download disposition.
       trigger: After watch or log changes and daily.
       failure: A required action did not occur for an applicable violation.
       unknown: A configured policy or successful scan alone does not establish enforcement.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Violation alerts and tickets make sure each finding reaches an owner.
     basis: Xray violation records support triage for a specific issue, component and impacted artifact.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: Xray enumerates vulnerable components in each artifact.'
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/security/reference/get-violations
-      configuration: Security operations owner reviews watch scope, severity selection, queue ownership and remediation
-        deadline.
+      configuration: Security operations owner reviews watch scope, severity selection, queue ownership and remediation deadline.
       functional: Link a retained violation to the issue disposition and a later evaluation of the remediated digest.
       trigger: After watch or log changes and daily.
       failure: A confirmed violation remained untriaged or failed its remediation deadline.
       unknown: A closed ticket without a later artifact evaluation cannot establish resolution.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: The Access audit log records identity and permission changes for review.
     basis: The self-managed Access security audit log records supported identity and permission changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviewing admin change records is analysis of user activity.'
+    public_use: []
     monitoring:
       source: https://docs.jfrog.com/administration/docs/audit-trail-log
-      configuration: Security operations owner reviews Access audit logging, rotation, eligible events and forwarding
-        destination.
+      configuration: Security operations owner reviews Access audit logging, rotation, eligible events and forwarding destination.
       functional: Reconcile a known group or permission change with its retained Access record and downstream receipt.
       trigger: After watch or log changes and daily.
       failure: A covered administrative event was missing past its review window.
@@ -342,3 +445,11 @@ controls:
       status: gap
 guide_gaps:
 - Trash-can retention for deleted artifacts lacks a dedicated recovery control. https://docs.jfrog.com/installation/docs/general-settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-jfrog-com-b5410f
+  - vc-docs-jfrog-com-4671da
+  - vc-docs-jfrog-com-35283c

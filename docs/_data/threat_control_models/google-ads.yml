@@ -1,131 +1,203 @@
+ai_components: false
+sources:
+  vc-developers-google-com-e7619b:
+    title: Google Ads API release notes
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://developers.google.com/google-ads/api/docs/release-notes
+  vc-developers-google-com-b05f5c:
+    title: Manage user access (Google Ads API)
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://developers.google.com/google-ads/api/docs/account-management/managing-users
+  vc-support-google-com-8a0cc9:
+    title: 'Google Ads Help: manager account security settings'
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/google-ads/answer/12865295?hl=en
+  vc-support-google-com-88c77c:
+    title: 'Secure your Google Ads account: Introduction'
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/google-ads/answer/2375456?hl=en
+  vc-support-google-com-0a11f0:
+    title: About account activity change logs
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/google-ads/answer/17046805
+  ads-heist:
+    title: 'The great Google Ads heist: criminals ransack advertiser accounts via fake Google ads'
+    date: Jan 2025
+    by: Malwarebytes
+    url: https://www.malwarebytes.com/blog/news/2025/01/the-great-google-ads-heist-criminals-ransack-advertiser-accounts-via-fake-google-ads
 scope: Google Ads manager security mandates, confirmed access, manager relationships and supported change history.
 caveats:
-- Ownership determines mandate inheritance. Confirmed direct access, pending invitations and manager links are separate
-  inventories.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Google Ads, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Ownership determines mandate inheritance. Confirmed direct access, pending invitations and manager links are separate inventories.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved advertising account scope
+    label: Out-of-scope identity
+    sub: User, manager, phisher
     kind: actor
     zone: Caller
   boundary-1:
-    label: Effective authentication and invitation mandates
+    label: Sign-in mandates
+    sub: 2-Step, invite domains
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Advertising account
+    label: Ads account
+    sub: Campaigns and budget
     kind: asset
     zone: Product
   boundary-2:
-    label: Direct and delegated access
+    label: Account access
+    sub: Users, manager links
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Advertising account authority
+    label: Account authority
+    sub: Admin and edit rights
     kind: asset
     zone: Product
   boundary-3:
-    label: Change event visibility
+    label: Change history
+    sub: ChangeEvent, 30 days
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Independent change review
+    label: Change review
+    sub: Reconciled changes
     kind: asset
     zone: Product
   entry-1:
-    label: Manager-owned account login
+    label: Account login
+    sub: Manager-owned login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: User or manager assignment
+    label: Access grant
+    sub: User or manager link
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative change
+    label: Account change
+    sub: Campaign, budget, access
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, manages]
+  cross-2: [actor, entry-2, is granted]
+  reach-2: [boundary-2, asset-2, grants]
+  cross-3: [actor, entry-3, makes changes]
+  reach-3: [boundary-3, asset-3, feeds]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, recorded in]
 threats:
   t1:
     title: Unapproved workforce access
     impact: A current or newly invited account can reach advertising administration outside policy.
+    description: An advertiser signs in on a fake Google Ads page, and the attacker uses the captured credentials and cookies
+      to sign in, add an admin and spend the budget.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1566.002
+      tactic: Initial Access
+    - id: T1539
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Malwarebytes reported in Jan 2025 that fake Google Ads ads were phishing advertisers for their own
+        accounts.
+      weakness: Accounts without a strong sign-in mandate, and invites open to any domain.
+      attack_path: Phish the login, sign in, add an attacker admin and run ads on the victim's budget.
+      impact: Stolen ad spend, malvertising run from a trusted account, and lockout.
+    incidents:
+    - source: ads-heist
+      summary: Fake sponsored search results sent advertisers to phishing pages that captured their Google Ads sign-in, likely
+        affecting thousands of accounts.
   t2:
     title: Stale delegated access
     impact: An unexpected manager or confirmed user may retain administrative authority.
+    description: A former agency link or a departed user still holds admin rights, or an attacker adds a new admin, and nobody
+      reconciles the access list.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Ads access is spread across agencies and managers, so stale links are common.
+      weakness: Manager links, pending invites and confirmed users are reviewed separately or not at all.
+      attack_path: Use a leftover manager link or an added admin to keep editing the account.
+      impact: Unapproved spend and changes that persist after offboarding.
+    incidents:
+    - source: ads-heist
+      summary: After taking over accounts, attackers added a new administrator from a different Gmail address and locked victims
+        out where they could.
   t3:
     title: Change not reconciled
     impact: An eligible change can be missed when coverage, timing or query limits are ignored.
+    description: Campaign, budget or access changes happen but nobody reviews change history, or the query misses rows past
+      its 30-day window or row limit.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers spend fast and count on nobody checking before the invoice.
+      weakness: Change history covers only 30 days and some resources, and reviews are irregular.
+      attack_path: Change budgets or ads and rely on the review missing it.
+      impact: Fraudulent spend found too late to dispute.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Manager mandates apply to administratively owned accounts. The required-as-of date uses the manager time
-      zone and allowed domains restrict invitations.
+    coverage_notes:
+      t1: Mandated stronger sign-in and approved invite domains make phished passwords and outside invites fail.
+    basis: Manager mandates apply to administratively owned accounts. The required-as-of date uses the manager time zone and
+      allowed domains restrict invitations.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.google.com/google-ads/answer/12865295?hl=en
-      configuration: For the intended owned account, capture the current effective authentication mandate and aliases
-        for allowed invitation domains. Verify ownership and that the effective date has passed before projecting.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Reconcile an existing login decision. Review pre-existing members separately since invitations are
-        a different boundary.
+      configuration: For the intended owned account, capture the current effective authentication mandate and aliases for
+        allowed invitation domains. Verify ownership and that the effective date has passed before projecting. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile an existing login decision. Review pre-existing members separately since invitations are a different
+        boundary.
       trigger: After ownership or mandate changes and weekly.
       failure: The effective mandate or allowed domains differ from approved settings.
       unknown: A future mandate, linked-only account or unresolved time zone leaves effective policy unknown. An incomplete
@@ -133,18 +205,20 @@ controls:
       status: pack
       technique: monitor-google-ads-1-1-owned-mandate
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reconciling users, manager links and invites removes access that should have ended.
     basis: Confirmed users have customer-user-access records; manager relationships and pending invitations are separate.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.google.com/google-ads/api/docs/account-management/managing-users
-      configuration: From an existing successful complete admin-authorized read, project approved aliases for confirmed
-        user and access-role pairs. Retain no emails or account IDs. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From an existing successful complete admin-authorized read, project approved aliases for confirmed user
+        and access-role pairs. Retain no emails or account IDs. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review active manager links and pending invitations for the same customer against independent lists.
       trigger: After admin or manager changes and weekly.
       failure: Confirmed direct user-role assignments differ from approval.
@@ -153,26 +227,38 @@ controls:
       status: pack
       technique: monitor-google-ads-1-2-confirmed-access
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
-    basis: ChangeEvent covers documented resources within 30 days. Queries cap at 10,000 rows and changes can take
-      three minutes to appear.
+    coverage_notes:
+      t3: Regular change history review spots unexpected budget, ad and access changes.
+    basis: ChangeEvent covers documented resources within 30 days. Queries cap at 10,000 rows and changes can take three minutes
+      to appear.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reconciling a SaaS change history with approved changes.
+    public_use: []
     monitoring:
       source: https://developers.google.com/google-ads/api/docs/change-event
-      configuration: For one supported change class use a single fully paged closed-window result below its query
-        limit, after propagation. Retain only its count. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Compare with the independent positive change register. Review integration grants and uncovered changes
-        separately.
+      configuration: For one supported change class use a single fully paged closed-window result below its query limit, after
+        propagation. Retain only its count. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Compare with the independent positive change register. Review integration grants and uncovered changes separately.
       trigger: Daily after the visibility delay and after credential or manager changes.
       failure: The complete count differs from the independently authorized changes.
-      unknown: A saturated limit, propagation delay, incomplete results or unsupported resource leaves reconciliation
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: A saturated limit, propagation delay, incomplete results or unsupported resource leaves reconciliation unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-ads-2-1-audit-window-count
 guide_gaps:
-- The guide calls for reviewing pending invitations but has no separate control for withdrawing unapproved invitations
-  before acceptance. https://developers.google.com/google-ads/api/docs/account-management/managing-users
+- The guide calls for reviewing pending invitations but has no separate control for withdrawing unapproved invitations before
+  acceptance. https://developers.google.com/google-ads/api/docs/account-management/managing-users
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-developers-google-com-e7619b
+  - vc-developers-google-com-b05f5c
+  - vc-support-google-com-8a0cc9
+  - vc-support-google-com-88c77c
+  - vc-support-google-com-0a11f0

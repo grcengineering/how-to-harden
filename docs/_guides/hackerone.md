@@ -6,7 +6,7 @@ slug: "hackerone"
 tier: "1"
 category: "Security"
 description: "Harden the HackerOne customer organization and its bug bounty or vulnerability disclosure program administration."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -55,6 +55,8 @@ For covered employees, verify the domain, stage SAML and enforce MFA in the iden
 
 - SAML shifts the authentication boundary to the IdP; incorrect mappings or expired certificates can lock out members.
 
+**Attack Prevented:** Password theft and reuse, sign-in that bypasses identity provider MFA, access retained after offboarding in the IdP
+
 #### Prerequisites
 
 Organization administrator, domain verification, IdP administrator and documented recovery.
@@ -100,6 +102,8 @@ Review organization groups, program permissions, and the membership induced by t
 **Why This Matters:**
 
 - Organization membership and engagement permissions are separate; broad assignments can expose sensitive report data.
+
+**Attack Prevented:** Stale or over-broad program membership, unauthorized access to confidential vulnerability reports
 
 #### Prerequisites
 
@@ -149,6 +153,8 @@ Restrict token groups and program reach and use separate owners and tokens for d
 
 - An organization token with broad group permissions can reach multiple programs or manipulate report workflows.
 
+**Attack Prevented:** Abuse of an over-privileged API token, cross-program access with a leaked integration token, report workflow manipulation
+
 #### Prerequisites
 
 Organization API access entitlement and approved secret storage.
@@ -190,6 +196,8 @@ Review both audit levels so group and integration changes can be attributed with
 **Why This Matters:**
 
 - Program-specific evidence does not replace organization-wide oversight.
+
+**Attack Prevented:** Unnoticed group and integration changes, unattributed permission or token modifications
 
 #### Prerequisites
 
@@ -238,6 +246,7 @@ The pack uses the documented program member endpoint, excludes system users, ret
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

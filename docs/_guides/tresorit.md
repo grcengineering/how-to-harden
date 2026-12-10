@@ -6,9 +6,9 @@ slug: "tresorit"
 tier: "3"
 category: "Productivity"
 description: "Harden Tresorit subscription roles, device and sharing policies, and monitoring."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Limit Owner, Co-Owner and Co-Admin grants and require two-step verification or e
 
 - Subscription roles and folder permissions differ. Advanced Control changes which administrators can recover accounts or obtain cryptographic access and should not be turned on merely to collect evidence.
 
+**Attack Prevented:** Administrator account takeover, privilege misuse by over-assigned administrators, password-only sign-in compromise
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.tresorit.com/hc/en-us/articles/360020550214-Admin-roles-in-Tresorit).
@@ -94,6 +96,8 @@ Set explicit allowed-device, sharing, session and IP rules for each policy templ
 **Why This Matters:**
 
 - A policy change affects only the assigned members and may be awaiting acceptance. A signed-in Linux client does not prove the subscription allowed-device policy.
+
+**Attack Prevented:** Folder oversharing outside the subscription, sync to unapproved devices, reuse of unmanaged sessions
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ On Business Pro or Enterprise, have a subscription owner configure approved audi
 
 - A working portal export or an empty query does not establish that the Sentinel pipeline is receiving expected events.
 
+**Attack Prevented:** Undetected administrative and sharing changes, silent audit pipeline failure, delayed incident investigation
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.tresorit.com/hc/en-us/articles/7743328659090-Integrate-Tresorit-with-Microsoft-Sentinel).
@@ -172,6 +178,8 @@ These mappings support control design; they are not evidence of certification or
 - [Sentinel event schema](https://support.tresorit.com/hc/en-us/articles/36913629530002-Microsoft-Sentinel-event-schema)
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1.
 

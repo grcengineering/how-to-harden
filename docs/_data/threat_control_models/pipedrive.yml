@@ -1,140 +1,194 @@
+ai_components: false
+sources:
+  vc-support-pipedrive-com-1d7840:
+    title: 'Pipedrive Support: Can all users access the Pipedrive API?'
+    date: Undated, read Dec 2026
+    by: Pipedrive
+    url: https://support.pipedrive.com/en/article/can-all-users-access-the-pipedrive-api?category=account-settings
+  vc-support-pipedrive-com-082711:
+    title: 'Pipedrive Support: Troubleshoot single sign-on issues'
+    date: Undated, read Dec 2026
+    by: Pipedrive
+    url: https://support.pipedrive.com/en/article/troubleshoot-single-sign-on-issues
 scope: Pipedrive company account, web SSO, permission sets and an existing OAuth integration identity.
 caveats:
-- Web SSO settings and OAuth identity are distinct boundaries. A captured identity response cannot enumerate grants or
-  establish effective CRM visibility.
+- Web SSO settings and OAuth identity are distinct boundaries. A captured identity response cannot enumerate grants or establish
+  effective CRM visibility.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Pipedrive, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the approved Pipedrive assignment
+    label: Unassigned principal
+    sub: Outside approved access
     kind: actor
     zone: Caller
   boundary-1:
-    label: Company SSO enforcement
+    label: SSO enforcement
+    sub: Security Center SSO
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workforce session
+    sub: CRM deals, contacts
     kind: asset
     zone: Product
   boundary-2:
-    label: Token permission and company binding
+    label: Token permission
+    sub: Permission set, company
     kind: boundary
     zone: Control boundary
   asset-2:
     label: API access
+    sub: CRM data via API
     kind: asset
     zone: Product
   entry-1:
     label: Interactive sign-in
+    sub: Browser login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Personal or integration authorization
+    label: Token or OAuth grant
+    sub: Personal or app access
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets a token]
+  reach-2: [boundary-2, asset-2, calls API]
+  apply-1: [entry-1, boundary-1, checks SSO]
+  apply-2: [entry-2, boundary-2, checks permission]
 threats:
   t1:
     title: A workforce session starts outside managed authentication
     impact: A user can reach the workspace through an unintended login route.
+    description: A user signs in with a local Pipedrive password where SSO is only enabled, not enforced, or through a recovery
+      route nobody reviewed. The session skips the IdP MFA and offboarding that apply to everyone else.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A CRM holds customer contacts and deal data that phishers and credential stuffers can resell or use.
+      weakness: SSO enabled but not enforced, leaving local passwords usable.
+      attack_path: Replay a leaked or phished password on the local login and skip the IdP.
+      impact: Read and export CRM records as that user.
+    incidents: []
   t2:
     title: An integration operates with the wrong company or user
     impact: API access could persist beyond the intended assignment.
+    description: A regular user keeps access to a personal API token, or an OAuth integration is bound to a different company
+      or user than approved. API access continues outside the browser controls and after the person or project moves on.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213.004
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API tokens give scripted, bulk access to CRM data and are easy to copy out of scripts and tools.
+      weakness: Personal token access left on for every regular user and integrations nobody reconciles.
+      attack_path: Take a personal token or integration grant and pull CRM records through the API.
+      impact: Bulk CRM export that browser rules do not stop.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Every workforce sign-in goes through the IdP, so local passwords stop working.
     basis: Pipedrive distinguishes an enabled SSO connection from enforced SSO.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://support.pipedrive.com/en/article/troubleshoot-single-sign-on-issues
-      configuration: 'Identity owner reviews company enforcement and the documented support recovery route; normalize
-        the UI enforcement state to a Boolean. Offline input: Security Center / company SSO enforcement state.'
+      configuration: 'Identity owner reviews company enforcement and the documented support recovery route; normalize the
+        UI enforcement state to a Boolean. Offline input: Security Center / company SSO enforcement state.'
       functional: Match a previous workforce sign-in to its IdP decision and check the last authorized recovery review.
       trigger: After SSO, IdP or recovery changes and monthly.
       failure: An approved SSO-only population has optional SSO or an unauthorized sign-in route.
-      unknown: An enforced setting does not prove recovery or MFA at the IdP. The reviewer needs a complete, successful
-        capture with matching case and scope inside the approved freshness window.
+      unknown: An enforced setting does not prove recovery or MFA at the IdP. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-pipedrive-1-1-sso-enforced
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Regular users who do not need it can no longer view or use a personal API token.
     basis: The global permission set controls whether a regular user can access their own API token.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.pipedrive.com/en/article/can-all-users-access-the-pipedrive-api?category=account-settings
-      configuration: 'Company admin reviews the personal-token permission on the selected permission set and separately
-        inventories OAuth grants. Offline input: Global regular permission set / Tools and setup.'
+      configuration: 'Company admin reviews the personal-token permission on the selected permission set and separately inventories
+        OAuth grants. Offline input: Global regular permission set / Tools and setup.'
       functional: Reconcile a previous change with effective token access and dependency retirement evidence.
       trigger: After grant, company or permission changes and weekly.
       failure: An unapproved permission set allows personal-token access.
-      unknown: A disabled permission alone cannot establish the disposition of existing integrations. The reviewer needs
-        a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A disabled permission alone cannot establish the disposition of existing integrations. The reviewer needs a
+        complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-pipedrive-1-2-personal-token-permission
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: A token that reports a different company or user than approved is flagged.
     basis: The current-user response identifies the company and user represented by existing authorization.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it models which identity and company an integration acts as. D3FEND has no token binding review technique.'
+    public_use: []
     monitoring:
       source: https://developers.pipedrive.com/docs/api/v1/Users
-      configuration: 'Integration owner binds the approved company and principal to the selected integration and retains
-        only redacted identifiers from the successful response. Offline input: Users me / successful selected integration
-        identity.'
+      configuration: 'Integration owner binds the approved company and principal to the selected integration and retains only
+        redacted identifiers from the successful response. Offline input: Users me / successful selected integration identity.'
       functional: Compare both observed identity aliases with the independent company and integration principal registration.
       trigger: After grant, company or permission changes and weekly.
       failure: The same integration context reports a different principal or company.
       unknown: An unbound capture or an unsuccessful response cannot establish identity. A match does not establish scopes.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-pipedrive-1-3-company-and-principal
 guide_gaps:
-- Security rules can constrain access by location or time. Their configuration is outside the three numbered controls.
-  https://support.pipedrive.com/en/article/security-rules
+- Security rules can constrain access by location or time. Their configuration is outside the three numbered controls. https://support.pipedrive.com/en/article/security-rules
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-pipedrive-com-1d7840
+  - vc-support-pipedrive-com-082711

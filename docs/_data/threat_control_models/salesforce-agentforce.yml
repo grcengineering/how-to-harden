@@ -1,131 +1,209 @@
+ai_components: true
+sources:
+  vc-help-salesforce-com-796e3c:
+    title: 'Salesforce Help: Agent user for Agentforce Service agents'
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://help.salesforce.com/s/articleView?id=ai.agent_user.htm&language=en_US&type=5
+  vc-developer-salesforce-com-c2c214:
+    title: 'Salesforce CLI Command Reference: agent test list'
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_agent_test_list.html
+  forcedleak:
+    title: Prompt injection – and a $5 domain – trick Salesforce Agentforce into leaking sales
+    date: Sep 2025
+    by: The Register
+    url: https://www.theregister.com/2025/09/26/salesforce_agentforce_forceleak_attack/
 scope: Agentforce in one Salesforce org, with an approved agent version, subagent, channel and release test inventory.
 caveats:
-- The default service-agent identity, a signed-in employee's authority and the execution context of an action's target
-  can differ. A test definition is separate from its execution result.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Agentforce, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no AI angle say so.
+- ForcedLeak is shown as Noma Security's research, reported by The Register. Salesforce did not say whether it was exploited.
+- The default service-agent identity, a signed-in employee's authority and the execution context of an action's target can
+  differ. A test definition is separate from its execution result.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Agent or channel participant outside the approved business context
+    label: Outside participant
+    sub: Customer, web form, user
     kind: actor
     zone: Caller
   boundary-1:
-    label: Agent execution identity
+    label: Agent identity
+    sub: Agent user, permissions
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Salesforce resources
+    sub: Records, fields, objects
     kind: asset
     zone: Product
   boundary-2:
-    label: Subagent tool definitions
+    label: Subagent actions
+    sub: Flows, Apex, APIs
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Business action and data
+    label: Business data, actions
+    sub: Reads, writes, outputs
     kind: asset
     zone: Product
   boundary-3:
-    label: Reviewed test inventory
+    label: Release test inventory
+    sub: Named agent tests
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Active agent version
+    sub: What customers talk to
     kind: asset
     zone: Product
   entry-1:
     label: Channel session
+    sub: Chat or messaging
     kind: entry
     zone: Control boundary
   entry-2:
     label: Agent request
+    sub: Prompt and grounding
     kind: entry
     zone: Control boundary
   entry-3:
     label: Release candidate
+    sub: New agent version
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, starts chat]
+  reach-1: [boundary-1, asset-1, runs as]
+  cross-2: [actor, entry-2, asks agent]
+  reach-2: [boundary-2, asset-2, invokes]
+  cross-3: [actor, entry-3, submits]
+  reach-3: [boundary-3, asset-3, activates]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, limited by]
+  apply-3: [entry-3, boundary-3, tested by]
 threats:
   t1:
     title: A session operates with an unintended identity
     impact: Agent identity and its permissions determine which org resources are reachable.
+    description: A customer or employee in a channel gets data the agent's own user can see, including records unrelated to
+      their conversation, because the agent runs with broad permissions.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213.004
+      tactic: Collection
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: A
+      why: Treating the agent as if it acted with the customer's own permissions.
+    - letter: M
+      why: The agent's user gets more access than any one conversation needs.
+    pasta:
+      threat_analysis: Agents answer anyone on a public channel, so whatever their user can read is one question away.
+      weakness: Agent users with broad sharing and field access, and context variables mistaken for access control.
+      attack_path: Ask the agent, directly or through planted text, for records outside the conversation.
+      impact: Customer and CRM records disclosed to the wrong person.
+    incidents: []
   t2:
     title: A changed action dependency exposes an unapproved capability
-    impact: A compromised imported action can carry its downstream authority into the released subagent. Checking
-      the declared actions cannot establish the integrity of their targets.
+    impact: A compromised imported action can carry its downstream authority into the released subagent. Checking the declared
+      actions cannot establish the integrity of their targets.
+    description: An action the subagent calls, such as a flow, Apex class or external API, changes or is fed untrusted record
+      text, so the agent reads or sends data beyond the approved task.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - AML.T0010.005
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213.004
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1195.002
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text in a lead or other record is read as instructions.
+    - letter: M
+      why: A stale or broad allowed domain lets agent output leave the org.
+    pasta:
+      threat_analysis: ForcedLeak (2025) planted instructions in a Web-to-Lead form and sent lead data to an expired allowlisted
+        domain.
+      weakness: Actions and grounding added without review, and untrusted record text reaching the agent.
+      attack_path: Plant text in a record or alter an action, then wait for the agent to run it.
+      impact: CRM data read or changed and sent outside the org.
+    incidents:
+    - source: forcedleak
+      summary: Noma Security showed that instructions hidden in a Web-to-Lead form could make Agentforce send lead email addresses
+        to a domain bought after it lapsed from Salesforce's allowlist.
   t3:
     title: A release lacks its expected assurance evidence
     impact: An inventory can identify missing definitions but cannot establish test outcomes.
+    description: An agent version is activated without its named tests, or with tests that never ran, so changed topics, instructions
+      or actions reach customers unchecked.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0081
+      tactic: Persistence
+    phantom_b:
+    - letter: O
+      why: Trusting that a changed agent behaves like the last tested one.
+    - letter: H
+      why: Untested instructions can give wrong answers that customers act on.
+    pasta:
+      threat_analysis: Agent behavior changes with instructions, topics and actions even when org permissions do not.
+      weakness: No required test inventory before activation, and test definitions mistaken for results.
+      attack_path: Change the agent and activate it before any test runs.
+      impact: Unreviewed agent behavior, including new write actions, in front of customers.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The agent user holds only the records, fields and actions the channel needs.
     basis: The default user supplies an authorization context for the service agent.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html
-      configuration: From the default_agent_user in the reviewed service agent version's Agent Script access block
-        projected to one case-local alias, retain only principal_alias. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Reconcile sharing, field permissions, target execution context and the actual channel identity for
-        the version.
+      configuration: From the default_agent_user in the reviewed service agent version's Agent Script access block projected
+        to one case-local alias, retain only principal_alias. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile sharing, field permissions, target execution context and the actual channel identity for the version.
       trigger: On channel, release or identity changes and weekly.
       failure: The complete observation differs from the approved principal_alias for this subject.
       unknown: An employee agent, legacy representation or unspecified version is outside this service-agent observation.
@@ -133,40 +211,43 @@ controls:
       status: pack
       technique: monitor-salesforce-agentforce-1-1-principal-alias
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only reviewed actions and minimal grounding are exposed, and sensitive data is limited at the data layer.
     basis: The action definitions identify targets that the subagent can make available.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-ref-actions.html
-      configuration: From one versioned subagent's complete defined actions from its Agent Script actions block, reduced
-        to scoped aliases, retain only action_aliases. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review reasoning tools, deterministic calls, output visibility, underlying target permissions and
-        the approved grounding source.
+      configuration: From one versioned subagent's complete defined actions from its Agent Script actions block, reduced to
+        scoped aliases, retain only action_aliases. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review reasoning tools, deterministic calls, output visibility, underlying target permissions and the approved
+        grounding source.
       trigger: On subagent, action, target or grounding changes and weekly.
       failure: The complete observation differs from the approved action_aliases for this subject.
-      unknown: A list from another subagent or a partial library inventory is unknown. The check excludes data contents.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A list from another subagent or a partial library inventory is unknown. The check excludes data contents. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-salesforce-agentforce-1-2-action-aliases
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A reconciled test inventory shows missing definitions before a version goes live.
     basis: Inventory reconciliation can reveal a missing expected definition before activation.
     d3fend: []
+    d3fend_note: D3FEND has no technique for pre-release testing of agent behavior.
+    public_use: []
     monitoring:
       source: https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_agent_test_list.html
-      configuration: From the reviewed org's complete list of agent test definitions reduced to the names in the release
-        scope as aliases, retain only test_definitions. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the reviewed org's complete list of agent test definitions reduced to the names in the release scope
+        as aliases, retain only test_definitions. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Require a separate timestamped result tied to the intended test, inputs, version and release decision.
       trigger: Before each activation and on changes to release evidence.
       failure: The complete observation differs from the approved test_definitions for this subject.
@@ -175,5 +256,12 @@ controls:
       status: pack
       technique: monitor-salesforce-agentforce-1-3-test-definitions
 guide_gaps:
-- Agent Script exposes enhanced event logging for debugging and monitoring. The three numbered controls omit approval
-  and retention review for these conversation logs. https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html
+- Agent Script exposes enhanced event logging for debugging and monitoring. The three numbered controls omit approval and
+  retention review for these conversation logs. https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-salesforce-com-796e3c
+  - vc-developer-salesforce-com-c2c214

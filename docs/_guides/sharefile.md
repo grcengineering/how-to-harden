@@ -6,9 +6,9 @@ slug: "sharefile"
 tier: "3"
 category: "Productivity"
 description: "Harden ShareFile sign-in policy, employee privilege and document delivery."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Require appropriate MFA methods for employees and client contacts; distinguish S
 
 - Vendor-enabled MFA is not the same as required MFA. Legacy clients and custom scripts can use separate application-specific credentials.
 
+**Attack Prevented:** Credential stuffing, password spraying, phished-password reuse, account takeover of employees and client contacts
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.sharefile.com/en-us/sharefile/account_settings/security/multi_factor_authentication).
@@ -94,6 +96,8 @@ Verify elevated employee permissions and reconcile them to duties.
 **Why This Matters:**
 
 - Employee access has different capabilities than a client contact; report scope must not mix the populations.
+
+**Attack Prevented:** Privilege escalation, misuse of stale management permissions, insider abuse of employee administration
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Restrict share links to signed-in intended audiences and set a finite maximum va
 
 - A name-and-email prompt on a public link is not the same as authenticated access. Defaults alone do not inventory existing links.
 
+**Attack Prevented:** Anonymous access to forwarded or leaked links, long-lived link exposure, unintended external disclosure of documents
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.sharefile.com/en-us/sharefile/account_settings/file_settings/share_setting).
@@ -175,6 +181,8 @@ On Enterprise or VDR, review enabled threat scenarios, their automatic effects, 
 
 - Detection, remediation and operator review are different activities. Automatic changes can disrupt access when conditions match.
 
+**Attack Prevented:** Suspicious account activity left unreviewed, delayed containment of compromised accounts
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.sharefile.com/en-us/sharefile/account_settings/security/security-center).
@@ -212,6 +220,8 @@ These mappings support control design; they are not evidence of certification or
 - [OData REST feeds](https://api.sharefile.com/gettingstarted/odata)
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 

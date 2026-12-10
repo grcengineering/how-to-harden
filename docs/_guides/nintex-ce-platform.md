@@ -6,7 +6,7 @@ slug: "nintex-ce-platform"
 tier: "2"
 category: "DevOps"
 description: "Govern production workflows, external connections, and component workflow tokens."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -49,6 +49,8 @@ Require review by a limited group and separately govern unreviewed publishing ri
 **Why This Matters:**
 
 - An unrestricted production publisher can deploy workflows that use sensitive connections or bypass change approval.
+
+**Attack Prevented:** Unreviewed production workflow deployment, Change approval bypass
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Limit roles that create external connections and scope the use of each connectio
 
 - A broadly reusable connection can grant higher privileges in a downstream service than a workflow designer should have.
 
+**Attack Prevented:** Connection reuse to reach downstream services, Excess privilege through shared connections
+
 #### Prerequisites
 
 An administrator with a current list of connections, workflows and intended groups.
@@ -141,6 +145,8 @@ Keep externally callable component workflow token-bearing URLs out of shared API
 **Why This Matters:**
 
 - Component start tokens travel in a query parameter. A URL in a shared file, log, or ticket may therefore contain the credential itself.
+
+**Attack Prevented:** Unauthorized workflow starts with a leaked token, Token exposure in shared definitions
 
 #### Prerequisites
 
@@ -188,5 +194,6 @@ Regeneration can invalidate the previous token within the documented transition 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-07 | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

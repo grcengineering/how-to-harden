@@ -1,148 +1,214 @@
+ai_components: false
+sources:
+  vc-freshworks-com-3e71be:
+    title: Freshdesk product updates
+    date: Undated, read Dec 2026
+    by: Freshworks (Freshdesk)
+    url: https://www.freshworks.com/freshdesk/new-features/
+  vc-support-freshdesk-com-9c0572:
+    title: Restrict access to your support portal using IP address
+    date: Undated, read Dec 2026
+    by: Freshworks (Freshdesk)
+    url: https://support.freshdesk.com/support/solutions/articles/195168-restrict-access-to-your-support-portal-using-ip-address
+  vc-support-freshdesk-com-ee57f1:
+    title: Track helpdesk changes using audit log
+    date: Undated, read Dec 2026
+    by: Freshworks (Freshdesk)
+    url: https://support.freshdesk.com/support/solutions/articles/235745-track-helpdesk-changes-using-audit-log
 scope: Agent sign-in, ticket authorization, source network and administrative change history in Freshdesk.
 caveats:
-- Freshworks organization controls and Freshdesk agent controls have different populations. Confirm plan eligibility
-  and portal scope before interpreting evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Freshdesk, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Freshworks organization controls and Freshdesk agent controls have different populations. Confirm plan eligibility and portal
+  scope before interpreting evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved helpdesk operator
+    label: Unapproved operator
+    sub: Attacker or stray agent
     kind: actor
     zone: Caller
   boundary-1:
     label: Agent authentication
+    sub: Neo policy, SSO, MFA
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Support workspace
+    sub: Agent tools and inbox
     kind: asset
     zone: Product
   boundary-2:
     label: Role and ticket scope
+    sub: Roles, group, global
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Customer tickets
+    sub: Conversations, contacts
     kind: asset
     zone: Product
   boundary-3:
     label: IP restriction
+    sub: Approved agent egress
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Agent console
+    sub: Web portal for agents
     kind: asset
     zone: Product
   boundary-4:
-    label: Administrative audit log
+    label: Admin audit log
+    sub: Actor, action, module
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Helpdesk change history
+    label: Change history
+    sub: Agents, automations
     kind: asset
     zone: Product
   entry-1:
     label: Agent login
+    sub: Password or SSO
     kind: entry
     zone: Control boundary
   entry-2:
     label: Agent membership
+    sub: Role and scope grant
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Agent console connection
+    label: Console connection
+    sub: Browser source IP
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Helpdesk settings change
+    label: Settings change
+    sub: Admin edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens workspace]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, reads tickets]
+  cross-3: [actor, entry-3, connects]
+  reach-3: [boundary-3, asset-3, serves console]
+  cross-4: [actor, entry-4, changes config]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, logged by]
 threats:
   t1:
     title: Agent sign-in falls outside the identity policy
     impact: Customer conversations can be exposed through an agent identity outside the intended policy.
+    description: An attacker signs in as an agent with a phished or reused password because MFA or SSO is not enforced for
+      agents, then reads customer conversations.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Helpdesk agents see customer data and can reply as the company, which makes their logins attractive.
+      weakness: Agent sign-in policy that still accepts a password alone.
+      attack_path: Phish or stuff an agent password and sign in to the support workspace.
+      impact: Customer conversations exposed and replies sent as the company.
+    incidents: []
   t2:
     title: A role exposes unrelated tickets
     impact: Excess role permissions or ticket scope expose customer information.
+    description: An agent or service account with an admin role and global ticket scope can read or export every ticket, so
+      one compromised account exposes all support records.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Tickets collect personal data, attachments and sometimes credentials customers paste in.
+      weakness: Roles and global scope granted beyond what each agent group needs.
+      attack_path: Use any over-scoped agent account to search and export tickets.
+      impact: Bulk exposure of customer records.
+    incidents: []
   t3:
     title: Agent access originates outside approved networks
     impact: A permitted source outside the network baseline expands exposure of the agent console.
+    description: Stolen agent credentials or session cookies are used from the attacker's own network because the agent portal
+      accepts any source address.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1539
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Credentials and cookies stolen by infostealers are replayed from attacker infrastructure.
+      weakness: No IP restriction on the agent console.
+      attack_path: Replay a stolen login or session from outside the corporate network.
+      impact: Agent access from anywhere with stolen credentials.
+    incidents: []
   t4:
     title: An administrative change lacks an audit trail
     impact: A reviewer may miss a change to a business-critical automation.
+    description: An attacker with admin access edits an agent or automation, for example to widen access or alter how tickets
+      are handled, and the change goes unseen because nobody reviews the audit log.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1565.001
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Automations run on every ticket, so one quiet change keeps working for the attacker.
+      weakness: Audit events available but not reviewed.
+      attack_path: Use an admin session to change agents or automations and rely on no review.
+      impact: Lasting access or data handling changes that nobody notices.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA enforced for agents means a phished or reused password alone no longer opens the workspace.
     basis: Agent authentication depends on the applicable Freshworks organization policy.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.freshdesk.com/support/solutions/articles/50000003133-what-is-freshworks-neo-admin-center-
       configuration: The organization owner records the assigned agent policy, allowed sign-in methods, IdP factor requirement
@@ -154,13 +220,15 @@ controls:
         use a separate population.
       status: gap
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow roles and group or own-ticket scope limit what one agent account can read.
     basis: Role IDs and ticket visibility together define the scope of the agent’s duties.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.freshdesk.com/api/#view_agent
       configuration: The helpdesk owner captures one agent’s role IDs, group IDs and ticket scope. The role owner supplies
@@ -172,29 +240,35 @@ controls:
       status: pack
       technique: monitor-freshdesk-1-2-agent-access
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Agent console access from outside the approved IP ranges is refused.
     basis: Agent network restrictions narrow the sources eligible for console access.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://support.freshdesk.com/support/solutions/articles/195168-restrict-access-to-your-support-portal-using-ip-address
       configuration: The helpdesk admin records entitlement, agent restriction mode and approved ranges with change provenance.
       functional: Review retained access decisions for the affected source class following a range change.
       trigger: After network and plan changes and monthly.
       failure: The active range policy allows a source outside the approved agent boundary.
-      unknown: The documented admin screen does not establish a typed settings readback. Customer portal applicability
-        must be checked separately.
+      unknown: The documented admin screen does not establish a typed settings readback. Customer portal applicability must
+        be checked separately.
       status: gap
   '2.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Reviewing audit events surfaces agent and automation changes with the actor who made them.
     basis: The administrative log records actor, action and changed module for supported changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: it compares admins'' recorded actions with expected, approved activity.'
+    public_use: []
     monitoring:
       source: https://support.freshdesk.com/support/solutions/articles/235745-track-helpdesk-changes-using-audit-log
       configuration: The audit owner verifies plan access and which modules the helpdesk log covers.
@@ -206,3 +280,11 @@ controls:
       status: gap
 guide_gaps:
 - Freshdesk also documents a separate choice for customer portal IP restriction. The guide numbers agent ingress only.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-freshworks-com-3e71be
+  - vc-support-freshdesk-com-9c0572
+  - vc-support-freshdesk-com-ee57f1

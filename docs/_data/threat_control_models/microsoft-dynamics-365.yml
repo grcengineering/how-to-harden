@@ -1,171 +1,219 @@
+ai_components: false
+sources:
+  vc-learn-microsoft-com-19ab4e:
+    title: Manage Dataverse auditing
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing
+  vc-learn-microsoft-com-6c15e7:
+    title: Manage application users in the Power Platform admin center
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users
 scope: Dynamics 365 applications backed by Dataverse in one tenant and environment.
 caveats:
-- Environment admission, direct role assignments, team-derived privileges and downstream application access require
-  separate observations. Finance and Operations workloads outside Dataverse are outside this model.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Environment admission, direct role assignments, team-derived privileges and downstream application access require separate
+  observations. Finance and Operations workloads outside Dataverse are outside this model.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Dynamics 365, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: User or integration with access outside its business unit
+    label: Out-of-scope principal
+    sub: User or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Dataverse role assignments
+    label: Dataverse roles
+    sub: Direct and team roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Business records
+    sub: Accounts, cases, orders
     kind: asset
     zone: Product
   boundary-2:
-    label: Environment and table audit configuration
+    label: Audit configuration
+    sub: Table and column audit
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Restricted audit history
+    label: Audit history
+    sub: Record change log
     kind: asset
     zone: Product
   boundary-3:
-    label: Environment application user
+    label: Application user
+    sub: Dataverse roles for apps
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Dataverse operations
+    sub: Web API calls
     kind: asset
     zone: Product
   entry-1:
     label: Environment user
+    sub: Entra group member
     kind: entry
     zone: Control boundary
   entry-2:
     label: Dataverse change
+    sub: Record or column update
     kind: entry
     zone: Control boundary
   entry-3:
     label: Integration principal
+    sub: Entra app registration
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, 'reads, edits']
+  cross-2: [actor, entry-2, changes record]
+  reach-2: [boundary-2, asset-2, records change]
+  cross-3: [actor, entry-3, uses app token]
+  reach-3: [boundary-3, asset-3, calls Web API]
+  apply-1: [entry-1, boundary-1, resolves roles]
+  apply-2: [entry-2, boundary-2, checks auditing]
+  apply-3: [entry-3, boundary-3, maps to app user]
 threats:
   t1:
     title: A user retains access beyond the approved business boundary
     impact: Privileges accumulate across direct and team roles.
+    description: A user keeps direct or team roles after changing jobs, or joins the environment outside the approved security
+      group. Cumulative roles let them read and change records beyond their business unit.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213.004
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Dynamics holds customer, sales and service records that are worth collecting.
+      weakness: Roles granted directly and through teams, never reconciled.
+      attack_path: Use an account with accumulated roles to browse or export records outside its unit.
+      impact: Customer data read or changed across business units.
+    incidents: []
   t2:
     title: An expected change has no reviewable evidence
     impact: Environment enablement is a prerequisite for recording supported table and column changes.
+    description: Auditing is off for the environment, table or column, so a change to sensitive records leaves no entry. Nobody
+      can later show who changed what.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Anyone changing records improperly benefits when auditing is partly off.
+      weakness: Environment auditing on while key tables or columns are not audited, or retention is short.
+      attack_path: Change records in tables or columns that are not audited.
+      impact: Changes that cannot be attributed.
+    incidents: []
   t3:
     title: An integration operates with excess privileges
-    impact: Reuse of an application token can exercise the Dataverse roles of its application user. Reviewing the
-      assigned roles bounds this exposure without establishing who holds a token.
+    impact: Reuse of an application token can exercise the Dataverse roles of its application user. Reviewing the assigned
+      roles bounds this exposure without establishing who holds a token.
+    description: An app registration's secret or certificate leaks, and its token runs with every Dataverse role given to
+      its application user. Broad roles let it read or change data across the environment.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1550.001
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213.004
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration credentials live in code and vendor systems, so they leak.
+      weakness: Application users given System Administrator or other broad roles, or shared across integrations.
+      attack_path: Use a leaked client secret to get a token and call the Web API.
+      impact: Bulk access to Dataverse data as the integration.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Gating the environment with a group and reviewing effective roles removes access users should not hold.
     basis: A direct assignment grants the role's privileges within its configured access levels.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges
-      configuration: From the directly assigned security role aliases for one user in the reviewed Dataverse environment
-        and business unit, retain only direct_roles. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Review the Entra admission group, team roles, shared records and access depth for an independently
-        approved business operation.
+      configuration: From the directly assigned security role aliases for one user in the reviewed Dataverse environment and
+        business unit, retain only direct_roles. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the Entra admission group, team roles, shared records and access depth for an independently approved
+        business operation.
       trigger: Weekly and on team, role or business-unit changes.
       failure: The complete observation differs from the approved direct_roles for this subject.
-      unknown: Role names shared by different business units require distinct aliases. A team-only inventory cannot
-        supply direct roles. An incomplete or stale capture is UNKNOWN.
+      unknown: Role names shared by different business units require distinct aliases. A team-only inventory cannot supply
+        direct roles. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-dynamics-365-1-1-direct-roles
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Environment, table and column auditing records changes to covered data.
     basis: Disabled environment auditing prevents supported changes from reaching the Dataverse audit history.
     d3fend: []
+    d3fend_note: D3FEND has no technique for configuring which application changes are audited; its detection techniques analyze
+      events once recorded.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing
       configuration: From the Start Auditing selection in the identified Dataverse environment, retain only environment_audit.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile the relevant table and column switches, retained audit interval and an expected historical
-        change.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the relevant table and column switches, retained audit interval and an expected historical change.
       trigger: Daily after ingestion and on environment or schema changes.
       failure: The complete observation differs from the approved environment_audit for this subject.
-      unknown: An environment flag cannot establish table coverage, read logging, retention or downstream ingestion.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An environment flag cannot establish table coverage, read logging, retention or downstream ingestion. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-dynamics-365-1-2-environment-audit
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Scoped roles on a named application user limit what a stolen integration token can reach.
     basis: These assignments bound the integration's Dataverse privileges.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users
       configuration: From the environment application user's business unit and assigned security roles from its application
         user details, retain only unit_alias, roles. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the active Entra service principal, credential ownership and the last independently authorized
         use.
       trigger: On application onboarding, rotation or role changes and weekly.
@@ -175,5 +223,12 @@ controls:
       status: pack
       technique: monitor-microsoft-dynamics-365-2-1-unit-alias-roles
 guide_gaps:
-- Column security profiles separately govern access to eligible secured columns. The numbered role and audit controls
-  omit their access grants. https://learn.microsoft.com/en-us/power-platform/admin/enable-disable-security-field
+- Column security profiles separately govern access to eligible secured columns. The numbered role and audit controls omit
+  their access grants. https://learn.microsoft.com/en-us/power-platform/admin/enable-disable-security-field
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-learn-microsoft-com-19ab4e
+  - vc-learn-microsoft-com-6c15e7

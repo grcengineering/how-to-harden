@@ -6,7 +6,7 @@ slug: "make"
 tier: "3"
 category: "Productivity"
 description: "Make workflows connect accounts, credentials and sensitive execution data"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -54,7 +54,12 @@ Set up Enterprise SSO with an approved IdP; claim the corporate domain where use
 
 #### Rationale
 
+**Why This Matters:**
+
+- Without SSO, members sign in with their own Make credentials, outside the IdP's MFA and offboarding.
 - A claimed domain steers associated sign-in and registration to SSO. It does not prove the effective permissions assigned to an existing or newly provisioned user.
+
+**Attack Prevented:** Sign-in outside the corporate IdP, unmanaged account registration on the corporate domain
 
 #### Prerequisites
 
@@ -103,7 +108,12 @@ Disable Public scenario page for internal or sensitive workflows. Review dormant
 
 #### Rationale
 
+**Why This Matters:**
+
+- A public scenario page shows how internal workflows and their connected apps fit together.
 - Anyone with a public link can view and copy a scenario. Turning off public sharing does not retrieve copies already made and turning it back on can reuse the prior URL.
+
+**Attack Prevented:** Disclosure of internal scenario designs through public links, copying of workflow logic
 
 #### Prerequisites
 
@@ -149,7 +159,12 @@ Enable Keep data confidential for scenarios processing approved sensitive catego
 
 #### Rationale
 
+**Why This Matters:**
+
+- Execution logs otherwise keep the data each run processed, where people who can view the scenario's history can read it.
 - Make describes withholding processed data from execution logs when enabled. This is distinct from payload handling in connections, destination apps or incomplete executions.
+
+**Attack Prevented:** Exposure of sensitive payloads through scenario execution history
 
 #### Prerequisites
 
@@ -198,7 +213,12 @@ Review sensitive changes to scenarios, connections, keys and roles using Make En
 
 #### Rationale
 
+**Why This Matters:**
+
+- Changes to scenarios, connections, keys and roles can grant access or move data, so they need review.
 - Scenario runtime history is not an administrative audit log. A successful audit API sample does not prove completeness or access to all detail fields.
+
+**Attack Prevented:** Unreviewed changes to scenarios, connections, API keys and roles
 
 #### Prerequisites
 
@@ -262,6 +282,7 @@ The Make API scripts default to read-only and never run a scenario. Restrict eac
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

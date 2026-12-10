@@ -1,66 +1,205 @@
+ai_components: false
+sources:
+  vc-5-basecamp-help-com-f11e09:
+    title: Owner and Admin Actions - Basecamp 5 Help (last updated Oct 19, 2026)
+    date: Undated, read Dec 2026
+    by: Basecamp (37signals)
+    url: https://5.basecamp-help.com/article/1136-owner-and-admin-actions
+  vc-5-basecamp-help-com-015db9:
+    title: Managing people - Basecamp 5 Help (last updated Jun 11, 2026)
+    date: Undated, read Dec 2026
+    by: Basecamp (37signals)
+    url: https://5.basecamp-help.com/article/1185-managing-people
+  vc-5-basecamp-help-com-e10373:
+    title: Admin Pro Pack features - Basecamp 5 Help (last updated Oct 20, 2026)
+    date: Undated, read Dec 2026
+    by: Basecamp (37signals)
+    url: https://5.basecamp-help.com/article/1140-admin-pro-pack
 scope: Basecamp 5 account members, named outside collaborators and account-level public links.
 caveats:
-  - The account owner's 2FA requirement excludes clients. Members who have not enrolled are prompted at next login.
-  - The People API reflects the caller's visibility. An individual's account role does not enumerate their project or item access.
+- The account owner's 2FA requirement excludes clients. Members who have not enrolled are prompted at next login.
+- The People API reflects the caller's visibility. An individual's account role does not enumerate their project or item access.
 zones: [Audience, Access boundary, Basecamp]
+zone_styles:
+  Audience: external
+  Access boundary: boundary
+  Basecamp: tenant
 nodes:
-  actor: {label: Unapproved viewer, kind: actor, zone: Audience}
-  login: {label: Member login, kind: entry, zone: Access boundary}
-  person: {label: Account role, kind: identity, zone: Basecamp}
-  settings: {label: Account settings, kind: asset, zone: Basecamp}
-  project: {label: Project content, kind: asset, zone: Basecamp}
-  link: {label: Public item link, kind: entry, zone: Access boundary}
+  actor:
+    label: Unapproved viewer
+    sub: Outsider or link holder
+    kind: actor
+    zone: Audience
+  login:
+    label: Member login
+    sub: Password, optional 2FA
+    kind: entry
+    zone: Access boundary
+  person:
+    label: Account role
+    sub: Admin and client flags
+    kind: identity
+    zone: Basecamp
+  settings:
+    label: Account settings
+    sub: People, policy, billing
+    kind: asset
+    zone: Basecamp
+  project:
+    label: Project content
+    sub: Docs, files, messages
+    kind: asset
+    zone: Basecamp
+  link:
+    label: Public item link
+    sub: Shared outside Basecamp
+    kind: entry
+    zone: Access boundary
 edges:
-  signin: [actor, login]
-  member: [login, person]
-  view: [person, project]
-  manage: [person, settings]
-  audience: [actor, link]
-  publish: [link, project]
+  signin: [actor, login, signs in]
+  member: [login, person, assumes role]
+  view: [person, project, reads projects]
+  manage: [person, settings, manages account]
+  audience: [actor, link, opens link]
+  publish: [link, project, exposes item]
 threats:
-  t1: {title: Password-only member session, impact: Loss of a member's password can expose that member's project content., target: project, path: [signin, member, view], mappings: [T1078.004]}
-  t2: {title: Unexpected outsider privileges, impact: An outside collaborator with elevated account privileges can manage settings beyond their assignment., target: settings, path: [signin, member, manage], mappings: [T1078.004]}
-  t3: {title: Public item outlives approval, impact: An active public link can disclose an item after the intended external sharing period., target: project, path: [audience, publish], mappings: []}
+  t1:
+    title: Password-only member session
+    impact: Loss of a member's password can expose that member's project content.
+    description: A stolen, guessed or reused password is enough to sign in as a member who has no second factor, and the session
+      sees every project that member can.
+    target: project
+    marker: login
+    path: [signin, member, view]
+    stride: [Spoofing]
+    attack:
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Collaboration accounts are easy targets for credential stuffing because people reuse passwords across
+        SaaS tools.
+      weakness: Members can sign in with a password alone until 2FA is required for the account.
+      attack_path: Replay a leaked password at the member login and open the member's projects.
+      impact: Project messages, documents and files disclosed or changed under the member's name.
+    incidents: []
+  t2:
+    title: Unexpected outsider privileges
+    impact: An outside collaborator with elevated account privileges can manage settings beyond their assignment.
+    description: A client or other outsider holds admin, owner or employee flags it was never approved for, and can change
+      people and account settings.
+    target: settings
+    marker: person
+    path: [signin, member, manage]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Outside collaborators are added quickly for projects and rarely reviewed after the work ends.
+      weakness: Account-level admin and employee flags on outsiders are not reconciled with an approved roster.
+      attack_path: Use an outsider account that kept elevated flags to manage people or settings.
+      impact: Unapproved changes to who can reach the account, and persistent outsider access.
+    incidents: []
+  t3:
+    title: Public item outlives approval
+    impact: An active public link can disclose an item after the intended external sharing period.
+    description: A public link to a file, document or message stays live after the sharing need ends, so anyone who holds
+      or finds the URL can read the item.
+    target: project
+    marker: link
+    path: [audience, publish]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Public links spread by forwarding and need no account, so they are an easy path to project content.
+      weakness: No routine review of which items are still published to the web.
+      attack_path: Obtain a forwarded or leaked public link and open the item without signing in.
+      impact: Disclosure of project content to people outside the account.
+    incidents: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer opens a member session once 2FA is required; clients stay outside the requirement.
     basis: Requiring a second factor limits password-only access on the next member login. Clients remain outside that requirement.
-    d3fend: [D3-MFA]
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://5.basecamp-help.com/article/1136-owner-and-admin-actions
-      configuration: The account owner records the account-level 2FA requirement and identifies which reviewed people are clients.
-      functional: Review a previously documented member enrollment or challenge at next sign-in. Record its date and user class without authentication material.
+      configuration: The account owner records the account-level 2FA requirement and identifies which reviewed people are
+        clients.
+      functional: Review a previously documented member enrollment or challenge at next sign-in. Record its date and user
+        class without authentication material.
       trigger: After a requirement change, recovery event or switch between client and member access.
       failure: The reviewed account requires member 2FA by policy but its owner setting is off.
       unknown: A client login or a session predating the change cannot demonstrate member enforcement.
       status: gap
   '1.2':
     at: [person]
-    coverage: {t2: detects}
-    basis: Comparing a named outsider's current admin, owner and employee flags with their approved nonprivileged assignment reveals excess account authority.
-    d3fend: [D3-UAP]
+    coverage:
+      t2: detects
+    coverage_notes:
+      t2: Roster reconciliation surfaces outsiders holding admin, owner or employee flags so they can be removed.
+    basis: Comparing a named outsider's current admin, owner and employee flags with their approved nonprivileged assignment
+      reveals excess account authority.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/basecamp/bc-api/master/sections/people.md
-      configuration: The account owner supplies a recent minimized Get person response for one approved nonemployee human and the expected account, person and client classification.
-      functional: The project owner reconciles existing membership records and a dated project activity record for that person with the assignment.
+      configuration: The account owner supplies a recent minimized Get person response for one approved nonemployee human
+        and the expected account, person and client classification.
+      functional: The project owner reconciles existing membership records and a dated project activity record for that person
+        with the assignment.
       trigger: After an outsider is added, promoted or moved between companies and during access review.
       failure: The selected outsider has admin, owner or employee status, or their client flag differs from the approved classification.
-      unknown: A hidden, deleted or nonhuman person, incomplete response, wrong account or unavailable approval gives no assignment verdict.
+      unknown: A hidden, deleted or nonhuman person, incomplete response, wrong account or unavailable approval gives no assignment
+        verdict.
       status: pack
       technique: monitor-basecamp-1-2-outsider-role
   '2.1':
     at: [link]
-    coverage: {t3: limits}
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Unpublishing stale items breaks the public URL, so a leaked link stops working.
     basis: The owner can identify active public links and unpublish individual items whose release is no longer approved.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://5.basecamp-help.com/article/1136-owner-and-admin-actions
-      configuration: The account owner compares active entries under Manage public items with the approved publication register. Record item references without share URLs.
-      functional: Review existing dated evidence of the item's public availability or removal. Private project membership does not demonstrate link removal.
+      configuration: The account owner compares active entries under Manage public items with the approved publication register.
+        Record item references without share URLs.
+      functional: Review existing dated evidence of the item's public availability or removal. Private project membership
+        does not demonstrate link removal.
       trigger: At release expiry, project closure and quarterly publication review.
       failure: An active public item has no current release approval.
       unknown: A project-only review or an undated observation cannot establish the current public-item audience.
       status: gap
 guide_gaps:
-  - Client authentication assurance needs separate evidence because the account 2FA requirement excludes clients. No dedicated client authentication control is published here.
+- Client authentication assurance needs separate evidence because the account 2FA requirement excludes clients. No dedicated
+  client authentication control is published here.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-5-basecamp-help-com-f11e09
+  - vc-5-basecamp-help-com-015db9
+  - vc-5-basecamp-help-com-e10373

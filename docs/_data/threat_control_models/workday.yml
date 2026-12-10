@@ -1,154 +1,232 @@
+ai_components: false
+sources:
+  vc-doc-workday-com-f1eb65:
+    title: Tenant Setup - Security (Workday Administrator Guide)
+    date: Undated, read Dec 2026
+    by: Workday
+    url: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
+  vc-doc-workday-com-1756f1:
+    title: About Workday Documentation release notes
+    date: Undated, read Dec 2026
+    by: Workday
+    url: https://doc.workday.com/admin-guide/en-us/administrator-guide-release-notes/about-workday-documentation-relnotes.html
+  vc-doc-workday-com-e1783d:
+    title: Workday Documentation home
+    date: Undated, read Dec 2026
+    by: Workday
+    url: https://doc.workday.com/
+  msft-payroll-pirate:
+    title: Investigating targeted "payroll pirate" attacks affecting US universities
+    date: Oct 2025
+    by: Microsoft Threat Intelligence
+    url: https://www.microsoft.com/en-us/security/blog/2025/10/09/investigating-targeted-payroll-pirate-attacks-affecting-us-universities/
 scope: Workday tenant sign-in, integration identities, HCM data and operational evidence.
 caveats:
-- Tenant defaults can be overridden by account settings and authentication policy. Integration examples cover only their
-  named product and client. Keep domain names, field names and outcomes, excluding worker records.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Workday, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Tenant defaults can be overridden by account settings and authentication policy. Integration examples cover only their named
+  product and client. Keep domain names, field names and outcomes, excluding worker records.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved Workday scope
+    label: Out-of-scope principal
+    sub: Phisher, app, insider
     kind: actor
     zone: Caller
   boundary-1:
-    label: Tenant and identity-provider policy
+    label: Tenant and IdP policy
+    sub: SSO, MFA, sessions
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Authenticated session
+    sub: Worker self-service
     kind: asset
     zone: Product
   boundary-2:
-    label: Integration permissions and OAuth grants
+    label: Integration grants
+    sub: ISU, OAuth, API scopes
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Integration run and accessible domains
+    label: Integration runs
+    sub: Domains an ISU can read
     kind: asset
     zone: Product
   boundary-3:
-    label: Domain security and retention
+    label: Domain security
+    sub: Field access, retention
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Sensitive workforce data
+    label: Workforce data
+    sub: Pay, bank, personal data
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit and notification routing
+    label: Audit and alerts
+    sub: Sign-in audit, emails
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Administrator review
+    sub: Security notifications
     kind: asset
     zone: Product
   entry-1:
     label: Workday sign-in
+    sub: Browser or mobile
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Integration identity or client
+    label: Integration client
+    sub: ISU or OAuth client
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Report or data lifecycle operation
+    label: Report or purge
+    sub: Reports, retention jobs
     kind: entry
     zone: Control boundary
   entry-4:
     label: Security event
+    sub: Logins, account changes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, grants domains]
+  cross-3: [actor, entry-3, runs report]
+  reach-3: [boundary-3, asset-3, exposes fields]
+  cross-4: [actor, entry-4, triggers]
+  reach-4: [boundary-4, asset-4, notifies]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, checked by]
 threats:
   t1:
     title: A session exceeds its approved authentication context
     impact: An account can retain access with insufficient assurance.
+    description: A phished password and relayed MFA code, or a long MFA enrollment grace period, lets someone open a worker's
+      Workday session through SSO and change pay or bank details.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1566.002
+      tactic: Initial Access
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098.005
+      tactic: Persistence
+    - id: T1657
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Microsoft reported Storm-2657 taking over university staff accounts in 2025 to redirect Workday salary
+        payments.
+      weakness: No MFA, or phishable MFA codes, on the SSO route into Workday.
+      attack_path: Phish the password and MFA code, reach Workday through SSO, add an MFA device and change payment details.
+      impact: Diverted salary and continued access to personal and pay data.
+    incidents:
+    - source: msft-payroll-pirate
+      summary: Storm-2657 phished staff passwords and MFA codes, reached Workday through SSO, changed bank details so salaries
+        went to its accounts, and added its own phones as MFA devices.
   t2:
     title: An integration exceeds its approved functional area
     impact: More HCM data or integration actions become available than intended.
+    description: An integration system user or OAuth client with broad security group membership or non-expiring refresh tokens
+      can read HCM domains far beyond its purpose, and a leaked token keeps working.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration users run unattended with wide data access and no MFA in the way.
+      weakness: Broad security groups on integration users and refresh tokens that never expire.
+      attack_path: Steal or reuse an integration credential or token and call the Workday API.
+      impact: Bulk exposure of worker records outside the integration's purpose.
+    incidents: []
   t3:
     title: A reporting or retention boundary exposes restricted data
     impact: Personal data can remain visible beyond its approved audience or lifetime.
+    description: A report built on a broad data source, or records kept past their retention date, shows pay, bank or personal
+      data to people outside the approved audience.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1119
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: HR systems hold the most sensitive personal and financial data in a company.
+      weakness: Report data sources wider than the domains a role should see, and no purge of old records.
+      attack_path: Run or share a report, or page through records, to collect restricted fields.
+      impact: Disclosure of pay, bank and personal data, with regulatory notice.
+    incidents: []
   t4:
     title: Operational evidence fails to reach its reviewer
     impact: A change affecting workforce access can remain unresolved.
+    description: A sign-in from an unusual place or a payroll change raises a Workday notification, but the alert email is
+      deleted or never routed to a reviewer, so the change goes unnoticed.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1564.008
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Payroll diversion only pays off if the victim does not see the change notice before payday.
+      weakness: Notifications sent only to the affected worker's mailbox, and no admin review of account changes.
+      attack_path: Hide or delete the notification email, then wait for the next payroll run.
+      impact: Fraud and account changes found only after money is lost.
+    incidents:
+    - source: msft-payroll-pirate
+      summary: Storm-2657 created inbox rules that deleted Workday warning emails about the payroll changes so victims would
+        not see them.
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The SAML provider grid can require reauthentication on the SP-initiated route; factor strength depends on
-      the IdP.
+    coverage_notes:
+      t1: Sign-in goes through the IdP with MFA and can require reauthentication; how well it resists phishing depends on
+        the IdP factor.
+    basis: The SAML provider grid can require reauthentication on the SP-initiated route; factor strength depends on the IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
-      configuration: Identity owner compares Always Require IdP Authentication for one provider in the current grid with
-        approval. Separately review routes and factor requirements.
+      configuration: Identity owner compares Always Require IdP Authentication for one provider in the current grid with approval.
+        Separately review routes and factor requirements.
       functional: Correlate an existing Workday sign-in with the actual IdP factor decision for its route.
       trigger: After SAML policy changes and monthly.
       failure: The approved provider setting differs, or a covered sign-in lacks its required factor.
@@ -156,34 +234,40 @@ controls:
       status: pack
       technique: monitor-workday-1-1-saml-provider-reauth
   '1.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Role-based security groups limit which domains, and so which fields, each role can reach.
     basis: Security groups and activated domain policies determine which workforce resources a role can reach.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://doc.workday.com/workday-education/en-us/course-manuals/security-for-administrators/configurable-security-framework.html
-      configuration: Security administrator reconciles assigned groups, domain permissions and organization constraints
-        with approved responsibilities.
+      configuration: Security administrator reconciles assigned groups, domain permissions and organization constraints with
+        approved responsibilities.
       functional: Inspect an existing effective-permission review for one role and organization, using synthetic labels.
       trigger: On role changes and quarterly.
       failure: An activated grant gives the role unapproved access.
       unknown: Group names alone omit constraints, inherited access and pending policy changes.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Session timeouts end idle sessions, shortening how long a hijacked session stays usable.
     basis: Non-PCI accounts can override the tenant's inactivity default. PCI and packaged-content sessions have distinct
       behavior.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: an idle timeout ends the session. D3FEND has no session lifetime technique.'
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/navigation/kat1386284737608.html
-      configuration: Tenant owner compares the selected non-PCI tenant default in Maintain Password Rules with approval;
-        separately review individual overrides.
+      configuration: Tenant owner compares the selected non-PCI tenant default in Maintain Password Rules with approval; separately
+        review individual overrides.
       functional: Compare existing session termination evidence with the expected idle interval for a known non-PCI account
         and activity context.
       trigger: After timeout or packaged-content changes and monthly.
@@ -192,30 +276,37 @@ controls:
       status: pack
       technique: monitor-workday-1-3-non-pci-default-timeout
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Without remembered trusted devices, a new device must pass MFA again.
     basis: Disabling trusted devices resets tenant trust relationships. The appropriate setting depends on approved device
       policy.
-    d3fend: []
+    d3fend:
+    - id: D3-ANCI
+      fit: 'Closest fit: resetting trusted devices clears remembered authentication.'
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
       configuration: Identity owner records Disable Trusted Devices and the approved tenant choice.
-      functional: Review an existing sign-in decision for a previously trusted device, considering authentication policy
-        and exceptions.
+      functional: Review an existing sign-in decision for a previously trusted device, considering authentication policy and
+        exceptions.
       trigger: On trust-policy changes and monthly.
       failure: The tenant setting differs from approval or a recorded trust decision violates policy.
       unknown: A checkbox cannot prove device enrollment or the next challenge.
       status: pack
       technique: monitor-workday-1-4-tenant-device-trust
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: WebAuthn makes a phishing-resistant factor available, so relayed codes stop working for users on it.
     basis: Enable Web Authentication makes web authentication available for policy selection.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
       configuration: Identity owner records the tenant enablement setting and separately reviews allowed types and conditions
@@ -227,37 +318,40 @@ controls:
       status: pack
       technique: monitor-workday-1-5-web-authentication
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A short grace count stops accounts from signing in for long without enrolled MFA.
     basis: Maximum Grace Signin Count sets the enrollment grace for native multifactor methods.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
-      configuration: Security owner compares the tenant grace count with its approved value, recording enabled native
-        methods separately.
-      functional: Review a prior enrollment requirement and factor decision for a covered account after its applicable
-        grace interval.
+      configuration: Security owner compares the tenant grace count with its approved value, recording enabled native methods
+        separately.
+      functional: Review a prior enrollment requirement and factor decision for a covered account after its applicable grace
+        interval.
       trigger: After enrollment changes and monthly.
       failure: The configured grace differs or a documented sign-in exceeds permitted grace.
       unknown: A count alone does not demonstrate an available method or enrollment.
       status: pack
       technique: monitor-workday-1-6-native-mfa-grace
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: A dedicated Data Lake integration user can disallow UI sessions; its security group determines additional
-      capabilities.
+    coverage_notes:
+      t2: Dedicated integration users without UI sessions and with narrow security groups limit what one integration can read.
+    basis: A dedicated Data Lake integration user can disallow UI sessions; its security group determines additional capabilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/workday-data-cloud/data-out/workday-data-lake/set-up-isus-for-data-lake.html
-      configuration: Integration owner reviews Do Not Allow UI Sessions on the selected Data Lake ISU and separately
-        reconciles its group and owner.
+      configuration: Integration owner reviews Do Not Allow UI Sessions on the selected Data Lake ISU and separately reconciles
+        its group and owner.
       functional: Review recorded sign-in channels and an authorized integration run for that same ISU.
       trigger: After ISU reassignment and monthly.
       failure: UI sessions are allowed against approval or a former owner retains unauthorized access.
@@ -265,17 +359,21 @@ controls:
       status: pack
       technique: monitor-workday-2-1-isu-ui-sessions
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Token expiry, with owned review of any non-expiring exception, shortens how long a leaked refresh token works.
     basis: Workday documents non-expiring refresh tokens for the Peakon connection. An approved exception needs ownership
       and lifecycle review.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: expiring tokens force new credentials on a schedule.'
+    public_use: []
     monitoring:
       source: https://doc.workday.com/peakon/en-us/workday-peakon-employee-voice/integrations/workday-integration/nfa1667304944189.html
-      configuration: API owner compares the Non-Expiring Refresh Tokens setting on the identified Peakon client with
-        that client's approved exception or expiry policy.
+      configuration: API owner compares the Non-Expiring Refresh Tokens setting on the identified Peakon client with that
+        client's approved exception or expiry policy.
       functional: Review the client's prior token retirement or rotation record and evidence that the intended integration
         resumed.
       trigger: At renewal, retirement and monthly.
@@ -284,46 +382,55 @@ controls:
       status: pack
       technique: monitor-workday-2-2-refresh-expiry-exception
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Field-level security hides sensitive fields from report users who lack the domain.
     basis: Report fields and data sources can require different domain permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/reporting-and-analytics/workday-reporting-concepts/dan1370797778178.html
-      configuration: Report security owner traces the selected field and data source to activated permissions and the
-        reader's constrained groups.
+      configuration: Report security owner traces the selected field and data source to activated permissions and the reader's
+        constrained groups.
       functional: Review an existing effective-field visibility result for an approved role, retaining field names only.
       trigger: After domain or report changes and quarterly.
       failure: A restricted field is visible outside the approved role scope.
       unknown: Report sharing alone cannot establish field-level visibility.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Purging old Time Tracking data removes records past their retention date.
     basis: Workday documents purge setup for Time Tracking data. Other classes require their own evidence.
     d3fend: []
+    d3fend_note: D3FEND has no technique for scheduled purge of application records under a retention policy.
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/human-capital-management/time-tracking/time-tracking-basics/steps--set-up-purge-for-time-tracking-data.html
-      configuration: Records owner compares the approved Time Tracking retention scope with configured purge eligibility
-        and holds.
+      configuration: Records owner compares the approved Time Tracking retention scope with configured purge eligibility and
+        holds.
       functional: Inspect a previous completed purge and reconcile eligible and excluded aggregate counts.
       trigger: After retention changes and each scheduled purge.
       failure: A confirmed eligible class exceeds its approved retention without a hold.
       unknown: Time Tracking evidence does not establish other HCM record classes or legal applicability.
       status: gap
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Repeated sensitive-data access signs the session out and locks the account.
     basis: The tenant can opt out of the feature that signs out sessions and locks accounts following repeated sensitive-data
       access.
-    d3fend: []
+    d3fend:
+    - id: D3-AZET
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
       configuration: Security owner compares Disable Sensitive Data Enumeration Feature with the tenant's approved opt-out
@@ -336,35 +443,40 @@ controls:
       status: pack
       technique: monitor-workday-3-3-enumeration-opt-out
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Scoping the API client to functional areas limits which data a stolen token reaches.
     basis: Scope (Functional Areas) bounds the registered Peakon API client's grant. Workday security policies also apply.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://doc.workday.com/peakon/en-us/workday-peakon-employee-voice/integrations/workday-integration/nfa1667304944189.html
-      configuration: Integration owner compares the complete functional-area selection for the specific Peakon client
-        to its approved set.
-      functional: Reconcile an existing authorized API activity record with the client's effective domain grants and
-        intended use.
+      configuration: Integration owner compares the complete functional-area selection for the specific Peakon client to its
+        approved set.
+      functional: Reconcile an existing authorized API activity record with the client's effective domain grants and intended
+        use.
       trigger: After re-registration or scope changes and monthly.
       failure: A selected functional area differs from approval or an operation exceeds the intended grant.
       unknown: Scopes alone cannot establish domain permissions or other clients' coverage.
       status: pack
       technique: monitor-workday-4-1-client-functional-areas
   '4.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separating launch rights from executing permissions keeps Studio integrations from running with more than they need.
     basis: A Studio integration's launch rights and executing permissions govern different actions.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/workday-studio/studio-fundamentals/uxa1532597056528.html
-      configuration: Integration owner separately documents launch permissions, runtime identity, approved endpoint and
-        deployment version.
+      configuration: Integration owner separately documents launch permissions, runtime identity, approved endpoint and deployment
+        version.
       functional: Review an existing integration event and deployment approval for the same version and runtime identity,
         omitting output data.
       trigger: After deployment and monthly.
@@ -372,35 +484,42 @@ controls:
       unknown: A successful event alone lacks effective identity and deployment provenance.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
-    basis: Workday documents auditing of login activity. Coverage of an individual business process needs additional
-      event evidence.
-    d3fend: []
+    coverage_notes:
+      t4: Sign-in audit gives reviewers a record of unusual logins to check.
+    basis: Workday documents auditing of login activity. Coverage of an individual business process needs additional event
+      evidence.
+    d3fend:
+    - id: D3-UGLPA
+      fit: 'Closest fit: sign-in audit supports review of logon location and pattern.'
+    public_use: []
     monitoring:
       source: https://www.workday.com/en-us/why-workday/trust/security.html
-      configuration: Security owner records the event classes available to the reviewer, search period and retention
-        for the selected tenant.
-      functional: Reconcile a known sign-in with its audit entry and evidence of review. Scope other business events
-        separately.
+      configuration: Security owner records the event classes available to the reviewer, search period and retention for the
+        selected tenant.
+      functional: Reconcile a known sign-in with its audit entry and evidence of review. Scope other business events separately.
       trigger: Weekly and after access or forwarding changes.
       failure: A known eligible event lacks a retained record after the approved interval.
       unknown: General audit documentation does not establish an export schema, retention or tenant-wide completeness.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Security emails tell configured recipients about sign-ins and account changes, so a change is less likely to go
+        unseen.
     basis: Enable Security Emails is required for the covered security notifications. Recipients and notification categories
       are configured separately.
     d3fend: []
+    d3fend_note: D3FEND has no technique for notifying users or admins of account changes.
+    public_use: []
     monitoring:
       source: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
-      configuration: Tenant owner records Enable Security Emails and reviews the applicable recipients, categories and
-        certificate lead times.
+      configuration: Tenant owner records Enable Security Emails and reviews the applicable recipients, categories and certificate
+        lead times.
       functional: Correlate a historical eligible event with redacted delivery and receipt evidence for the correct recipient
         class.
       trigger: After routing changes and monthly.
@@ -409,5 +528,13 @@ controls:
       status: pack
       technique: monitor-workday-5-2-security-email-enablement
 guide_gaps:
-- Workday documents dynamic certificate pinning for supported mobile SSO configurations. No dedicated published control
-  governs that trust configuration. https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
+- Workday documents dynamic certificate pinning for supported mobile SSO configurations. No dedicated published control governs
+  that trust configuration. https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-doc-workday-com-f1eb65
+  - vc-doc-workday-com-1756f1
+  - vc-doc-workday-com-e1783d

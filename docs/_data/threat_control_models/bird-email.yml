@@ -1,108 +1,152 @@
+ai_components: false
+sources:
+  vc-bird-com-9600e2:
+    title: Authentication & API keys - Bird Docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/guides/authentication
+  vc-bird-com-415e89:
+    title: Sending domains - Bird Docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/guides/email/sending-domains
 scope: Bird workspace workload keys and email sending-domain authorization.
 caveats:
-- Bird domain ownership and sending capability are separate. Tracking capability and delivery outcomes need independent
-  evidence.
+- Bird domain ownership and sending capability are separate. Tracking capability and delivery outcomes need independent evidence.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workload outside approved sending scope
+    label: Out-of-scope workload
+    sub: Leaked or overbroad key
     kind: actor
     zone: Caller
   boundary-1:
-    label: Workspace access policy and origin restriction
+    label: Key scope and origin
+    sub: Scopes, IP allowlist
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Authorized Bird operations
+    label: Bird operations
+    sub: Messages, contacts, API
     kind: asset
     zone: Product
   boundary-2:
-    label: DNS verification and sending capability
+    label: Domain verification
+    sub: DKIM, send permission
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workspace sending authority
+    label: Sending authority
+    sub: Mail as your domain
     kind: asset
     zone: Product
   entry-1:
     label: Workload access
+    sub: Workspace API key
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Registered sender domain
+    label: Sender domain
+    sub: Registered in workspace
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, calls API]
+  reach-1: [boundary-1, asset-1, permits]
+  cross-2: [actor, entry-2, sends as]
+  reach-2: [boundary-2, asset-2, authorizes]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: A workload retains excessive access
     impact: An integration can operate beyond its assignment.
+    description: A workspace API key with broad scopes and no origin limit is leaked or reused, and works from anywhere for
+      any operation it holds.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Messaging API keys let attackers send mail or read contacts at the victim's cost and reputation.
+      weakness: Keys hold more scopes than the workload needs and accept calls from any network.
+      attack_path: Take a key from code, config or logs and call the Bird API from attacker infrastructure.
+      impact: Messages sent, or contact and message data read, outside the approved workload.
+    incidents: []
   t2:
     title: An unapproved sending domain remains available
     impact: Sender identity assurance no longer matches the authorized workspace.
+    description: A sending domain stays verified in a workspace it no longer belongs to, or DMARC stays at p=none, so mail
+      can go out under the brand without an enforced policy.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1684.001
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Mail from a trusted brand domain is the most convincing phishing lure.
+      weakness: Domain readiness passes with monitoring-only DMARC, and stale domains stay authorized.
+      attack_path: Send mail as the domain from an unapproved workspace or source that receivers do not reject.
+      impact: Phishing and fraud under the organization's name, and damaged sender reputation.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A leaked key can only do its own workload's operations, and only from the allowlisted egress.
     basis: A workspace key separates workload privileges and origin policy from human access.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    - id: D3-NRAM
+      fit: 'Closest fit: it limits which networks can use the key. D3FEND has no technique for binding an API key to source
+        IPs.'
+    public_use: []
     monitoring:
       source: https://bird.com/docs/guides/authentication
-      configuration: 'Workload owner checks the key policy, region, allowed origins and workspace assignment without
-        retaining key material. Offline input: Bird API Keys listing / complete scope-level pairs of one workspace key.'
+      configuration: 'Workload owner checks the key policy, region, allowed origins and workspace assignment without retaining
+        key material. Offline input: Bird API Keys listing / complete scope-level pairs of one workspace key.'
       functional: Reconcile an existing access decision with approved workload and network scope.
       trigger: Weekly and after key, workspace or egress changes.
       failure: A key carries an unapproved privilege or origin exception.
       unknown: The key scope listing omits effective origin enforcement and human access. Missing scope levels, incomplete
-        lists or unknown workspace are UNKNOWN. The reviewer needs a complete, successful capture with matching case
-        and scope inside the approved freshness window.
+        lists or unknown workspace are UNKNOWN. The reviewer needs a complete, successful capture with matching case and scope
+        inside the approved freshness window.
       status: pack
       technique: monitor-bird-email-1-1-workload-scopes
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only the approved workspace keeps the domain, and an enforced DMARC policy asks receivers to reject unaligned mail.
     basis: Bird distinguishes DKIM-backed ownership from permission to send.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: DKIM and DMARC let receivers authenticate mail from the domain. D3FEND has no sending-domain authorization
+        technique.'
+    public_use: []
     monitoring:
       source: https://bird.com/docs/api/reference/get-domain
       configuration: 'Domain owner checks the exact workspace, domain alias, ownership status and capabilities.sending.status.
@@ -117,5 +161,12 @@ controls:
       status: pack
       technique: monitor-bird-email-2-1-sending-capability
 guide_gaps:
-- Bird documents signing of webhook notifications. Verification of notification provenance has no dedicated published
-  control. https://bird.com/docs/guides/webhooks
+- Bird documents signing of webhook notifications. Verification of notification provenance has no dedicated published control.
+  https://bird.com/docs/guides/webhooks
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-bird-com-9600e2
+  - vc-bird-com-415e89

@@ -1,430 +1,538 @@
+ai_components: false
+sources:
+  vc-help-webex-com-719725:
+    title: 'What''s new in Control Hub (December 2026: Restrict user provisioning to the Entra ID Wizard App)'
+    date: Dec 2026
+    by: Cisco Webex
+    url: https://help.webex.com/en-us/article/u9dlxd/What's-new-in-Control-Hub
+  cisco-webex-2024:
+    title: Cisco Webex Meetings Meeting Information and Metadata Issue June 2024
+    date: Jun 2024
+    by: Cisco
+    url: https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-webex-june-2024.html
 scope: Control Hub organizations, Webex Meetings sites, Personal Rooms and Webex App messaging and mobile policies.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Webex, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - A Control Hub policy can differ by identity provider, Meetings site, session type, client platform or Pro Pack entitlement.
   One meeting configuration does not establish Messaging policy.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the approved Webex collaboration boundary
+    label: Outside principal
+    sub: Guest, caller, insider
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization identity and privilege policy
+    label: Identity and privilege
+    sub: SSO, MFA, admin roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Webex administration
+    sub: Control Hub settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Site and meeting admission rules
+    label: Admission rules
+    sub: Passwords, lobby, lock
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Meeting attendance
+    sub: Who is in the meeting
     kind: asset
     zone: Product
   boundary-3:
-    label: Session type sharing privileges
+    label: Sharing privileges
+    sub: Session type features
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Shared meeting content
+    label: Shared content
+    sub: Screens and files
     kind: asset
     zone: Product
   boundary-4:
-    label: Allowed callback destinations
+    label: Callback destinations
+    sub: Allowed countries
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Meeting telephony
+    sub: Callback dial-out
     kind: asset
     zone: Product
   boundary-5:
-    label: App data handling and compliance policy
+    label: App data policy
+    sub: DLP, MDM, Pro Pack
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Messaging content
+    sub: Spaces, messages, files
     kind: asset
     zone: Product
   boundary-6:
-    label: Control Hub activity review
+    label: Activity review
+    sub: Control Hub audit
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Change evidence
+    sub: Admin activity log
     kind: asset
     zone: Product
   boundary-7:
-    label: Zero-Trust meeting type
+    label: Zero-Trust meetings
+    sub: End-to-end encryption
     kind: boundary
     zone: Control boundary
   asset-7:
-    label: Confidential session media
+    label: Confidential media
+    sub: E2EE session media
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: Webex App, Control Hub
     kind: entry
     zone: Control boundary
   entry-2:
     label: Participant join
+    sub: Link, phone, video
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Participant presentation
+    label: Presentation
+    sub: Share screen or file
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Audio callback request
+    label: Callback request
+    sub: Call-me dial-out
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Managed client or external collaboration
+    label: Client or partner
+    sub: Mobile app, external
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Administrative change
+    label: Admin change
+    sub: Control Hub edit
     kind: entry
     zone: Control boundary
   entry-7:
     label: Meeting scheduling
+    sub: Picks meeting type
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  cross-7:
-  - actor
-  - entry-7
-  reach-7:
-  - boundary-7
-  - asset-7
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
-  apply-7:
-  - entry-7
-  - boundary-7
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, joins]
+  reach-2: [boundary-2, asset-2, admits]
+  cross-3: [actor, entry-3, shares]
+  reach-3: [boundary-3, asset-3, allows sharing]
+  cross-4: [actor, entry-4, requests call]
+  reach-4: [boundary-4, asset-4, dials out]
+  cross-5: [actor, entry-5, moves data]
+  reach-5: [boundary-5, asset-5, governs]
+  cross-6: [actor, entry-6, changes setting]
+  reach-6: [boundary-6, asset-6, records]
+  cross-7: [actor, entry-7, schedules]
+  reach-7: [boundary-7, asset-7, protects]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, checked by]
+  apply-5: [entry-5, boundary-5, checked by]
+  apply-6: [entry-6, boundary-6, checked by]
+  apply-7: [entry-7, boundary-7, checked by]
 threats:
   t1:
     title: Unexpected organization access
     impact: A cloud account can retain sign-in or administration privileges beyond its workforce assignment.
+    description: A user who left or changed roles keeps a Webex login or admin role because sign-in and provisioning are not
+      tied to the IdP, or a guessed password works without MFA.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Collaboration accounts reach meetings, messages and files, and admin roles reach every site setting.
+      weakness: Local Webex passwords without MFA, manual provisioning and too many full admins.
+      attack_path: Spray or reuse a password, or keep using an account or admin role that was never removed.
+      impact: Access to meetings and messages, and control of org-wide Webex policy.
+    incidents: []
   t2:
     title: Unexpected meeting participant
     impact: A meeting can accept participants outside the intended audience or before the host is present.
+    description: Someone who learns or guesses a meeting link or number joins the meeting, or reads its details, without a
+      password, sign-in or host admission.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1595
+      tactic: Reconnaissance
+    - id: T1190
+      tactic: Initial Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Cisco fixed Webex Meetings bugs in May 2024 that exposed meeting information for some customers.
+      weakness: Reusable Personal Room links, no meeting password, join before host and listed meetings.
+      attack_path: Find or guess a meeting link, then join or read the meeting details before anyone vets the attendee.
+      impact: Eavesdropping on confidential meetings and exposure of who meets about what.
+    incidents:
+    - source: cisco-webex-2024
+      summary: Cisco fixed bugs that gave unauthorized access to meeting information and metadata on some customers' Webex
+        sites, and notified customers with successful access attempts.
   t3:
     title: Unapproved in-meeting sharing
     impact: A participant may have a presentation or transfer capability outside the meeting policy.
+    description: A participant shares a screen or transfers a file that the meeting type should not allow, putting sensitive
+      content or a malicious file in front of attendees.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1204.002
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Meetings with outside guests give an attacker a trusted channel to show content or hand over files.
+      weakness: File transfer and sharing left on for every session type and participant.
+      attack_path: Join as a guest, gain presenter rights and share a lure or transfer a file.
+      impact: Malware on attendee devices or sensitive content shown to the wrong audience.
+    incidents: []
   t4:
     title: Unapproved callback destination
     impact: The site can permit chargeable callback outside approved business regions.
+    description: Someone joins meetings and asks Webex to call premium-rate numbers in high-fraud countries, running up toll
+      charges billed to the organization.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Denial of service]
+    attack:
+    - id: T1496.004
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Toll fraud turns a meeting callback into revenue for whoever owns the premium-rate number.
+      weakness: Callback open to every country, including the high-fraud destinations Cisco lets admins block.
+      attack_path: Join meetings and request callbacks to premium-rate numbers in high-fraud countries.
+      impact: Unbudgeted telephony charges that show up only on the bill.
+    incidents: []
   t5:
     title: Data handling outside the approved boundary
     impact: File movement or external sharing may escape the intended client or compliance controls.
+    description: Messages and files in Webex spaces are copied to unmanaged devices, external guests or other apps where DLP
+      and compliance controls do not apply.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: entry-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213.005
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Messaging spaces collect files and decisions that are rarely classified.
+      weakness: Unmanaged mobile clients, open external sharing and no DLP on messages.
+      attack_path: Download content to a personal device or share it into an external space.
+      impact: Sensitive messages and files outside company control.
+    incidents: []
   t6:
     title: Administrative action absent from review
     impact: A covered configuration change can be missed in a partial audit export.
+    description: An admin role grant or policy change is made in Control Hub but is missing from the audit records reviewers
+      export, so nobody sees it.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    marker: boundary-6
+    path: [cross-6, apply-6, reach-6]
+    stride: [Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1484
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An intruder with admin rights changes policy quietly so access survives the response.
+      weakness: Audit records pulled for only some change types, or not reviewed at all.
+      attack_path: Grant a role or relax a policy in Control Hub and rely on nobody reviewing it.
+      impact: Unreviewed changes that weaken every control in this guide.
+    incidents: []
   t7:
     title: Meeting protection below approved level
     impact: A scheduler can select a meeting type without the intended end-to-end protection.
+    description: A meeting for confidential work is scheduled on a standard meeting type, so its media is handled in Webex's
+      cloud instead of protected end to end.
     target: asset-7
-    path:
-    - cross-7
-    - apply-7
-    - reach-7
-    mappings: []
+    marker: entry-7
+    path: [cross-7, apply-7, reach-7]
+    stride: [Information disclosure]
+    attack:
+    - id: T1557
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Board, legal and M&A meetings are worth intercepting.
+      weakness: No end-to-end encrypted meeting type assigned to the hosts who run sensitive meetings.
+      attack_path: Gain a place in the media path, such as a compromised cloud component, and capture the session.
+      impact: Disclosure of confidential discussions.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP, so its MFA and offboarding apply to Webex.
     basis: Webex supports SAML federation between the organization and an identity provider.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/lfu88u
-      configuration: Record the approved provider alias for one active SSO route. Keep metadata, certificates and
-        assertions private. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Review an existing sign-in decision for the routed user and separately inspect any alternate identity
-        provider.
+      configuration: Record the approved provider alias for one active SSO route. Keep metadata, certificates and assertions
+        private. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review an existing sign-in decision for the routed user and separately inspect any alternate identity provider.
       trigger: After federation changes and monthly.
       failure: The configured provider for that route differs from approval.
-      unknown: Unresolved routing, multiple providers or an untested trust change leaves actual authentication unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unresolved routing, multiple providers or an untested trust change leaves actual authentication unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-1-1-federation-provider
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A password alone no longer opens a Webex session.
     basis: Control Hub supports mandatory MFA for users on the applicable Webex authentication route.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/52szeq
-      configuration: Capture whether the native organization MFA policy is mandatory. Scope the case to Webex-managed
-        sign-in. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Capture whether the native organization MFA policy is mandatory. Scope the case to Webex-managed sign-in.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a retained sign-in factor decision. Federated populations require evidence from their applicable
         IdP.
       trigger: After MFA or IdP changes and weekly.
       failure: The required state differs from approved native policy.
-      unknown: Unresolved IdP routing or outstanding enrollment leaves effective factor coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unresolved IdP routing or outstanding enrollment leaves effective factor coverage unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-1-2-native-mfa
   '1.3':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: In December 2026 Control Hub added an option to make the Entra ID Wizard App the only provisioning source, which blocks
+        manual and CSV user additions. Users outside the sync scope become Pending and lose Webex access, so Cisco advises a dry
+        run first. Control 1.3 does not mention this lock-down option.
+      date: Dec 2026
+      sources:
+      - vc-help-webex-com-719725
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Accounts follow directory groups, so leavers lose Webex access when they leave the group.
     basis: The Entra ID Wizard App synchronizes selected directory users or groups into Webex.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/heauzeb
-      configuration: From a complete scoped synchronization configuration retain aliases of the groups assigned for
-        this organization. Resolve the selected-groups mode first. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review a previously completed sync and resulting Webex account state for an authorized lifecycle
-        change.
+      configuration: From a complete scoped synchronization configuration retain aliases of the groups assigned for this organization.
+        Resolve the selected-groups mode first. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review a previously completed sync and resulting Webex account state for an authorized lifecycle change.
       trigger: After group or sync changes and weekly.
       failure: The selected group roster differs from approved provisioning scope.
-      unknown: An all-users sync, another connector or missing sync result leaves downstream provisioning unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An all-users sync, another connector or missing sync result leaves downstream provisioning unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-1-3-directory-groups
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A meeting link alone is not enough to join; a password is also needed, including by phone and video system.
     basis: Webex documents separate password requirements for scheduled meeting access by telephone and video system.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/ov50hy
-      configuration: For the selected site retain the two scheduled meeting join-channel enforcement flags without
-        passwords. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review existing join-policy evidence by channel. Browser admission and host settings require separate
-        review.
+      configuration: For the selected site retain the two scheduled meeting join-channel enforcement flags without passwords.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing join-policy evidence by channel. Browser admission and host settings require separate review.
       trigger: At site or template changes and weekly.
       failure: Either channel setting differs from approved policy.
-      unknown: Another meeting service, site or unresolved join route leaves password coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Another meeting service, site or unresolved join route leaves password coverage unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-webex-2-1-join-passwords
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rooms lock after the meeting starts and late guests wait in the lobby for the host.
     basis: A site can configure Personal Room auto-lock timing and whether hosts may change the default.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/ov50hy
-      configuration: Capture auto-lock enablement, its delay in minutes and whether hosts may change the site default.
-        Resolve lobby policy independently for each guest class. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: Capture auto-lock enablement, its delay in minutes and whether hosts may change the site default. Resolve
+        lobby policy independently for each guest class. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review a retained session's actual lock and lobby decisions, including host override.
       trigger: After Personal Room changes and weekly.
       failure: Enablement, delay or permitted host override differs from approval.
-      unknown: An omitted setting, unresolved guest class or absent session record leaves actual admission unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An omitted setting, unresolved guest class or absent session record leaves actual admission unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-2-2-personal-room-lock
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Attendees must sign in, so unknown guests are named or kept out.
     basis: A site can require attendees to sign in when joining by phone. Authentication and lobby admission are separate
       decisions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/ov50hy
-      configuration: Retain the sign-in requirement for telephone attendees in the selected Meetings site. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Retain the sign-in requirement for telephone attendees in the selected Meetings site. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing attendee classification and exception handling for each other join channel.
       trigger: After site authentication changes and weekly.
       failure: The phone join sign-in requirement differs from site approval.
-      unknown: An unrelated site, anonymous channel or unresolved exception leaves meeting-wide authentication unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An unrelated site, anonymous channel or unresolved exception leaves meeting-wide authentication unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-2-3-phone-sign-in
   '2.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: A custom session type controls sharing features including file transfer. Host and presenter privileges
-      can further affect use.
+    coverage_notes:
+      t3: Session types switch off file transfer and limit sharing to the participants who need it.
+    basis: A custom session type controls sharing features including file transfer. Host and presenter privileges can further
+      affect use.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/ov50hy
-      configuration: Record file-transfer availability on the approved session type, without names or transferred
-        files. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Record file-transfer availability on the approved session type, without names or transferred files. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review assignment of that session type and the host's actual presentation privileges separately.
       trigger: After session type changes and monthly.
       failure: The configured file-transfer capability differs from approval.
-      unknown: Use of another type or unreviewed host sharing settings leaves content transfer unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Use of another type or unreviewed host sharing settings leaves content transfer unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-webex-2-4-session-transfer
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A CAPTCHA slows automated guessing and joining of Personal Rooms.
     basis: The site can show a CAPTCHA to guests joining Personal Rooms.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/ov50hy
-      configuration: Capture the guest CAPTCHA setting under Personal Room Security for the named site. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review existing guest admission evidence and separately reconcile lobby settings. CAPTCHA does not
-        identify an attendee.
+      configuration: Capture the guest CAPTCHA setting under Personal Room Security for the named site. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing guest admission evidence and separately reconcile lobby settings. CAPTCHA does not identify
+        an attendee.
       trigger: At Personal Room policy changes and monthly.
       failure: The configured CAPTCHA state differs from the guest admission baseline.
-      unknown: Scheduled meetings or an unresolved guest route are outside this signal. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Scheduled meetings or an unresolved guest route are outside this signal. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-webex-2-5-guest-captcha
   '2.6':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Callback to blocked high-fraud countries is refused.
     basis: The site selects permitted telephony callback countries or regions and requires at least one enabled destination.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/ov50hy
-      configuration: Record the complete permitted region set using approved aliases without phone numbers. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the complete permitted region set using approved aliases without phone numbers. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile existing aggregate callback use by region and approved business exceptions separately.
       trigger: When destinations change and monthly.
       failure: The permitted destinations differ from the approved business set.
-      unknown: An incomplete region list or unavailable usage aggregate leaves realized charges unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An incomplete region list or unavailable usage aggregate leaves realized charges unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-2-6-callback-regions
   '2.7':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: No join before host, unlisted meetings and hidden links make meetings harder to find and occupy.
     basis: Disabling join before host reduces the time a scheduled session can be attended without its host.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/ov50hy
-      configuration: Capture the site's scheduled-meeting join-before-host permission. Review listing and invitation
-        visibility separately. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Capture the site's scheduled-meeting join-before-host permission. Review listing and invitation visibility
+        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile existing attendance timing and a host start record for a covered session.
       trigger: After scheduling changes and weekly.
       failure: Early join permission differs from the site's approved rule.
@@ -433,150 +541,183 @@ controls:
       status: pack
       technique: monitor-webex-2-7-join-before-host
   '3.1':
-    at:
-    - boundary-1
+    changed_since_guide:
+    - note: 'Since November 2026 Control Hub custom roles can include Security & Privacy permissions: viewing and exporting admin
+        audit logs, viewing sign-in activity, and managing SSO identity providers and their routing rules. These tasks no longer
+        need a full administrator, which narrows the admin grants 3.1 reviews.'
+      date: Nov 2026
+      sources:
+      - vc-help-webex-com-719725
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer full admins means a taken-over account is less likely to hold org-wide control.
     basis: Control Hub organization roles grant different administrative capabilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/fs78p5
-      configuration: Retain the complete set of organization administrator role aliases for one selected user. Identify
-        site-only grants separately. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: Retain the complete set of organization administrator role aliases for one selected user. Identify site-only
+        grants separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review retained privileged activity against the user's actual duties and any delegated partner authority.
       trigger: On role changes and quarterly.
       failure: An assigned organization role differs from the user's approval.
-      unknown: An unresolved partner or site role leaves total administrative authority unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: An unresolved partner or site role leaves total administrative authority unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-webex-3-1-org-admin-roles
   '3.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: App protection policies stop copying Webex content to unmanaged apps on mobile devices.
     basis: Managed Webex deployments can apply Microsoft Intune app protection policies.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/xj3dmu
-      configuration: Record whether the supported Webex managed app is in the selected Intune app protection policy's
-        target applications for the chosen platform. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile an existing policy delivery and effective device status independently. Targeting alone
-        cannot confirm data movement restrictions.
+      configuration: Record whether the supported Webex managed app is in the selected Intune app protection policy's target
+        applications for the chosen platform. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile an existing policy delivery and effective device status independently. Targeting alone cannot
+        confirm data movement restrictions.
       trigger: After app or policy deployment changes and weekly.
       failure: Managed app inclusion differs from the independent device policy scope.
-      unknown: Wrong platform, unmanaged installation or unknown device policy delivery leaves effective protection
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: Wrong platform, unmanaged installation or unknown device policy delivery leaves effective protection unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-3-2-managed-app-target
   '3.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Admin activity records show role and policy changes for review.
     basis: Control Hub provides administrator activity for supported organizational changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: admin audit supports review of user actions. D3FEND has no technique for SaaS admin audit.'
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/2tc9yx
-      configuration: From a complete filtered export retain a count for one supported change class and closed window,
-        excluding identities and payloads. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: From a complete filtered export retain a count for one supported change class and closed window, excluding
+        identities and payloads. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Compare with a positive independent change count and review whether discrepancies reached the reviewer.
       trigger: Daily after export availability.
       failure: The complete count differs from the independent change register.
-      unknown: Unsupported operations, filtered rows or unavailable history leave review coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unsupported operations, filtered rows or unavailable history leave review coverage unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-3-3-audit-window-count
   '3.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Native Webex password management supports smart lockout parameters. A federated IdP may instead own the
-      password policy.
+    coverage_notes:
+      t1: Strong passwords and lockout slow password spraying against native Webex accounts.
+    basis: Native Webex password management supports smart lockout parameters. A federated IdP may instead own the password
+      policy.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-SPP
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/5tsd9q
-      configuration: Record the configured maximum failed attempts for the applicable native smart lockout policy,
-        retaining no user or password data. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: Record the configured maximum failed attempts for the applicable native smart lockout policy, retaining
+        no user or password data. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review a retained lockout decision and independently verify deactivation for dormant accounts.
       trigger: After native authentication changes and monthly.
       failure: The configured attempt threshold differs from the approved threshold.
-      unknown: Federated identities or unverified deactivation policy leave population coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Federated identities or unverified deactivation policy leave population coverage unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-3-4-native-lockout
   '4.1':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
-    basis: Zero-Trust end-to-end encryption for meetings requires a supported meeting type. Webex Messaging uses a
-      different encryption architecture.
-    d3fend: []
+    coverage_notes:
+      t7: Zero-Trust meetings encrypt media end to end, so Webex's cloud cannot read it.
+    basis: Zero-Trust end-to-end encryption for meetings requires a supported meeting type. Webex Messaging uses a different
+      encryption architecture.
+    d3fend:
+    - id: D3-MENCR
+      fit: 'Closest fit: end-to-end encryption of meeting media works like message encryption between endpoints.'
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/5h5d8ab
-      configuration: Record whether a specific scheduled meeting was assigned a supported end-to-end encrypted session
-        type. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review existing session security indicators for the same meeting. Assess clients, participants and
-        identity verification separately.
+      configuration: Record whether a specific scheduled meeting was assigned a supported end-to-end encrypted session type.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing session security indicators for the same meeting. Assess clients, participants and identity
+        verification separately.
       trigger: At confidential scheduling and after changes to session types.
       failure: The scheduled session type differs from the protection the owner approved.
-      unknown: A site entitlement alone or unavailable session indicators leave actual end-to-end protection unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A site entitlement alone or unavailable session indicators leave actual end-to-end protection unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-4-1-meeting-encryption
   '4.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: A DLP integration inspects messages and files and can act on sensitive content.
     basis: A Webex messaging DLP integration relies on an authorized compliance officer and a supported partner configuration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    - id: D3-UDTA
+      fit: 'Closest fit: DLP watches data users move out of the messaging service.'
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/nmbm0jk
       configuration: Record the selected integration principal's compliance-officer assignment for the intended organization.
-        Exclude credentials and messages. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
-      functional: Reconcile retained partner processing or dispositions for the approved space scope; authorization
-        does not establish DLP inspection.
+        Exclude credentials and messages. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile retained partner processing or dispositions for the approved space scope; authorization does not
+        establish DLP inspection.
       trigger: After partner or officer changes and weekly.
       failure: The compliance-officer assignment differs from the integration approval.
-      unknown: Missing partner delivery, space scope or review history leaves inspection and response unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Missing partner delivery, space scope or review history leaves inspection and response unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-4-2-compliance-officer
   '4.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
-    basis: Pro Pack provides advanced Webex App file-sharing controls. Entitlement alone does not establish their
-      configuration.
+    coverage_notes:
+      t5: Pro Pack file-sharing controls block or limit uploads and downloads by client and user.
+    basis: Pro Pack provides advanced Webex App file-sharing controls. Entitlement alone does not establish their configuration.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.webex.com/en-us/article/np3c1rm
       configuration: Retain whether file download is permitted for the selected device class under the entitled file-sharing
-        policy. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Reconcile the resolved client policy and independent handling evidence, and assess eDiscovery and
-        retention separately.
+        policy. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile the resolved client policy and independent handling evidence, and assess eDiscovery and retention
+        separately.
       trigger: After licensing or sharing-policy changes and monthly.
       failure: The download setting differs from the approved policy for that client class.
-      unknown: Missing entitlement, client class or inherited overrides leave effective file handling unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Missing entitlement, client class or inherited overrides leave effective file handling unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-webex-4-3-pro-file-download
 guide_gaps:
-- The Pro Pack documentation describes revoking mobile access and wiping cached Webex App content after device loss.
-  The published controls do not cover independent review of that revocation outcome. https://help.webex.com/en-us/article/np3c1rm
+- The Pro Pack documentation describes revoking mobile access and wiping cached Webex App content after device loss. The published
+  controls do not cover independent review of that revocation outcome. https://help.webex.com/en-us/article/np3c1rm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-help-webex-com-719725
