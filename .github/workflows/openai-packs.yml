@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      # HCSEC-2026-64: checksum-verified install instead of hashicorp/setup-terraform.
+      - uses: ./.github/actions/setup-terraform-verified
         with:
           terraform_version: '1.17.1'
-          terraform_wrapper: false
       - run: terraform -chdir=packs/openai-api/terraform fmt -check -recursive
       - run: terraform -chdir=packs/openai-api/terraform init -backend=false -input=false
       - run: terraform -chdir=packs/openai-api/terraform validate
@@ -47,10 +47,10 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: '1.4.4'
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      # HCSEC-2026-64: checksum-verified install instead of hashicorp/setup-terraform.
+      - uses: ./.github/actions/setup-terraform-verified
         with:
           terraform_version: '1.17.1'
-          terraform_wrapper: false
       - run: terraform -chdir=packs/ona/terraform fmt -check -recursive
       - name: Validate independent recipes with the exact Linux-only provider
         env:
@@ -65,10 +65,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      # HCSEC-2026-64: checksum-verified install instead of hashicorp/setup-terraform.
+      - uses: ./.github/actions/setup-terraform-verified
         with:
           terraform_version: '1.17.1'
-          terraform_wrapper: false
       - run: terraform -chdir=packs/statsig/terraform fmt -check -recursive
       - run: terraform -chdir=packs/statsig/terraform init -backend=false -input=false
       - run: terraform -chdir=packs/statsig/terraform validate

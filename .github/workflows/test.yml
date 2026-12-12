@@ -132,10 +132,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      # HCSEC-2026-64: checksum-verified install instead of hashicorp/setup-terraform.
+      - uses: ./.github/actions/setup-terraform-verified
         with:
           terraform_version: '1.17.1'
-          terraform_wrapper: false
       - run: terraform -chdir=packs/tailscale/terraform fmt -check -recursive
       - run: terraform -chdir=packs/tailscale/terraform init -backend=false -input=false
       - run: terraform -chdir=packs/tailscale/terraform validate

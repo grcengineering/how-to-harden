@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      # HCSEC-2026-64: checksum-verified install instead of hashicorp/setup-terraform.
+      - uses: ./.github/actions/setup-terraform-verified
         with:
           terraform_version: '1.17.1'
-          terraform_wrapper: false
       - run: terraform -chdir=packs/anthropic-claude/terraform fmt -check -recursive
       - run: terraform -chdir=packs/anthropic-claude/terraform init -backend=false -input=false
       - run: terraform -chdir=packs/anthropic-claude/terraform validate

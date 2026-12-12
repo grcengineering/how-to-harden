@@ -60,6 +60,13 @@ export async function validateOnaRecipes(options: {
   const results: RecipeResult[] = [];
   const terraform = options.terraformBinary ?? "terraform";
 
+  // HCSEC-2026-64: every scratch root inherits the committed lock file, so
+  // init only accepts the provider archive hashes reviewed into the repo.
+  async function copyLockFile(directory: string) {
+    const lock = join(recipesDirectory, ".terraform.lock.hcl");
+    if (await Bun.file(lock).exists()) await copyFile(lock, join(directory, ".terraform.lock.hcl"));
+  }
+
   async function command(directory: string, args: string[]): Promise<Command> {
     const child = Bun.spawn([terraform, `-chdir=${directory}`, ...args], { stdout: "pipe", stderr: "pipe" });
     const [code, stdout, stderr] = await Promise.all([
@@ -79,6 +86,7 @@ export async function validateOnaRecipes(options: {
     const directory = join(parent, name);
     await mkdir(directory, { mode: 0o700 });
     await copyFile(join(recipesDirectory, "versions.tf"), join(directory, "versions.tf"));
+    await copyLockFile(directory);
     const production = await Bun.file(join(recipesDirectory, scmRecipe)).text();
     await writeFile(join(directory, "recipe.tf"), bindSyntheticScmClientId(production, clientId), { mode: 0o600 });
     await initialize(directory);
@@ -90,6 +98,7 @@ export async function validateOnaRecipes(options: {
       const directory = join(scratch, basename(recipe, ".tf"));
       await mkdir(directory, { mode: 0o700 });
       await copyFile(join(recipesDirectory, "versions.tf"), join(directory, "versions.tf"));
+      await copyLockFile(directory);
       await copyFile(join(recipesDirectory, recipe), join(directory, "recipe.tf"));
       try {
         await initialize(directory);

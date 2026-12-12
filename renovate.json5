@@ -18,5 +18,22 @@
   "vulnerabilityAlerts": {
     "labels": ["security"]
   },
-  "prConcurrentLimit": 5
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      // HCSEC-2026-64 (HashiCorp CI compromise, 2026-12-05): hold every
+      // HashiCorp-published Terraform provider, module and GitHub Action
+      // until HashiCorp says releases are safe again. Remove this rule then.
+      "description": "HCSEC-2026-64: hold HashiCorp-published dependencies",
+      "matchPackageNames": ["hashicorp/**", "registry.terraform.io/hashicorp/**"],
+      "enabled": false
+    },
+    {
+      // Supply-chain soak: never propose a Terraform provider or CLI version
+      // in its first 14 days, so a tampered release has time to be caught.
+      "description": "Terraform: wait 14 days before proposing a new release",
+      "matchManagers": ["terraform", "terraform-version"],
+      "minimumReleaseAge": "14 days"
+    }
+  ]
 }

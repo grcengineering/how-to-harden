@@ -7,7 +7,7 @@ Terraform implementation of the [Vercel Hardening Guide](https://howtoharden.com
 ## Prerequisites
 
 - [Terraform](https://developer.hashicorp.com/terraform/install) >= 1.6 (the 2.1 `import` block builds its id from variables)
-- [Vercel Terraform Provider](https://registry.terraform.io/providers/vercel/vercel/latest/docs) ~> 5.17 (validated against 5.17.1)
+- [Vercel Terraform Provider](https://registry.terraform.io/providers/vercel/vercel/latest/docs) pinned to `= 5.30.1` with a committed `.terraform.lock.hcl` (5.17+ required; validated against 5.17.1 and 5.30.1)
 - Vercel API token with team admin permissions
 - Vercel Pro or Enterprise plan (some controls require Enterprise)
 
@@ -142,7 +142,7 @@ export TF_VAR_log_drain_secret="your-webhook-secret"
 
 ```text
 packs/vercel/
-  terraform/        # this module: providers.tf (~> 5.17), variables.tf, outputs.tf,
+  terraform/        # this module: providers.tf (= 5.30.1), variables.tf, outputs.tf,
                     # terraform.tfvars.example, and one hth-vercel-N.NN-*.tf per control
   api/              # curl + jq against documented REST endpoints
   cli/              # first-party vercel CLI scripts
