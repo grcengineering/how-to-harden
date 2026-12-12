@@ -9,7 +9,7 @@ product: "Common Controls"
 tier: "3"
 category: "IT Operations"
 description: "Harden the AWS Organizations control plane, trusted integrations and organization audit trail."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -40,6 +40,8 @@ This is a bounded AWS Organizations and CloudTrail baseline for the commercial p
 |-------|---------------|
 | [IAM Identity Center](/guides/aws-iam-identity-center/) | Workforce federation, authentication and permission sets. |
 | [Amazon Bedrock](/guides/amazon-bedrock/) | Regional model safeguards, network isolation and invocation logging. |
+| [Amazon Elastic Container Registry](/guides/amazon-ecr/) | Private release repository access, scanning and lifecycle controls. |
+| [AWS IAM Credential Broker](/guides/aws-iam-credential-broker/) | Preview credential pools, provider access and third-party token governance. |
 
 The common baseline does not configure these product-specific controls.
 
@@ -180,5 +182,6 @@ These mappings support control design; they are not evidence of certification or
 
 ## Changelog
 
+- **0.1.2 (2026-12-07 · ai-drafted):** Link the ECR and Credential Broker product guides without duplicating their controls.
 - **0.1.1 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.1 for the Threat & Control Model.
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.
