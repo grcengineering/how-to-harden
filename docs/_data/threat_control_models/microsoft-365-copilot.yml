@@ -87,6 +87,21 @@ nodes:
     sub: Prompt and response
     kind: entry
     zone: Control boundary
+  entry-4:
+    label: Work-account Copilot Chat client
+    sub: App, Outlook, Teams, Edge
+    kind: entry
+    zone: Control boundary
+  boundary-4:
+    label: Copilot app availability and assignments
+    sub: Integrated Apps, Teams apps
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Work-account Copilot Chat
+    sub: Chat for work accounts
+    kind: asset
+    zone: Product
 edges:
   cross-1: [actor, entry-1, asks Copilot]
   reach-1: [boundary-1, asset-1, grounds on]
@@ -94,9 +109,12 @@ edges:
   reach-2: [boundary-2, asset-2, publishes agent]
   cross-3: [actor, entry-3, uses Copilot]
   reach-3: [boundary-3, asset-3, keeps record]
+  cross-4: [actor, entry-4, opens Copilot Chat]
+  reach-4: [boundary-4, asset-4, grants access]
   apply-1: [entry-1, boundary-1, checks policy]
   apply-2: [entry-2, boundary-2, checks uploader]
   apply-3: [entry-3, boundary-3, emits audit event]
+  apply-4: [entry-4, boundary-4, checks assignment]
 threats:
   t1:
     title: An interaction uses an unapproved information source
@@ -190,6 +208,31 @@ threats:
     - source: pistachio-audit
       summary: Asking Copilot to summarize a file without linking it left no file access in the audit log, until Microsoft
         fixed it in August 2025.
+  t4:
+    title: A user outside the approved rollout can use work-account Copilot Chat
+    impact: Work-account access exceeds the approved audience even when shortcuts are hidden.
+    description: A user outside the approved audience opens work-account Copilot Chat from the direct web experience or an
+      in-scope client. Hiding or unpinning the shortcut changes discovery, not access, so the user can still reach the service.
+    target: asset-4
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0012
+      tactic: Initial Access
+    phantom_b:
+    - letter: M
+      why: An absent shortcut was mistaken for an access block, so the missing assignment went unchecked.
+    pasta:
+      threat_analysis: Microsoft documents that pinning Copilot Chat changes discovery, not access, and that app availability
+        and assignment decide who can use it.
+      weakness: Access limited by hiding a shortcut or pin instead of an app availability and assignment decision.
+      attack_path: A user outside the approved audience opens Copilot Chat from the direct web experience or an in-scope client.
+      impact: Work-account Copilot Chat use beyond the approved audience.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
@@ -236,6 +279,26 @@ controls:
         stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-copilot-1-2-upload-mode
+  '1.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: Assigning the Copilot app only to approved users and groups narrows who can use work-account Copilot Chat; effective access still needs a per-client check.
+    basis: Approved app assignments narrow the audience; effective access must be checked per client.
+    d3fend: []
+    d3fend_note: D3FEND has no technique for limiting which accounts may use a product feature.
+    public_use: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/copilot/manage-copilot-chat
+      configuration: Record approved audience, Integrated Apps availability and applicable Teams assignments.
+      functional: Record approved and out-of-scope work-account test outcomes by in-scope client.
+      trigger: Monthly and after app availability, policy, license, client or audience changes.
+      failure: An out-of-scope work account can access Copilot Chat or an approved account is incorrectly denied.
+      unknown: Pinning state, group inventory, and absent or inconclusive client checks do not establish access. No
+        documented interface was verified for collecting the effective access decision across clients.
+      status: gap
   '2.1':
     at: [boundary-1]
     coverage:

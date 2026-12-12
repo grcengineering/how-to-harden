@@ -6,7 +6,7 @@ slug: "microsoft-365-copilot"
 tier: "1"
 category: "AI/ML Platform"
 description: "Microsoft 365 Copilot and Copilot Chat use tenant data and tools under product-specific policies."
-version: "0.1.2"
+version: "0.2.0"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 platform: "Microsoft"
@@ -140,6 +140,57 @@ A restrictive deployment adjustment can break an approved workflow. Restore only
 
 **Sources:** [Copilot admin settings](https://learn.microsoft.com/en-us/copilot/implement/configure-copilot-admin-center).
 
+### 1.3 Restrict work-account Copilot Chat access to approved users
+
+**Profile Level:** L1 (Crawl)
+
+| Framework | Relevant controls |
+|---|---|
+| NIST SP 800-53 Rev. 5 | AC-3, AC-6 |
+
+#### Description
+
+Use Copilot app availability and assignment controls to define who can use work-account Copilot Chat. Pinning changes discovery, not access. The public web grounding policy in 1.1 is a separate control.
+
+#### Rationale
+
+**Why This Matters:**
+
+- Removing an app shortcut does not enforce an approved-user boundary. An administrator can otherwise mistake an absent icon for a block while a work account still has direct web access.
+
+**Attack Prevented:** Work-account Copilot Chat use by people outside the approved audience, an absent shortcut mistaken for an access block
+
+#### Prerequisites
+
+An approved audience and rollout scope, access to manage Integrated Apps, and authorization to review Teams app settings. Use dedicated work-account test personas representing approved and out-of-scope users, with their expected license and group assignments recorded.
+
+#### ClickOps Implementation
+
+1. In the Microsoft 365 admin center, open **Settings > Integrated apps** and manage the **Copilot** app itself. For a limited rollout, assign availability to approved users or groups; do not deploy it to the remainder. Review self-install availability as well as direct deployments.
+2. If policy requires a tenant-wide shutdown, block the Copilot app through Integrated Apps. This also affects users with paid Copilot licenses; confirm the impact before applying it.
+3. Review the Copilot app's access in **Teams admin center > Teams apps > Manage apps**, including whether the tenant has migrated to unified app management. Where settings are still separate, enforce the approved audience in Teams as well. Teams app pinning is not a substitute.
+4. If managed Edge is in scope, review its applicable Copilot sidebar policy separately. Do not infer that changing the Edge icon enforces access to the web service.
+
+**Automation:** A documented CLI, REST/GraphQL, SDK, Terraform, native configuration, or SIEM interface that reads or enforces this combined effective Copilot Chat availability decision was not verified. Group membership and installed-app inventory alone are not effective access evidence.
+
+#### Code Implementation
+
+No Code Pack for effective access is provided until an appropriate evidence interface is documented and validated.
+
+#### Validation & Testing
+
+After policy propagation, use fresh approved and out-of-scope work-account sessions to verify expected access on the direct Copilot web experience and each in-scope client (Copilot app, Outlook, Teams and managed Edge where applicable). Use only benign input if needed to confirm the approved path. Record allowed, denied or not tested per surface. A missing shortcut, a generic connection failure, or results from a personal account are not proof of work-account denial.
+
+#### Monitoring & Maintenance
+
+Recheck app availability, group and license changes, and previously observed approved/denied outcomes after policy or client changes and at least monthly. Retain only scoped assignment and outcome metadata, not prompts or responses.
+
+#### Operational Impact & Rollback
+
+A tenant-wide block can interrupt licensed users in addition to the intended audience. Keep a record of the previous app and Teams assignments; restore only the approved settings for each affected surface if rolling back.
+
+**Sources:** [Manage Copilot Chat access](https://learn.microsoft.com/en-us/copilot/manage-copilot-chat). [Copilot Chat pinning](https://learn.microsoft.com/en-us/copilot/microsoft-365/pin-copilot). [Teams app access management](https://learn.microsoft.com/en-us/microsoftteams/app-centric-management).
+
 ## 2. Content policy and audit
 
 ### 2.1 Prevent processing of approved sensitive content classes
@@ -248,6 +299,7 @@ These are thematic NIST mappings, not a benchmark, certification, or evidence of
 |---|---|
 | 1.1 Decide whether Copilot may search the public web | AC-4, SC-7 |
 | 1.2 Restrict advanced agent and plugin package uploads | AC-6, CM-3, CM-7 |
+| 1.3 Restrict work-account Copilot Chat access to approved users | AC-3, AC-6 |
 | 2.1 Prevent processing of approved sensitive content classes | AC-4, AC-6 |
 | 2.2 Verify Copilot audit activity without exporting content | AU-2, AU-6, AU-9 |
 
@@ -259,6 +311,7 @@ Exchange Online PowerShell is a documented read surface for audit evidence. Clou
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.2.0 | ai-drafted | Document effective Copilot Chat access and distinguish it from pinning; add Attack Prevented to 1.3. | Codex |
 | 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1, 1.2, 2.1 and 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
