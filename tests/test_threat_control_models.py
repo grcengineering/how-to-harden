@@ -274,6 +274,21 @@ class DiagramLayoutValidation(unittest.TestCase):
         control["coverage_notes"]["t999"] = "Explains a threat this control does not cover."
         self.rejects("coverage_notes must explain every threat in coverage")
 
+    def test_node_sources_count_as_cited(self):
+        self.model["sources"]["arch-page"] = {"title": "Architecture page", "date": "Undated, read Dec 2026",
+                                             "by": "Salesforce", "url": "https://help.salesforce.com/example"}
+        self.rejects("sources not cited")
+        next(iter(self.model["nodes"].values()))["sources"] = ["arch-page"]
+        validate(self.model, self.guide)
+
+    def test_node_source_must_be_a_model_source(self):
+        next(iter(self.model["nodes"].values()))["sources"] = ["no-such-source"]
+        self.rejects("sources must be distinct keys")
+
+    def test_node_sources_not_empty(self):
+        next(iter(self.model["nodes"].values()))["sources"] = []
+        self.rejects("must name at least one source")
+
     def test_unknown_zone_style(self):
         self.model["zone_styles"]["Your systems"] = "purple"
         self.rejects("zone_styles must give every zone a known style")

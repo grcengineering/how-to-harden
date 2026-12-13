@@ -220,9 +220,13 @@ def validate(model, guide, catalogs=None):
     require(isinstance(model["guide_gaps"], list) and all(map(string, model["guide_gaps"])), "invalid guide gaps")
     nodes = records(model, "nodes", r"[a-z][a-z0-9-]*")
     for name, node in nodes.items():
-        fields(node, "label sub kind zone", name, "col row")
+        fields(node, "label sub kind zone", name, "col row sources")
         require(string(node["label"]) and string(node["sub"]) and node["kind"] in KINDS and node["zone"] in model["zones"],
                 f"{name}: invalid node")
+        if "sources" in node:
+            # The official pages that show this part exists and behaves as drawn.
+            require(node["sources"], f"{name}: node sources must name at least one source")
+            cited |= cited_keys(node["sources"], sources, f"{name} sources")
     validate_layout(model, nodes)
     edges = {name: edge_ends(name, edge, nodes)
              for name, edge in records(model, "edges", r"[a-z][a-z0-9-]*").items()}
@@ -351,7 +355,7 @@ def validate(model, guide, catalogs=None):
     require(changed == (check["result"] == "changes"),
             "vendor_check: result is changes exactly when a control has a changed_since_guide note")
     require(published == set(controls), f"published controls missing: {sorted(published - set(controls))}")
-    require(cited == set(sources), f"sources not cited by any incident, public use or vendor check: {sorted(set(sources) - cited)}")
+    require(cited == set(sources), f"sources not cited by any node, incident, public use or vendor check: {sorted(set(sources) - cited)}")
 
 
 def catalog_index(path):
