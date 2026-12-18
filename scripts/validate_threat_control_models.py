@@ -304,6 +304,12 @@ def validate(model, guide, catalogs=None):
             cited |= sourced(threat["incidents"], "source summary", sources, "incidents")
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
+    told = [n for n, t in threats.items() if "steps" in t or "outcome" in t]
+    if told:
+        # A diagram that tells one threat as numbered steps tells them all, each ending in its outcome.
+        untold = [n for n, t in threats.items() if "steps" not in t or "outcome" not in t
+                  or ("layout" in model and "cell" not in t["outcome"])]
+        require(not untold, f"every threat needs steps and an outcome (with a cell in a hand layout): {untold}")
     require(reachable == nodes.keys(), f"disconnected model nodes: {sorted(nodes.keys() - reachable)}")
     # Also reject two independent actor-to-asset islands inside one model.
     connected = {next(iter(nodes))}
@@ -473,7 +479,14 @@ def check_linkage(slug, model, guide, source_dir, generated):
     return len(expected)
 
 
-def inventory(docs, full=False, only=None, index=None):
+def environment_diagram(model):
+    """Drawn in the environment style: a hand layout with nested zones, and every threat told as
+    numbered steps ending in an outcome box."""
+    return bool(model.get("layout", {}).get("zones")) and all(
+        "steps" in t and "cell" in t.get("outcome", {}) for t in model["threats"].values())
+
+
+def inventory(docs, full=False, only=None, index=None, generic=None):
     guides = guide_index(docs)
     files = {}
     for file in sorted((docs / "_data/threat_control_models").iterdir()):
@@ -492,6 +505,7 @@ def inventory(docs, full=False, only=None, index=None):
             if any("monitoring" in types for types in data.values()):
                 raise ValueError(f"orphan generated monitoring pack {file.stem}")
     catalogs = taxonomy(docs) if index is None else catalog_index(index)
+    drawn = 0
     for slug, file in files.items():
         if only and slug not in only:
             continue
@@ -504,8 +518,14 @@ def inventory(docs, full=False, only=None, index=None):
         except (AttributeError, KeyError, OSError, ValueError, TypeError, yaml.YAMLError) as error:
             raise ValueError(f"{file.name}: {error}") from error
         print(f"{slug}: {len(model['threats'])} paths, {len(model['controls'])} controls, {count} linked checks")
+        if environment_diagram(model):
+            drawn += 1
+        elif generic is not None:
+            generic.append(slug)
     missing = sorted(guides.keys() - files.keys())
     print(f"{len(guides)} guides; {len(files)} validated models; {len(missing)} missing")
+    if not only:
+        print(f"{drawn} of {len(files)} models drawn as environment diagrams (nested zones, numbered steps, outcomes)")
     if full and missing:
         raise ValueError("full coverage failed; missing: " + ", ".join(missing))
     return missing
@@ -517,13 +537,18 @@ def main():
     group.add_argument("--incremental", action="store_true", help="validate all authored models and pack links")
     group.add_argument("--full", action="store_true", help="also require a model for every guide slug")
     parser.add_argument("--list-missing", action="store_true", help="print remaining slugs in incremental mode")
+    parser.add_argument("--list-generic", action="store_true",
+                        help="print models not yet drawn as environment diagrams (see the threat-control-model skill)")
     parser.add_argument("--only", help="comma-separated guide slugs to validate (for authoring; CI checks all)")
     parser.add_argument("--catalog-index", help="check ids against a catalog index JSON instead of the taxonomy")
     args = parser.parse_args()
+    generic = [] if args.list_generic else None
     missing = inventory(DOCS, full=args.full, only=set(args.only.split(",")) if args.only else None,
-                        index=args.catalog_index)
+                        index=args.catalog_index, generic=generic)
     if args.list_missing:
         print("\n".join(missing))
+    if args.list_generic:
+        print("\n".join(generic))
 
 
 if __name__ == "__main__":

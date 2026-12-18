@@ -102,6 +102,16 @@ bash scripts/validate-packs.sh {vendor}      # then read the coverage lines for 
 
 > Until now this battery ran `validate-guides.sh` and `sync-packs-to-data.sh` and **never ran the pack validator at all** — so every authoring skill terminated in a check that could not see pack quality or coverage. That is how nine packs shipped for one vendor with three of them containing no code, all of it structurally valid and fully "verified."
 
+## Check 6b — Threat & Control Model diagram (when a model, its guide's controls, or the renderer changed)
+
+```bash
+python3 scripts/validate_threat_control_models.py --incremental --only {slug}
+node scripts/render_threat_control_model.cjs {slug}
+```
+
+**Pass:** the validator passes, the render script prints `no collisions found`, and you have looked at `.tcm-render/{slug}-all-1440.png` and every threat's PNG at both widths. The script fails a label lying on a box or another label, a flow running through a box, a step with no room for its words and a path with no numbered steps or ending box, so a generic model still fails here until it is redrawn. A model must not leave this check failing because of the model itself; the script's report names what to move.
+**On fail:** fix the layout, edge `points` or `label_at`, or shorten the step, then run both again. When the renderer changed, run it on Auth0, Claude Tag and Salesforce too.
+
 ## Check 7 — Post-deploy spot check (after push only)
 
 Open `/guides/{slug}/?view=cheat` on the live site. **Pass:** row count equals the guide's leveled-control count with no empty cells; new controls appear.

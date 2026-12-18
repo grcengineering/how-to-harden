@@ -298,8 +298,8 @@ class DiagramLayoutValidation(unittest.TestCase):
         return next(iter(self.model["threats"].values()))
 
     def test_steps_match_path(self):
+        self.tell_all()
         threat = self.first_threat()
-        threat["steps"] = ["One step"] * len(threat["path"])
         validate(self.model, self.guide)
         threat["steps"] = threat["steps"][1:]
         self.rejects("one action for each hop")
@@ -314,8 +314,13 @@ class DiagramLayoutValidation(unittest.TestCase):
         layout = self.model["layout"]
         return next([c, r] for c in range(len(layout["columns"])) for r in range(len(layout["rows"])) if (c, r) not in used)
 
+    def tell_all(self):
+        for threat in self.model["threats"].values():
+            threat["steps"] = ["One step"] * len(threat["path"])
+            threat["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": self.free_cell()}
+
     def test_outcome_in_free_cell(self):
-        self.first_threat()["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": self.free_cell()}
+        self.tell_all()
         validate(self.model, self.guide)
 
     def test_outcome_cell_taken(self):
@@ -334,9 +339,23 @@ class DiagramLayoutValidation(unittest.TestCase):
         self.first_threat()["outcome"] = {"label": "Data taken", "sub": "Records copied out", "points": [[0, 0], [5, 0]]}
         self.rejects("with a cell")
 
-    def test_outcome_without_cell(self):
-        self.first_threat()["outcome"] = {"label": "Data taken", "sub": "Records copied out"}
-        validate(self.model, self.guide)
+    def test_steps_on_one_threat_need_all(self):
+        threat = self.first_threat()
+        threat["steps"] = ["One step"] * len(threat["path"])
+        threat["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": self.free_cell()}
+        if len(self.model["threats"]) > 1:
+            self.rejects("every threat needs steps and an outcome")
+
+    def test_environment_diagram(self):
+        from validate_threat_control_models import environment_diagram
+        model = yaml.safe_load((DOCS / "_data/threat_control_models/auth0.yml").read_text())
+        self.assertTrue(environment_diagram(model))
+        self.assertFalse(environment_diagram(self.model))
+
+    def test_outcome_needs_cell_in_hand_layout(self):
+        self.tell_all()
+        del self.first_threat()["outcome"]["cell"]
+        self.rejects("with a cell in a hand layout")
 
     def test_unknown_zone_style(self):
         self.model["zone_styles"]["Your systems"] = "purple"
