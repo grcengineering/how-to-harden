@@ -189,6 +189,8 @@ class ModelValidation(unittest.TestCase):
             threat["incidents"] = []
         for control in self.model["controls"].values():
             control["public_use"] = []
+        for node in self.model["nodes"].values():
+            node.pop("sources", None)
         check["sources"] = []
         self.rejects("list the official vendor pages that were read")
 
@@ -265,7 +267,10 @@ class DiagramLayoutValidation(unittest.TestCase):
 
     def test_marker_off_path(self):
         threat = self.model["threats"]["t2"]
-        ends = {self.model["edges"][e]["from"] for e in threat["path"]} | {self.model["edges"][e]["to"] for e in threat["path"]}
+        ends = set()
+        for e in threat["path"]:
+            edge = self.model["edges"][e]
+            ends |= set(edge[:2]) if isinstance(edge, list) else {edge["from"], edge["to"]}
         threat["marker"] = next(n for n in self.model["nodes"] if n not in ends)
         self.rejects("is not a part or drawn flow on the attack path")
 
@@ -340,6 +345,9 @@ class DiagramLayoutValidation(unittest.TestCase):
         self.rejects("with a cell")
 
     def test_steps_on_one_threat_need_all(self):
+        for other in list(self.model["threats"].values())[1:]:
+            other.pop("steps", None)
+            other.pop("outcome", None)
         threat = self.first_threat()
         threat["steps"] = ["One step"] * len(threat["path"])
         threat["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": self.free_cell()}
@@ -350,6 +358,10 @@ class DiagramLayoutValidation(unittest.TestCase):
         from validate_threat_control_models import environment_diagram
         model = yaml.safe_load((DOCS / "_data/threat_control_models/auth0.yml").read_text())
         self.assertTrue(environment_diagram(model))
+        self.assertTrue(environment_diagram(self.model))
+        for threat in self.model["threats"].values():
+            threat.pop("steps", None)
+            threat.pop("outcome", None)
         self.assertFalse(environment_diagram(self.model))
 
     def test_outcome_needs_cell_in_hand_layout(self):
