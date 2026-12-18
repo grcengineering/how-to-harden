@@ -10,6 +10,26 @@ sources:
     date: Undated, read Dec 2026
     by: AlertMedia
     url: https://learn.microsoft.com/en-us/entra/identity/saas-apps/alertmedia-tutorial
+  arch-entra-provisioning:
+    title: Configure AlertMedia for automatic user provisioning with Microsoft Entra ID - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/entra/identity/saas-apps/alertmedia-provisioning-tutorial
+  arch-employee-notification:
+    title: Employee Notification System - AlertMedia docs
+    date: Undated, read Dec 2026
+    by: AlertMedia
+    url: https://www.alertmedia.com/solutions/employee-notification-system/
+  arch-mobile-app:
+    title: Emergency Communication Mobile App - AlertMedia docs
+    date: Undated, read Dec 2026
+    by: AlertMedia
+    url: https://www.alertmedia.com/products/mobile-app/
+  arch-trust-center:
+    title: Trust Center - AlertMedia docs
+    date: Undated, read Dec 2026
+    by: AlertMedia
+    url: https://trust.alertmedia.com/
 scope: One AlertMedia subscription and its approved Entra application binding.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -20,63 +40,236 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your AlertMedia company and what reaches it
+diagram_description: Your organization holds your people, Microsoft Entra ID and your AlertMedia company (hosted by AlertMedia).
+  Users open the AlertMedia tile in Entra, which sends an IdP-initiated SAML assertion to AlertMedia Single Sign-On; just-in-time
+  provisioning creates the AlertMedia user, whose admin or incident role decides who runs Incident Pages, sends notifications
+  and edits users and groups. Entra provisioning presents the client token from Company > API to the AlertMedia API to create
+  and deactivate users and groups. Notifications go out through AlertMedia's delivery providers to recipients' phones. Selecting
+  a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people, Microsoft Entra ID, Your AlertMedia company, Sign-in and accounts,
+  Company settings, Incidents and notifications]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Microsoft Entra ID: boundary
+  Your AlertMedia company: vendor
+  Sign-in and accounts: vendor
+  Company settings: vendor
+  Incidents and notifications: vendor
+layout:
+  columns: [[40, 150], [270, 150], [500, 156], [720, 156], [950, 156], [1190, 150]]
+  rows: [116, 216, 316, 416]
+  node_height: 50
+  size: [1376, 426]
+  zones:
+    Outside your org: [1170, 20, 186, 272, 1180, 38]
+    Your organization: [20, 20, 1122, 386, 30, 38]
+    Your people: [30, 84, 174, 192, 40, 102]
+    Microsoft Entra ID: [256, 84, 178, 292, 266, 102]
+    Your AlertMedia company: [476, 52, 654, 336, 486, 70]
+    Sign-in and accounts: [486, 84, 404, 92, 496, 102]
+    Company settings: [486, 184, 404, 192, 496, 202]
+    Incidents and notifications: [936, 84, 184, 292, 946, 102]
 nodes:
   actor:
-    label: Outside identity
-    sub: Not on incident team
+    label: Unassigned user
+    sub: In Entra, not on the team
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: SAML and assignment
-    sub: Entra app, assignment
+    zone: Your people
+    col: 0
+    row: 0
+    sources: [vc-learn-microsoft-com-27611b]
+  operators:
+    label: Safety leaders
+    sub: Admins who send alerts
+    kind: actor
+    zone: Your people
+    col: 0
+    row: 1
+    sources: [vc-alertmedia-com-9fc169, arch-mobile-app]
+  entra-app:
+    label: AlertMedia enterprise app
+    sub: IdP-initiated SAML, metadata
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: AlertMedia account
-    sub: Subscription sign-in
+    zone: Microsoft Entra ID
+    col: 1
+    row: 0
+    sources: [vc-learn-microsoft-com-27611b]
+  entra-prov:
+    label: Entra provisioning
+    sub: SCIM users and groups
+    kind: service
+    zone: Microsoft Entra ID
+    col: 1
+    row: 2
+    sources: [arch-entra-provisioning]
+  sso:
+    label: Company > Single Sign-On
+    sub: /api/sso/saml/, JIT on
+    kind: entry
+    zone: Sign-in and accounts
+    col: 2
+    row: 0
+    sources: [vc-learn-microsoft-com-27611b]
+  account:
+    label: AlertMedia user
+    sub: Created by JIT or SCIM
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Roles and directory
-    sub: Incident roles, SCIM
+    zone: Sign-in and accounts
+    col: 3
+    row: 0
+    sources: [vc-learn-microsoft-com-27611b, arch-entra-provisioning]
+  roles:
+    label: Admin and incident roles
+    sub: Ownership access levels
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Emergency comms admin
-    sub: Senders, groups, lists
+    zone: Company settings
+    col: 3
+    row: 1
+    sources: [vc-alertmedia-com-9fc169]
+  apikey:
+    label: Company > API
+    sub: Client token, tied to admin
+    kind: identity
+    zone: Company settings
+    col: 2
+    row: 2
+    sources: [arch-entra-provisioning]
+  api:
+    label: AlertMedia API
+    sub: SCIM users and groups
+    kind: entry
+    zone: Company settings
+    col: 3
+    row: 2
+    sources: [arch-entra-provisioning, vc-alertmedia-com-9fc169]
+  incidents:
+    label: Incident Pages
+    sub: Plans, tasks, threat cards
     kind: asset
-    zone: Product
-  entry-1:
-    label: Enterprise app
-    sub: Entra service principal
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Incident operator
-    sub: Dashboard user
-    kind: entry
-    zone: Control boundary
+    zone: Incidents and notifications
+    col: 4
+    row: 0
+    sources: [vc-alertmedia-com-9fc169]
+  notify:
+    label: Notifications
+    sub: Templates, two-way replies
+    kind: service
+    zone: Incidents and notifications
+    col: 4
+    row: 1
+    sources: [arch-employee-notification, arch-mobile-app]
+  groups:
+    label: Users and groups
+    sub: Dynamic groups, geofences
+    kind: asset
+    zone: Incidents and notifications
+    col: 4
+    row: 2
+    sources: [arch-employee-notification, arch-entra-provisioning]
+  recipients:
+    label: Recipient phones
+    sub: SMS, voice, app push
+    kind: actor
+    zone: Outside your org
+    col: 5
+    row: 0
+    sources: [arch-employee-notification, arch-mobile-app]
+  carriers:
+    label: Twilio, Infobip, SendGrid
+    sub: AlertMedia subprocessors
+    kind: service
+    zone: Outside your org
+    col: 5
+    row: 1
+    sources: [arch-trust-center]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens account]
-  cross-2: [actor, entry-2, operates]
-  reach-2: [boundary-2, asset-2, administers]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, scoped by]
+  actor-entra:
+    from: actor
+    to: entra-app
+    label: opens tile
+  operators-entra:
+    from: operators
+    to: entra-app
+    label: opens tile
+    points: [[190, 241], [230, 241], [230, 153], [270, 153]]
+    label_at: [234, 235, start]
+  entra-sso:
+    from: entra-app
+    to: sso
+    label: SAML
+  sso-account:
+    from: sso
+    to: account
+    label: signs in
+  account-roles:
+    from: account
+    to: roles
+    label: holds role
+  roles-incidents:
+    from: roles
+    to: incidents
+    label: runs
+    points: [[876, 231], [913, 231], [913, 141], [950, 141]]
+    label_at: [917, 134, start]
+  roles-notify:
+    from: roles
+    to: notify
+    label: sends
+  roles-groups:
+    from: roles
+    to: groups
+    label: edits
+    points: [[876, 251], [913, 251], [913, 333], [950, 333]]
+    label_at: [917, 326, start]
+  entra-prov:
+    from: entra-app
+    to: entra-prov
+    label: assigned users
+  prov-apikey:
+    from: entra-prov
+    to: apikey
+    label: client token
+  apikey-api:
+    from: apikey
+    to: api
+    label: authorizes
+  api-groups:
+    from: api
+    to: groups
+    label: SCIM
+    points: [[876, 349], [950, 349]]
+    label_at: [913, 363, middle]
+  groups-notify:
+    from: groups
+    to: notify
+    label: audiences
+    label_at: [1034, 274, start]
+  notify-carriers:
+    from: notify
+    to: carriers
+    label: sends via
+  carriers-recipients:
+    from: carriers
+    to: recipients
+    label: delivers
 threats:
   t1:
     title: Wrong application admits or strands a workforce identity
     impact: A changed directory binding can misdirect sign-in or leave the intended team without access.
     description: The AlertMedia sign-in is bound to the wrong Entra app, or the app does not require assignment, so unassigned
       users get in or the incident team is locked out during an emergency.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: account
+    marker: entra-app
+    path: [actor-entra, entra-sso, sso-account]
+    steps: [Open the AlertMedia tile, 'Entra asserts, no assignment', JIT creates an account]
+    outcome:
+      label: Wrong people get in
+      sub: Unauthorized senders, or lockout
+      cell: [2, 1]
+      points: [[744, 166], [744, 241], [656, 241]]
     stride: [Spoofing, Denial of service]
     attack:
     - id: T1078.004
@@ -96,9 +289,16 @@ threats:
     impact: Directory changes made outside the approved owner group could affect whom the organization reaches.
     description: Someone outside the approved owners changes recipients, groups or sender rights, so alerts go to the wrong
       people or an unapproved person can send them.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: groups
+    marker: roles
+    path: [operators-entra, entra-sso, sso-account, account-roles, roles-groups]
+    steps: [Operator opens the tile, Entra sends the assertion, Signed in to AlertMedia, Role reaches the directory, Change recipients
+        or senders]
+    outcome:
+      label: Wrong people alerted
+      sub: False or missed emergency messages
+      cell: [5, 2]
+      points: [[1106, 341], [1190, 341]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -115,7 +315,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [sso, entra-app]
     coverage:
       t1: limits
     coverage_notes:
@@ -135,7 +335,7 @@ controls:
       unknown: A directory configuration alone cannot confirm vendor-side enforcement or recovery.
       status: gap
   '1.2':
-    at: [boundary-2]
+    at: [roles, apikey]
     coverage:
       t2: limits
     coverage_notes:
@@ -155,7 +355,7 @@ controls:
       unknown: Without edition-specific rights or decision evidence record UNKNOWN; the marketing feature list is insufficient.
       status: gap
   '1.3':
-    at: [boundary-1]
+    at: [entra-app]
     coverage:
       t1: limits
     coverage_notes:

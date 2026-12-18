@@ -10,6 +10,31 @@ sources:
     date: Undated, read Dec 2026
     by: Aha!
     url: https://support.aha.io/aha-roadmaps/support-articles/settings/account-settings~7444670273994478592
+  arch-rest-api:
+    title: Aha! REST API - Aha! docs
+    date: Undated, read Dec 2026
+    by: Aha!
+    url: https://www.aha.io/api
+  arch-users-api:
+    title: Users API - Aha! docs
+    date: Undated, read Dec 2026
+    by: Aha!
+    url: https://www.aha.io/api/resources/users/list_users
+  arch-user-permissions:
+    title: Manage User Permissions in Aha! Roadmaps - Aha! docs
+    date: Undated, read Dec 2026
+    by: Aha!
+    url: https://support.aha.io/aha-roadmaps/account/billing-and-users/user-permissions~7444657360296913475
+  arch-account-activity:
+    title: Monitor Account Activity in Aha! Roadmaps - Aha! docs
+    date: Undated, read Dec 2026
+    by: Aha!
+    url: https://support.aha.io/aha-roadmaps/account/billing-and-users/monitor-account-activity~7444657528787744750
+  arch-activity-webhooks:
+    title: Use Activity Webhooks With Aha! Roadmaps - Aha! docs
+    date: Undated, read Dec 2026
+    by: Aha!
+    url: https://support.aha.io/aha-roadmaps/integrations/aha-api/activity-webhooks-integration~7444657945207407505
 scope: Account sign-in, developer governance and account user reconciliation in Aha! Roadmaps.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -18,49 +43,265 @@ caveats:
 - Account SAML, ideas portals and externally shared content have separate sign-in configurations. Local users can remain after
   SAML setup.
 - Developer restrictions govern new actions. Capability-specific user exceptions require Enterprise+.
-zones: [Caller, Account boundary, Roadmaps]
+parts_label: your Aha! Roadmaps account and what reaches it
+diagram_description: Your organization holds your account users and administrators, your Aha! Roadmaps account at your own
+  aha.io subdomain (hosted by Aha!), your SAML identity provider and a webhook receiver for security operations. Users sign
+  in at the account sign-in, which redirects to your IdP for SAML or accepts a local password, and their roles decide which
+  workspace records they reach. Developer governance decides who may create API keys and authorize external apps; keys and
+  OAuth2 tokens call the REST API as the user who made them. Activity webhooks and the account activity log record changes.
+  Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Third-party apps, Your organization, Your people, Your Aha! Roadmaps account, Sign-in and users,
+  App grants, Workspaces, REST API, Activity and audit, Workforce identity, Security operations]
 zone_styles:
-  Caller: external
-  Account boundary: boundary
-  Roadmaps: tenant
+  Outside your org: external
+  Third-party apps: external
+  Your organization: tenant
+  Your people: boundary
+  Your Aha! Roadmaps account: vendor
+  Sign-in and users: vendor
+  App grants: vendor
+  Workspaces: vendor
+  REST API: vendor
+  Activity and audit: vendor
+  Workforce identity: boundary
+  Security operations: operations
+layout:
+  columns: [[44, 150], [276, 150], [500, 160], [724, 160], [990, 150], [1214, 150]]
+  rows: [136, 236, 372, 472]
+  node_height: 50
+  size: [1404, 616]
+  zones:
+    Outside your org: [30, 20, 180, 576, 42, 40]
+    Third-party apps: [38, 422, 164, 114, 48, 440]
+    Your organization: [252, 20, 1136, 576, 264, 40]
+    Your people: [266, 84, 170, 350, 276, 102]
+    Your Aha! Roadmaps account: [480, 52, 690, 494, 492, 70]
+    Sign-in and users: [490, 84, 180, 214, 500, 102]
+    App grants: [490, 322, 180, 210, 500, 340]
+    Workspaces: [714, 186, 180, 112, 724, 204]
+    REST API: [714, 322, 180, 210, 724, 340]
+    Activity and audit: [980, 322, 180, 210, 990, 340]
+    Workforce identity: [1204, 84, 170, 114, 1214, 102]
+    Security operations: [1204, 322, 170, 114, 1214, 340]
 nodes:
-  actor:
-    label: Outside approval
-    sub: Users, leavers, apps
+  attacker:
+    label: Attacker
+    sub: Phishes, reuses passwords
     kind: actor
-    zone: Caller
-  login:
-    label: Account sign-in
-    sub: SAML or local password
-    kind: entry
-    zone: Account boundary
-  developer:
-    label: Developer access
-    sub: API keys, OAuth apps
-    kind: boundary
-    zone: Account boundary
-  user:
-    label: Account user
-    sub: Roles in workspaces
-    kind: identity
-    zone: Roadmaps
-  app:
-    label: Authorized app
-    sub: Integration or OAuth app
+    zone: Outside your org
+    col: 0
+    row: 0
+  leaver:
+    label: Former staff
+    sub: Account never removed
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 1
+    sources: [vc-support-aha-io-a03f43, arch-user-permissions]
+  extapp:
+    label: External apps
+    sub: Call the API as a user
     kind: service
-    zone: Roadmaps
+    zone: Third-party apps
+    col: 0
+    row: 3
+    sources: [arch-rest-api, vc-support-aha-io-f14673]
+  users:
+    label: Account users
+    sub: Owners to viewers
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-user-permissions]
+  admins:
+    label: Administrators
+    sub: Account, billing, custom
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 2
+    sources: [arch-user-permissions, vc-support-aha-io-f14673]
+  idp:
+    label: Your SAML IdP
+    sub: SAML 2.0 or Google
+    kind: service
+    zone: Workforce identity
+    col: 5
+    row: 0
+    sources: [vc-support-aha-io-a03f43, vc-support-aha-io-f14673]
+  login:
+    label: yourco.aha.io sign-in
+    sub: SSO or local password
+    kind: entry
+    zone: Sign-in and users
+    col: 2
+    row: 0
+    sources: [vc-support-aha-io-a03f43, vc-support-aha-io-f14673]
+  user:
+    label: Users and roles
+    sub: Roles per workspace
+    kind: identity
+    zone: Sign-in and users
+    col: 2
+    row: 1
+    sources: [arch-user-permissions, arch-users-api]
+  developer:
+    label: Developer governance
+    sub: Keys, apps, OAuth toggles
+    kind: boundary
+    zone: App grants
+    col: 2
+    row: 2
+    sources: [vc-support-aha-io-f14673]
+  app:
+    label: Authorized applications
+    sub: OAuth2 grants to apps
+    kind: service
+    zone: App grants
+    col: 2
+    row: 3
+    sources: [vc-support-aha-io-f14673, arch-rest-api]
   records:
-    label: Roadmap records
-    sub: Features, plans, ideas
+    label: Workspace records
+    sub: Features, releases, ideas
     kind: asset
-    zone: Roadmaps
+    zone: Workspaces
+    col: 3
+    row: 1
+    sources: [arch-user-permissions, arch-activity-webhooks]
+  restapi:
+    label: Aha! REST API
+    sub: /api/v1 on your subdomain
+    kind: entry
+    zone: REST API
+    col: 3
+    row: 2
+    sources: [arch-rest-api, arch-users-api]
+  keys:
+    label: API keys
+    sub: Carry the maker's rights
+    kind: identity
+    zone: REST API
+    col: 3
+    row: 3
+    sources: [arch-rest-api, vc-support-aha-io-f14673]
+  webhooks:
+    label: Activity webhooks
+    sub: Audit JSON to a Hook URL
+    kind: service
+    zone: Activity and audit
+    col: 4
+    row: 2
+    sources: [arch-activity-webhooks]
+  activity:
+    label: Account activity
+    sub: All activity, Enterprise+
+    kind: service
+    zone: Activity and audit
+    col: 4
+    row: 3
+    sources: [arch-account-activity, vc-support-aha-io-f14673]
+  hook:
+    label: Your webhook receiver
+    sub: Collects audit records
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 2
+    sources: [arch-activity-webhooks]
 edges:
-  signin: [actor, login, signs in]
-  membership: [login, user, opens account]
-  view: [user, records, reads]
-  authorize: [user, developer, issues key]
-  grant: [developer, app, authorizes]
-  delegated: [app, records, 'reads, writes']
+  reuse:
+    from: attacker
+    to: users
+    label: reuses local password
+    drawn: false
+  lure:
+    from: attacker
+    to: users
+    label: pitches an app
+    drawn: false
+  leaver-login:
+    from: leaver
+    to: login
+    label: password still works
+    drawn: false
+    points: [[119, 236], [119, 211], [458, 211], [458, 174], [500, 174]]
+  signin:
+    from: users
+    to: login
+    label: signs in
+  saml:
+    from: login
+    to: idp
+    label: SAML redirect
+  membership:
+    from: login
+    to: user
+    label: opens session
+  roles:
+    from: admins
+    to: user
+    label: assigns roles
+    points: [[426, 382], [458, 382], [458, 274], [500, 274]]
+    label_at: [452, 330, end]
+  governs:
+    from: admins
+    to: developer
+    label: sets toggles
+  view:
+    from: user
+    to: records
+    label: works in
+  authorize:
+    from: user
+    to: developer
+    label: keys, apps
+    label_at: [574, 300, end]
+  grant:
+    from: developer
+    to: app
+    label: OAuth2 grant
+  issue-key:
+    from: developer
+    to: keys
+    label: API key
+    points: [[660, 386], [692, 386], [692, 497], [724, 497]]
+    label_at: [698, 440, start]
+  token:
+    from: app
+    to: extapp
+    label: access token
+  call:
+    from: extapp
+    to: restapi
+    label: Bearer token
+    points: [[119, 522], [119, 568], [912, 568], [912, 410], [884, 410]]
+  bearer-key:
+    from: keys
+    to: restapi
+    label: Bearer key
+  delegated:
+    from: restapi
+    to: records
+    label: reads, writes
+  audit:
+    from: records
+    to: webhooks
+    label: audits
+    points: [[884, 266], [956, 266], [956, 397], [990, 397]]
+    label_at: [962, 304, start]
+  log:
+    from: records
+    to: activity
+    label: logs
+    label_at: [928, 455, end]
+    points: [[884, 280], [934, 280], [934, 497], [990, 497]]
+  stream:
+    from: webhooks
+    to: hook
+    label: posts audits
 threats:
   t1:
     title: Local access outside SAML policy
@@ -68,7 +309,13 @@ threats:
     description: A user keeps a local Aha! password after SAML rollout and signs in without the IdP, its MFA or its offboarding.
     target: records
     marker: login
-    path: [signin, membership, view]
+    path: [reuse, signin, membership, view]
+    steps: [Reuse a local password, Password login skips the IdP, Session as that user, Read roadmap records]
+    outcome:
+      label: Roadmaps exposed
+      sub: Roadmap and strategy records
+      cell: [4, 1]
+      points: [[884, 251], [990, 251]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -90,7 +337,14 @@ threats:
       access to roadmap records.
     target: records
     marker: developer
-    path: [signin, membership, authorize, grant, delegated]
+    path: [lure, signin, membership, authorize, grant, token, call, delegated]
+    steps: [Pitch an unapproved app, User signs in, Session as that user, User clicks Authorize, No block on new grants, App gets
+        an access token, Call the REST API, Read or change records]
+    outcome:
+      label: Unapproved app access
+      sub: Roadmap data read or changed
+      cell: [4, 1]
+      points: [[884, 251], [990, 251]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1671
@@ -112,7 +366,13 @@ threats:
       still sign in.
     target: user
     marker: user
-    path: [signin, membership]
+    path: [leaver-login, membership]
+    steps: ['Sign in, never offboarded', Old roles remain]
+    outcome:
+      label: Access after leaving
+      sub: Workspaces still reachable
+      cell: [1, 1]
+      points: [[500, 261], [426, 261]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
