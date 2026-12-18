@@ -7,7 +7,8 @@
  *
  * It builds a standalone page with scripts/threat_control_model_preview.py, runs
  * the site's own docs/assets/js/threat-control-model.js in jsdom (text measured
- * with the site's Archivo font), and for the whole-model view and each threat:
+ * with the site's Archivo font, from the widths in scripts/archivo-metrics.json),
+ * and for the whole-model view and each threat:
  *
  *   - writes {out}/{slug}-{view}.png at 1440px and 700px wide (700px is the
  *     narrowest the diagram draws; phones scroll it sideways) and the SVG;
@@ -17,14 +18,13 @@
  *
  * It prints one line per problem and exits 1 if there are any. Look at the PNGs
  * too: the checks catch collisions, not a confusing layout.
- * Needs: npm ci (dev dependencies jsdom, @napi-rs/canvas, @resvg/resvg-js), python3 with PyYAML.
+ * Needs: npm ci (dev dependencies jsdom and @resvg/resvg-js), python3 with PyYAML.
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const {execFileSync} = require('child_process');
 const {JSDOM} = require('jsdom');
-const {createCanvas, GlobalFonts} = require('@napi-rs/canvas');
 const {Resvg} = require('@resvg/resvg-js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -38,9 +38,14 @@ fs.mkdirSync(out, {recursive: true});
 const page = path.join(out, `${slug}.html`);
 execFileSync('python3', [path.join(__dirname, 'threat_control_model_preview.py'), ROOT, slug, page], {stdio: 'ignore'});
 
-GlobalFonts.registerFromPath(path.join(ROOT, 'docs/assets/fonts/archivo-vf.woff2'), 'Archivo');
-const measure = createCanvas(10, 10).getContext('2d');
-const textWidth = (text, font) => { measure.font = font; return measure.measureText(text).width; };
+// Archivo's advance widths, recorded once, so no font has to be decoded here.
+const METRICS = JSON.parse(fs.readFileSync(path.join(__dirname, 'archivo-metrics.json'), 'utf8'));
+function textWidth(text, font) {
+  const m = /(\d+)\s+([\d.]+)px/.exec(font) || [0, '400', '13'];
+  const weight = [400, 600, 700].reduce((a, b) => Math.abs(b - m[1]) < Math.abs(a - m[1]) ? b : a);
+  const table = METRICS.weights[weight], fallback = table.n;
+  return [...String(text)].reduce((sum, ch) => sum + (table[ch] ?? fallback), 0) * Number(m[2]) / METRICS.size;
+}
 
 const html = fs.readFileSync(page, 'utf8');
 const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
@@ -82,8 +87,8 @@ const dom = new JSDOM(html, {
     w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
     w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
     w.HTMLCanvasElement.prototype.getContext = () => {
-      const c = createCanvas(10, 10).getContext('2d');
-      return {set font(f) { c.font = f.replace(/,.*$/, '').replace(/"Archivo"|sans-serif$/, 'Archivo'); }, get font() { return c.font; }, measureText: s => c.measureText(s)};
+      let font = '400 13px Archivo';
+      return {set font(f) { font = f; }, get font() { return font; }, measureText: s => ({width: textWidth(s, font)})};
     };
     w.CSS = {escape: s => String(s).replace(/[^\w-]/g, ch => '\\' + ch)};
     w.SVGElement.prototype.getComputedTextLength = () => 0;
