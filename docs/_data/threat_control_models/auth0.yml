@@ -79,28 +79,45 @@ caveats:
 - The diagram shows the parts Auth0's own docs describe. Which connections, factors and log destinations exist differs per
   tenant and plan.
 parts_label: your Auth0 tenant and what it connects to
-diagram_description: Users of your applications are sent to Auth0's hosted login at /authorize. Inside the Auth0-hosted tenant,
-  each attempt passes Attack Protection, a connection (the database, a social provider or your enterprise IdP), post-login
-  Actions and MFA before the authorization server returns a code to the app's registered callback URL. Tenant admins and
-  a deploy pipeline holding a machine-to-machine secret change tenant settings through the Dashboard and Management API.
-  Tenant logs record logins and admin changes, and a log stream delivers them to your SIEM. An attacker replays passwords
-  at login, steals the pipeline's secret, lures users into a crafted login link, or acts while the log stream is broken.
-zones: [Outside your org, Your apps and teams, Auth0-hosted tenant, Security operations]
+diagram_description: Your organization holds your apps and teams, your Auth0 tenant (hosted by Auth0), security operations
+  and workforce identity. Users of your applications are sent to Universal Login at /authorize, and each attempt passes Attack
+  Protection, a connection (the database, a social provider or your enterprise IdP), post-login Actions and MFA before the
+  authorization server sends a code back to the app. Tenant admins and a deploy pipeline holding a machine-to-machine secret
+  change tenant settings through the Dashboard and Management API. Tenant logs record logins and admin changes, and a log
+  stream delivers them to your SIEM. Selecting a threat numbers each step of its attack path and ends at what the attacker
+  gains.
+zones: [Outside your org, Your organization, Your apps and teams, Your Auth0 tenant, Tenant management, Login flow, Security
+    operations, Workforce identity, Social login]
 zone_styles:
   Outside your org: external
+  Your organization: tenant
   Your apps and teams: boundary
-  Auth0-hosted tenant: vendor
+  Your Auth0 tenant: vendor
+  Tenant management: vendor
+  Login flow: vendor
   Security operations: operations
+  Workforce identity: boundary
+  Social login: external
 layout:
   columns:
   - [36, 150]
-  - [270, 156]
-  - [520, 164]
-  - [748, 164]
-  - [996, 128]
-  rows: [64, 152, 240, 328, 416, 504]
+  - [262, 156]
+  - [516, 164]
+  - [744, 164]
+  - [990, 136]
+  rows: [114, 198, 306, 390, 474, 598]
   node_height: 50
-  size: [1150, 620]
+  size: [1150, 676]
+  zones:
+    Outside your org: [20, 20, 182, 640, 32, 40]
+    Your organization: [242, 20, 900, 540, 254, 40]
+    Your apps and teams: [252, 52, 176, 494, 262, 70]
+    Your Auth0 tenant: [492, 52, 440, 494, 504, 70]
+    Tenant management: [502, 82, 420, 182, 512, 100]
+    Login flow: [502, 272, 420, 264, 512, 290]
+    Security operations: [976, 272, 158, 100, 986, 290]
+    Workforce identity: [976, 448, 158, 88, 986, 466]
+    Social login: [728, 566, 196, 94, 740, 584]
 nodes:
   attacker:
     label: Attacker
@@ -115,22 +132,22 @@ nodes:
     kind: service
     zone: Outside your org
     col: 0
-    row: 1
+    row: 4
   users:
     label: End users
     sub: Sign in to your apps
     kind: actor
     zone: Outside your org
     col: 0
-    row: 2
+    row: 3
     sources: [arch-auth-code-flow]
   social:
     label: Social providers
     sub: Google, LinkedIn
     kind: service
-    zone: Outside your org
-    col: 0
-    row: 4
+    zone: Social login
+    col: 3
+    row: 5
     sources: [arch-identity-providers]
   admins:
     label: Tenant admins
@@ -154,7 +171,7 @@ nodes:
     kind: service
     zone: Your apps and teams
     col: 1
-    row: 2
+    row: 3
     sources: [arch-auth-code-flow]
   api:
     label: Your APIs
@@ -162,95 +179,95 @@ nodes:
     kind: asset
     zone: Your apps and teams
     col: 1
-    row: 3
+    row: 4
     sources: [arch-auth-code-flow]
   enterprise:
     label: Enterprise IdP
     sub: SAML, OIDC, AD/LDAP
     kind: service
-    zone: Your apps and teams
-    col: 1
+    zone: Workforce identity
+    col: 4
     row: 4
     sources: [arch-enterprise-connections]
   mgmt:
     label: Dashboard, Mgmt API
     sub: Admin entry points
     kind: entry
-    zone: Auth0-hosted tenant
-    col: 3
+    zone: Tenant management
+    col: 2
     row: 0
     sources: [arch-dashboard-roles, arch-mgmt-api-tokens]
   login:
     label: Universal Login
     sub: /authorize endpoint
     kind: entry
-    zone: Auth0-hosted tenant
+    zone: Login flow
     col: 2
-    row: 1
+    row: 2
     sources: [arch-auth-code-flow]
   protect:
     label: Attack Protection
     sub: Brute force, bots, IPs
     kind: boundary
-    zone: Auth0-hosted tenant
-    col: 2
+    zone: Login flow
+    col: 3
     row: 2
     sources: [arch-attack-protection]
   conns:
     label: Connections
     sub: Database, social, SSO
     kind: service
-    zone: Auth0-hosted tenant
-    col: 2
+    zone: Login flow
+    col: 3
     row: 3
     sources: [arch-identity-providers]
   actions:
     label: Post-login Actions
     sub: Your code in the flow
     kind: service
-    zone: Auth0-hosted tenant
-    col: 2
+    zone: Login flow
+    col: 3
     row: 4
     sources: [arch-post-login]
   mfa:
     label: MFA
     sub: Factors, policy
     kind: boundary
-    zone: Auth0-hosted tenant
+    zone: Login flow
     col: 2
-    row: 5
+    row: 4
     sources: [arch-mfa]
   config:
     label: Tenant settings
     sub: Clients, connections
     kind: asset
-    zone: Auth0-hosted tenant
+    zone: Tenant management
     col: 3
-    row: 1
+    row: 0
     sources: [arch-mgmt-api-tokens]
   tenantlogs:
     label: Tenant logs
     sub: Logins, admin changes
     kind: asset
-    zone: Auth0-hosted tenant
-    col: 3
-    row: 2
+    zone: Tenant management
+    col: 2
+    row: 1
     sources: [arch-logs]
   streams:
     label: Log streams
     sub: Pauses when failing
     kind: service
-    zone: Auth0-hosted tenant
+    zone: Tenant management
     col: 3
-    row: 3
+    row: 1
     sources: [arch-log-streams]
   authz:
     label: Authorization server
     sub: Codes, /oauth/token
     kind: service
-    zone: Auth0-hosted tenant
-    col: 3
-    row: 5
+    zone: Login flow
+    col: 2
+    row: 3
     sources: [arch-auth-code-flow]
   siem:
     label: Your SIEM
@@ -258,44 +275,82 @@ nodes:
     kind: service
     zone: Security operations
     col: 4
-    row: 3
+    row: 2
     sources: [arch-log-streams]
 edges:
   uses: [users, app, uses]
-  redirect: [app, login, to /authorize]
-  replay: [attacker, login, replays passwords]
+  redirect:
+    from: app
+    to: login
+    label: to /authorize
+    points: [[380, 390], [380, 331], [516, 331]]
+    label_at: [448, 345, middle]
+  replay:
+    from: attacker
+    to: login
+    label: replays passwords
+    points: [[186, 147], [216, 147], [216, 318], [516, 318]]
   screen: [login, protect, screens]
   verify: [protect, conns, checks login]
-  federate-social: [conns, social, federates]
-  federate-sso: [conns, enterprise, federates]
+  federate-social:
+    from: conns
+    to: social
+    label: federates
+    points: [[908, 421], [941, 421], [941, 623], [908, 623]]
+    label_at: [935, 582, end]
+  federate-sso:
+    from: conns
+    to: enterprise
+    label: SSO
+    points: [[908, 409], [957, 409], [957, 499], [990, 499]]
+    label_at: [936, 401, middle]
   postlogin: [conns, actions, runs Actions]
   stepup: [actions, mfa, prompts]
   issue: [mfa, authz, issues code]
-  callback: [authz, app, code to callback]
+  callback: [authz, app, sends code]
   call-api: [app, api, access token]
-  administer: [admins, mgmt, administers]
-  steal: [attacker, pipeline, steals secret]
-  deploy: [pipeline, mgmt, client credentials]
+  administer:
+    from: admins
+    to: mgmt
+    label: administers
+    points: [[418, 131], [516, 131]]
+  steal:
+    from: attacker
+    to: pipeline
+    label: steals secret
+    points: [[186, 131], [232, 131], [232, 223], [262, 223]]
+  deploy:
+    from: pipeline
+    to: mgmt
+    label: client credentials
+    points: [[418, 223], [466, 223], [466, 147], [516, 147]]
   change: [mgmt, config, changes]
   record: [login, tenantlogs, records]
   export: [tenantlogs, streams, exports]
-  deliver: [streams, siem, delivers]
-  host: [attacker, evil, runs]
+  deliver:
+    from: streams
+    to: siem
+    label: delivers
+    points: [[908, 223], [962, 223], [962, 331], [990, 331]]
+    label_at: [937, 216, middle]
   lure:
     from: attacker
     to: users
     label: sends crafted link
     drawn: false
+    points: [[36, 139], [28, 139], [28, 415], [36, 415]]
   follow:
     from: users
     to: login
     label: opens crafted /authorize
     drawn: false
+    points: [[186, 403], [240, 403], [240, 344], [516, 344]]
   leak:
     from: authz
     to: evil
     label: code to attacker URL
     drawn: false
+    points: [[516, 428], [470, 428], [470, 575], [214, 575], [214, 499], [186, 499]]
 threats:
   t1:
     title: Unexpected sign-in to a protected application
@@ -305,6 +360,12 @@ threats:
     target: app
     marker: login
     path: [replay, screen, verify, postlogin, stepup, issue, callback]
+    steps: [Replay leaked passwords, Pass bot and IP checks, Password matches, Actions allow it, No MFA prompt, Code issued, Code to app]
+    outcome:
+      label: Account taken over
+      sub: In every app that trusts the tenant
+      cell: [0, 2]
+      points: [[262, 403], [248, 403], [248, 331], [186, 331]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -333,6 +394,12 @@ threats:
     target: config
     marker: mgmt
     path: [steal, deploy, change]
+    steps: [Steal the M2M secret, Get a Management API token, Weaken MFA or clients]
+    outcome:
+      label: Controls weakened
+      sub: For every app at once
+      cell: [4, 0]
+      points: [[908, 139], [990, 139]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -357,6 +424,12 @@ threats:
     target: evil
     marker: authz
     path: [lure, follow, screen, verify, postlogin, stepup, issue, leak]
+    steps: [Send a crafted login link, User opens /authorize, Checks pass, Password matches, Actions run, MFA passes, Code issued, Code sent to attacker URL]
+    outcome:
+      label: Tokens stolen
+      sub: Logins bypass intended checks
+      cell: [0, 5]
+      points: [[111, 524], [111, 598]]
     stride: [Spoofing, Tampering]
     attack:
     - id: T1528
@@ -379,6 +452,12 @@ threats:
     target: siem
     marker: streams
     path: [replay, record, export, deliver]
+    steps: [Replay leaked passwords, Login recorded, Stream paused or failing, Nothing reaches review]
+    outcome:
+      label: Never reviewed
+      sub: Goes unnoticed
+      cell: [4, 3]
+      points: [[1058, 356], [1058, 390]]
     stride: [Repudiation]
     attack:
     - id: T1685.002

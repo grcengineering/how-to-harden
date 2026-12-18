@@ -126,6 +126,33 @@ def validate_path(threat, edges, nodes):
     require(previous == threat["target"], f"path does not reach {threat['target']!r}")
 
 
+def validate_story(threat, model, nodes):
+    """Optional numbered steps (one short action per path hop) and the outcome the attack ends in.
+    An outcome is drawn in a layout cell that no part uses, so it needs a hand layout."""
+    steps = threat.get("steps")
+    if steps is not None:
+        require(isinstance(steps, list) and len(steps) == len(threat["path"]) and all(map(string, steps)),
+                "steps must give one action for each hop of the path")
+        require(all(len(step) <= 32 for step in steps), "each step must be 32 characters or fewer")
+    outcome = threat.get("outcome")
+    if outcome is None:
+        return
+    fields(outcome, "label sub", "outcome", "cell points")
+    require(string(outcome["label"]) and string(outcome["sub"]), "outcome: needs a label and a sub")
+    layout = model.get("layout")
+    cell = outcome.get("cell")
+    if cell is not None:
+        require(layout is not None, "outcome: a cell needs a layout")
+        require(isinstance(cell, list) and len(cell) == 2 and all(isinstance(v, int) and v >= 0 for v in cell)
+                and cell[0] < len(layout["columns"]) and cell[1] < len(layout["rows"]),
+                "outcome: cell must be [col, row] inside the layout")
+        require(not any((n.get("col"), n.get("row")) == tuple(cell) for n in nodes.values()),
+                "outcome: cell is already used by a part")
+    points = outcome.get("points")
+    require(points is None or (cell is not None and isinstance(points, list) and len(points) >= 2 and all(map(point, points))),
+            "outcome: points must be a list of [x, y] pairs, with a cell")
+
+
 class UniqueLoader(yaml.SafeLoader):
     def construct_mapping(self, node, deep=False):
         pairs = self.construct_pairs(node, deep=deep)
@@ -239,7 +266,7 @@ def validate(model, guide, catalogs=None):
     threats = records(model, "threats", r"t[1-9][0-9]*")
     for name, threat in threats.items():
         fields(threat, "title impact description target marker path stride attack atlas phantom_b pasta incidents",
-               name, "ai_note")
+               name, "ai_note steps outcome")
         require(string(threat["title"]) and string(threat["impact"]) and threat["target"] in nodes
                 and string(threat["description"]), f"{name}: invalid threat")
         try:
@@ -247,6 +274,7 @@ def validate(model, guide, catalogs=None):
             on_path = {edges[threat["path"][0]][0], *(edges[e][1] for e in threat["path"])}
             on_path |= {e for e in threat["path"] if drawn(model["edges"][e])}
             require(threat["marker"] in on_path, f"marker {threat['marker']!r} is not a part or drawn flow on the attack path")
+            validate_story(threat, model, nodes)
             stride = threat["stride"]
             require(isinstance(stride, list) and stride and len(set(stride)) == len(stride)
                     and all(s in STRIDE for s in stride), f"stride must list categories from {STRIDE}")

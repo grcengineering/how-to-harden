@@ -157,6 +157,12 @@ html:has(.tm-modal[open]) { overflow: hidden; }
 .tm-ap-txt li { display: inline-flex; align-items: center; gap: 6px; color: var(--tm-text-body); margin: 0; }
 .tm-ap-txt li span { padding: 2px 8px; border-radius: 999px; background: var(--tm-risk-bg); color: var(--tm-risk-fg); font-weight: 600; }
 .tm-ap-txt li + li::before { content: "\2192"; color: var(--tm-risk-fg); font-weight: 700; }
+.tm-ap-steps { display: grid; gap: 7px; list-style: none; margin: 0 0 4px; padding: 0; font-family: var(--tm-font-ui); font-size: .8125rem; }
+.tm-ap-steps li { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--tm-text-body); line-height: 1.35; }
+.tm-ap-steps small { display: block; font-size: .75rem; color: var(--tm-text-muted); }
+.tm-ap-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; box-sizing: border-box; background: var(--tm-risk-fg); color: #fff; font-family: var(--tm-font-mono); font-size: .625rem; font-weight: 700; }
+.tm-ap-from .tm-ap-n { background: transparent; border: 2px solid var(--tm-risk-fg); }
+.tm-ap-end .tm-ap-n { background: transparent; border: 2.5px solid var(--tm-text-strong); border-radius: 3px; }
 .tm-fw { margin-top: 18px; border-top: 1px solid var(--tm-border-subtle); padding-top: 2px; }
 .tm-fw-s { margin: 0 0 16px; }
 .tm-fw-s h4 { font-family: var(--tm-font-ui); font-size: .8125rem; font-weight: 600; margin: 0 0 8px; letter-spacing: 0; }
@@ -269,6 +275,14 @@ svg.tm-focus .tm-el.tm-on .tm-arrowhead { fill: var(--tm-text-strong); }
 .tm-ap-line { fill: none; stroke: var(--tm-risk-fg); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
 .tm-ap-head { fill: var(--tm-risk-fg); }
 .tm-ap-start { fill: var(--tm-risk-fg); stroke: var(--tm-surface-card); stroke-width: 2; }
+.tm-flow.tm-stepped .tm-f-lbl { display: none; }
+.tm-st circle { fill: var(--tm-risk-fg); stroke: var(--tm-surface-card); stroke-width: 1.5; }
+.tm-st .tm-st-tag { stroke-width: 0; }
+.tm-st-n { font-family: var(--tm-font-mono); font-size: 9px; font-weight: 700; fill: #fff; }
+.tm-st-t { font-family: var(--tm-font-ui); font-size: 10.5px; font-weight: 600; fill: var(--tm-risk-fg); paint-order: stroke; stroke: var(--tm-surface-sunken); stroke-width: 3.5px; stroke-linejoin: round; }
+.tm-oc-box { fill: var(--tm-surface-card); stroke: var(--tm-text-strong); stroke-width: 2.4; }
+.tm-oc-t { font-family: var(--tm-font-ui); font-size: 13px; font-weight: 700; fill: var(--tm-text-strong); }
+.tm-oc-s { font-family: var(--tm-font-ui); font-size: 10.5px; fill: var(--tm-text-muted); }
 
 /* ---------- small screens: full-screen sheet, one view at a time, controls at the thumb ---------- */
 @media (max-width: 860px) {

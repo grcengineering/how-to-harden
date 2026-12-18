@@ -60,6 +60,8 @@
       target: t.target, hops, path: hops.length ? [hops[0].from, ...hops.map(e => e.to)] : [],
       marker: t.marker || t.target, stride: t.stride || [], attack: t.attack || [], atlas: t.atlas || [],
       pb: t.phantom_b || [], pasta: t.pasta || null, incidents: t.incidents || [], aiNote: t.ai_note || '',
+      // One short action per hop, numbered along the path, and the state the attack ends in.
+      steps: (t.steps || []).length === hops.length ? t.steps : [], outcome: t.outcome || null,
     };
   });
   const TH = id => THREATS.find(t => t.id === id);
@@ -106,11 +108,11 @@
   const T_TOP = 21, T_LINE = 16, T_TO_SUB = 16, S_LINE = 13.5, S_BOTTOM = 13, PAD_R = 10, MIN_H = 50;
   const measurer = document.createElement('canvas').getContext('2d');
   const uiFont = () => getComputedStyle(dialog).getPropertyValue('--tm-font-ui').trim() || 'sans-serif';
-  const indent = n => n.kind === 'actor' ? 18 : 12;
+  const indent = n => n.kind === 'actor' ? 18 : n.kind === 'outcome' ? 14 : 12;
   // If the browser draws the SVG text wider than the canvas measures it, the
   // ratio found in fitCheck() scales every measurement from then on.
-  const SCALE = {t: 1, s: 1};
-  const FONT = {t: fam => `600 13px ${fam}`, s: fam => `400 10.5px ${fam}`};
+  const SCALE = {t: 1, s: 1, p: 1};
+  const FONT = {t: fam => `600 13px ${fam}`, s: fam => `400 10.5px ${fam}`, p: fam => `600 10.5px ${fam}`};
   const width = (str, k) => { measurer.font = FONT[k](uiFont()); return measurer.measureText(str).width * SCALE[k]; };
   function wrap(text, k, max) {
     const fits = str => width(str, k) <= max;
@@ -140,7 +142,7 @@
   const longestWord = (n, k) => Math.max(0, ...String(n || '').split(/\s+/).map(w => width(w, k)));
 
   /* ---------- layout ---------- */
-  let COL, ROW, RH, VB, TEXT, ZRECTS, ROUTES, AP, MARKS;
+  let COL, ROW, RH, VB, TEXT, ZRECTS, ROUTES, AP, MARKS, ENDS, STEPS;
   let mapY = y => y;
   const ZONES = raw.zones || [];
   const rowH = r => RH[r] ?? MIN_H;
@@ -373,6 +375,96 @@
         return hop(e.from, e.to);
       });
     });
+    placeEnds();
+    placeSteps();
+  }
+  // The ending box: drawn only while its threat is selected, in a layout cell no
+  // part uses, with one more hop from the threat's target into it.
+  function placeEnds() {
+    ENDS = {};
+    if (!raw.layout) return;
+    THREATS.forEach(t => {
+      const o = t.outcome;
+      if (!o || !Array.isArray(o.cell) || !COL[o.cell[0]] || ROW[o.cell[1]] === undefined) return;
+      const c = COL[o.cell[0]], n = {label: o.label, sub: o.sub || '', kind: 'outcome'}, L = textOf(n, c.w);
+      const b = {x: c.x, y: ROW[o.cell[1]], w: c.w, h: Math.max(rowH(o.cell[1]), Math.ceil(needH(L)))};
+      let pts = o.points ? MP(o.points) : null;
+      if (!pts) {
+        const a = box(t.target), acx = a.x + a.w / 2, acy = a.y + a.h / 2, bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+        if (Math.abs(acx - bcx) < 1) pts = bcy > acy ? [[acx, a.y + a.h], [acx, b.y]] : [[acx, a.y], [acx, b.y + b.h]];
+        else if (Math.abs(acy - bcy) < 1) pts = bcx > acx ? [[a.x + a.w, acy], [b.x, acy]] : [[a.x, acy], [b.x + b.w, acy]];
+        else pts = [[bcx > acx ? a.x + a.w : a.x, acy], [bcx, acy], [bcx, bcy > acy ? b.y : b.y + b.h]];
+      }
+      ENDS[t.id] = {b, L, n, pts};
+      AP[t.id] = AP[t.id].concat([pts]);
+    });
+  }
+  // Number every hop of an attack path and name its action beside the number, in
+  // the first spot along the hop that clears every box, marker, zone name and
+  // label already placed. A hop with no free spot for its words keeps its number;
+  // the details panel lists every step in words.
+  function placeSteps() {
+    STEPS = {};
+    const fixed = [
+      ...NODES.map(n => { const b = box(n.id); return [b.x - 3, b.y - 3, b.x + b.w + 3, b.y + b.h + 3]; }),
+      ...[...MARKS.values()].map(([x, y]) => [x - 13, y - 13, x + 13, y + 13]),
+      ...ZRECTS.map(z => [z.lx - 2, z.ly - 12, z.lx + String(z.label).length * 7 + 4, z.ly + 4]),
+    ];
+    THREATS.forEach(t => {
+      if (!t.steps.length) return;
+      const end = ENDS[t.id], taken = fixed.slice();
+      if (end) taken.push([end.b.x - 3, end.b.y - 3, end.b.x + end.b.w + 3, end.b.y + end.b.h + 3]);
+      const hit = (r, list) => list.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+      const free = r => r[0] >= 2 && r[2] <= VB[0] - 2 && r[1] >= 2 && r[3] <= VB[1] - 2 && !hit(r, taken);
+      // Words never sit on the path's own lines; numbers sit on them by design.
+      const lines = AP[t.id].flatMap(pts => pts.slice(1).map((q, k) => {
+        const p = pts[k];
+        return [Math.min(p[0], q[0]) - 2, Math.min(p[1], q[1]) - 2, Math.max(p[0], q[0]) + 2, Math.max(p[1], q[1]) + 2];
+      }));
+      const clearText = r => free(r) && !hit(r, lines);
+      STEPS[t.id] = t.steps.map((text, i) => {
+        const pts = AP[t.id][i], segs = [];
+        for (let k = 1; k < pts.length; k++) segs.push([pts[k - 1], pts[k]]);
+        segs.sort((u, v) => (Math.abs(v[1][0] - v[0][0]) + Math.abs(v[1][1] - v[0][1])) - (Math.abs(u[1][0] - u[0][0]) + Math.abs(u[1][1] - u[0][1])));
+        const w = width(text, 'p') + 4;
+        let first = null;
+        for (const [p, q] of segs) for (const f of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+          const x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f, badge = [x - 9, y - 9, x + 9, y + 9];
+          if (!free(badge)) continue;
+          first = first || {x, y, badge};
+          const right = [x + 12, y + 4, 'start', [x + 11, y - 8, x + 13 + w, y + 6]];
+          const left = [x - 12, y + 4, 'end', [x - 13 - w, y - 8, x - 11, y + 6]];
+          const above = [x, y - 13, 'middle', [x - w / 2 - 1, y - 24, x + w / 2 + 1, y - 9]];
+          const below = [x, y + 21, 'middle', [x - w / 2 - 1, y + 10, x + w / 2 + 1, y + 25]];
+          // Words sit beside an upright line and over or under a level one.
+          const spots = p[1] === q[1] ? [above, below, right, left] : [right, left, above, below];
+          for (const [tx, ty, anchor, r] of spots) {
+            if (!clearText(r)) continue;
+            taken.push(badge, r);
+            return {n: i + 1, text, x, y, tx, ty, anchor};
+          }
+        }
+        // No room right beside the number: put the words, with their own copy of
+        // the number, in the nearest free spot within reach of it.
+        if (first) {
+          const W = w + 20, far = [];
+          for (let dy = -64; dy <= 64; dy += 4) for (let dx = -80; dx <= 80; dx += 8) {
+            if (Math.abs(dy) < 14) continue;
+            far.push([first.x + dx, first.y + dy, dx * dx + dy * dy * 1.5]);
+          }
+          far.sort((a, b) => a[2] - b[2]);
+          for (const [cx, cy] of far) {
+            const r = [cx - W / 2, cy - 9, cx + W / 2, cy + 8];
+            if (!clearText(r) || !free(first.badge)) continue;
+            taken.push(first.badge, r);
+            return {n: i + 1, text, x: first.x, y: first.y, tx: r[0] + 19, ty: cy + 4, anchor: 'start', tag: [r[0] + 8, cy]};
+          }
+        }
+        const p0 = first || (() => { const [p, q] = segs[0]; const x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; return {x, y, badge: [x - 9, y - 9, x + 9, y + 9]}; })();
+        taken.push(p0.badge);
+        return {n: i + 1, text, x: p0.x, y: p0.y, tx: null};
+      });
+    });
   }
   layoutAll();
   const linking = (a, b) => FLOWS.filter(f => (f.from === a && f.to === b) || (f.from === b && f.to === a)).map(f => f.id);
@@ -382,8 +474,16 @@
     if (!hs.length) return '';
     return hs.map(h => `<polyline class="tm-ap-halo" points="${pl(h)}"/>`).join('') +
       hs.map(h => `<polyline class="tm-ap-line" points="${pl(h)}" marker-end="url(#tm-aph)"/>`).join('') +
-      `<circle class="tm-ap-start" cx="${hs[0][0][0]}" cy="${hs[0][0][1]}" r="4.5"/>`;
+      `<circle class="tm-ap-start" cx="${hs[0][0][0]}" cy="${hs[0][0][1]}" r="4.5"/>` + endSvg(tid) +
+      (STEPS[tid] || []).map(s => `<g class="tm-st"><circle cx="${s.x}" cy="${s.y}" r="8"/><text class="tm-st-n" x="${s.x}" y="${s.y + 3.3}" text-anchor="middle">${s.n}</text>${s.tag ? `<circle class="tm-st-tag" cx="${s.tag[0]}" cy="${s.tag[1]}" r="7"/><text class="tm-st-n" x="${s.tag[0]}" y="${s.tag[1] + 3.1}" text-anchor="middle">${s.n}</text>` : ''}${s.tx === null ? '' : `<text class="tm-st-t" x="${s.tx}" y="${s.ty}" text-anchor="${s.anchor}">${esc(s.text)}</text>`}</g>`).join('');
   };
+  function endSvg(tid) {
+    const e = ENDS[tid];
+    if (!e) return '';
+    const {b, L} = e, tx = b.x + 14, ty = b.y + Math.max(0, (b.h - needH(L)) / 2) + T_TOP, sy = ty + (L.t.length - 1) * T_LINE + T_TO_SUB;
+    const lines = (arr, y0, step) => arr.map((l, i) => `<tspan x="${tx}" y="${y0 + i * step}">${esc(l)}</tspan>`).join(' ');
+    return `<g class="tm-oc"><rect class="tm-oc-box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3"/><text class="tm-oc-t" x="${tx}" y="${ty}">${lines(L.t, ty, T_LINE)}</text><text class="tm-oc-s" x="${tx}" y="${sy}">${lines(L.s, sy, S_LINE)}</text></g>`;
+  }
 
   /* ---------- diagram ---------- */
   const nodeClass = n => n.kind === 'actor' ? (startsPath.has(n.id) ? 'tm-k-threat' : 'tm-k-actor')
@@ -481,6 +581,8 @@
       mark(t.id)?.classList.add('tm-sel', 'tm-on');
     } else svg.classList.remove('tm-focus');
     els.forEach(e => { if (on.has(e.dataset.id)) e.classList.add('tm-on'); });
+    svg.querySelectorAll('.tm-flow').forEach(e => e.classList.remove('tm-stepped'));
+    if (mode === 'threat' && TH(selection).steps.length) TH(selection).hops.forEach(e => svg.querySelector(`.tm-flow[data-id="${CSS.escape(e.id)}"]`)?.classList.add('tm-stepped'));
     $('#tm-ap-layer').innerHTML = mode === 'threat' ? apSvg(selection) : '';
     sel.value = mode === 'ctrl' ? selection : '';
     thSel.value = mode === 'threat' ? selection : '';
@@ -570,7 +672,7 @@
     } else if (mode === 'threat') {
       const t = TH(selection), cv = coverageOf(t.id), i = THREATS.indexOf(t);
       h = `<div class="tm-sub"><span class="tm-tid tm-tid-s">${esc(t.n)}</span><span>${t.stride.length ? `STRIDE: ${esc(t.stride.join(', '))}` : `Threat ${i + 1} of ${THREATS.length}`}</span></div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
-      <p class="tm-p-h">Attack path</p><ol class="tm-ap-txt">${t.path.map(id => `<li><span>${esc(NODE(id)?.label || id)}</span></li>`).join('')}</ol>`;
+      <p class="tm-p-h">Attack path</p>${apText(t)}`;
       if (!cv.blocks.length) {
         const parts = [cv.limits.length ? 'limited' : '', cv.detects.length ? 'detected' : ''].filter(Boolean);
         h += `<p class="tm-gap-note">${parts.length ? `No guideline in this guide blocks this outright. It is only ${parts.join(' and ')}.` : 'No guideline in this guide covers this threat.'}</p>`;
@@ -592,6 +694,13 @@
     if (mode === 'all') { const notes = $('#tm-notes'); if (notes) panel.append(notes.content.cloneNode(true)); }
     panel.scrollTop = 0;
     renderPeek();
+  }
+  function apText(t) {
+    if (!t.steps.length) return `<ol class="tm-ap-txt">${t.path.map(id => `<li><span>${esc(NODE(id)?.label || id)}</span></li>`).join('')}</ol>`;
+    const o = t.outcome;
+    return `<ol class="tm-ap-steps"><li class="tm-ap-from"><span class="tm-ap-n" aria-hidden="true"></span><span>Starts at <b>${esc(NODE(t.path[0])?.label || t.path[0])}</b></span></li>` +
+      t.steps.map((s, i) => `<li><span class="tm-ap-n">${i + 1}</span><span>${esc(s)}<small>${esc(NODE(t.hops[i].to)?.label || t.hops[i].to)}</small></span></li>`).join('') +
+      (o ? `<li class="tm-ap-end"><span class="tm-ap-n" aria-hidden="true"></span><span>Ends: <b>${esc(o.label)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></li>` : '') + '</ol>';
   }
   function renderPeek() {
     const mode = modeOf(selection);
