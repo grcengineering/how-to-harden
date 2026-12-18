@@ -274,6 +274,89 @@ class DiagramLayoutValidation(unittest.TestCase):
         control["coverage_notes"]["t999"] = "Explains a threat this control does not cover."
         self.rejects("coverage_notes must explain every threat in coverage")
 
+    def test_node_sources_count_as_cited(self):
+        self.model["sources"]["arch-page"] = {"title": "Architecture page", "date": "Undated, read Dec 2026",
+                                             "by": "Salesforce", "url": "https://help.salesforce.com/example"}
+        self.rejects("sources not cited")
+        next(iter(self.model["nodes"].values()))["sources"] = ["arch-page"]
+        validate(self.model, self.guide)
+
+    def test_node_source_must_be_a_model_source(self):
+        next(iter(self.model["nodes"].values()))["sources"] = ["no-such-source"]
+        self.rejects("sources must be distinct keys")
+
+    def test_node_sources_not_empty(self):
+        next(iter(self.model["nodes"].values()))["sources"] = []
+        self.rejects("must name at least one source")
+
+    def test_auth0_steps_and_outcomes_validate(self):
+        model = yaml.safe_load((DOCS / "_data/threat_control_models/auth0.yml").read_text())
+        validate(model, (DOCS / "_guides/auth0.md").read_text())
+        self.assertTrue(all(len(t["steps"]) == len(t["path"]) and t["outcome"]["cell"] for t in model["threats"].values()))
+
+    def first_threat(self):
+        return next(iter(self.model["threats"].values()))
+
+    def test_steps_match_path(self):
+        self.tell_all()
+        threat = self.first_threat()
+        validate(self.model, self.guide)
+        threat["steps"] = threat["steps"][1:]
+        self.rejects("one action for each hop")
+
+    def test_steps_are_short(self):
+        threat = self.first_threat()
+        threat["steps"] = ["A step that is far too long to sit beside a number"] * len(threat["path"])
+        self.rejects("32 characters or fewer")
+
+    def free_cell(self):
+        used = {(n["col"], n["row"]) for n in self.model["nodes"].values()}
+        layout = self.model["layout"]
+        return next([c, r] for c in range(len(layout["columns"])) for r in range(len(layout["rows"])) if (c, r) not in used)
+
+    def tell_all(self):
+        for threat in self.model["threats"].values():
+            threat["steps"] = ["One step"] * len(threat["path"])
+            threat["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": self.free_cell()}
+
+    def test_outcome_in_free_cell(self):
+        self.tell_all()
+        validate(self.model, self.guide)
+
+    def test_outcome_cell_taken(self):
+        node = self.model["nodes"]["attacker"]
+        self.first_threat()["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": [node["col"], node["row"]]}
+        self.rejects("already used by a part")
+
+    def test_outcome_cell_needs_layout(self):
+        for node in self.model["nodes"].values():
+            del node["col"], node["row"]
+        del self.model["layout"]
+        self.first_threat()["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": [0, 0]}
+        self.rejects("a cell needs a layout")
+
+    def test_outcome_points_need_cell(self):
+        self.first_threat()["outcome"] = {"label": "Data taken", "sub": "Records copied out", "points": [[0, 0], [5, 0]]}
+        self.rejects("with a cell")
+
+    def test_steps_on_one_threat_need_all(self):
+        threat = self.first_threat()
+        threat["steps"] = ["One step"] * len(threat["path"])
+        threat["outcome"] = {"label": "Data taken", "sub": "Records copied out", "cell": self.free_cell()}
+        if len(self.model["threats"]) > 1:
+            self.rejects("every threat needs steps and an outcome")
+
+    def test_environment_diagram(self):
+        from validate_threat_control_models import environment_diagram
+        model = yaml.safe_load((DOCS / "_data/threat_control_models/auth0.yml").read_text())
+        self.assertTrue(environment_diagram(model))
+        self.assertFalse(environment_diagram(self.model))
+
+    def test_outcome_needs_cell_in_hand_layout(self):
+        self.tell_all()
+        del self.first_threat()["outcome"]["cell"]
+        self.rejects("with a cell in a hand layout")
+
     def test_unknown_zone_style(self):
         self.model["zone_styles"]["Your systems"] = "purple"
         self.rejects("zone_styles must give every zone a known style")
