@@ -15,6 +15,71 @@ sources:
     date: Undated, read Dec 2026
     by: Assembled
     url: https://support.assembled.com/hc/en-us/articles/50413354064909-November-13-2026-security-incident
+  arch-ai-overview:
+    title: AI agents and Copilot - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/21981760044813-AI-agents-and-Copilot
+  arch-ai-permissions:
+    title: AI agent permissions - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/43989515767565-AI-agent-permissions
+  arch-knowledge-access:
+    title: Knowledge access levels - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/27380002716045-Knowledge-access-levels
+  arch-chat-install:
+    title: Chat widget installation - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/33739474023693-Chat-widget-installation
+  arch-chat-advanced:
+    title: Chat widget advanced setup - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/33739515754637-Chat-widget-advanced-setup
+  arch-zendesk-ai:
+    title: Integrating Assembled AI with Zendesk - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/21987067955725-Integrating-Assembled-AI-with-Zendesk
+  arch-workflow-activation:
+    title: Workflow activation - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/35787875078669-Workflow-activation
+  arch-copilot-actions:
+    title: Custom actions in Copilot - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/42747029750669-Custom-actions-in-Copilot
+  arch-custom-api:
+    title: Custom API endpoints - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/36300687233677-Custom-API-endpoints
+  arch-database-connectors:
+    title: Database connectors - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/46918836914957-Database-connectors
+  arch-ai-data-security:
+    title: AI data security - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/21987166296589-AI-data-security
+  arch-user-memories:
+    title: User memories - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/41212723066125-User-memories
+  arch-quality-review:
+    title: Quality review - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/21869938807437-Quality-review
 scope: Assembled AI agents and Copilot. A customer chat agent, a staff Copilot session, a workflow's email activation and
   its destination service each have distinct authorization boundaries. Availability depends on channel and entitlement.
 caveats:
@@ -25,81 +90,314 @@ caveats:
   and effective operation require independent evidence.
 - ATLAS and PHANTOM-B apply because the AI agents and Copilot are the product. PHANTOM-B has no ids, so each threat lists
   its letters with a line on why.
-zones: [Caller, Control boundary, Product]
+parts_label: Assembled AI agents and Copilot in your support stack
+diagram_description: Your organization holds your teams, your website with the chat widget and its token endpoint, your Zendesk,
+  your Assembled AI company (hosted by Assembled) and the systems its tools reach. Customers chat in the widget, which sends
+  a JWT your endpoint signs to the chat agent, and email Zendesk, whose triggers and webhooks wake the email agent; support
+  staff run Copilot custom actions from the Zendesk side panel. Workflows, knowledge and tools and connectors steer the agents;
+  tools call your MCP servers, APIs and warehouses with connector credentials. Conversations, user memories and PII redaction
+  sit in Assembled, and AI quality reviews the results. Selecting a threat numbers each step of its attack path and ends at
+  what the attacker gains.
+zones: [Outside your org, Your organization, Your teams, Your website and app, Your Zendesk, Your Assembled AI, AI support,
+  Configure, AI data, Your systems]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your teams: boundary
+  Your website and app: boundary
+  Your Zendesk: boundary
+  Your Assembled AI: vendor
+  AI support: vendor
+  Configure: vendor
+  AI data: vendor
+  Your systems: boundary
+layout:
+  columns: [[56, 150], [306, 150], [530, 156], [760, 156], [990, 156], [1220, 150]]
+  rows: [110, 230, 350, 470, 590, 690]
+  node_height: 50
+  size: [1400, 780]
+  zones:
+    Outside your org: [16, 20, 204, 740, 28, 40]
+    Your organization: [234, 20, 1152, 740, 246, 40]
+    Your teams: [290, 52, 182, 116, 300, 70]
+    Your website and app: [290, 176, 182, 232, 300, 194]
+    Your Zendesk: [290, 414, 182, 236, 300, 432]
+    Your Assembled AI: [516, 52, 644, 698, 528, 70]
+    AI support: [522, 176, 172, 474, 532, 194]
+    Configure: [752, 292, 172, 358, 762, 310]
+    AI data: [982, 292, 172, 358, 992, 310]
+    Your systems: [1196, 530, 182, 220, 1206, 548]
 nodes:
-  actor:
-    label: Unapproved caller
-    sub: Author, customer or tool
+  attacker:
+    label: Attacker
+    sub: Injects text, forges data
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: AI release controls
-    sub: Permissions, approval
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Customer responses
-    sub: Published AI answers
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Session data controls
-    sub: Identity, retention, PII
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Customer context
-    sub: Chats, memories, PII
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Connector permissions
-    sub: Tool scope, egress
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: External records
-    sub: Tickets, CRM, databases
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workflow editor
-    sub: Workflows, knowledge
+    zone: Outside your org
+    col: 0
+    row: 0
+  customers:
+    label: Customers
+    sub: Chat, email, phone
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 3
+    sources: [arch-ai-overview]
+  admins:
+    label: AI admins, authors
+    sub: Edit AI settings
+    kind: actor
+    zone: Your teams
+    col: 1
+    row: 0
+    sources: [arch-ai-permissions]
+  backend:
+    label: Your token endpoint
+    sub: Signs chat JWTs
+    kind: identity
+    zone: Your website and app
+    col: 1
+    row: 1
+    sources: [arch-chat-install]
+  widget:
+    label: Chat widget
+    sub: Loads public-chat.js
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Customer chat
-    sub: Widget conversation
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Workflow or Copilot
-    sub: Tool and action calls
-    kind: entry
-    zone: Control boundary
+    zone: Your website and app
+    col: 1
+    row: 2
+    sources: [arch-chat-install, arch-chat-advanced]
+  zendesk:
+    label: Zendesk
+    sub: Tickets, triggers, webhooks
+    kind: service
+    zone: Your Zendesk
+    col: 1
+    row: 3
+    sources: [arch-zendesk-ai, arch-workflow-activation]
+  support:
+    label: Support team
+    sub: Copilot in the side panel
+    kind: actor
+    zone: Your Zendesk
+    col: 1
+    row: 4
+    sources: [arch-zendesk-ai, arch-copilot-actions]
+  roles:
+    label: Roles and permissions
+    sub: AI support, Configure tabs
+    kind: identity
+    zone: Your Assembled AI
+    col: 2
+    row: 0
+    sources: [arch-ai-permissions]
+  quality:
+    label: AI quality
+    sub: QA review, Memories view
+    kind: service
+    zone: Your Assembled AI
+    col: 3
+    row: 0
+    sources: [arch-quality-review, arch-user-memories]
+  workflows:
+    label: Workflows
+    sub: Activation per channel
+    kind: service
+    zone: AI support
+    col: 2
+    row: 1
+    sources: [arch-workflow-activation, vc-support-assembled-com-59f7bc]
+  chat:
+    label: Chat agent
+    sub: Checks signed user JWTs
+    kind: service
+    zone: AI support
+    col: 2
+    row: 2
+    sources: [arch-chat-install, arch-workflow-activation]
+  email:
+    label: Email agent
+    sub: Agent review or Automated
+    kind: service
+    zone: AI support
+    col: 2
+    row: 3
+    sources: [arch-workflow-activation, arch-ai-overview]
+  copilot:
+    label: Copilot
+    sub: Custom actions on tickets
+    kind: service
+    zone: AI support
+    col: 2
+    row: 4
+    sources: [arch-copilot-actions, arch-ai-overview]
+  knowledge:
+    label: Knowledge
+    sub: Internal vs External articles
+    kind: asset
+    zone: Configure
+    col: 3
+    row: 2
+    sources: [arch-knowledge-access]
+  tools:
+    label: Tools and connectors
+    sub: MCP, API, SQL; egress IPs
+    kind: service
+    zone: Configure
+    col: 3
+    row: 4
+    sources: [vc-support-assembled-com-59f7bc, arch-custom-api, arch-database-connectors]
+  memories:
+    label: User memories
+    sub: Tied to a browser cookie
+    kind: asset
+    zone: AI data
+    col: 4
+    row: 2
+    sources: [arch-user-memories]
+  conversations:
+    label: Conversation data
+    sub: AWS; cleanup 7–365 days
+    kind: asset
+    zone: AI data
+    col: 4
+    row: 3
+    sources: [arch-ai-data-security, arch-quality-review]
+  pii:
+    label: PII redaction
+    sub: Before OpenAI, Anthropic
+    kind: boundary
+    zone: AI data
+    col: 4
+    row: 4
+    sources: [arch-ai-data-security]
+  mcp:
+    label: MCP servers, APIs
+    sub: Act with connector creds
+    kind: asset
+    zone: Your systems
+    col: 5
+    row: 4
+    sources: [vc-support-assembled-com-59f7bc, arch-custom-api]
+  warehouse:
+    label: Snowflake, Redshift
+    sub: or Databricks, read-only
+    kind: asset
+    zone: Your systems
+    col: 5
+    row: 5
+    sources: [arch-database-connectors]
 edges:
-  cross-1: [actor, entry-1, edits workflow]
-  reach-1: [boundary-1, asset-1, publishes]
-  cross-2: [actor, entry-2, chats]
-  reach-2: [boundary-2, asset-2, loads context]
-  cross-3: [actor, entry-3, invokes tool]
-  reach-3: [boundary-3, asset-3, 'reads, writes']
-  apply-1: [entry-1, boundary-1, needs approval]
-  apply-2: [entry-2, boundary-2, verifies identity]
-  apply-3: [entry-3, boundary-3, authorizes]
+  admins-roles:
+    from: admins
+    to: roles
+    label: signs in as
+  roles-workflows:
+    from: roles
+    to: workflows
+    label: allows edits
+  roles-quality:
+    from: roles
+    to: quality
+    label: scopes QA
+  workflows-chat:
+    from: workflows
+    to: chat
+    label: activates
+  widget-backend:
+    from: widget
+    to: backend
+    label: fetches JWT
+  customers-widget:
+    from: customers
+    to: widget
+    label: chats
+    points: [[206, 478], [262, 478], [262, 385], [306, 385]]
+    label_at: [236, 470, middle]
+  customers-zendesk:
+    from: customers
+    to: zendesk
+    label: emails
+    points: [[206, 494], [306, 494]]
+  widget-chat:
+    from: widget
+    to: chat
+    label: messages
+  zendesk-email:
+    from: zendesk
+    to: email
+    label: webhooks
+  support-copilot:
+    from: support
+    to: copilot
+    label: side panel
+  chat-knowledge:
+    from: chat
+    to: knowledge
+    label: searches
+    points: [[686, 375], [760, 375]]
+  chat-memories:
+    from: chat
+    to: memories
+    label: saves, recalls
+    points: [[650, 400], [650, 430], [1068, 430], [1068, 400]]
+  email-conversations:
+    from: email
+    to: conversations
+    label: stores
+    points: [[686, 482], [990, 482]]
+  email-tools:
+    from: email
+    to: tools
+    label: calls tools
+    points: [[686, 508], [723, 508], [723, 598], [760, 598]]
+  copilot-tools:
+    from: copilot
+    to: tools
+    label: runs action
+    points: [[686, 625], [760, 625]]
+  conversations-pii:
+    from: conversations
+    to: pii
+    label: redacts
+  tools-mcp:
+    from: tools
+    to: mcp
+    label: MCP, API calls
+    label_at: [1110, 658, middle]
+    points: [[916, 605], [953, 605], [953, 665], [1295, 665], [1295, 640]]
+  tools-warehouse:
+    from: tools
+    to: warehouse
+    label: saved SQL
+    points: [[838, 640], [838, 715], [1220, 715]]
+  attacker-widget:
+    from: attacker
+    to: widget
+    label: forges data, reuses tab
+    drawn: false
+    points: [[206, 135], [278, 135], [278, 362], [306, 362]]
+  attacker-zendesk:
+    from: attacker
+    to: zendesk
+    label: emails injected text
+    drawn: false
+    points: [[56, 150], [36, 150], [36, 545], [272, 545], [272, 512], [306, 512]]
 threats:
   t1:
     title: An unreviewed change affects customer-facing behavior
     impact: Excess author privileges or an unreviewed activation can expose internal knowledge or send unsuitable responses.
     description: An author with broad AI permissions, or a workflow switched on before testing, changes how the agent answers
       customers, for example by exposing internal articles or sending unsuitable replies.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: chat
+    marker: workflows
+    path: [admins-roles, roles-workflows, workflows-chat]
+    steps: [Use a broad default AI role, Edit and activate a workflow, 'Live in chat, never tested']
+    outcome:
+      label: Harmful replies sent
+      sub: Or internal knowledge disclosed
+      cell: [3, 1]
+      points: [[686, 352], [723, 352], [723, 255], [760, 255]]
     stride: [Tampering, Information disclosure]
     attack:
     - id: T1565.001
@@ -125,9 +423,15 @@ threats:
     impact: Unverified identity, retained sessions or an overly long lifecycle can disclose another customer's information.
     description: A customer whose identity is not verified, or a new user on a shared browser, is shown another person's chat
       history, saved memories or account details that the agent pulls into the conversation.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: memories
+    marker: chat
+    path: [attacker-widget, widget-chat, chat-memories]
+    steps: [Forge user data or reuse browser, Chat as the earlier customer, Agent recalls their memories]
+    outcome:
+      label: Other customer exposed
+      sub: Personal, account info disclosed
+      cell: [5, 2]
+      points: [[1146, 375], [1220, 375]]
     stride: [Spoofing, Information disclosure]
     attack:
     - id: T1185
@@ -153,9 +457,15 @@ threats:
     impact: Broad tool credentials or ineffective downstream restrictions can expose or change external records.
     description: The agent, steered by injected text or a broad workflow, calls a connector, Copilot action or database query
       that reads or changes records beyond the ticket in front of it, using a shared credential.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: mcp
+    marker: tools
+    path: [attacker-zendesk, zendesk-email, email-tools, tools-mcp]
+    steps: [Email injected instructions, Webhook wakes the email agent, Agent calls a broad tool, Connector creds act on records]
+    outcome:
+      label: Records changed
+      sub: CRM, tickets, databases
+      cell: [5, 3]
+      points: [[1340, 590], [1340, 520]]
     stride: [Elevation of privilege, Tampering, Information disclosure]
     attack:
     - id: T1213
@@ -184,7 +494,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [roles]
     coverage:
       t1: limits
     coverage_notes:
@@ -207,7 +517,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-1-1-connector-permission
   '2.1':
-    at: [boundary-1]
+    at: [knowledge]
     coverage:
       t1: limits
     coverage_notes:
@@ -232,7 +542,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-2-1-internal-knowledge-enabled
   '2.2':
-    at: [boundary-2]
+    at: [chat, backend]
     coverage:
       t2: limits
     coverage_notes:
@@ -255,7 +565,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-2-2-signed-data-only
   '2.3':
-    at: [boundary-2]
+    at: [widget]
     coverage:
       t2: limits
     coverage_notes:
@@ -278,7 +588,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-2-3-clear-session-await-before-reinit
   '3.1':
-    at: [boundary-3]
+    at: [tools]
     coverage:
       t3: limits
     coverage_notes:
@@ -301,7 +611,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-3-1-tool-type
   '3.2':
-    at: [boundary-3]
+    at: [tools, mcp]
     coverage:
       t3: limits
     coverage_notes:
@@ -324,7 +634,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-3-2-static-egress
   '3.3':
-    at: [boundary-3]
+    at: [copilot]
     coverage:
       t3: limits
     coverage_notes:
@@ -347,7 +657,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-3-3-connected-tool-alias
   '3.4':
-    at: [boundary-3]
+    at: [tools, warehouse]
     coverage:
       t3: limits
     coverage_notes:
@@ -370,7 +680,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-3-4-max-rows-timeout-seconds
   '4.1':
-    at: [boundary-2]
+    at: [pii]
     coverage:
       t2: limits
     coverage_notes:
@@ -393,7 +703,7 @@ controls:
         redaction was established.
       status: gap
   '4.2':
-    at: [boundary-2]
+    at: [conversations]
     coverage:
       t2: limits
     coverage_notes:
@@ -416,7 +726,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-4-2-cleanup-enabled-retention-days-cleanup-mode
   '4.3':
-    at: [boundary-2]
+    at: [memories]
     coverage:
       t2: limits
     coverage_notes:
@@ -438,7 +748,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-4-3-chat-memories-enabled
   '5.1':
-    at: [boundary-1]
+    at: [workflows]
     coverage:
       t1: limits
     coverage_notes:
@@ -460,7 +770,7 @@ controls:
       status: pack
       technique: monitor-assembled-ai-5-1-email-activation
   '5.2':
-    at: [boundary-1]
+    at: [quality]
     coverage:
       t1: detects
     coverage_notes:
