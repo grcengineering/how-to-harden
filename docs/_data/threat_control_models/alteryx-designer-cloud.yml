@@ -20,6 +20,46 @@ sources:
     date: Undated, read Dec 2026
     by: Alteryx
     url: https://help.alteryx.com/aac/en/platform/admin/admin-reference/account-management/audit-logs-page.html
+  arch-private-data:
+    title: Private Data Handling - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/platform/en/admin/admin-tasks/operations-tasks/private-data-handling.html
+  arch-data-plane:
+    title: Workspace Execution on Alteryx Data Plane - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/platform/en/admin/admin-reference/admin-console/workspace-execution-on-alteryx-data-plane.html
+  arch-user-tokens:
+    title: OAuth 2.0 API Tokens Page for Users - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/platform/en/profile/preferences-page/oauth-2-0-api-tokens-page-for-users.html
+  arch-admin-tokens:
+    title: OAuth 2.0 API Tokens Page for Admins - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/aac/en/platform/admin/admin-reference/admin-console/oauth-2-0-api-tokens-page-for-admins.html
+  arch-account-admins:
+    title: Get Started for Account Administrators - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/platform/en/getting-started-with-alteryx-one/get-started-for-account-admins.html
+  arch-connections:
+    title: Create Connection Window - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/aac/en/platform/connections/connections-page/create-connection-window.html
+  arch-audit-events:
+    title: Audit Events - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/aac/en/platform/admin/admin-reference/account-management/audit-logs-page/audit-events.html
+  arch-modules:
+    title: Alteryx One Modules - Alteryx docs
+    date: Undated, read Dec 2026
+    by: Alteryx
+    url: https://help.alteryx.com/aac/en/platform/alteryx-one-app/alteryx-one-modules.html
 scope: Alteryx One workspace federation, personal token lifecycle and account audit evidence.
 caveats:
 - Workspace SSO and account audit administration have different owners. Personal token views do not inventory other users.
@@ -29,81 +69,325 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Alteryx Designer Cloud, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Alteryx One account and what reaches it
+diagram_description: Your organization holds your people, admins and scripts, your identity provider, your Alteryx One account
+  (hosted by Alteryx) with its workspace, your own cloud data stores and security operations. Users sign in either through
+  Workspace SSO from your IdP over SAML or OIDC, or at Alteryx One sign-in with a password and one-time codes; both open Designer
+  Cloud, whose workflows use encrypted connections and are scheduled by Orchestrator plans. Scripts present a personal OAuth
+  2.0 refresh token to get short access tokens for the Alteryx One API. Plans run on Workspace Execution in the Alteryx Data
+  Plane, which reads your data sources and stores files in Alteryx Data Storage or your private bucket. Admin Console changes
+  are recorded in Audit Logs for 90 days and can be synced to your S3 archive. Selecting a threat numbers each step of its
+  attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Workforce identity, Your people, Your scripts, Your admins, Your Alteryx One
+    account, Your workspace, Sign-in, Account administration, Alteryx Data Plane, Your cloud, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Workforce identity: boundary
+  Your people: boundary
+  Your scripts: boundary
+  Your admins: boundary
+  Your Alteryx One account: vendor
+  Your workspace: vendor
+  Sign-in: vendor
+  Account administration: vendor
+  Alteryx Data Plane: vendor
+  Your cloud: boundary
+  Security operations: operations
+layout:
+  columns: [[36, 140], [236, 150], [480, 156], [712, 156], [944, 156], [1176, 156], [1420, 150]]
+  rows: [170, 294, 438, 562]
+  node_height: 50
+  size: [1604, 682]
+  zones:
+    Outside your org: [16, 20, 176, 642, 28, 40]
+    Your organization: [218, 20, 1366, 642, 230, 40]
+    Workforce identity: [228, 120, 166, 112, 238, 138]
+    Your people: [228, 244, 166, 112, 238, 262]
+    Your scripts: [228, 388, 166, 112, 238, 406]
+    Your admins: [228, 512, 166, 112, 238, 530]
+    Your Alteryx One account: [440, 52, 916, 600, 452, 70]
+    Your workspace: [452, 84, 662, 416, 464, 102]
+    Sign-in: [466, 116, 184, 238, 476, 134]
+    Account administration: [452, 516, 430, 104, 568, 534]
+    Alteryx Data Plane: [1162, 244, 184, 256, 1172, 262]
+    Your cloud: [1410, 244, 170, 256, 1420, 262]
+    Security operations: [1410, 512, 170, 112, 1420, 530]
 nodes:
-  actor:
-    label: Unapproved identity
-    sub: User or integration
+  attacker:
+    label: Attacker
+    sub: Phishes, finds tokens
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: IdP assignment
-    sub: SSO, MFA, app assignment
+    zone: Outside your org
+    col: 0
+    row: 1
+  idp:
+    label: Your IdP
+    sub: OIDC or SAML 2.0
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 0
+    sources: [vc-help-alteryx-com-0b2dc6]
+  users:
+    label: Workspace users
+    sub: Full or Basic role
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-account-admins, arch-modules]
+  scripts:
+    label: Scripts, pipelines
+    sub: Hold refresh tokens
+    kind: identity
+    zone: Your scripts
+    col: 1
+    row: 2
+    sources: [arch-user-tokens]
+  admins:
+    label: Admins
+    sub: Account, Workspace
+    kind: actor
+    zone: Your admins
+    col: 1
+    row: 3
+    sources: [arch-account-admins]
+  sso:
+    label: Workspace SSO
+    sub: Per workspace, Sign-Out
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Designer workspace
-    sub: Workflows, connections
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Token lifetime
-    sub: Refresh-token expiry
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Workflow authority
-    sub: API access as the user
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Audit log, archive
-    sub: 90 days, then your copy
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Reviewable history
-    sub: Who changed what, when
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workspace sign-in
-    sub: Browser login
+    zone: Sign-in
+    col: 2
+    row: 0
+    sources: [vc-help-alteryx-com-0b2dc6]
+  login:
+    label: Alteryx One sign-in
+    sub: Password, OTP challenges
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Integration grant
-    sub: Personal API token
+    zone: Sign-in
+    col: 2
+    row: 1
+    sources: [vc-help-alteryx-com-0b2dc6]
+  tokens:
+    label: OAuth 2.0 API tokens
+    sub: Refresh token, 1-365 days
+    kind: identity
+    zone: Your workspace
+    col: 2
+    row: 2
+    sources: [arch-user-tokens, arch-admin-tokens]
+  console:
+    label: Admin Console
+    sub: Users, roles, SSO, tokens
+    kind: service
+    zone: Account administration
+    col: 2
+    row: 3
+    sources: [arch-account-admins, arch-admin-tokens]
+  designer:
+    label: Designer Cloud
+    sub: Browser-built workflows
+    kind: service
+    zone: Your workspace
+    col: 3
+    row: 1
+    sources: [arch-modules]
+  api:
+    label: Alteryx One API
+    sub: 5-minute access tokens
     kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Account change
-    sub: Admin and user actions
-    kind: entry
-    zone: Control boundary
+    zone: Your workspace
+    col: 3
+    row: 2
+    sources: [arch-user-tokens]
+  audit:
+    label: Audit Logs
+    sub: 90 days, CSV download
+    kind: service
+    zone: Account administration
+    col: 3
+    row: 3
+    sources: [vc-help-alteryx-com-e15c1c, arch-audit-events]
+  connections:
+    label: Connections
+    sub: Basic or OAuth 2.0 creds
+    kind: asset
+    zone: Your workspace
+    col: 4
+    row: 1
+    sources: [arch-connections, arch-private-data]
+  plans:
+    label: Orchestrator plans
+    sub: Schedules and runs
+    kind: service
+    zone: Your workspace
+    col: 4
+    row: 2
+    sources: [arch-modules, arch-audit-events]
+  execution:
+    label: Workspace Execution
+    sub: Multi-tenant runs
+    kind: service
+    zone: Alteryx Data Plane
+    col: 5
+    row: 1
+    sources: [arch-data-plane]
+  ads:
+    label: Alteryx Data Storage
+    sub: Default file storage
+    kind: asset
+    zone: Alteryx Data Plane
+    col: 5
+    row: 2
+    sources: [arch-data-plane, arch-private-data]
+  datasources:
+    label: Your data sources
+    sub: Databases, warehouses
+    kind: asset
+    zone: Your cloud
+    col: 6
+    row: 1
+    sources: [arch-private-data, arch-connections]
+  privstore:
+    label: Private data storage
+    sub: S3, ADLS or GCS bucket
+    kind: asset
+    zone: Your cloud
+    col: 6
+    row: 2
+    sources: [arch-private-data]
+  archive:
+    label: Audit archive
+    sub: Your AWS S3 bucket
+    kind: asset
+    zone: Security operations
+    col: 6
+    row: 3
+    sources: [vc-help-alteryx-com-e15c1c]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, entry-2, uses a token]
-  reach-2: [boundary-2, asset-2, calls the API]
-  cross-3: [actor, entry-3, changes settings]
-  reach-3: [boundary-3, asset-3, keeps record]
-  apply-1: [entry-1, boundary-1, checks IdP]
-  apply-2: [entry-2, boundary-2, refreshes]
-  apply-3: [entry-3, boundary-3, is logged]
+  users-idp:
+    from: users
+    to: idp
+    label: signs in
+  idp-sso:
+    from: idp
+    to: sso
+    label: SAML or OIDC
+  sso-designer:
+    from: sso
+    to: designer
+    label: opens workspace
+    points: [[636, 195], [790, 195], [790, 294]]
+    label_at: [796, 235, start]
+  users-login:
+    from: users
+    to: login
+    label: password
+  login-designer:
+    from: login
+    to: designer
+    label: session
+  designer-connections:
+    from: designer
+    to: connections
+    label: uses
+  designer-plans:
+    from: designer
+    to: plans
+    label: scheduled
+    points: [[760, 344], [760, 391], [1022, 391], [1022, 438]]
+    label_at: [982, 385, middle]
+  scripts-tokens:
+    from: scripts
+    to: tokens
+    label: presents
+  tokens-api:
+    from: tokens
+    to: api
+    label: access token
+  api-plans:
+    from: api
+    to: plans
+    label: runs plans
+  connections-execution:
+    from: connections
+    to: execution
+    label: credentials
+    points: [[1100, 311], [1176, 311]]
+  plans-execution:
+    from: plans
+    to: execution
+    label: runs on
+    points: [[1100, 463], [1138, 463], [1138, 331], [1176, 331]]
+    label_at: [1144, 433, start]
+  execution-ads:
+    from: execution
+    to: ads
+    label: reads, writes
+  execution-datasources:
+    from: execution
+    to: datasources
+    label: queries
+    points: [[1332, 311], [1420, 311]]
+  execution-privstore:
+    from: execution
+    to: privstore
+    label: or private
+    points: [[1332, 331], [1376, 331], [1376, 463], [1420, 463]]
+    label_at: [1376, 395, middle]
+  admins-console:
+    from: admins
+    to: console
+    label: administers
+  console-tokens:
+    from: console
+    to: tokens
+    label: disables
+    label_at: [552, 528, end]
+  console-audit:
+    from: console
+    to: audit
+    label: logged
+  audit-archive:
+    from: audit
+    to: archive
+    label: syncs to S3
+    points: [[790, 612], [790, 634], [1495, 634], [1495, 612]]
+    label_at: [1138, 628, middle]
+  attacker-login:
+    from: attacker
+    to: login
+    label: password sign-in
+    drawn: false
+    points: [[106, 344], [106, 372], [454, 372], [454, 331], [480, 331]]
+  attacker-scripts:
+    from: attacker
+    to: scripts
+    label: lifts the token
+    drawn: false
+    points: [[86, 344], [86, 463], [236, 463]]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: takes admin access
+    drawn: false
+    points: [[86, 344], [86, 587], [236, 587]]
 threats:
   t1:
     title: A workspace identity signs in outside policy
     impact: Unapproved access to analytics workflows.
     description: A user signs in with a local password or a stale assignment instead of through the IdP, so MFA and offboarding
       never apply. The session reaches the workspace's workflows and data connections.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: connections
+    marker: login
+    path: [attacker-login, login-designer, designer-connections]
+    steps: [Try a phished or reused password, Session without IdP MFA, Use its data connections]
+    outcome:
+      label: Workflows exposed
+      sub: And the data sources they reach
+      cell: [4, 0]
+      points: [[1022, 294], [1022, 220]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -123,9 +407,15 @@ threats:
     impact: A former dependency retains authority.
     description: A personal API token issued for an old project keeps refreshing with its owner's permissions. Whoever holds
       it can run or change workflows without an interactive sign-in.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: plans
+    marker: tokens
+    path: [attacker-scripts, scripts-tokens, tokens-api, api-plans]
+    steps: [Find a token in a script, Refresh it at the token endpoint, Call the API as its owner, Run or change plans]
+    outcome:
+      label: Acts as token owner
+      sub: Workflows and data access
+      cell: [4, 3]
+      points: [[1022, 488], [1022, 562]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1528
@@ -145,9 +435,15 @@ threats:
     impact: A reviewer cannot reconcile an older decision.
     description: An account change is made and nobody reviews it before the 90-day audit window rolls past it, and no copy
       was kept. The change can no longer be traced to a person or a ticket.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: audit
+    marker: audit
+    path: [attacker-admins, admins-console, console-audit]
+    steps: [Take over an admin account, Make a quiet account change, Event kept only 90 days]
+    outcome:
+      label: Change untraceable
+      sub: No record of who or when
+      cell: [4, 3]
+      points: [[868, 587], [944, 587]]
     stride: [Repudiation]
     attack:
     - id: T1098
@@ -162,7 +458,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [sso]
     coverage:
       t1: limits
     coverage_notes:
@@ -185,7 +481,7 @@ controls:
       status: pack
       technique: monitor-alteryx-designer-cloud-1-1-workspace-protocol
   '1.2':
-    at: [boundary-2]
+    at: [tokens]
     coverage:
       t2: limits
     coverage_notes:
@@ -207,7 +503,7 @@ controls:
       status: pack
       technique: monitor-alteryx-designer-cloud-1-2-refresh-lifetime
   '1.3':
-    at: [boundary-3]
+    at: [audit, archive]
     coverage:
       t3: detects
     coverage_notes:
