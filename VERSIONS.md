@@ -151,7 +151,7 @@ Changelog entries must attribute authors accurately:
 
 ## Guide Version Registry
 
-Last updated: 2026-12-04 — 299 guides. The rows below reflect each guide's declared maturity; listing is not a validation claim.
+Last updated: 2026-12-18 — 300 guides. The rows below reflect each guide's declared maturity; listing is not a validation claim.
 
 > **This table is derived, not authored.** Every cell comes from a guide's own YAML frontmatter — `title` (minus the trailing "Hardening Guide"), `tier`, `version`, `maturity`, `last_updated` — which is the source of truth. Hand-patching one row is how this registry fell 76 guides behind between 2025-12-27 and 2026-08-20 while every guide file was individually correct. Rebuild the whole thing from frontmatter rather than editing rows; this dumps the inputs:
 
@@ -380,6 +380,7 @@ A guide is listed here because it exists on disk — presence in this table is b
 | [Vanta](docs/_guides/vanta.md) | v0.2.0 | ai-drafted | 2026-08-08 |
 | [Veeva Vault](docs/_guides/veeva-vault.md) | v0.1.0 | ai-drafted | 2026-11-27 |
 | [Webex](docs/_guides/webex.md) | v0.2.0 | ai-drafted | 2026-08-08 |
+| [Wingify (VWO)](docs/_guides/wingify.md) | v0.1.0 | ai-drafted | 2026-12-18 |
 | [Wiz](docs/_guides/wiz.md) | v0.1.2 | ai-drafted | 2026-08-08 |
 | [Workato](docs/_guides/workato.md) | v0.3.0 | ai-drafted | 2026-08-08 |
 | [Workday](docs/_guides/workday.md) | v0.2.0 | ai-drafted | 2026-08-08 |
