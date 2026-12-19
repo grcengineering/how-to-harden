@@ -30,6 +30,61 @@ sources:
     date: Jun 2025
     by: The Register
     url: https://theregister.com/2025/06/18/asana_mcp_server_bug/
+  arch-asana-auth:
+    title: Global authentication settings - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/global-authentication-settings
+  arch-asana-roles:
+    title: Admin and super admin roles in Asana - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/admin-and-super-admin-roles-in-asana
+  arch-asana-rbac:
+    title: Role-based access control with custom roles - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/role-based-access-control-with-custom-roles
+  arch-asana-svc:
+    title: Service accounts - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/service-accounts
+  arch-asana-scim:
+    title: SCIM - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://developers.asana.com/docs/scim
+  arch-asana-audit:
+    title: Audit log events - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://developers.asana.com/docs/audit-log-events
+  arch-asana-integrations:
+    title: Integrations management - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/app-management-and-integrations
+  arch-asana-readonly:
+    title: Read-only links - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/read-only-links
+  arch-asana-mobile:
+    title: Mobile apps security permissions - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/mobile-apps-security-permissions
+  arch-asana-org-settings:
+    title: Managing organization settings - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://help.asana.com/s/article/managing-organization-settings
+  arch-asana-ai-studio:
+    title: AI Studio - Asana docs
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://asana.com/product/ai/ai-studio
 scope: Asana organization membership, Enterprise administration, content release and delegated applications. Verify entitlement,
   division and super-admin or service-account visibility for the selected observation.
 caveats:
@@ -41,63 +96,302 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Asana, so no campaign badge shows.
 - PHANTOM-B has no ids, so each threat lists its letters with a line on why.
-zones: [Caller, Asana organization, Work data]
+parts_label: your Asana organization and what reaches it
+diagram_description: Your organization holds your members and admins, your SAML identity provider, your Asana organization
+  (hosted by Asana) and your SIEM. Members sign in through the identity provider to Asana's authentication settings, which
+  also take SCIM updates to the members list; super admins change Security tab settings, manage integrations and add service
+  accounts. Projects and tasks are reached by members, by read-only links that may be public, by third-party integrations
+  through the REST API and by MCP clients through Asana's MCP server; projects feed exports and Asana AI. A service account
+  token pulls the Audit Log API into your SIEM. Selecting a threat numbers each step of its attack path and ends at what the
+  attacker gains.
+zones: [Outside your org, Third-party apps, Your organization, Your people, Workforce identity, Your Asana organization, Admin
+    console, 'Links, API and MCP', Work data, 'Audit, export, AI', Security operations]
 zone_styles:
-  Caller: external
-  Asana organization: tenant
-  Work data: tenant
+  Outside your org: external
+  Third-party apps: external
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your Asana organization: vendor
+  Admin console: vendor
+  Links, API and MCP: vendor
+  Work data: vendor
+  Audit, export, AI: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 166], [290, 166], [536, 176], [792, 166], [1038, 166], [1304, 166], [1560, 150]]
+  rows: [120, 220, 360, 460, 600]
+  node_height: 50
+  size: [1766, 720]
+  zones:
+    Outside your org: [30, 20, 194, 680, 42, 40]
+    Third-party apps: [38, 420, 178, 248, 48, 438]
+    Your organization: [252, 20, 1486, 680, 264, 40]
+    Your people: [276, 52, 194, 250, 286, 70]
+    Workforce identity: [522, 52, 204, 250, 532, 70]
+    Your Asana organization: [768, 52, 726, 628, 780, 70]
+    Admin console: [778, 84, 706, 202, 788, 102]
+    Links, API and MCP: [778, 320, 190, 348, 788, 338]
+    Work data: [1026, 320, 190, 348, 1036, 338]
+    Audit, export, AI: [1292, 320, 190, 348, 1302, 338]
+    Security operations: [1544, 52, 182, 400, 1554, 70]
 nodes:
   actor:
-    label: Outside approval
-    sub: Person, app or agent
+    label: Departed member
+    sub: Password or live session
     kind: actor
-    zone: Caller
-  sso:
-    label: Login policy
-    sub: SAML, 2FA, timeouts
-    kind: entry
-    zone: Asana organization
-  user:
-    label: Member assignment
-    sub: Member, guest, license
+    zone: Outside your org
+    col: 0
+    row: 0
+  viewer:
+    label: Anyone with the link
+    sub: No Asana sign-in needed
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources: [arch-asana-readonly]
+  integrations:
+    label: Integrations
+    sub: OAuth apps, PAT scripts
+    kind: actor
+    zone: Third-party apps
+    col: 0
+    row: 3
+    sources: [arch-asana-integrations]
+  mcpclient:
+    label: MCP clients
+    sub: Claude, ChatGPT, Cursor
+    kind: actor
+    zone: Third-party apps
+    col: 0
+    row: 4
+    sources: [vc-developers-asana-com-76a4cf]
+  members:
+    label: Members and admins
+    sub: Guests sign in by password
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-asana-auth, arch-asana-roles]
+  idp:
+    label: Your SAML IdP
+    sub: SAML app, SCIM client
     kind: identity
-    zone: Asana organization
+    zone: Workforce identity
+    col: 2
+    row: 1
+    sources: [arch-asana-auth, arch-asana-scim]
+  sso:
+    label: Authentication settings
+    sub: SAML, 2FA, session timeout
+    kind: entry
+    zone: Admin console
+    col: 3
+    row: 0
+    sources: [arch-asana-auth]
   roles:
-    label: Organization role
-    sub: Admin, super admin
+    label: Super admin, admin
+    sub: Custom roles via RBAC
     kind: boundary
-    zone: Asana organization
-  project:
-    label: Project data
-    sub: Tasks, files, comments
-    kind: asset
-    zone: Work data
-  sharing:
-    label: Release permissions
-    sub: Links, export, mobile
-    kind: boundary
-    zone: Asana organization
-  apps:
-    label: Delegated application
-    sub: Apps, MCP, AI Studio
-    kind: service
-    zone: Asana organization
+    zone: Admin console
+    col: 4
+    row: 0
+    sources: [arch-asana-roles, arch-asana-rbac]
   admin:
-    label: Security settings
-    sub: Admin console settings
+    label: Security tab settings
+    sub: SAML, links, mobile data
+    kind: asset
+    zone: Admin console
+    col: 5
+    row: 0
+    sources: [arch-asana-roles, arch-asana-readonly, arch-asana-mobile]
+  apps:
+    label: Integrations management
+    sub: Block or require approval
+    kind: service
+    zone: Admin console
+    col: 3
+    row: 1
+    sources: [arch-asana-integrations, vc-developers-asana-com-76a4cf]
+  user:
+    label: Members list
+    sub: Members, guests, SCIM state
+    kind: identity
+    zone: Admin console
+    col: 4
+    row: 1
+    sources: [arch-asana-scim, arch-asana-roles]
+  svc:
+    label: Service accounts
+    sub: Org-level tokens, scoped
+    kind: service
+    zone: Admin console
+    col: 5
+    row: 1
+    sources: [arch-asana-svc]
+  sharing:
+    label: Read-only links
+    sub: Public or company-only
+    kind: entry
+    zone: Links, API and MCP
+    col: 3
+    row: 2
+    sources: [arch-asana-readonly]
+  api:
+    label: Asana REST API
+    sub: OAuth tokens, PATs
+    kind: entry
+    zone: Links, API and MCP
+    col: 3
+    row: 3
+    sources: [arch-asana-integrations]
+  mcp:
+    label: Asana MCP server
+    sub: mcp.asana.com/v2, OAuth
+    kind: entry
+    zone: Links, API and MCP
+    col: 3
+    row: 4
+    sources: [vc-developers-asana-com-76a4cf]
+  project:
+    label: Projects and tasks
+    sub: Teams, files, comments
     kind: asset
     zone: Work data
+    col: 4
+    row: 2
+    sources: [arch-asana-readonly, arch-asana-scim]
+  auditapi:
+    label: Audit Log API
+    sub: Events kept 90 days
+    kind: service
+    zone: Audit, export, AI
+    col: 5
+    row: 2
+    sources: [arch-asana-audit]
+  export:
+    label: Domain export
+    sub: JSON, Export API
+    kind: service
+    zone: Audit, export, AI
+    col: 5
+    row: 3
+    sources: [arch-asana-org-settings, arch-asana-svc]
+  ai:
+    label: Asana AI, AI Studio
+    sub: AI steps on project events
+    kind: service
+    zone: Audit, export, AI
+    col: 5
+    row: 4
+    sources: [arch-asana-ai-studio, arch-asana-org-settings, arch-asana-rbac]
+  siem:
+    label: Your SIEM
+    sub: Pulls audit events
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 2
+    sources: [arch-asana-audit, arch-asana-svc]
 edges:
-  actor-sso: [actor, sso, signs in]
-  sso-user: [sso, user, maps member]
-  user-project: [user, project, works in]
-  actor-user: [actor, user, uses account]
-  user-roles: [user, roles, holds role]
-  roles-admin: [roles, admin, changes settings]
-  user-sharing: [user, sharing, 'shares, exports']
-  sharing-project: [sharing, project, releases]
-  actor-apps: [actor, apps, authorizes app]
-  apps-project: [apps, project, 'reads, writes']
+  members-idp:
+    from: members
+    to: idp
+    label: signs in
+  idp-sso:
+    from: idp
+    to: sso
+    label: SAML assertion
+    points: [[624, 220], [624, 145], [792, 145]]
+    label_at: [700, 139, middle]
+  idp-user:
+    from: idp
+    to: user
+    label: SCIM /Users
+    points: [[624, 270], [624, 302], [1100, 302], [1100, 270]]
+    label_at: [740, 296, middle]
+  sso-user:
+    from: sso
+    to: user
+    label: session
+    points: [[958, 158], [998, 158], [998, 232], [1038, 232]]
+  sso-roles:
+    from: sso
+    to: roles
+    label: admin session
+    points: [[958, 140], [1038, 140]]
+  roles-admin:
+    from: roles
+    to: admin
+    label: changes
+    points: [[1204, 140], [1304, 140]]
+  roles-svc:
+    from: roles
+    to: svc
+    label: adds
+    points: [[1204, 158], [1254, 158], [1254, 232], [1304, 232]]
+  user-apps:
+    from: user
+    to: apps
+    label: requests apps
+    points: [[1038, 258], [958, 258]]
+  user-project:
+    from: user
+    to: project
+    label: works in
+  viewer-sharing:
+    from: viewer
+    to: sharing
+    label: opens link
+  sharing-project:
+    from: sharing
+    to: project
+    label: shows views
+    points: [[958, 368], [1038, 368]]
+  integrations-api:
+    from: integrations
+    to: api
+    label: OAuth token
+  api-project:
+    from: api
+    to: project
+    label: reads, writes
+    points: [[958, 485], [990, 485], [990, 386], [1038, 386]]
+  mcpclient-mcp:
+    from: mcpclient
+    to: mcp
+    label: OAuth, HTTP
+  mcp-project:
+    from: mcp
+    to: project
+    label: acts as member
+    points: [[958, 625], [1012, 625], [1012, 404], [1038, 404]]
+  svc-auditapi:
+    from: svc
+    to: auditapi
+    label: token reads
+  auditapi-siem:
+    from: auditapi
+    to: siem
+    label: audit events
+  project-export:
+    from: project
+    to: export
+    label: exports
+    points: [[1204, 380], [1266, 380], [1266, 485], [1304, 485]]
+  project-ai:
+    from: project
+    to: ai
+    label: triggers AI
+    points: [[1204, 400], [1240, 400], [1240, 625], [1304, 625]]
+  actor-sso:
+    from: actor
+    to: sso
+    label: signs in around SAML
+    drawn: false
+    points: [[210, 133], [792, 133]]
 threats:
   t1:
     title: Unmanaged organization session
@@ -107,6 +401,12 @@ threats:
     target: project
     marker: sso
     path: [actor-sso, sso-user, user-project]
+    steps: [Sign in around SAML, Account never deprovisioned, Open projects and tasks]
+    outcome:
+      label: Projects exposed
+      sub: All the account can see
+      cell: [4, 3]
+      points: [[1121, 410], [1121, 460]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -129,7 +429,13 @@ threats:
       security settings for the whole organization.
     target: admin
     marker: roles
-    path: [actor-user, user-roles, roles-admin]
+    path: [members-idp, idp-sso, sso-roles, roles-admin]
+    steps: [Former admin signs in, SAML lets them in, Admin role never removed, Weaken org security settings]
+    outcome:
+      label: Org security weakened
+      sub: Settings for the whole org
+      cell: [6, 0]
+      points: [[1470, 145], [1560, 145]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -152,7 +458,13 @@ threats:
       and its controls.
     target: project
     marker: sharing
-    path: [actor-user, user-sharing, sharing-project]
+    path: [viewer-sharing, sharing-project]
+    steps: [Open a public read-only link, 'Read list, board, timeline']
+    outcome:
+      label: Data outside the org
+      sub: Project data left your org
+      cell: [4, 3]
+      points: [[1121, 410], [1121, 460]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -174,8 +486,14 @@ threats:
     description: A connected app, MCP client or AI assistant acts with a member's full Asana access, or a flaw on the vendor
       side exposes data across organizations. It can read or change projects beyond its purpose.
     target: project
-    marker: apps
-    path: [actor-apps, apps-project]
+    marker: mcp
+    path: [mcpclient-mcp, mcp-project]
+    steps: [Connect with member's OAuth, Act with full member access]
+    outcome:
+      label: Off-purpose access
+      sub: Project data read or changed
+      cell: [4, 3]
+      points: [[1121, 410], [1121, 460]]
     stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1550.001
@@ -416,7 +734,7 @@ controls:
       unknown: A catalog entry alone cannot establish an actual connection or its user's effective rights.
       status: gap
   '2.7':
-    at: [apps]
+    at: [svc]
     coverage:
       t4: detects
     coverage_notes:
@@ -456,7 +774,7 @@ controls:
       status: pack
       technique: monitor-asana-3-1-link-permission
   '3.2':
-    at: [sharing]
+    at: [export]
     coverage:
       t3: limits
     coverage_notes:
@@ -475,7 +793,7 @@ controls:
       status: pack
       technique: monitor-asana-3-2-export-permission
   '3.3':
-    at: [sharing]
+    at: [admin]
     coverage:
       t3: limits
     coverage_notes:
@@ -494,7 +812,7 @@ controls:
       status: pack
       technique: monitor-asana-3-3-mobile-permission
   '3.4':
-    at: [apps]
+    at: [ai]
     coverage:
       t4: limits
     coverage_notes:
@@ -514,7 +832,7 @@ controls:
       status: pack
       technique: monitor-asana-3-4-studio-seat
   '4.1':
-    at: [admin]
+    at: [auditapi]
     coverage:
       t2: detects
     coverage_notes:

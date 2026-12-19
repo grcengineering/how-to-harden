@@ -10,6 +10,76 @@ sources:
     date: Undated, read Dec 2026
     by: Aptible
     url: https://www.aptible.com/docs/how-to-guides/platform-guides/setup-sso
+  arch-sso:
+    title: Single Sign-On (SSO) - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/security-compliance/authentication/sso
+  arch-roles:
+    title: Roles & Permissions - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/security-compliance/access-permissions
+  arch-ssh-keys:
+    title: SSH Keys - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/security-compliance/authentication/ssh-keys
+  arch-stacks:
+    title: Stacks - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/architecture/stacks
+  arch-environments:
+    title: Environments - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/architecture/environments
+  arch-deploying:
+    title: Deploying Apps - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/apps/deploying-apps/overview
+  arch-endpoints:
+    title: App Endpoints - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/apps/connecting-to-apps/app-endpoints/overview
+  arch-ip-filtering:
+    title: IP Filtering - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/apps/connecting-to-apps/app-endpoints/ip-filtering
+  arch-ssh-sessions:
+    title: Ephemeral SSH Sessions - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/apps/connecting-to-apps/ssh-sessions
+  arch-db-credentials:
+    title: Database Credentials - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/managed-databases/connecting-databases/database-credentials
+  arch-activity:
+    title: Activity - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/observability/activity/overview
+  arch-activity-details:
+    title: Activity Details - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/observability/activity/activity-details
+  arch-siem:
+    title: SIEM/Logging Integration - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/observability/activity/integrations
+  arch-log-drains:
+    title: Log Drains - Aptible docs
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/core-concepts/observability/logs/log-drains/overview
 scope: Aptible organization authentication, application endpoints and Activity.
 caveats:
 - Organization SAML does not determine endpoint exposure; Aptible Account Owners retain a recovery path.
@@ -19,81 +89,332 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Aptible, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Aptible organization and what reaches it
+diagram_description: Your organization holds your members, Account Owners and a CI/CD robot user, your SAML identity provider,
+  security operations and your Aptible organization (hosted by Aptible). Members sign in through the SAML IdP and Require
+  SSO, while Account Owners and allowlisted users can still use Aptible credentials; either way a dashboard or CLI token is
+  checked against roles and per-environment permissions, which allow database tunnels and ephemeral SSH sessions. The robot
+  user pushes to the Git remote, which builds and deploys apps on your dedicated stack; your app's users reach them through
+  App Endpoints, where IP Filtering limits sources, and apps use managed databases. Operations land in Activity and session
+  logs in Log Drains, both sent to your SIEM. Selecting a threat numbers each step of its attack path and ends at what the
+  attacker gains.
+zones: [Outside your org, Your organization, Workforce identity, Your people, Your Aptible organization, Sign-in and roles,
+  Deploy and access tools, Dedicated stack, Activity and logs, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Workforce identity: boundary
+  Your people: boundary
+  Your Aptible organization: vendor
+  Sign-in and roles: vendor
+  Deploy and access tools: vendor
+  Dedicated stack: boundary
+  Activity and logs: vendor
+  Security operations: operations
+layout:
+  columns: [[40, 150], [256, 150], [472, 160], [698, 160], [924, 160], [1150, 150], [1366, 150]]
+  rows: [140, 260, 360, 482, 610, 720]
+  node_height: 50
+  size: [1556, 830]
+  zones:
+    Outside your org: [20, 20, 196, 790, 32, 38]
+    Your organization: [236, 20, 1300, 790, 248, 38]
+    Workforce identity: [246, 60, 170, 140, 256, 78]
+    Your people: [246, 210, 170, 334, 256, 228]
+    Your Aptible organization: [452, 52, 866, 742, 464, 70]
+    Sign-in and roles: [462, 86, 632, 334, 472, 104]
+    Deploy and access tools: [462, 430, 632, 114, 472, 448]
+    Dedicated stack: [462, 556, 632, 226, 472, 574]
+    Activity and logs: [1140, 430, 170, 250, 1150, 448]
+    Security operations: [1340, 430, 186, 250, 1350, 448]
 nodes:
-  actor:
-    label: Unapproved identity
-    sub: Person or connection
+  attacker:
+    label: Attacker
+    sub: Phishes, scans, steals
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: SAML enforcement
-    sub: Owner exception
+    zone: Outside your org
+    col: 0
+    row: 1
+  customers:
+    label: Your app's users
+    sub: Reach External endpoints
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 5
+    sources: [arch-endpoints]
+  idp:
+    label: SAML IdP
+    sub: Okta, Entra ID; MFA here
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 0
+    sources: [vc-aptible-com-fc6e42, arch-sso]
+  members:
+    label: Members
+    sub: Engineers, custom roles
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-roles, arch-sso]
+  owners:
+    label: Account Owners
+    sub: Always exempt from SSO
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 2
+    sources: [arch-sso, arch-roles]
+  ci:
+    label: CI/CD robot user
+    sub: On SSO Bypass Allowlist
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 3
+    sources: [arch-sso, arch-deploying]
+  sso:
+    label: Require SSO
+    sub: SAML only, bypass allowlist
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Account session
-    sub: Dashboard and CLI
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Endpoint IP filter
-    sub: Allowed source ranges
+    zone: Sign-in and roles
+    col: 2
+    row: 0
+    sources: [arch-sso, vc-aptible-com-fc6e42]
+  pwlogin:
+    label: Aptible credentials
+    sub: Password + 2FA, exempt
+    kind: entry
+    zone: Sign-in and roles
+    col: 2
+    row: 2
+    sources: [arch-sso]
+  session:
+    label: Dashboard, CLI tokens
+    sub: aptible login --sso
+    kind: identity
+    zone: Sign-in and roles
+    col: 3
+    row: 1
+    sources: [arch-sso]
+  roles:
+    label: Roles & permissions
+    sub: Owners, custom env roles
+    kind: service
+    zone: Sign-in and roles
+    col: 4
+    row: 1
+    sources: [arch-roles, arch-environments]
+  gitremote:
+    label: Git remote
+    sub: SSH key push builds image
+    kind: entry
+    zone: Deploy and access tools
+    col: 2
+    row: 3
+    sources: [arch-ssh-keys, arch-deploying]
+  tunnel:
+    label: Database Tunnels
+    sub: aptible db:tunnel, 24 h
+    kind: entry
+    zone: Deploy and access tools
+    col: 3
+    row: 3
+    sources: [arch-db-credentials, arch-roles]
+  sshs:
+    label: Ephemeral SSH
+    sub: aptible ssh containers
+    kind: entry
+    zone: Deploy and access tools
+    col: 4
+    row: 3
+    sources: [arch-ssh-sessions, arch-roles]
+  ipfilter:
+    label: IP Filtering
+    sub: Up to 50 IPv4 sources
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: App endpoint
-    sub: HTTPS or TCP service
+    zone: Dedicated stack
+    col: 2
+    row: 5
+    sources: [arch-ip-filtering]
+  endpoint:
+    label: App Endpoints
+    sub: ELB, External placement
+    kind: entry
+    zone: Dedicated stack
+    col: 3
+    row: 5
+    sources: [arch-endpoints, arch-stacks]
+  apps:
+    label: Apps and services
+    sub: Containers, config vars
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Activity review
-    sub: Operations, changes
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Accountability
-    sub: Who deployed what
+    zone: Dedicated stack
+    col: 4
+    row: 5
+    sources: [arch-deploying, arch-endpoints, arch-stacks]
+  db:
+    label: Managed Databases
+    sub: Credentials, backups
     kind: asset
-    zone: Product
-  entry-1:
-    label: Organization sign-in
-    sub: SSO or password
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: App connection
-    sub: Inbound request
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Operational change
-    sub: Deploys, config edits
-    kind: entry
-    zone: Control boundary
+    zone: Dedicated stack
+    col: 4
+    row: 4
+    sources: [arch-db-credentials, arch-environments]
+  drains:
+    label: Log Drains
+    sub: App, DB, SSH, endpoint
+    kind: service
+    zone: Activity and logs
+    col: 5
+    row: 3
+    sources: [arch-log-drains, arch-ssh-sessions]
+  activity:
+    label: Activity
+    sub: Operations, auth, roles
+    kind: service
+    zone: Activity and logs
+    col: 5
+    row: 4
+    sources: [arch-activity, arch-activity-details]
+  siem:
+    label: Your SIEM
+    sub: Elastic, Sumo, Datadog
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 4
+    sources: [arch-siem, arch-log-drains]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, entry-2, connects]
-  reach-2: [boundary-2, asset-2, reaches app]
-  cross-3: [actor, entry-3, runs operation]
-  reach-3: [boundary-3, asset-3, attributes]
-  apply-1: [entry-1, boundary-1, checks SSO]
-  apply-2: [entry-2, boundary-2, filters source]
-  apply-3: [entry-3, boundary-3, is recorded]
+  members-idp:
+    from: members
+    to: idp
+    label: SAML sign-in
+  idp-sso:
+    from: idp
+    to: sso
+    label: assertion
+  sso-session:
+    from: sso
+    to: session
+    label: SSO token
+    points: [[632, 165], [778, 165], [778, 260]]
+    label_at: [784, 215, start]
+  owners-pwlogin:
+    from: owners
+    to: pwlogin
+    label: password
+  pwlogin-session:
+    from: pwlogin
+    to: session
+    label: CLI token
+    points: [[632, 385], [760, 385], [760, 310]]
+    label_at: [754, 350, end]
+  session-roles:
+    from: session
+    to: roles
+    label: role check
+  roles-tunnel:
+    from: roles
+    to: tunnel
+    label: Tunnel
+    points: [[950, 310], [950, 395], [800, 395], [800, 482]]
+    label_at: [806, 450, start]
+  roles-sshs:
+    from: roles
+    to: sshs
+    label: Sensitive Access
+    points: [[1004, 310], [1004, 482]]
+    label_at: [1010, 440, start]
+  ci-gitremote:
+    from: ci
+    to: gitremote
+    label: git push
+  gitremote-apps:
+    from: gitremote
+    to: apps
+    label: builds, deploys
+    points: [[632, 520], [665, 520], [665, 690], [950, 690], [950, 720]]
+    label_at: [671, 600, start]
+  tunnel-db:
+    from: tunnel
+    to: db
+    label: 24 h creds
+    points: [[858, 520], [891, 520], [891, 635], [924, 635]]
+    label_at: [885, 580, end]
+  customers-ipfilter:
+    from: customers
+    to: ipfilter
+    label: HTTPS, TCP
+  ipfilter-endpoint:
+    from: ipfilter
+    to: endpoint
+    label: allowed
+  endpoint-apps:
+    from: endpoint
+    to: apps
+    label: balances
+  apps-db:
+    from: apps
+    to: db
+    label: DB URL
+    points: [[1004, 720], [1004, 660]]
+    label_at: [1010, 690, start]
+  apps-activity:
+    from: apps
+    to: activity
+    label: operations
+    points: [[1084, 735], [1117, 735], [1117, 635], [1150, 635]]
+    label_at: [1123, 700, start]
+  sshs-drains:
+    from: sshs
+    to: drains
+    label: session logs
+  drains-siem:
+    from: drains
+    to: siem
+    label: drains to
+    points: [[1300, 507], [1441, 507], [1441, 610]]
+    label_at: [1447, 560, start]
+  activity-siem:
+    from: activity
+    to: siem
+    label: Activity token
+  attacker-owners:
+    from: attacker
+    to: owners
+    label: phishes
+    points: [[190, 295], [223, 295], [223, 385], [256, 385]]
+    label_at: [229, 340, start]
+  attacker-ci:
+    from: attacker
+    to: ci
+    label: takes robot key
+    drawn: false
+    points: [[115, 310], [115, 507], [256, 507]]
+  attacker-ipfilter:
+    from: attacker
+    to: ipfilter
+    label: scans endpoints
+    drawn: false
+    points: [[100, 310], [100, 700], [500, 700], [500, 720]]
 threats:
   t1:
     title: Unapproved organization access
     impact: An exempt or unmanaged identity can reach the administrative plane.
     description: An Account Owner exemption, a non-human login or an unmanaged account signs in with a password instead of
       the SAML provider. It can deploy apps, read configuration and change databases.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: roles
+    marker: pwlogin
+    path: [attacker-owners, owners-pwlogin, pwlogin-session, session-roles]
+    steps: [Phish an exempt owner, 'Sign in, skipping SAML', Get a CLI token, Owner role reaches all]
+    outcome:
+      label: Organization controlled
+      sub: Deploys, config and data
+      cell: [5, 1]
+      points: [[1084, 285], [1150, 285]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -113,9 +434,15 @@ threats:
     impact: A restricted application is reachable from sources outside its intended perimeter.
     description: An internal tool or database endpoint is reachable from the internet, so anyone who finds it can try its
       login or exploit its software.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: apps
+    marker: ipfilter
+    path: [attacker-ipfilter, ipfilter-endpoint, endpoint-apps]
+    steps: [Scan for an External endpoint, No source filter applies, Reach the internal tool]
+    outcome:
+      label: Internal app exposed
+      sub: Access to the app or its data
+      cell: [5, 5]
+      points: [[1084, 755], [1150, 755]]
     stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1190
@@ -135,9 +462,15 @@ threats:
     impact: Incomplete activity evidence can leave changes unexplained.
     description: A deploy, environment change or security setting edit happens without anyone tying it to an approved change,
       so misuse stays unexplained.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: activity
+    marker: activity
+    path: [attacker-ci, ci-gitremote, gitremote-apps, apps-activity]
+    steps: [Use a valid robot account, Push to the Git remote, Build and deploy new code, 'Logged, never reviewed']
+    outcome:
+      label: Change unexplained
+      sub: Unattributed production change
+      cell: [6, 5]
+      points: [[1280, 660], [1280, 690], [1441, 690], [1441, 720]]
     stride: [Repudiation, Tampering]
     attack:
     - id: T1098
@@ -152,7 +485,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [sso, pwlogin]
     coverage:
       t1: limits
     coverage_notes:
@@ -174,7 +507,7 @@ controls:
       status: pack
       technique: monitor-aptible-1-1-sso-enforcement
   '1.2':
-    at: [boundary-2]
+    at: [ipfilter]
     coverage:
       t2: limits
     coverage_notes:
@@ -197,7 +530,7 @@ controls:
       status: pack
       technique: monitor-aptible-1-2-endpoint-filter
   '1.3':
-    at: [boundary-3]
+    at: [activity]
     coverage:
       t3: detects
     coverage_notes:
