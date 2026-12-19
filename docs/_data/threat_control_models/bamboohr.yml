@@ -10,103 +10,370 @@ sources:
     date: Undated, read Dec 2026
     by: BambooHR
     url: https://documentation.bamboohr.com/docs/webhooks
+  arch-getting-started:
+    title: Getting Started With The API - BambooHR docs
+    date: Undated, read Dec 2026
+    by: BambooHR
+    url: https://documentation.bamboohr.com/docs/getting-started
+  arch-permissioned-webhooks:
+    title: Permissioned Webhooks - BambooHR docs
+    date: Undated, read Dec 2026
+    by: BambooHR
+    url: https://documentation.bamboohr.com/docs/permissioned-webhooks
+  arch-mcp-server:
+    title: MCP Server - BambooHR docs
+    date: Undated, read Dec 2026
+    by: BambooHR
+    url: https://documentation.bamboohr.com/docs/mcp-server
+  arch-ai-connectors:
+    title: BambooHR AI Connectors - BambooHR docs
+    date: '2026-09-14'
+    by: BambooHR
+    url: https://www.bamboohr.com/product-updates/bamboohr-ai-connectors
+  arch-saml-app:
+    title: SAML - BambooHR Marketplace - BambooHR docs
+    date: Undated, read Dec 2026
+    by: BambooHR
+    url: https://www.bamboohr.com/integrations/listings/saml
+  arch-marketplace:
+    title: BambooHR Marketplace - BambooHR docs
+    date: Undated, read Dec 2026
+    by: BambooHR
+    url: https://www.bamboohr.com/integrations
+  arch-2step:
+    title: 2-Step Login enablement for all users - BambooHR docs
+    date: '2023-04-18'
+    by: BambooHR
+    url: https://www.bamboohr.com/product-updates/2-step-login-enablement-for-all-users
+  arch-access-history:
+    title: Access Level History - BambooHR docs
+    date: '2023-04-10'
+    by: BambooHR
+    url: https://www.bamboohr.com/product-updates/access-level-history
+  arch-access-levels:
+    title: Access Level Permissions & History Updates - BambooHR docs
+    date: '2023-08-29'
+    by: BambooHR
+    url: https://www.bamboohr.com/product-updates/access-level-permissions-and-history-updates
+  arch-report-sharing:
+    title: Know what fields are required when sharing a report - BambooHR docs
+    date: '2021-06-09'
+    by: BambooHR
+    url: https://www.bamboohr.com/product-updates/know-what-fields-are-required-when-sharing-a-report
 scope: BambooHR sign-in, access levels, integrations, employee-field disclosure, reports and access reviews.
 caveats:
 - Access-level exports and webhook reads are scoped to the account and caller. Use pseudonyms and field names only. A receiver-side
   signature decision requires separate evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your BambooHR account and what reaches it
+diagram_description: Your organization holds your HR admins, employees and managers, your SAML identity provider, your integration
+  user and webhook receiver, and your BambooHR account (hosted by BambooHR). People sign in at the BambooHR login with a password
+  and 2-Step Login or through the SAML app from your IdP; the session reaches employee records, and those records feed custom
+  reports. Admins assign Access Levels, whose changes appear in Access Level History. Integrations reach the BambooHR API
+  with a user API key or an OAuth 2.0 token, the MCP Server serves AI Connectors enabled in Settings > Apps, and webhooks
+  post signed changes to your receiver. Selecting a threat numbers each step of its attack path and ends at what the attacker
+  gains.
+zones: [Outside your org, Marketplace partners, Your organization, Your people, Your identity provider, Your integrations,
+  Your webhook endpoint, Your BambooHR account, Settings, Login, Employee data, API and apps]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Marketplace partners: external
+  Your organization: tenant
+  Your people: boundary
+  Your identity provider: boundary
+  Your integrations: boundary
+  Your webhook endpoint: boundary
+  Your BambooHR account: vendor
+  Settings: vendor
+  Login: vendor
+  Employee data: vendor
+  API and apps: vendor
+layout:
+  columns: [[44, 150], [276, 150], [500, 156], [736, 160], [960, 156]]
+  rows: [148, 254, 360, 486, 592, 698]
+  node_height: 50
+  size: [1196, 796]
+  zones:
+    Outside your org: [30, 20, 180, 756, 42, 40]
+    Marketplace partners: [38, 560, 164, 92, 48, 578]
+    Your organization: [242, 20, 938, 756, 254, 40]
+    Your people: [262, 116, 178, 200, 272, 134]
+    Your identity provider: [262, 328, 178, 92, 272, 346]
+    Your integrations: [262, 454, 178, 92, 272, 472]
+    Your webhook endpoint: [262, 666, 178, 92, 272, 684]
+    Your BambooHR account: [482, 52, 680, 612, 494, 70]
+    Settings: [490, 116, 638, 94, 500, 134]
+    Login: [490, 222, 178, 200, 500, 240]
+    Employee data: [724, 328, 404, 94, 734, 346]
+    API and apps: [490, 454, 638, 200, 500, 472]
 nodes:
-  actor:
-    label: Out-of-scope principal
-    sub: User or integration
+  attacker:
+    label: Attacker
+    sub: Phishes, steals API keys
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Sign-in and access
-    sub: SSO, access levels
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: HR workspace
-    sub: Employee records, pay
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Integration grants
-    sub: OAuth apps, webhooks
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: HR event stream
-    sub: Webhook payloads
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Field permissions
-    sub: Fields, report sharing
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Sensitive HR data
-    sub: SSN, pay, bank details
-    kind: asset
-    zone: Product
-  boundary-4:
-    label: History and review
-    sub: Access level history
-    kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Review evidence
-    sub: Who changed what access
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workforce sign-in
-    sub: SSO or local password
+    zone: Outside your org
+    col: 0
+    row: 1
+  appvendor:
+    label: Marketplace app
+    sub: OAuth client ID, secret
+    kind: actor
+    zone: Marketplace partners
+    col: 0
+    row: 4
+    sources: [arch-marketplace, arch-getting-started]
+  admins:
+    label: HR admins
+    sub: Account Owner, Admins
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-2step, arch-access-levels]
+  staff:
+    label: Employees, managers
+    sub: Sign in at yourco domain
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-2step, arch-getting-started]
+  idp:
+    label: Your SAML IdP
+    sub: Signs SAML assertions
+    kind: service
+    zone: Your identity provider
+    col: 1
+    row: 2
+    sources: [arch-saml-app]
+  script:
+    label: Integration user
+    sub: Holds a user API key
+    kind: identity
+    zone: Your integrations
+    col: 1
+    row: 3
+    sources: [arch-getting-started]
+  receiver:
+    label: Webhook receiver
+    sub: Verifies HMAC signature
+    kind: service
+    zone: Your webhook endpoint
+    col: 1
+    row: 5
+    sources: [vc-documentation-bamboohr-com-a70e0e]
+  login:
+    label: BambooHR login
+    sub: Password, 2-Step Login
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Integration setup
-    sub: API key, app, webhook
+    zone: Login
+    col: 2
+    row: 1
+    sources: [arch-2step]
+  saml:
+    label: SAML app
+    sub: Marketplace SSO app
+    kind: boundary
+    zone: Login
+    col: 2
+    row: 2
+    sources: [arch-saml-app, arch-marketplace]
+  levels:
+    label: Access Levels
+    sub: Employees, fields per level
+    kind: boundary
+    zone: Settings
+    col: 2
+    row: 0
+    sources: [arch-access-levels, arch-getting-started]
+  history:
+    label: Access Level History
+    sub: History tab, exports
+    kind: service
+    zone: Settings
+    col: 3
+    row: 0
+    sources: [arch-access-history, arch-access-levels]
+  records:
+    label: Employee records
+    sub: SSN, pay, bank fields
+    kind: asset
+    zone: Employee data
+    col: 3
+    row: 2
+    sources: [arch-getting-started, arch-permissioned-webhooks]
+  reports:
+    label: Custom reports
+    sub: Shared per field access
+    kind: asset
+    zone: Employee data
+    col: 4
+    row: 2
+    sources: [arch-report-sharing, vc-documentation-bamboohr-com-a8b78a]
+  apikey:
+    label: User API key
+    sub: 160-bit, acts as its user
+    kind: identity
+    zone: API and apps
+    col: 2
+    row: 3
+    sources: [arch-getting-started]
+  oauth:
+    label: OAuth 2.0 server
+    sub: /authorize.php, /token.php
     kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Record or report
-    sub: Employee data request
+    zone: API and apps
+    col: 2
+    row: 4
+    sources: [arch-getting-started, vc-documentation-bamboohr-com-a8b78a]
+  api:
+    label: BambooHR API
+    sub: yourco.bamboohr.com/api/
     kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Access-level change
-    sub: Admin assignment
+    zone: API and apps
+    col: 3
+    row: 3
+    sources: [arch-getting-started, vc-documentation-bamboohr-com-a8b78a]
+  mcp:
+    label: MCP Server
+    sub: OAuth, mcp scope
     kind: entry
-    zone: Control boundary
+    zone: API and apps
+    col: 4
+    row: 3
+    sources: [arch-mcp-server, vc-documentation-bamboohr-com-a8b78a]
+  webhooks:
+    label: Webhooks
+    sub: Global, Permissioned
+    kind: service
+    zone: API and apps
+    col: 3
+    row: 4
+    sources: [vc-documentation-bamboohr-com-a70e0e, arch-permissioned-webhooks]
+  apps:
+    label: Settings > Apps
+    sub: Marketplace, AI Connectors
+    kind: service
+    zone: Settings
+    col: 4
+    row: 0
+    sources: [arch-ai-connectors, arch-mcp-server]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens records]
-  cross-2: [actor, entry-2, registers app]
-  reach-2: [boundary-2, asset-2, receives events]
-  cross-3: [actor, entry-3, requests data]
-  reach-3: [boundary-3, asset-3, returns fields]
-  cross-4: [actor, entry-4, changes access]
-  reach-4: [boundary-4, asset-4, records history]
-  apply-1: [entry-1, boundary-1, checks access]
-  apply-2: [entry-2, boundary-2, checks grant]
-  apply-3: [entry-3, boundary-3, filters fields]
-  apply-4: [entry-4, boundary-4, logs change]
+  attacker-staff:
+    from: attacker
+    to: staff
+    label: phishes
+  staff-login:
+    from: staff
+    to: login
+    label: password
+  staff-idp:
+    from: staff
+    to: idp
+    label: signs in
+    label_at: [357, 324, start]
+  idp-saml:
+    from: idp
+    to: saml
+    label: assertion
+  login-records:
+    from: login
+    to: records
+    label: session
+    points: [[656, 279], [696, 279], [696, 372], [736, 372]]
+    label_at: [690, 344, end]
+  saml-records:
+    from: saml
+    to: records
+    label: session
+    points: [[656, 396], [736, 396]]
+    label_at: [696, 390, middle]
+  records-reports:
+    from: records
+    to: reports
+    label: feeds
+    points: [[896, 385], [960, 385]]
+    label_at: [928, 378, middle]
+  admins-levels:
+    from: admins
+    to: levels
+    label: assigns levels
+  levels-history:
+    from: levels
+    to: history
+    label: logs changes
+  admins-apps:
+    from: admins
+    to: apps
+    label: enables apps
+    points: [[351, 148], [351, 96], [1038, 96], [1038, 148]]
+    label_at: [694, 89, middle]
+  script-apikey:
+    from: script
+    to: apikey
+    label: Basic auth
+  apikey-api:
+    from: apikey
+    to: api
+    label: as its user
+  appvendor-oauth:
+    from: appvendor
+    to: oauth
+    label: /authorize.php
+  oauth-api:
+    from: oauth
+    to: api
+    label: Bearer token
+    points: [[656, 617], [696, 617], [696, 526], [736, 526]]
+    label_at: [690, 568, end]
+  api-records:
+    from: api
+    to: records
+    label: reads, writes
+    label_at: [810, 450, end]
+  mcp-records:
+    from: mcp
+    to: records
+    label: as the caller
+    points: [[960, 496], [928, 496], [928, 400], [896, 400]]
+    label_at: [934, 440, start]
+  apps-mcp:
+    from: apps
+    to: mcp
+    label: AI Connectors
+    points: [[1116, 173], [1144, 173], [1144, 511], [1116, 511]]
+    label_at: [1138, 440, end]
+  api-webhooks:
+    from: api
+    to: webhooks
+    label: creates
+    label_at: [822, 564, start]
+  webhooks-receiver:
+    from: webhooks
+    to: receiver
+    label: signed POST
+    points: [[816, 642], [816, 723], [426, 723]]
+    label_at: [621, 716, middle]
+  attacker-script:
+    from: attacker
+    to: script
+    label: lifts the key
+    drawn: false
+    points: [[119, 304], [119, 511], [276, 511]]
 threats:
   t1:
     title: A user retains unintended HR access
     impact: A sign-in exception or excess access level widens access to employee records.
     description: A phished or reused password on a local login that sidesteps SSO, or an access level broader than the job,
       gives someone wide reach into employee records.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: records
+    marker: login
+    path: [attacker-staff, staff-login, login-records]
+    steps: [Phish or reuse a password, 'Sign in, sidestepping SSO', Browse what the level allows]
+    outcome:
+      label: HR records exposed
+      sub: Personal, pay, review data
+      cell: [3, 1]
+      points: [[860, 360], [860, 304]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -128,9 +395,15 @@ threats:
     impact: Overbroad grants or webhook destinations expose changes in employee data.
     description: An API key, OAuth app or webhook receives more employee data than its purpose needs, or a receiver accepts
       a spoofed webhook delivery.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: records
+    marker: apikey
+    path: [attacker-script, script-apikey, apikey-api, api-records]
+    steps: [Lift the key from a script, Present the user API key, Act with the user's full rights, Bulk-read employee records]
+    outcome:
+      label: Bulk HR data stolen
+      sub: Exfiltrated or corrupted
+      cell: [3, 1]
+      points: [[860, 360], [860, 304]]
     stride: [Information disclosure, Spoofing]
     attack:
     - id: T1528
@@ -152,9 +425,15 @@ threats:
     impact: Excess field access or a shared report exposes restricted information.
     description: A user or report recipient sees SSNs, pay or bank details their role does not need, for example through a
       shared custom report.
-    target: asset-3
-    marker: entry-3
-    path: [cross-3, apply-3, reach-3]
+    target: reports
+    marker: reports
+    path: [staff-login, login-records, records-reports]
+    steps: [Sign in as a report recipient, Session under their level, 'Shared report shows SSN, pay']
+    outcome:
+      label: Restricted data seen
+      sub: Regulated data disclosed
+      cell: [4, 1]
+      points: [[1038, 360], [1038, 304]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -172,9 +451,15 @@ threats:
     impact: An unreviewed assignment can persist after duties change.
     description: An access level is assigned or widened and nobody reviews the history, so excess HR authority stays after
       duties change.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, apply-4, reach-4]
+    target: history
+    marker: history
+    path: [admins-levels, levels-history]
+    steps: [Grant a wider access level, Change sits unreviewed]
+    outcome:
+      label: Access outlives role
+      sub: Standing access to HR data
+      cell: [3, 1]
+      points: [[816, 198], [816, 254]]
     stride: [Repudiation, Elevation of privilege]
     attack:
     - id: T1098
@@ -189,7 +474,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [login, saml]
     coverage:
       t1: limits
     coverage_notes:
@@ -207,7 +492,7 @@ controls:
       unknown: The vendor distinguishes the two routes. A tenant-wide effective factor export was not verified.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [levels]
     coverage:
       t1: limits
     coverage_notes:
@@ -227,7 +512,7 @@ controls:
       status: pack
       technique: monitor-bamboohr-1-2-assigned-levels
   '2.1':
-    at: [boundary-2]
+    at: [oauth, apikey]
     coverage:
       t2: limits
     coverage_notes:
@@ -248,7 +533,7 @@ controls:
       status: pack
       technique: monitor-bamboohr-2-1-issued-scopes
   '2.2':
-    at: [boundary-2]
+    at: [apps]
     coverage:
       t2: limits
     coverage_notes:
@@ -269,7 +554,7 @@ controls:
       status: pack
       technique: monitor-bamboohr-2-2-partner-offline-access
   '2.3':
-    at: [boundary-2]
+    at: [receiver]
     coverage:
       t2: limits
     coverage_notes:
@@ -290,7 +575,7 @@ controls:
         not confirmed.
       status: gap
   '2.4':
-    at: [boundary-2]
+    at: [webhooks]
     coverage:
       t2: limits
     coverage_notes:
@@ -311,7 +596,7 @@ controls:
       status: pack
       technique: monitor-bamboohr-2-4-webhook-fields
   '3.1':
-    at: [boundary-3]
+    at: [records]
     coverage:
       t3: limits
     coverage_notes:
@@ -332,7 +617,7 @@ controls:
       status: pack
       technique: monitor-bamboohr-3-1-visible-fields
   '3.2':
-    at: [boundary-3]
+    at: [reports]
     coverage:
       t3: limits
     coverage_notes:
@@ -351,7 +636,7 @@ controls:
       unknown: No complete typed recipient-and-effective-field report was confirmed for this review.
       status: gap
   '4.1':
-    at: [boundary-4]
+    at: [history]
     coverage:
       t4: detects
     coverage_notes:

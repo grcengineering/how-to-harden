@@ -10,6 +10,66 @@ sources:
     date: Undated, read Dec 2026
     by: Amazon Web Services (IAM Identity Center)
     url: https://docs.aws.amazon.com/singlesignon/latest/userguide/user-background-sessions.html
+  arch-sessions:
+    title: Understanding authentication sessions in IAM Identity Center - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/authconcept.html
+  arch-mfa:
+    title: MFA for Identity Center directory users - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/enable-mfa.html
+  arch-permission-sets:
+    title: Manage AWS accounts with permission sets - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html
+  arch-instances:
+    title: Organization and account instances of IAM Identity Center - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-instances.html
+  arch-account-instance-scp:
+    title: Use Service Control Policies to control account instance creation - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/control-account-instance.html
+  arch-scim:
+    title: Provision users and groups from an external identity provider using SCIM - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/provision-automatically.html
+  arch-app-account-access:
+    title: Enable AWS account access for customer managed applications - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/enable-account-access-customer-managed-apps.html
+  arch-abac:
+    title: Attribute-based access control - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/abac.html
+  arch-encryption:
+    title: Encryption at rest - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/encryption-at-rest.html
+  arch-cmk:
+    title: Implementing customer managed KMS keys in AWS IAM Identity Center - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-customer-managed-keys.html
+  arch-cloudtrail:
+    title: Logging IAM Identity Center API calls with AWS CloudTrail - AWS IAM Identity Center docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/logging-using-cloudtrail.html
+  arch-access-analyzer:
+    title: Using AWS Identity and Access Management Access Analyzer - AWS IAM docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html
 scope: AWS IAM Identity Center workforce access. Organization instance, identity source, application grants and account permission
   sets.
 caveats:
@@ -18,81 +78,273 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Identity Center organization instance and what reaches it
+diagram_description: Your organization holds your applications, workforce users, external identity provider and Identity Center
+  admins, and your AWS Organization. In the management account, the organization instance of IAM Identity Center exposes the
+  AWS access portal and a SCIM endpoint, keeps users and groups in the Identity Store, encrypted with a customer managed KMS
+  key, and holds permission sets and account assignments. Users sign in to the access portal with the Identity Center directory
+  and MFA, or through a SAML assertion from your external IdP, which also pushes users and groups over SCIM; customer managed
+  applications call the portal API with a bearer token. Assignments provision Identity Center roles in member accounts, where
+  users get role sessions and where a member account could create its own account instance. An organization trail records
+  Identity Center events and IAM Access Analyzer reviews role policies. Selecting a threat numbers each step of its attack
+  path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your applications, Your workforce, Workforce identity, Identity Center admins,
+  Your AWS Organization, Management account, Identity Center endpoints, Identity Center instance, AWS KMS, Member accounts,
+  Security tooling]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your applications: boundary
+  Your workforce: boundary
+  Workforce identity: boundary
+  Identity Center admins: boundary
+  Your AWS Organization: vendor
+  Management account: vendor
+  Identity Center endpoints: vendor
+  Identity Center instance: vendor
+  AWS KMS: vendor
+  Member accounts: vendor
+  Security tooling: operations
+layout:
+  columns: [[32, 144], [240, 150], [460, 160], [690, 150], [900, 150], [1120, 160], [1340, 150]]
+  rows: [170, 282, 410, 522, 634]
+  node_height: 50
+  size: [1536, 736]
+  zones:
+    Outside your org: [16, 20, 176, 696, 28, 40]
+    Your organization: [216, 20, 1304, 696, 228, 40]
+    Your applications: [230, 120, 170, 108, 240, 138]
+    Your workforce: [230, 232, 170, 108, 240, 250]
+    Workforce identity: [230, 360, 170, 108, 240, 378]
+    Identity Center admins: [230, 472, 170, 108, 240, 490]
+    Your AWS Organization: [430, 52, 1076, 652, 442, 70]
+    Management account: [440, 84, 626, 502, 452, 102]
+    Identity Center endpoints: [450, 116, 180, 352, 460, 134]
+    Identity Center instance: [680, 360, 380, 220, 690, 378]
+    AWS KMS: [890, 232, 170, 108, 900, 250]
+    Member accounts: [1110, 84, 180, 384, 1120, 102]
+    Security tooling: [1110, 584, 390, 108, 1120, 602]
 nodes:
-  actor:
-    label: Out-of-scope principal
-    sub: Workforce user or admin
+  attacker:
+    label: Attacker
+    sub: Phishes logins, steals tokens
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Sign-in and sessions
-    sub: Identity source, MFA
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Access portal session
-    sub: Portal and role sessions
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Entitlement governance
-    sub: Permission sets, SCIM
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: AWS account role
-    sub: Role per permission set
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Oversight and keys
-    sub: CloudTrail, KMS key
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Governance evidence
-    sub: Logs, findings, keys
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workforce sign-in
-    sub: Built-in or external IdP
+    zone: Outside your org
+    col: 0
+    row: 1
+  custapp:
+    label: Customer managed app
+    sub: sso:account:access scope
+    kind: service
+    zone: Your applications
+    col: 1
+    row: 0
+    sources: [arch-app-account-access]
+  users:
+    label: Workforce users
+    sub: Sign in to the access portal
+    kind: actor
+    zone: Your workforce
+    col: 1
+    row: 1
+    sources: [arch-sessions, arch-mfa]
+  idp:
+    label: External IdP
+    sub: SAML 2.0 sign-in, SCIM client
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 2
+    sources: [arch-scim, arch-sessions]
+  admins:
+    label: Identity Center admins
+    sub: Management or delegated admin
+    kind: actor
+    zone: Identity Center admins
+    col: 1
+    row: 3
+    sources: [arch-instances, arch-app-account-access]
+  portal:
+    label: AWS access portal
+    sub: Sign-in, MFA, portal API
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Assignment change
-    sub: Users, groups, apps
+    zone: Identity Center endpoints
+    col: 2
+    row: 0
+    sources: [arch-sessions, arch-mfa, arch-app-account-access]
+  scim:
+    label: SCIM endpoint
+    sub: Bearer token, 1-year expiry
     kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Audit or key admin
-    sub: Trails, analyzer, KMS
-    kind: entry
-    zone: Control boundary
+    zone: Identity Center endpoints
+    col: 2
+    row: 2
+    sources: [arch-scim]
+  idstore:
+    label: Identity Store
+    sub: Users, groups, attributes
+    kind: asset
+    zone: Identity Center instance
+    col: 4
+    row: 2
+    sources: [arch-scim, arch-encryption, arch-abac]
+  permsets:
+    label: Permission sets
+    sub: Policies, boundary, 1-12 h
+    kind: service
+    zone: Identity Center instance
+    col: 3
+    row: 3
+    sources: [arch-permission-sets]
+  assign:
+    label: Account assignments
+    sub: Principal, set, account
+    kind: service
+    zone: Identity Center instance
+    col: 4
+    row: 3
+    sources: [arch-permission-sets]
+  kms:
+    label: Customer managed key
+    sub: Wraps identity data keys
+    kind: asset
+    zone: AWS KMS
+    col: 4
+    row: 1
+    sources: [arch-cmk, arch-encryption]
+  roles:
+    label: Identity Center roles
+    sub: One per set; ABAC tags
+    kind: asset
+    zone: Member accounts
+    col: 5
+    row: 0
+    sources: [arch-permission-sets, arch-sessions, arch-abac]
+  acctinstance:
+    label: Account instance
+    sub: Member-made; apps only
+    kind: service
+    zone: Member accounts
+    col: 5
+    row: 2
+    sources: [arch-instances, arch-account-instance-scp]
+  trail:
+    label: Organization trail
+    sub: sso, signin, SCIM events
+    kind: service
+    zone: Security tooling
+    col: 5
+    row: 4
+    sources: [arch-cloudtrail]
+  analyzer:
+    label: IAM Access Analyzer
+    sub: Organization zone of trust
+    kind: service
+    zone: Security tooling
+    col: 6
+    row: 4
+    sources: [arch-access-analyzer]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens portal]
-  cross-2: [actor, entry-2, requests access]
-  reach-2: [boundary-2, asset-2, assumes role]
-  cross-3: [actor, entry-3, changes config]
-  reach-3: [boundary-3, asset-3, keeps evidence]
-  apply-1: [entry-1, boundary-1, checks MFA]
-  apply-2: [entry-2, boundary-2, checks assignment]
-  apply-3: [entry-3, boundary-3, 'records, reviews']
+  custapp-portal:
+    from: custapp
+    to: portal
+    label: bearer token
+  users-portal:
+    from: users
+    to: portal
+    label: directory sign-in
+    points: [[390, 299], [510, 299], [510, 220]]
+  users-idp:
+    from: users
+    to: idp
+    label: signs in
+    points: [[366, 332], [366, 410]]
+    label_at: [360, 348, end]
+  idp-portal:
+    from: idp
+    to: portal
+    label: SAML assertion
+    points: [[390, 423], [418, 423], [418, 321], [570, 321], [570, 220]]
+    label_at: [428, 337, start]
+  idp-scim:
+    from: idp
+    to: scim
+    label: SCIM push
+    points: [[390, 443], [460, 443]]
+  scim-idstore:
+    from: scim
+    to: idstore
+    label: users, groups
+  idstore-kms:
+    from: idstore
+    to: kms
+    label: envelope keys
+  portal-roles:
+    from: portal
+    to: roles
+    label: role session
+  admins-permsets:
+    from: admins
+    to: permsets
+    label: defines, assigns
+  permsets-assign:
+    from: permsets
+    to: assign
+    label: attached
+  assign-roles:
+    from: assign
+    to: roles
+    label: provisions roles
+    points: [[1050, 539], [1080, 539], [1080, 307], [1170, 307], [1170, 220]]
+    label_at: [1086, 300, start]
+  roles-acctinstance:
+    from: roles
+    to: acctinstance
+    label: CreateInstance
+    points: [[1230, 220], [1230, 410]]
+  assign-trail:
+    from: assign
+    to: trail
+    label: sso events
+    points: [[975, 572], [975, 659], [1120, 659]]
+  roles-analyzer:
+    from: roles
+    to: analyzer
+    label: role policies
+    points: [[1220, 170], [1220, 150], [1510, 150], [1510, 659], [1490, 659]]
+    label_at: [1504, 435, end]
+  attacker-users:
+    from: attacker
+    to: users
+    label: phishes login
+    drawn: false
+  attacker-custapp:
+    from: attacker
+    to: custapp
+    label: steals token
+    drawn: false
+    points: [[104, 282], [104, 195], [240, 195]]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: hijacks session
+    drawn: false
+    points: [[104, 332], [104, 547], [240, 547]]
 threats:
   t1:
     title: A principal keeps access beyond its approved sign-in context
     impact: A workforce session may persist beyond the intended assurance or time boundary.
     description: A phished or reused password, or a portal or role session that lasts too long, lets someone other than the
       approved user keep using the AWS access portal and the account roles it hands out.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: roles
+    marker: portal
+    path: [attacker-users, users-portal, portal-roles]
+    steps: [Phish a workforce login, Sign in to the access portal, Assume every assigned role]
+    outcome:
+      label: All assigned roles
+      sub: Every account and role the user has
+      cell: [6, 0]
+      points: [[1280, 195], [1340, 195]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -115,9 +367,15 @@ threats:
     description: A principal gets a permission set in an account it does not need, an admin set in the management account
       is granted widely, a member account starts its own instance, or a customer managed application with account-access scope
       reaches every account the user can.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: roles
+    marker: custapp
+    path: [attacker-custapp, custapp-portal, portal-roles]
+    steps: [Breach a customer managed app, Replay its bearer token, GetRoleCredentials for all]
+    outcome:
+      label: Access across accounts
+      sub: Up to the management account
+      cell: [6, 0]
+      points: [[1280, 195], [1340, 195]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -139,9 +397,15 @@ threats:
     impact: Owners may miss account policy drift or lose access to encrypted identity data.
     description: Identity Center changes are not logged or reviewed, Access Analyzer findings sit unread, or the customer
       managed key is disabled or its policy changed, so drift goes unnoticed or identity data becomes unavailable.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: trail
+    marker: assign
+    path: [attacker-admins, admins-permsets, permsets-assign, assign-trail]
+    steps: [Hijack an admin session, Widen a permission set, Assign it across accounts, Nobody reviews the events]
+    outcome:
+      label: Unnoticed drift
+      sub: Or no access to identity data
+      cell: [6, 3]
+      points: [[1240, 634], [1240, 547], [1340, 547]]
     stride: [Repudiation, Denial of service]
     attack:
     - id: T1685.002
@@ -158,7 +422,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [portal]
     coverage:
       t1: limits
     coverage_notes:
@@ -177,7 +441,7 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [portal]
     coverage:
       t1: limits
     coverage_notes:
@@ -199,7 +463,7 @@ controls:
       status: pack
       technique: monitor-aws-iam-identity-center-1-2-role-minutes
   '1.3':
-    at: [boundary-2]
+    at: [roles]
     coverage:
       t2: limits
     coverage_notes:
@@ -221,7 +485,7 @@ controls:
       status: pack
       technique: monitor-aws-iam-identity-center-1-3-attribute-keys
   '2.1':
-    at: [boundary-1]
+    at: [idp]
     coverage:
       t1: limits
     coverage_notes:
@@ -241,7 +505,7 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.2':
-    at: [boundary-2]
+    at: [scim]
     coverage:
       t2: limits
     coverage_notes:
@@ -261,7 +525,7 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.3':
-    at: [boundary-2]
+    at: [acctinstance]
     coverage:
       t2: limits
     coverage_notes:
@@ -281,7 +545,7 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.1':
-    at: [boundary-2]
+    at: [permsets]
     coverage:
       t2: limits
     coverage_notes:
@@ -303,7 +567,7 @@ controls:
       status: pack
       technique: monitor-aws-iam-identity-center-3-1-managed-policies
   '3.2':
-    at: [boundary-2]
+    at: [assign]
     coverage:
       t2: limits
     coverage_notes:
@@ -325,7 +589,7 @@ controls:
       status: pack
       technique: monitor-aws-iam-identity-center-3-2-principals
   '3.3':
-    at: [boundary-2]
+    at: [permsets]
     coverage:
       t2: limits
     coverage_notes:
@@ -344,7 +608,7 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.4':
-    at: [boundary-2]
+    at: [custapp]
     coverage:
       t2: limits
     coverage_notes:
@@ -366,7 +630,7 @@ controls:
       status: pack
       technique: monitor-aws-iam-identity-center-3-4-account-scope
   '4.1':
-    at: [boundary-3]
+    at: [trail]
     coverage:
       t3: detects
     coverage_notes:
@@ -385,7 +649,7 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.2':
-    at: [boundary-3]
+    at: [analyzer]
     coverage:
       t3: detects
     coverage_notes:
@@ -404,7 +668,7 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.3':
-    at: [boundary-3]
+    at: [kms]
     coverage:
       t3: limits
     coverage_notes:

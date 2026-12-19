@@ -15,6 +15,56 @@ sources:
     date: Undated, read Dec 2026
     by: Automox
     url: https://help.automox.com/hc/en-us/articles/40735766296340-Auditing-Console-and-API-Activity
+  arch-roles:
+    title: Understanding Roles and Permissions - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Global_Access_Management/Roles_and_Permissions.htm
+  arch-global-keys:
+    title: Managing Global Keys - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Global_Access_Management/Managing_Global_Keys.htm
+  arch-security:
+    title: Security (console settings) - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Settings/Security.htm
+  arch-multi-org-saml:
+    title: Multi-Organization SAML Single Sign-On - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Console_Overview/Multi_Organization_SAML_Single_Sign_On.htm
+  arch-firewall:
+    title: Platform Firewall Allowlisting Rules - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Agents/Agent_Requirements/Agent_Firewall_Allowlisting_Rules.htm
+  arch-worklets:
+    title: How to Use Worklets - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Worklets___Required_Software/How_to_Use_Worklets.htm
+  arch-catalog:
+    title: Using the Worklet Catalog - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Worklet_Catalog/Using_the_Worklet_Catalog.htm
+  arch-agent-install:
+    title: Automox Agent Installation Overview - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Agents/Agent_Installation/Automox_Agent_Installation_Overview.htm
+  arch-splunk:
+    title: Automox Splunk Integration - Automox docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Automox_Integrations/Automox_Splunk_Integration.htm
+  arch-audit-trail-blog:
+    title: 'Automox Audit Trail API: A Technical How To - Automox blog'
+    date: Jul 23, 2024
+    by: Automox
+    url: https://www.automox.com/blog/audit-trail-api
 scope: Automox account and global role administration, organization API keys, custom Worklet policy assignment and organization
   activity extracts. Windows signing evidence has its own device and enrollment boundary.
 caveats:
@@ -23,63 +73,339 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Automox account and the endpoints it manages
+diagram_description: Your organization holds your Automox operators, your identity provider, your SIEM, your scripts and integrations,
+  your Automox account (hosted by Automox) and your managed endpoints. Operators sign in at the console with two-step verification
+  or per-organization SAML and author Worklet policies, some created from the Worklet Catalog, which target device groups;
+  uploaded files sit in Automox policy file storage. The Automox Agent on each device checks in to api.automox.com, enrolls
+  with the Agent Access Key, downloads policy files and runs Worklet PowerShell under the device's execution policy, which
+  Script Signing certificates can satisfy. Integrations call the API with organization API keys or with global API keys that
+  carry their owner's global role across every organization. Data Extracts and the Audit Events API record console and API
+  activity for your SIEM. Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Workforce identity, Your people, Security operations, Your integrations, Your
+    Automox account, Automox platform, Your Automox organization, Global (all organizations), Other organizations, Your endpoints]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Workforce identity: boundary
+  Your people: boundary
+  Security operations: operations
+  Your integrations: boundary
+  Your Automox account: vendor
+  Automox platform: vendor
+  Your Automox organization: vendor
+  Global (all organizations): vendor
+  Other organizations: vendor
+  Your endpoints: boundary
+layout:
+  columns: [[40, 150], [256, 160], [490, 160], [710, 160], [930, 160], [1160, 160]]
+  rows: [116, 232, 336, 440, 560]
+  node_height: 50
+  size: [1366, 672]
+  zones:
+    Outside your org: [20, 20, 180, 632, 32, 40]
+    Your organization: [226, 20, 1124, 632, 238, 40]
+    Workforce identity: [244, 84, 176, 92, 254, 102]
+    Your people: [244, 200, 176, 92, 254, 218]
+    Security operations: [244, 304, 176, 92, 254, 322]
+    Your integrations: [244, 408, 176, 92, 254, 426]
+    Your Automox account: [464, 52, 652, 580, 476, 70]
+    Automox platform: [474, 84, 632, 92, 486, 102]
+    Your Automox organization: [474, 200, 632, 300, 486, 218]
+    Global (all organizations): [474, 528, 412, 92, 486, 546]
+    Other organizations: [896, 528, 210, 92, 906, 546]
+    Your endpoints: [1146, 200, 188, 300, 1156, 218]
 nodes:
-  actor:
-    label: Out-of-scope operator
-    sub: Console user or API key
+  attacker:
+    label: Attacker
+    sub: Phishes, steals API keys
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Roles and org scope
-    sub: Global and org roles
+    zone: Outside your org
+    col: 0
+    row: 1
+  idp:
+    label: Identity provider
+    sub: SAML app per organization
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 0
+    sources: [arch-multi-org-saml, arch-security]
+  operators:
+    label: Automox operators
+    sub: Org and global admins
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-roles]
+  siem:
+    label: Your SIEM
+    sub: Splunk TA, audit pulls
+    kind: service
+    zone: Security operations
+    col: 1
+    row: 2
+    sources: [arch-splunk, arch-audit-trail-blog]
+  integrations:
+    label: Scripts, integrations
+    sub: Hold org or global keys
+    kind: identity
+    zone: Your integrations
+    col: 1
+    row: 3
+    sources: [arch-global-keys, vc-docs-automox-com-20a981]
+  catalog:
+    label: Worklet Catalog
+    sub: Automox-verified Worklets
+    kind: service
+    zone: Automox platform
+    col: 3
+    row: 0
+    sources: [arch-catalog]
+  policyfiles:
+    label: Policy file storage
+    sub: S3 bucket, uploaded files
+    kind: service
+    zone: Automox platform
+    col: 4
+    row: 0
+    sources: [arch-firewall, arch-worklets]
+  login:
+    label: Console login
+    sub: 2FA or per-org SAML
+    kind: entry
+    zone: Your Automox organization
+    col: 2
+    row: 1
+    sources: [arch-security, arch-multi-org-saml]
+  worklets:
+    label: Worklet policies
+    sub: Evaluation, remediation code
+    kind: service
+    zone: Your Automox organization
+    col: 3
+    row: 1
+    sources: [arch-worklets, arch-catalog]
+  groups:
+    label: Device groups
+    sub: Policy targets, schedules
+    kind: entry
+    zone: Your Automox organization
+    col: 4
+    row: 1
+    sources: [arch-worklets]
+  auditapi:
+    label: Audit Events API
+    sub: One day per request
+    kind: service
+    zone: Your Automox organization
+    col: 2
+    row: 2
+    sources: [vc-help-automox-com-a1176e, arch-audit-trail-blog]
+  accesskey:
+    label: Agent Access Key
+    sub: Enrolls devices
+    kind: entry
+    zone: Your Automox organization
+    col: 4
+    row: 2
+    sources: [vc-docs-automox-com-20a981, arch-agent-install]
+  orgkeys:
+    label: Organization API keys
+    sub: One org, owner's rights
+    kind: entry
+    zone: Your Automox organization
+    col: 2
+    row: 3
+    sources: [vc-docs-automox-com-20a981]
+  extracts:
+    label: Data Extracts
+    sub: API Activity CSV, 90 days
+    kind: service
+    zone: Your Automox organization
+    col: 3
+    row: 3
+    sources: [vc-help-automox-com-a1176e]
+  signing:
+    label: Script Signing
+    sub: Opt in, installs certs
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Org resources
-    sub: Devices, policies, keys
+    zone: Your Automox organization
+    col: 4
+    row: 3
+    sources: [vc-docs-automox-com-ff1e79, arch-roles]
+  globalkeys:
+    label: Global API keys
+    sub: All orgs, owner's rights
+    kind: entry
+    zone: Global (all organizations)
+    col: 2
+    row: 4
+    sources: [arch-global-keys]
+  globalroles:
+    label: Global roles
+    sub: Full Administrator
+    kind: identity
+    zone: Global (all organizations)
+    col: 3
+    row: 4
+    sources: [arch-roles]
+  orgs:
+    label: Other organizations
+    sub: Their devices, policies
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Change review
-    sub: Policy review, activity
+    zone: Other organizations
+    col: 4
+    row: 4
+    sources: [arch-roles]
+  agent:
+    label: Automox Agent
+    sub: To api.automox.com, mTLS
+    kind: entry
+    zone: Your endpoints
+    col: 5
+    row: 1
+    sources: [arch-firewall, arch-agent-install]
+  execpolicy:
+    label: PowerShell policy
+    sub: AllSigned or RemoteSigned
     kind: boundary
-    zone: Control boundary
-  asset-2:
+    zone: Your endpoints
+    col: 5
+    row: 2
+    sources: [vc-docs-automox-com-ff1e79]
+  devices:
     label: Managed devices
-    sub: Device groups in scope
+    sub: Windows, macOS, Linux
     kind: asset
-    zone: Product
-  entry-1:
-    label: Console or API key
-    sub: Users, org, global keys
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Worklet assignment
-    sub: Policy to device group
-    kind: entry
-    zone: Control boundary
+    zone: Your endpoints
+    col: 5
+    row: 3
+    sources: [arch-worklets, arch-agent-install]
 edges:
-  cross-1: [actor, entry-1, 'signs in, calls API']
-  reach-1: [boundary-1, asset-1, manages]
-  cross-2: [actor, entry-2, assigns Worklet]
-  reach-2: [boundary-2, asset-2, runs on devices]
-  apply-1: [entry-1, boundary-1, checks role]
-  apply-2: [entry-2, boundary-2, needs review]
+  attacker-operators:
+    from: attacker
+    to: operators
+    label: phishes
+  operators-login:
+    from: operators
+    to: login
+    label: signs in
+  login-idp:
+    from: login
+    to: idp
+    label: SAML redirect
+    points: [[490, 242], [444, 242], [444, 141], [416, 141]]
+  login-worklets:
+    from: login
+    to: worklets
+    label: authors
+  login-auditapi:
+    from: login
+    to: auditapi
+    label: console actions
+  login-catalog:
+    from: login
+    to: catalog
+    label: browses
+    points: [[570, 232], [570, 141], [710, 141]]
+  login-signing:
+    from: login
+    to: signing
+    label: opts in
+    points: [[650, 272], [680, 272], [680, 410], [1010, 410], [1010, 440]]
+    label_at: [845, 404, middle]
+  catalog-worklets:
+    from: catalog
+    to: worklets
+    label: Create Policy
+    label_at: [783, 190, end]
+  worklets-groups:
+    from: worklets
+    to: groups
+    label: targets
+  worklets-policyfiles:
+    from: worklets
+    to: policyfiles
+    label: uploads files
+    points: [[870, 242], [900, 242], [900, 141], [930, 141]]
+    label_at: [907, 190, start]
+  groups-agent:
+    from: groups
+    to: agent
+    label: runs
+  policyfiles-agent:
+    from: policyfiles
+    to: agent
+    label: downloads
+    points: [[1090, 141], [1131, 141], [1131, 242], [1160, 242]]
+    label_at: [1137, 190, start]
+  agent-accesskey:
+    from: agent
+    to: accesskey
+    label: enrolls
+    points: [[1160, 272], [1131, 272], [1131, 310], [1010, 310], [1010, 336]]
+    label_at: [1062, 304, middle]
+  agent-execpolicy:
+    from: agent
+    to: execpolicy
+    label: runs PowerShell
+  execpolicy-devices:
+    from: execpolicy
+    to: devices
+    label: allows signed
+  signing-execpolicy:
+    from: signing
+    to: execpolicy
+    label: installs certs
+    points: [[1090, 465], [1131, 465], [1131, 376], [1160, 376]]
+  integrations-orgkeys:
+    from: integrations
+    to: orgkeys
+    label: org API key
+  integrations-globalkeys:
+    from: integrations
+    to: globalkeys
+    label: global API key
+    points: [[336, 490], [336, 585], [490, 585]]
+  orgkeys-extracts:
+    from: orgkeys
+    to: extracts
+    label: API actions
+  auditapi-siem:
+    from: auditapi
+    to: siem
+    label: audit pulls
+  globalkeys-globalroles:
+    from: globalkeys
+    to: globalroles
+    label: inherits role
+  globalroles-orgs:
+    from: globalroles
+    to: orgs
+    label: all orgs
+  attacker-integrations:
+    from: attacker
+    to: integrations
+    label: steals key
+    drawn: false
+    points: [[190, 272], [213, 272], [213, 465], [256, 465]]
 threats:
   t1:
     title: A privileged identity crosses the intended organization boundary
     impact: A cloud account or its integration identity can retain access beyond its approved duties.
     description: An operator with a global role, or an API key issued by an over-privileged user, reaches organizations and
       Worklet rights beyond their duties, so one stolen credential can act on every managed fleet.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: orgs
+    marker: globalkeys
+    path: [attacker-integrations, integrations-globalkeys, globalkeys-globalroles, globalroles-orgs]
+    steps: [Steal a global API key, Call the Automox API with it, Key inherits a global role, Act in every organization]
+    outcome:
+      label: Every fleet controlled
+      sub: Endpoints, policies, all orgs
+      cell: [5, 4]
+      points: [[1090, 585], [1160, 585]]
     stride: [Elevation of privilege, Spoofing]
     attack:
     - id: T1078.004
@@ -102,9 +428,16 @@ threats:
     impact: Deployment of an unapproved policy can affect devices outside the reviewed change scope.
     description: An unapproved or tampered Worklet policy is assigned to device groups and runs its script on endpoints, and
       nobody reconciles the change with an approved record.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: devices
+    marker: groups
+    path: [attacker-operators, operators-login, login-worklets, worklets-groups, groups-agent, agent-execpolicy, execpolicy-devices]
+    steps: [Phish a Worklet author, Sign in to the console, Edit remediation code, Assign it to device groups, Agent pulls the
+        policy, Unsigned script allowed, Runs on every device]
+    outcome:
+      label: Malicious code runs
+      sub: Fleet-wide, agent privileges
+      cell: [5, 4]
+      points: [[1240, 490], [1240, 560]]
     stride: [Tampering, Elevation of privilege]
     attack:
     - id: T1072
@@ -121,7 +454,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [globalroles]
     coverage:
       t1: limits
     coverage_notes:
@@ -143,7 +476,7 @@ controls:
       status: pack
       technique: monitor-automox-1-1-full-administrators-account-administrators
   '1.2':
-    at: [boundary-1]
+    at: [orgkeys]
     coverage:
       t1: limits
     coverage_notes:
@@ -166,7 +499,7 @@ controls:
       status: pack
       technique: monitor-automox-1-2-key-scope
   '2.1':
-    at: [boundary-2]
+    at: [worklets, signing]
     coverage:
       t2: limits
     coverage_notes:
@@ -191,7 +524,7 @@ controls:
       status: pack
       technique: monitor-automox-2-1-assigned-groups
   '2.2':
-    at: [boundary-2]
+    at: [extracts, auditapi]
     coverage:
       t2: detects
     coverage_notes:

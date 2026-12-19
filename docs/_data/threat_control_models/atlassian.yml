@@ -20,6 +20,86 @@ sources:
     date: Oct 2023
     by: Atlassian
     url: https://confluence.atlassian.com/security/data-center-and-server-1295682276.html
+  arch-saml:
+    title: Configure SAML single sign-on with an identity provider - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/configure-saml-single-sign-on-with-an-identity-provider/
+  arch-admin-apis:
+    title: About cloud admin REST APIs - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://developer.atlassian.com/cloud/admin/rest-apis/
+  arch-ip-allowlists:
+    title: Specify IP addresses for app access - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/specify-ip-addresses-for-product-access/
+  arch-dsp:
+    title: What is a data security policy? - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/what-is-a-data-security-policy/
+  arch-mcp-prevent:
+    title: Prevent Atlassian MCP server access - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/prevent-atlassian-mcp-server-access/
+  arch-mcp:
+    title: Understand Atlassian MCP server - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/understand-atlassian-mcp-server/
+  arch-forge:
+    title: Shared responsibility model (Forge) - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://developer.atlassian.com/platform/forge/shared-responsibility-model/
+  arch-guard-detect:
+    title: What is Guard Detect? - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/what-is-guard-detect
+  arch-audit-webhooks:
+    title: Send audit log activities to another tool using webhooks - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/learn-more-about-audit-log-webhooks
+  arch-connect-security:
+    title: Security for Connect apps - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://developer.atlassian.com/cloud/jira/service-desk/security-for-connect-apps/
+  arch-webhooks:
+    title: Webhooks (Jira Cloud platform) - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://developer.atlassian.com/cloud/jira/platform/webhooks/
+  arch-3lo:
+    title: OAuth 2.0 (3LO) apps - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/
+  arch-manage-apps:
+    title: Manage your organization's Marketplace and third-party apps - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/manage-your-users-third-party-apps/
+  arch-residency:
+    title: Understand data residency - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/security-and-access-policies/docs/understand-data-residency/
+  arch-applinks:
+    title: Link to Atlassian products using OAuth 2.0 (Data Center) - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://confluence.atlassian.com/enterprise/link-to-atlassian-products-using-oauth-2-0-1688928427.html
+  arch-dc-audit:
+    title: Audit Log Integrations in Confluence (Data Center 10.0) - Atlassian docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://confluence.atlassian.com/conf100/audit-log-integrations-in-confluence-1627458065.html
 scope: Atlassian Cloud organization administration, connected apps, Guard policies and audit.
 caveats:
 - Organization controls depend on the subscription, managed-account status, product and policy coverage. Customer-managed
@@ -27,99 +107,350 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Atlassian organization and what reaches it
+diagram_description: Your organization holds your managed accounts, your identity provider, your scripts and CI jobs, your
+  Atlassian organization (hosted by Atlassian), your self-managed Data Center products and security operations. In Atlassian
+  Administration, authentication policies send managed accounts to your identity provider for SAML single sign-on, org admins
+  hold directory and admin roles, and user API tokens and sessions pass IP allowlists before reaching your Jira and Confluence
+  sites; the data security policy blocks export, public links and app or MCP access to covered content. App vendor servers
+  call your sites through connected apps, AI tools read through the Atlassian MCP server, and Jira admin webhooks send work
+  item events to registered receivers. The organization audit log, Guard Detect alerts and the Data Center audit log file
+  go to your SIEM. Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, App vendors and AI tools, Your organization, Your people, Workforce identity, Your scripts and CI,
+  Your Atlassian organization, Atlassian Administration, Your Jira and Confluence sites, Security operations, Your Data Center]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  App vendors and AI tools: external
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your scripts and CI: boundary
+  Your Atlassian organization: vendor
+  Atlassian Administration: vendor
+  Your Jira and Confluence sites: vendor
+  Security operations: operations
+  Your Data Center: boundary
+layout:
+  columns: [[40, 160], [262, 160], [480, 160], [700, 160], [920, 160], [1160, 150]]
+  rows: [116, 216, 316, 440, 530, 620, 720, 800]
+  node_height: 50
+  size: [1380, 890]
+  zones:
+    Outside your org: [20, 20, 192, 850, 32, 40]
+    App vendors and AI tools: [28, 408, 176, 272, 38, 426]
+    Your organization: [236, 20, 1128, 690, 248, 40]
+    Your people: [248, 84, 184, 92, 258, 102]
+    Workforce identity: [248, 184, 184, 92, 258, 202]
+    Your scripts and CI: [248, 284, 184, 92, 258, 302]
+    Your Atlassian organization: [460, 52, 644, 640, 472, 70]
+    Atlassian Administration: [470, 84, 624, 292, 482, 102]
+    Your Jira and Confluence sites: [470, 408, 624, 272, 482, 426]
+    Security operations: [1146, 84, 176, 194, 1156, 102]
+    Your Data Center: [1146, 408, 176, 92, 1156, 426]
 nodes:
-  actor:
-    label: Out-of-scope principal
-    sub: User, token or app
+  attacker:
+    label: Attacker
+    sub: Phishes, steals tokens
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Org access policies
-    sub: SSO, admins, tokens, IPs
+    zone: Outside your org
+    col: 0
+    row: 0
+  connect-host:
+    label: App vendor servers
+    sub: Connect secrets, tokens
+    kind: service
+    zone: App vendors and AI tools
+    col: 0
+    row: 3
+    sources: [arch-connect-security, arch-3lo, vc-atlassian-com-fbe8fe]
+  ai-client:
+    label: AI MCP clients
+    sub: Allowed AI tool domains
+    kind: actor
+    zone: App vendors and AI tools
+    col: 0
+    row: 4
+    sources: [arch-mcp]
+  webhook-dest:
+    label: Webhook receivers
+    sub: Registered HTTPS URLs
+    kind: service
+    zone: App vendors and AI tools
+    col: 0
+    row: 5
+    sources: [arch-webhooks]
+  public:
+    label: Anyone with a link
+    sub: Public links, anonymous
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 6
+    sources: [arch-dsp]
+  users:
+    label: Managed accounts
+    sub: On verified domains
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-saml]
+  idp:
+    label: Identity provider
+    sub: SAML SSO, SCIM sync
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 1
+    sources: [arch-saml]
+  scripts:
+    label: Scripts and CI jobs
+    sub: Use user API tokens
+    kind: identity
+    zone: Your scripts and CI
+    col: 1
+    row: 2
+    sources: [vc-support-atlassian-com-c4bf99]
+  authpol:
+    label: Authentication policies
+    sub: Enforce SSO, two-step
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Cloud product access
-    sub: Jira, Confluence sites
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: App governance
-    sub: Grants, links, webhooks
+    zone: Atlassian Administration
+    col: 2
+    row: 0
+    sources: [arch-saml]
+  orgadmin:
+    label: Directory, admin roles
+    sub: Org admins, product access
+    kind: identity
+    zone: Atlassian Administration
+    col: 3
+    row: 0
+    sources: [arch-admin-apis, arch-saml]
+  auditlog:
+    label: Organization audit log
+    sub: ALQL, export, webhooks
+    kind: service
+    zone: Atlassian Administration
+    col: 4
+    row: 0
+    sources: [arch-audit-webhooks, arch-admin-apis]
+  detect:
+    label: Guard Detect
+    sub: Alerts, sensitive content
+    kind: service
+    zone: Atlassian Administration
+    col: 4
+    row: 1
+    sources: [arch-guard-detect]
+  apitokens:
+    label: User API tokens
+    sub: Expire in 1 day to 1 year
+    kind: entry
+    zone: Atlassian Administration
+    col: 2
+    row: 2
+    sources: [vc-support-atlassian-com-c4bf99, arch-admin-apis]
+  ipallow:
+    label: IP allowlists
+    sub: Per app, browser and API
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Data reached by apps
-    sub: Issues, pages, events
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Data policies
-    sub: Residency, labels, rules
+    zone: Atlassian Administration
+    col: 3
+    row: 2
+    sources: [arch-ip-allowlists]
+  dsp:
+    label: Data security policy
+    sub: Export, links, apps, MCP
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Governed content
-    sub: Classified pages, issues
+    zone: Atlassian Administration
+    col: 4
+    row: 2
+    sources: [arch-dsp, arch-mcp-prevent]
+  connected:
+    label: Connected apps
+    sub: Marketplace, Forge, 3LO
+    kind: entry
+    zone: Your Jira and Confluence sites
+    col: 2
+    row: 3
+    sources: [arch-manage-apps, arch-forge, arch-3lo]
+  sites:
+    label: Jira, Confluence sites
+    sub: Pages, work items, residency
     kind: asset
-    zone: Product
-  boundary-4:
-    label: Audit and detection
-    sub: Audit log, Guard, CVEs
-    kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Response records
-    sub: Alerts, advisories
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Managed account
-    sub: SSO login or API token
+    zone: Your Jira and Confluence sites
+    col: 3
+    row: 3
+    sources: [arch-residency, arch-dsp]
+  mcp:
+    label: Atlassian MCP server
+    sub: Agents read as the user
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Connected app
-    sub: Marketplace, OAuth app
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Organization data
-    sub: Exports, shares, links
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Security activity
-    sub: Admin and sign-in events
-    kind: entry
-    zone: Control boundary
+    zone: Your Jira and Confluence sites
+    col: 2
+    row: 4
+    sources: [arch-mcp, arch-mcp-prevent]
+  webhooks:
+    label: Jira admin webhooks
+    sub: JQL filter, HMAC secret
+    kind: service
+    zone: Your Jira and Confluence sites
+    col: 2
+    row: 5
+    sources: [arch-webhooks]
+  dc:
+    label: Jira, Confluence DC
+    sub: Self-managed, app links
+    kind: service
+    zone: Your Data Center
+    col: 5
+    row: 3
+    sources: [atlassian-cve-2023-22515, arch-applinks, arch-dc-audit]
+  siem:
+    label: SIEM and triage
+    sub: Audit and alert webhooks
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 0
+    sources: [arch-audit-webhooks, arch-guard-detect, arch-dc-audit]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens products]
-  cross-2: [actor, entry-2, installs app]
-  reach-2: [boundary-2, asset-2, reads data]
-  cross-3: [actor, entry-3, moves data]
-  reach-3: [boundary-3, asset-3, exposes content]
-  cross-4: [actor, entry-4, acts]
-  reach-4: [boundary-4, asset-4, raises alerts]
-  apply-1: [entry-1, boundary-1, checks policy]
-  apply-2: [entry-2, boundary-2, checks approval]
-  apply-3: [entry-3, boundary-3, checks policy]
-  apply-4: [entry-4, boundary-4, 'logs, detects']
+  attacker-users:
+    from: attacker
+    to: users
+    label: phishes
+  users-authpol:
+    from: users
+    to: authpol
+    label: signs in
+  authpol-idp:
+    from: authpol
+    to: idp
+    label: SAML redirect
+    points: [[480, 158], [445, 158], [445, 241], [422, 241]]
+  authpol-orgadmin:
+    from: authpol
+    to: orgadmin
+    label: admins
+  authpol-ipallow:
+    from: authpol
+    to: ipallow
+    label: session
+    points: [[640, 158], [670, 158], [670, 328], [700, 328]]
+  orgadmin-auditlog:
+    from: orgadmin
+    to: auditlog
+    label: logged
+  auditlog-siem:
+    from: auditlog
+    to: siem
+    label: audit webhooks
+  scripts-apitokens:
+    from: scripts
+    to: apitokens
+    label: API token
+  apitokens-ipallow:
+    from: apitokens
+    to: ipallow
+    label: REST calls
+    points: [[640, 352], [700, 352]]
+  ipallow-sites:
+    from: ipallow
+    to: sites
+    label: allowed IPs
+  dsp-sites:
+    from: dsp
+    to: sites
+    label: blocks export, links
+    points: [[920, 354], [890, 354], [890, 465], [860, 465]]
+    label_at: [897, 392, start]
+  connect-host-connected:
+    from: connect-host
+    to: connected
+    label: JWT, 3LO calls
+  connected-sites:
+    from: connected
+    to: sites
+    label: app scopes
+  ai-client-mcp:
+    from: ai-client
+    to: mcp
+    label: OAuth 2.1
+  mcp-sites:
+    from: mcp
+    to: sites
+    label: reads as user
+    points: [[640, 555], [680, 555], [680, 482], [700, 482]]
+  sites-webhooks:
+    from: sites
+    to: webhooks
+    label: work item events
+    points: [[760, 490], [760, 645], [640, 645]]
+    label_at: [700, 639, middle]
+  webhooks-webhook-dest:
+    from: webhooks
+    to: webhook-dest
+    label: HTTPS, HMAC
+  orgadmin-dsp:
+    from: orgadmin
+    to: dsp
+    label: sets policies
+    points: [[800, 166], [800, 191], [902, 191], [902, 330], [920, 330]]
+    label_at: [851, 185, middle]
+  sites-public:
+    from: sites
+    to: public
+    label: public links
+    points: [[800, 490], [800, 745], [200, 745]]
+  sites-detect:
+    from: sites
+    to: detect
+    label: activity
+    points: [[860, 485], [1122, 485], [1122, 288], [1000, 288], [1000, 266]]
+  detect-siem:
+    from: detect
+    to: siem
+    label: alert webhooks
+    points: [[1080, 241], [1130, 241], [1130, 156], [1160, 156]]
+  dc-siem:
+    from: dc
+    to: siem
+    label: audit log file
+    points: [[1310, 465], [1340, 465], [1340, 141], [1310, 141]]
+    label_at: [1334, 384, end]
+  attacker-scripts:
+    from: attacker
+    to: scripts
+    label: lifts token
+    drawn: false
+    points: [[200, 152], [226, 152], [226, 330], [262, 330]]
+  attacker-connect-host:
+    from: attacker
+    to: connect-host
+    label: breaches vendor
+    drawn: false
+    points: [[200, 152], [226, 152], [226, 450], [200, 450]]
+  attacker-dc:
+    from: attacker
+    to: dc
+    label: exploits CVE
+    drawn: false
 threats:
   t1:
     title: Excessive organization access
     impact: A principal retains access outside its approved role, origin or lifetime.
     description: A stuffed or phished password, or an API token with no expiry, gives an outsider or a former employee a working
       Atlassian account, and too many org admins widen what one takeover reaches.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: sites
+    marker: apitokens
+    path: [attacker-scripts, scripts-apitokens, apitokens-ipallow, ipallow-sites]
+    steps: [Lift an API token from CI, Call REST APIs with it, No allowlist stops it, 'Read, change every site']
+    outcome:
+      label: Sites read, changed
+      sub: Everything the account reaches
+      cell: [4, 4]
+      points: [[840, 490], [840, 555], [920, 555]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -142,9 +473,15 @@ threats:
     impact: An app or outbound notification can reach a larger data scope or audience than approved.
     description: A Marketplace or OAuth app, an AppLink or a webhook gets wider data scope than its purpose, so a compromised
       vendor or a careless destination receives Jira and Confluence data.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: sites
+    marker: connected
+    path: [attacker-connect-host, connect-host-connected, connected-sites]
+    steps: [Breach the app vendor, Sign calls with its secret, Read with the app's scopes]
+    outcome:
+      label: Bulk data disclosed
+      sub: Issues, pages to a third party
+      cell: [4, 4]
+      points: [[840, 490], [840, 555], [920, 555]]
     stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1199
@@ -166,9 +503,15 @@ threats:
     impact: Content can be stored or shared outside the approved location or access policy.
     description: Content is exported in bulk, published through an anonymous public link or stored outside the approved region,
       beyond what its classification allows.
-    target: asset-3
-    marker: entry-3
-    path: [cross-3, apply-3, reach-3]
+    target: public
+    marker: sites
+    path: [attacker-users, users-authpol, authpol-ipallow, ipallow-sites, sites-public]
+    steps: [Phish or recruit a user, Sign in through SSO, Session passes the allowlist, Export the space, Share it by public link]
+    outcome:
+      label: Content exposed
+      sub: Confidential data outside org
+      cell: [0, 7]
+      points: [[120, 770], [120, 800]]
     stride: [Information disclosure]
     attack:
     - id: T1213.001
@@ -188,9 +531,15 @@ threats:
     impact: An event or relevant product advisory can remain unreviewed.
     description: A suspicious admin or sign-in event, or a critical advisory for a self-managed Atlassian product, sits unreviewed,
       so an intrusion or an exploitable flaw goes unanswered.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, apply-4, reach-4]
+    target: siem
+    marker: auditlog
+    path: [attacker-users, users-authpol, authpol-orgadmin, orgadmin-auditlog, auditlog-siem]
+    steps: [Phish an org admin, Sign in through SSO, Add a rogue org admin, Change lands in audit log, Webhook event never triaged]
+    outcome:
+      label: Intrusion missed
+      sub: Longer dwell, rogue admin
+      cell: [5, 1]
+      points: [[1235, 166], [1235, 216]]
     stride: [Repudiation]
     attack:
     - id: T1190
@@ -211,7 +560,7 @@ threats:
         actor was actively exploiting; Cloud sites were not affected.
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [authpol]
     coverage:
       t1: limits
     coverage_notes:
@@ -235,7 +584,7 @@ controls:
       status: pack
       technique: monitor-atlassian-1-1-policy-sso
   '1.2':
-    at: [boundary-1]
+    at: [orgadmin]
     coverage:
       t1: limits
     coverage_notes:
@@ -256,7 +605,7 @@ controls:
       status: pack
       technique: monitor-atlassian-1-2-org-admins
   '1.3':
-    at: [boundary-1]
+    at: [apitokens]
     coverage:
       t1: limits
     coverage_notes:
@@ -276,7 +625,7 @@ controls:
       unknown: Missing expiry or incomplete policy coverage prevents an organization-wide verdict.
       status: gap
   '1.4':
-    at: [boundary-1]
+    at: [ipallow]
     coverage:
       t1: limits
     coverage_notes:
@@ -299,7 +648,7 @@ controls:
       status: pack
       technique: monitor-atlassian-1-4-site-allowlist
   '2.1':
-    at: [boundary-2]
+    at: [connected]
     coverage:
       t2: limits
     coverage_notes:
@@ -319,7 +668,7 @@ controls:
       unknown: Missing requester, grant scope or actual installation record leaves authorization unknown.
       status: gap
   '2.2':
-    at: [boundary-2]
+    at: [auditlog]
     coverage:
       t2: detects
     coverage_notes:
@@ -340,7 +689,7 @@ controls:
       unknown: The organization audit source does not establish complete request-level telemetry for all apps.
       status: gap
   '3.1':
-    at: [boundary-2]
+    at: [dc]
     coverage:
       t2: limits
     coverage_notes:
@@ -360,7 +709,7 @@ controls:
       unknown: A Data Center summary or missing Cloud equivalent cannot establish Cloud link authentication.
       status: gap
   '3.2':
-    at: [boundary-2]
+    at: [webhooks]
     coverage:
       t2: limits
     coverage_notes:
@@ -384,7 +733,7 @@ controls:
       status: pack
       technique: monitor-atlassian-3-2-webhook-events
   '3.3':
-    at: [boundary-2]
+    at: [connected]
     coverage:
       t2: limits
     coverage_notes:
@@ -405,7 +754,7 @@ controls:
       unknown: An installation roster cannot establish each user's delegated scopes or revocation outcome.
       status: gap
   '4.1':
-    at: [boundary-3]
+    at: [sites]
     coverage:
       t3: limits
     coverage_notes:
@@ -425,7 +774,7 @@ controls:
       unknown: In-progress moves or out-of-scope Marketplace app data prevent a blanket location conclusion.
       status: gap
   '4.2':
-    at: [boundary-3]
+    at: [dsp]
     coverage:
       t3: limits
     coverage_notes:
@@ -449,7 +798,7 @@ controls:
       status: pack
       technique: monitor-atlassian-4-2-classification-levels
   '4.3':
-    at: [boundary-3]
+    at: [dsp]
     coverage:
       t3: limits
     coverage_notes:
@@ -469,7 +818,7 @@ controls:
       unknown: Unknown content classification, app coverage or exceptions prevent effective enforcement assurance.
       status: gap
   '5.1':
-    at: [boundary-4]
+    at: [auditlog]
     coverage:
       t4: detects
     coverage_notes:
@@ -492,7 +841,7 @@ controls:
       status: pack
       technique: monitor-atlassian-5-1-audit-window-count
   '5.2':
-    at: [boundary-4]
+    at: [detect]
     coverage:
       t4: detects
     coverage_notes:
@@ -513,7 +862,7 @@ controls:
       unknown: Silence or missing entitlement cannot establish absence of anomalous activity.
       status: gap
   '6.1':
-    at: [boundary-4]
+    at: [dc]
     coverage:
       t4: detects
     coverage_notes:
