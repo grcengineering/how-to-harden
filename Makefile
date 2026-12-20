@@ -27,8 +27,9 @@ test-all: lint test-build test-vercel-packs test-cognition-packs test-factory-pa
 
 test test-all: test-threat-control-models
 
-test-threat-control-models: ## Validate authored models and execute offline monitoring fixtures
+test-threat-control-models: ## Validate authored models, require one per guide (as CI does on PRs), run offline monitoring fixtures
 	@python3 scripts/validate_threat_control_models.py --incremental
+	@python3 scripts/validate_threat_control_models.py --full
 	@python3 -m unittest discover -s tests -p 'test_threat_control_*.py'
 
 test-assembled-packs: ## Test Assembled REST and browser widget packs with offline fixtures
