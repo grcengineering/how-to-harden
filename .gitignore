@@ -20,3 +20,6 @@ docs/.bundle/
 
 # sscsb: generated output (SBOMs, receipts, VEX), not policy
 .sscsb/out/
+
+# Threat & Control Model renders from scripts/render_threat_control_model.cjs
+.tcm-render/
