@@ -10,49 +10,282 @@ sources:
     date: Undated, read Dec 2026
     by: Bitwarden
     url: https://bitwarden.com/help/policies/
+  arch-bw-sso:
+    title: About Single Sign-On - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/about-sso/
+  arch-bw-saml:
+    title: Generic SAML - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/configure-sso-saml/
+  arch-bw-2fa:
+    title: Two-Step Login FAQs - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/twostep-faqs/
+  arch-bw-roles:
+    title: Member Roles - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/user-types-access-control/
+  arch-bw-coll:
+    title: Shared Folder Settings - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/collection-management/
+  arch-bw-dir:
+    title: About Directory Connector - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/directory-sync/
+  arch-bw-events:
+    title: Event Logs - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/event-logs/
+  arch-bw-api:
+    title: Bitwarden Public API - Bitwarden docs
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/public-api/
 scope: Bitwarden organization sign-in, assigned collections and Teams or Enterprise event history.
 caveats:
 - Enterprise policies and SSO require Enterprise entitlement. Organization vault access, client decryption and individual
   vaults have different boundaries.
 - For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
   supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
-zones: [People, Organization, Vault]
+parts_label: your Bitwarden organization and what reaches it
+diagram_description: Your organization holds your members and admins, Directory Connector, your SAML or OIDC identity provider,
+  your Bitwarden organization (authentication and Enterprise Policies, Admin Console and Collections, and audit and Public
+  API) and your SIEM. Members sign in through the identity provider to Login with SSO and 2FA, where Enterprise Policies gate
+  vault decryption of shared vault items. Directory Connector and the Admin Console manage groups and members whose Collection
+  grants unlock shared vault items. Organization Event Logs record admin and grant activity exported through the Bitwarden
+  Public API to your SIEM. Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your workforce & clients, Workforce identity, Your Bitwarden organization, Auth
+    & Enterprise Policies, Admin Console & Collections, Audit & Public API, Security operations]
 zone_styles:
-  People: external
-  Organization: tenant
-  Vault: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your workforce & clients: boundary
+  Workforce identity: boundary
+  Your Bitwarden organization: vendor
+  Auth & Enterprise Policies: vendor
+  Admin Console & Collections: vendor
+  Audit & Public API: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [240, 156], [448, 156], [668, 170], [900, 170], [1132, 170], [1352, 170]]
+  rows: [120, 240, 360, 490]
+  node_height: 50
+  size: [1580, 610]
+  zones:
+    Outside your org: [30, 20, 178, 560, 40, 38]
+    Your organization: [222, 20, 1330, 560, 232, 38]
+    Your workforce & clients: [230, 60, 178, 380, 240, 78]
+    Workforce identity: [434, 60, 184, 134, 444, 78]
+    Your Bitwarden organization: [648, 52, 672, 514, 658, 70]
+    Auth & Enterprise Policies: [658, 86, 652, 114, 668, 104]
+    Admin Console & Collections: [658, 210, 652, 230, 668, 228]
+    Audit & Public API: [884, 454, 426, 102, 894, 472]
+    Security operations: [1338, 454, 198, 102, 1348, 472]
 nodes:
   actor:
-    label: Unapproved user
-    sub: Stolen or stale login
+    label: Attacker
+    sub: Stolen password or session
     kind: actor
-    zone: People
-  login:
-    label: Organization sign-in
-    sub: Password, 2FA or SSO
-    kind: entry
-    zone: Organization
-  member:
-    label: Member session
-    sub: Org member identity
+    zone: Outside your org
+    col: 0
+    row: 1
+  members:
+    label: Members & admins
+    sub: Web, desktop, mobile apps
+    kind: actor
+    zone: Your workforce & clients
+    col: 1
+    row: 0
+    sources: [arch-bw-roles, arch-bw-2fa]
+  dirconn:
+    label: Directory Connector
+    sub: AD, LDAP, Entra group sync
+    kind: actor
+    zone: Your workforce & clients
+    col: 1
+    row: 2
+    sources: [arch-bw-dir]
+  idp:
+    label: Your SAML / OIDC IdP
+    sub: SSO, MFA, conditional policy
     kind: identity
-    zone: Organization
-  collection:
-    label: Collection grants
-    sub: Groups, direct grants
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [arch-bw-sso, arch-bw-saml]
+  sso:
+    label: Login with SSO & 2FA
+    sub: SAML 2.0, two-step login
+    kind: entry
+    zone: Auth & Enterprise Policies
+    col: 3
+    row: 0
+    sources: [arch-bw-sso, arch-bw-saml, arch-bw-2fa]
+  policies:
+    label: Enterprise Policies
+    sub: Require 2FA, require SSO
     kind: boundary
-    zone: Vault
+    zone: Auth & Enterprise Policies
+    col: 4
+    row: 0
+    sources: [vc-bitwarden-com-4212a2, arch-bw-2fa]
+  decrypt:
+    label: Vault decryption
+    sub: Master pass or Key Conn.
+    kind: boundary
+    zone: Auth & Enterprise Policies
+    col: 5
+    row: 0
+    sources: [arch-bw-sso]
+  admincon:
+    label: Admin Console
+    sub: Owners, admins, custom roles
+    kind: service
+    zone: Admin Console & Collections
+    col: 3
+    row: 2
+    sources: [arch-bw-roles, vc-bitwarden-com-4212a2]
+  groups:
+    label: Groups & members
+    sub: Member assignments, sync
+    kind: identity
+    zone: Admin Console & Collections
+    col: 4
+    row: 2
+    sources: [arch-bw-dir, arch-bw-coll]
+  collections:
+    label: Collections
+    sub: Shared folder grants
+    kind: boundary
+    zone: Admin Console & Collections
+    col: 5
+    row: 2
+    sources: [arch-bw-coll]
   items:
-    label: Shared items
-    sub: Passwords, keys, notes
+    label: Shared vault items
+    sub: Encrypted logins & keys
     kind: asset
-    zone: Vault
+    zone: Admin Console & Collections
+    col: 5
+    row: 1
+    sources: [arch-bw-coll]
+  eventlogs:
+    label: Organization Event Logs
+    sub: Logins, grants, item views
+    kind: service
+    zone: Audit & Public API
+    col: 4
+    row: 3
+    sources: [arch-bw-events]
+  pubapi:
+    label: Bitwarden Public API
+    sub: OAuth2 /events endpoint
+    kind: service
+    zone: Audit & Public API
+    col: 5
+    row: 3
+    sources: [arch-bw-api]
+  siem:
+    label: Your SIEM
+    sub: Audit export & review
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 3
+    sources: [arch-bw-events, arch-bw-api]
 edges:
-  actor-login: [actor, login, signs in]
-  login-member: [login, member, opens session]
-  member-collection: [member, collection, is granted]
-  collection-items: [collection, items, unlocks]
-  actor-member: [actor, member, uses member]
+  members-idp:
+    from: members
+    to: idp
+    label: signs in
+  idp-sso:
+    from: idp
+    to: sso
+    label: SAML
+    label_at: [636, 134, middle]
+  sso-policies:
+    from: sso
+    to: policies
+    label: enforces
+  sso-admincon:
+    from: sso
+    to: admincon
+    label: admin login
+    points: [[753, 170], [753, 360]]
+    label_at: [760, 265, start]
+  policies-decrypt:
+    from: policies
+    to: decrypt
+    label: gates unlock
+  decrypt-items:
+    from: decrypt
+    to: items
+    label: decrypts
+    points: [[1217, 170], [1217, 240]]
+    label_at: [1224, 204, start]
+  dirconn-groups:
+    from: dirconn
+    to: groups
+    label: syncs users
+    points: [[396, 385], [648, 385], [648, 434], [985, 434], [985, 410]]
+    label_at: [520, 378, middle]
+  admincon-groups:
+    from: admincon
+    to: groups
+    label: assigns roles
+  groups-collections:
+    from: groups
+    to: collections
+    label: grants
+    label_at: [1101, 374, middle]
+  collections-items:
+    from: collections
+    to: items
+    label: unlocks
+    points: [[1217, 360], [1217, 290]]
+    label_at: [1224, 325, start]
+  admincon-eventlogs:
+    from: admincon
+    to: eventlogs
+    label: admin events
+    points: [[753, 410], [753, 515], [900, 515]]
+    label_at: [820, 508, middle]
+  groups-eventlogs:
+    from: groups
+    to: eventlogs
+    label: grant events
+    points: [[985, 410], [985, 490]]
+    label_at: [992, 449, start]
+  eventlogs-pubapi:
+    from: eventlogs
+    to: pubapi
+    label: exposes
+  pubapi-siem:
+    from: pubapi
+    to: siem
+    label: events
+    label_at: [1327, 504, middle]
+  actor-sso:
+    from: actor
+    to: sso
+    label: replays password
+    drawn: false
+    points: [[194, 244], [216, 244], [216, 74], [753, 74], [753, 120]]
+  actor-groups:
+    from: actor
+    to: groups
+    label: uses member session
+    drawn: false
+    points: [[194, 286], [216, 286], [216, 304], [985, 304], [985, 360]]
 threats:
   t1:
     title: Unmanaged organization sign-in
@@ -60,8 +293,14 @@ threats:
     description: A stolen master password works on a sign-in path without a second factor or the IdP's MFA, and opens every
       collection the member can reach.
     target: items
-    marker: login
-    path: [actor-login, login-member, member-collection, collection-items]
+    marker: sso
+    path: [actor-sso, sso-policies, policies-decrypt, decrypt-items]
+    steps: [Sign in with stolen password, Skip missing 2FA or SSO rule, Unlock encrypted user vault, Read shared vault items]
+    outcome:
+      label: Vault creds exposed
+      sub: Shared logins reused elsewhere
+      cell: [6, 0]
+      points: [[1302, 265], [1334, 265], [1334, 145], [1352, 145]]
     stride: [Spoofing]
     attack:
     - id: T1110.004
@@ -84,8 +323,14 @@ threats:
     description: A member or group keeps grants to collections outside their duties, so one compromised or careless member
       reaches unrelated credentials.
     target: items
-    marker: collection
-    path: [actor-member, member-collection, collection-items]
+    marker: collections
+    path: [actor-groups, groups-collections, collections-items]
+    steps: [Use active member session, Follow over-broad group grant, Read unrelated vault items]
+    outcome:
+      label: Unrelated creds out
+      sub: Creds for other systems taken
+      cell: [6, 1]
+      points: [[1302, 265], [1352, 265]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1213
@@ -102,7 +347,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [login]
+    at: [policies]
     coverage:
       t1: limits
     coverage_notes:
@@ -121,7 +366,7 @@ controls:
       unknown: An enabled SSO option alone does not show IdP MFA or protection of exempt roles.
       status: gap
   '1.2':
-    at: [collection]
+    at: [collections]
     coverage:
       t2: limits
     coverage_notes:
@@ -140,7 +385,7 @@ controls:
       unknown: Hidden passwords can still be used. A collection ID list does not establish effective permissions.
       status: gap
   '1.3':
-    at: [login]
+    at: [sso]
     coverage:
       t1: limits
     coverage_notes:
@@ -160,7 +405,7 @@ controls:
       unknown: An IdP success alone does not establish vault decryption or enforcement for privileged exceptions.
       status: gap
   '1.4':
-    at: [member]
+    at: [eventlogs]
     coverage:
       t2: detects
     coverage_notes:

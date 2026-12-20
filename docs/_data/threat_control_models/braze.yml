@@ -20,6 +20,41 @@ sources:
     date: Undated, read Dec 2026
     by: Braze
     url: https://www.braze.com/docs/releases/history
+  arch-bz-sso:
+    title: SAML & Single Sign-On - Braze docs
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/user_guide/administrative/access_braze/single_sign_on/
+  arch-bz-ws:
+    title: Create and Manage Workspaces - Braze docs
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/user_guide/administrative/app_settings/workspaces/
+  arch-bz-users:
+    title: Manage company users - Braze docs
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/user_guide/administrative/app_settings/manage_your_braze_users/
+  arch-bz-api:
+    title: API Overview - Braze docs
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/api/basics/
+  arch-bz-keys:
+    title: APIs and Identifiers - Braze docs
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/user_guide/administrative/app_settings/api_settings_tab/
+  arch-bz-currents:
+    title: Set Up Currents - Braze docs
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/user_guide/data/braze_currents/setting_up_currents/
+  arch-bz-ret:
+    title: Braze Platform Data Retention - Braze docs
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/api/data_retention/
 scope: Braze company dashboard, workspaces, REST key permissions and security-event evidence.
 caveats:
 - A company administrator, workspace member and REST key carry distinct authority. Product retention schedules vary by data
@@ -27,116 +62,278 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Braze company and what reaches it
+diagram_description: Your organization holds your company dashboard users and backend integrations, your SAML identity provider,
+  your Braze company (company access and security, workspaces and RBAC, REST API and data plane, and events and data export),
+  and your SIEM or warehouse. Users sign in through SAML SSO to Security Settings, Company Users and Permission Sets that
+  control Braze Workspaces. Backend integrations present scoped Workspace REST API keys to the Braze REST API to read and
+  write customer profiles governed by data retention schedules. Security Event Report and Braze Currents export change and
+  event data to your SIEM or warehouse. Selecting a threat numbers each step of its attack path and ends at what the attacker
+  gains.
+zones: [Outside your org, Your organization, Your teams & backends, Workforce identity, Your Braze company, Company access
+    & security, Workspaces & RBAC, REST API & data plane, Events & data export, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your teams & backends: boundary
+  Workforce identity: boundary
+  Your Braze company: vendor
+  Company access & security: vendor
+  Workspaces & RBAC: vendor
+  REST API & data plane: vendor
+  Events & data export: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [240, 156], [448, 156], [668, 170], [900, 170], [1132, 170], [1352, 170]]
+  rows: [120, 240, 360, 480, 600]
+  node_height: 50
+  size: [1586, 720]
+  zones:
+    Outside your org: [30, 20, 178, 670, 40, 38]
+    Your organization: [222, 20, 1336, 670, 232, 38]
+    Your teams & backends: [230, 60, 178, 380, 240, 78]
+    Workforce identity: [434, 60, 184, 134, 444, 78]
+    Your Braze company: [648, 52, 672, 630, 658, 70]
+    Company access & security: [658, 86, 422, 102, 668, 104]
+    Workspaces & RBAC: [884, 206, 426, 102, 894, 224]
+    REST API & data plane: [658, 326, 652, 222, 668, 344]
+    Events & data export: [658, 566, 422, 104, 668, 584]
+    Security operations: [1114, 566, 202, 104, 1124, 584]
 nodes:
   actor:
-    label: Out-of-scope identity
-    sub: User or REST key
+    label: Attacker
+    sub: Stolen login or API key
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Sign-in policy
-    sub: SSO, 2FA, IP allowlist
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Braze dashboard
-    sub: Campaigns, user profiles
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Company privileges
-    sub: Permission sets, admins
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Workspace admin
-    sub: Settings and teams
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Key permissions
-    sub: Endpoints, IP allowlist
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Workspace API
-    sub: Data export and sends
-    kind: asset
-    zone: Product
-  boundary-4:
-    label: Security event review
-    sub: Company security events
-    kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Change evidence
-    sub: Who changed what
-    kind: asset
-    zone: Product
-  boundary-5:
-    label: Retention period
-    sub: Per data class
-    kind: boundary
-    zone: Control boundary
-  asset-5:
-    label: Customer data
-    sub: Profiles and events
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Dashboard login
-    sub: Company user
+    zone: Outside your org
+    col: 0
+    row: 1
+  users:
+    label: Company dashboard users
+    sub: Admins, marketers, devs
+    kind: actor
+    zone: Your teams & backends
+    col: 1
+    row: 0
+    sources: [arch-bz-users]
+  backends:
+    label: Backend integrations
+    sub: Server jobs & SDK sync
+    kind: actor
+    zone: Your teams & backends
+    col: 1
+    row: 2
+    sources: [arch-bz-api]
+  idp:
+    label: Your SAML IdP
+    sub: Okta, Entra ID, OneLogin
+    kind: identity
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [arch-bz-sso]
+  secset:
+    label: Security Settings
+    sub: SAML SSO, 2FA, IP allowlist
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: User assignment
-    sub: Role and workspace
+    zone: Company access & security
+    col: 3
+    row: 0
+    sources: [vc-braze-com-a46c05, arch-bz-sso]
+  compusers:
+    label: Company Users
+    sub: Admin flag, account roster
+    kind: identity
+    zone: Company access & security
+    col: 4
+    row: 0
+    sources: [arch-bz-users]
+  permsets:
+    label: Permission Sets & Roles
+    sub: Reusable capability bundles
+    kind: boundary
+    zone: Workspaces & RBAC
+    col: 4
+    row: 1
+    sources: [vc-braze-com-e7db02]
+  workspaces:
+    label: Braze Workspaces
+    sub: Campaigns, Canvases, teams
+    kind: asset
+    zone: Workspaces & RBAC
+    col: 5
+    row: 1
+    sources: [arch-bz-ws]
+  restkeys:
+    label: Workspace REST API keys
+    sub: Endpoint scopes, IP allowlist
+    kind: identity
+    zone: REST API & data plane
+    col: 3
+    row: 2
+    sources: [arch-bz-keys]
+  restapi:
+    label: Braze REST API
+    sub: Regional /users/export, send
     kind: entry
-    zone: Control boundary
-  entry-3:
-    label: REST integration
-    sub: Workspace API key
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Security event
-    sub: Dashboard change
-    kind: entry
-    zone: Control boundary
-  entry-5:
-    label: Stored record
-    sub: Customer data kept
-    kind: entry
-    zone: Control boundary
+    zone: REST API & data plane
+    col: 4
+    row: 2
+    sources: [arch-bz-api]
+  profiles:
+    label: Customer profiles & events
+    sub: Attributes, purchase history
+    kind: asset
+    zone: REST API & data plane
+    col: 5
+    row: 2
+    sources: [arch-bz-ret]
+  retention:
+    label: Data retention schedules
+    sub: Per-class expiry & /delete
+    kind: boundary
+    zone: REST API & data plane
+    col: 5
+    row: 3
+    sources: [arch-bz-ret]
+  secevents:
+    label: Security Event Report
+    sub: Company setting change log
+    kind: service
+    zone: Events & data export
+    col: 3
+    row: 4
+    sources: [vc-braze-com-a46c05]
+  currents:
+    label: Braze Currents
+    sub: Real-time event streaming
+    kind: service
+    zone: Events & data export
+    col: 4
+    row: 4
+    sources: [arch-bz-currents]
+  siem:
+    label: Your SIEM / warehouse
+    sub: Alerts & retention audit
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 4
+    sources: [arch-bz-currents, vc-braze-com-a46c05]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens]
-  cross-2: [actor, entry-2, is assigned]
-  reach-2: [boundary-2, asset-2, grants rights]
-  cross-3: [actor, entry-3, calls API]
-  reach-3: [boundary-3, asset-3, permits]
-  cross-4: [actor, entry-4, makes change]
-  reach-4: [boundary-4, asset-4, records]
-  cross-5: [actor, entry-5, stores data]
-  reach-5: [boundary-5, asset-5, expires]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
-  apply-3: [entry-3, boundary-3, checked by]
-  apply-4: [entry-4, boundary-4, reviewed by]
-  apply-5: [entry-5, boundary-5, governed by]
+  users-idp:
+    from: users
+    to: idp
+    label: signs in
+  idp-secset:
+    from: idp
+    to: secset
+    label: SAML
+    label_at: [636, 134, middle]
+  secset-compusers:
+    from: secset
+    to: compusers
+    label: opens
+  secset-workspaces:
+    from: secset
+    to: workspaces
+    label: dashboard
+    points: [[838, 158], [866, 158], [866, 198], [1217, 198], [1217, 240]]
+    label_at: [1170, 192, middle]
+  compusers-permsets:
+    from: compusers
+    to: permsets
+    label: assigns
+    points: [[985, 170], [985, 240]]
+    label_at: [992, 205, start]
+  permsets-workspaces:
+    from: permsets
+    to: workspaces
+    label: grants
+  backends-restkeys:
+    from: backends
+    to: restkeys
+    label: Bearer key
+    label_at: [532, 374, middle]
+  restkeys-restapi:
+    from: restkeys
+    to: restapi
+    label: scopes
+  restapi-profiles:
+    from: restapi
+    to: profiles
+    label: reads/writes
+  workspaces-profiles:
+    from: workspaces
+    to: profiles
+    label: uses data
+    points: [[1217, 290], [1217, 360]]
+    label_at: [1224, 325, start]
+  retention-profiles:
+    from: retention
+    to: profiles
+    label: expires
+    points: [[1217, 480], [1217, 410]]
+    label_at: [1224, 445, start]
+  secset-secevents:
+    from: secset
+    to: secevents
+    label: logs edit
+    points: [[753, 170], [753, 210], [636, 210], [636, 625], [668, 625]]
+    label_at: [630, 440, end]
+  secevents-siem:
+    from: secevents
+    to: siem
+    label: export
+    points: [[753, 650], [753, 672], [1217, 672], [1217, 650]]
+    label_at: [985, 665, middle]
+  profiles-currents:
+    from: profiles
+    to: currents
+    label: streams
+    points: [[1132, 400], [1106, 400], [1106, 560], [985, 560], [985, 600]]
+    label_at: [1045, 553, middle]
+  currents-siem:
+    from: currents
+    to: siem
+    label: delivers
+  actor-secset:
+    from: actor
+    to: secset
+    label: stolen login
+    drawn: false
+    points: [[194, 240], [216, 240], [216, 74], [753, 74], [753, 120]]
+  actor-compusers:
+    from: actor
+    to: compusers
+    label: broad admin
+    drawn: false
+    points: [[194, 252], [206, 252], [206, 62], [985, 62], [985, 120]]
+  actor-restkeys:
+    from: actor
+    to: restkeys
+    label: leaked key
+    drawn: false
+    points: [[194, 274], [216, 274], [216, 332], [753, 332], [753, 360]]
+  actor-retention:
+    from: actor
+    to: retention
+    label: overdue data
+    drawn: false
+    points: [[194, 290], [208, 290], [208, 505], [1132, 505]]
 threats:
   t1:
     title: Unapproved dashboard session
     impact: A valid company account may reach the dashboard through an unintended sign-in route.
     description: A phished or reused password signs in to the dashboard through a route without SSO, 2FA or the IP allowlist.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: workspaces
+    marker: secset
+    path: [actor-secset, secset-workspaces]
+    steps: [Sign in outside SSO or 2FA, Reach dashboard & campaigns]
+    outcome:
+      label: Brand & data abused
+      sub: Profiles out, campaigns sent
+      cell: [6, 0]
+      points: [[1302, 256], [1330, 256], [1330, 145], [1352, 145]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -155,9 +352,15 @@ threats:
     title: Excess workspace authority
     impact: A company user can inherit rights outside the intended team or workspace.
     description: A company user holds admin status or permission sets across more workspaces than their team needs.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: workspaces
+    marker: permsets
+    path: [actor-compusers, compusers-permsets, permsets-workspaces]
+    steps: [Use broad admin account, Hold extra permission sets, Act across other workspaces]
+    outcome:
+      label: Company-wide access
+      sub: Settings & data across org
+      cell: [6, 1]
+      points: [[1302, 265], [1352, 265]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -177,9 +380,15 @@ threats:
     impact: A valid key may carry excessive permissions or operate from an unintended source.
     description: A REST API key with more endpoint permissions than its integration needs, and no IP allowlist, is leaked
       and used to export or send from anywhere.
-    target: asset-3
-    marker: entry-3
-    path: [cross-3, apply-3, reach-3]
+    target: profiles
+    marker: restkeys
+    path: [actor-restkeys, restkeys-restapi, restapi-profiles]
+    steps: [Use leaked REST API key, Skip IP allowlist check, Export or send at scale]
+    outcome:
+      label: Mass export or send
+      sub: Customer data taken at scale
+      cell: [6, 2]
+      points: [[1302, 385], [1352, 385]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1552.001
@@ -199,9 +408,15 @@ threats:
     impact: A dashboard change can go unnoticed when the evidence window is incomplete.
     description: A change to company security settings, such as turning off 2FA or editing the IP allowlist, goes unreviewed
       because security events are not exported or read.
-    target: asset-4
-    marker: entry-4
-    path: [cross-4, apply-4, reach-4]
+    target: siem
+    marker: secevents
+    path: [actor-secset, secset-secevents, secevents-siem]
+    steps: [Weaken security setting, Event stays unexported, Change missed in review]
+    outcome:
+      label: Weakened controls
+      sub: Setting changes go unnoticed
+      cell: [6, 4]
+      points: [[1302, 625], [1352, 625]]
     stride: [Repudiation, Tampering]
     attack:
     - id: T1484
@@ -219,9 +434,15 @@ threats:
     impact: A mismatch between the applicable schedule and the approved obligation can prolong exposure.
     description: Customer records are kept longer than the agreed schedule, so a later breach or misuse exposes more data
       than necessary.
-    target: asset-5
-    marker: entry-5
-    path: [cross-5, apply-5, reach-5]
+    target: profiles
+    marker: retention
+    path: [actor-retention, retention-profiles]
+    steps: [Keep expired user records, Expose overdue data in breach]
+    outcome:
+      label: Larger data breach
+      sub: Overdue records exposed
+      cell: [6, 3]
+      points: [[1302, 396], [1330, 396], [1330, 505], [1352, 505]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -243,7 +464,7 @@ controls:
       date: Undated, read Dec 2026
       sources:
       - vc-braze-com-a46c05
-    at: [boundary-1]
+    at: [secset]
     coverage:
       t1: limits
     coverage_notes:
@@ -273,7 +494,7 @@ controls:
       date: Undated, read Dec 2026
       sources:
       - vc-braze-com-a46c05
-    at: [boundary-1]
+    at: [secset]
     coverage:
       t1: limits
     coverage_notes:
@@ -301,7 +522,7 @@ controls:
       date: Undated, read Dec 2026
       sources:
       - vc-braze-com-a46c05
-    at: [boundary-1]
+    at: [secset]
     coverage:
       t1: limits
     coverage_notes:
@@ -329,7 +550,7 @@ controls:
       date: Undated, read Dec 2026
       sources:
       - vc-braze-com-e7db02
-    at: [boundary-2]
+    at: [permsets]
     coverage:
       t2: limits
     coverage_notes:
@@ -350,7 +571,7 @@ controls:
       status: pack
       technique: monitor-braze-2-1-permission-definition
   '2.2':
-    at: [boundary-2]
+    at: [workspaces]
     coverage:
       t2: limits
     coverage_notes:
@@ -377,7 +598,7 @@ controls:
       date: Undated, read Dec 2026
       sources:
       - vc-braze-com-a46c05
-    at: [boundary-2]
+    at: [compusers]
     coverage:
       t2: limits
     coverage_notes:
@@ -398,7 +619,7 @@ controls:
       status: pack
       technique: monitor-braze-2-3-company-admins
   '3.1':
-    at: [boundary-3]
+    at: [restkeys]
     coverage:
       t3: limits
     coverage_notes:
@@ -419,7 +640,7 @@ controls:
       status: pack
       technique: monitor-braze-3-1-rest-permissions
   '3.2':
-    at: [boundary-3]
+    at: [restkeys]
     coverage:
       t3: limits
     coverage_notes:
@@ -440,7 +661,7 @@ controls:
       status: pack
       technique: monitor-braze-3-2-key-networks
   '4.1':
-    at: [boundary-4]
+    at: [secevents]
     coverage:
       t4: detects
     coverage_notes:
@@ -463,7 +684,7 @@ controls:
       status: pack
       technique: monitor-braze-4-1-audit-window-count
   '4.2':
-    at: [boundary-5]
+    at: [retention]
     coverage:
       t5: limits
     coverage_notes:
