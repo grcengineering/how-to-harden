@@ -97,7 +97,8 @@ Sections that are NOT controls (reference tables, `### N.N.N` implementation wal
 2. Compliance Quick Reference section + Appendices (edition table, references) + Changelog + Contributing per the template. Add the guide's row to the `VERSIONS.md` registry — regenerate from frontmatter rather than hand-typing one row.
 3. Re-stamp `last_updated` and the changelog date to `date +%F`.
 4. If the guide joined or formed a platform: name it under its company in README's category table, bump the hub's version with its own changelog row, and regenerate both VERSIONS.md rows.
-5. **Run the `verify-hth` skill.** Do not commit without it. Its `validate-guides.sh` Test 5c fails a platform with no hub or two, a hub and product guide that do not link each other, and a company that would get two homepage cards.
+5. Write the guide's Threat & Control Model with the [`threat-control-model`](../threat-control-model/SKILL.md) skill, drawn as an environment diagram (its Environment architecture section): the product's own named parts nested inside the customer's organization, every threat told as numbered steps that end in an outcome box. Render it with `node scripts/render_threat_control_model.cjs {slug}`, fix every problem it prints, and look at each PNG it writes. A new model never ships with the generic `Caller`/`Control boundary`/`Product` columns.
+6. **Run the `verify-hth` skill.** Do not commit without it. Its `validate-guides.sh` Test 5c fails a platform with no hub or two, a hub and product guide that do not link each other, and a company that would get two homepage cards.
 
 ## Gotchas
 

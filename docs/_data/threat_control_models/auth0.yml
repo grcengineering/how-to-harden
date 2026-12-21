@@ -15,105 +15,357 @@ sources:
     date: May 2024
     by: Okta Security
     url: https://sec.okta.com/articles/2024/05/detecting-cross-origin-authentication-credential-stuffing-attacks
+  arch-auth-code-flow:
+    title: Add Login Using the Authorization Code Flow - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/get-started/authentication-and-authorization-flow/authorization-code-flow/add-login-auth-code-flow
+  arch-attack-protection:
+    title: Attack Protection - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/secure/attack-protection
+  arch-identity-providers:
+    title: Identity Providers - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/authenticate/identity-providers
+  arch-enterprise-connections:
+    title: Enterprise Connections - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/authenticate/enterprise-connections
+  arch-post-login:
+    title: Login Flow (post-login trigger) - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/customize/actions/explore-triggers/post-login
+  arch-mfa:
+    title: Multi-Factor Authentication (MFA) - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/secure/multi-factor-authentication
+  arch-dashboard-roles:
+    title: Dashboard Access by Role - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/get-started/manage-dashboard-access/feature-access-by-role
+  arch-mgmt-api-tokens:
+    title: Get Management API Access Tokens for Production - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens/get-management-api-access-tokens-for-production
+  arch-deploy-cli-auth:
+    title: Authenticate the Deploy CLI with Your Tenant - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/deploy-monitor/deploy-cli-tool/authenticate-with-your-tenant
+  arch-logs:
+    title: Logs - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/deploy-monitor/logs
+  arch-log-streams:
+    title: Log Streams - Auth0 Docs
+    date: Undated, read Dec 2026
+    by: Auth0
+    url: https://auth0.com/docs/customize/log-streams
 scope: Auth0 database connections, tenant administrators, applications, extensibility and log streams.
 caveats:
 - Management API observations use independently scoped redacted extracts. Login-flow compatibility, exceptions and destination
   receipt require separate evidence.
 - Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
   path require separate review.
-zones: [Caller, Control boundary, Product]
+- The diagram shows the parts Auth0's own docs describe. Which connections, factors and log destinations exist differs per
+  tenant and plan.
+parts_label: your Auth0 tenant and what it connects to
+diagram_description: Your organization holds your apps and teams, your Auth0 tenant (hosted by Auth0), security operations
+  and workforce identity. Users of your applications are sent to Universal Login at /authorize, and each attempt passes Attack
+  Protection, a connection (the database, a social provider or your enterprise IdP), post-login Actions and MFA before the
+  authorization server sends a code back to the app. Tenant admins and a deploy pipeline holding a machine-to-machine secret
+  change tenant settings through the Dashboard and Management API. Tenant logs record logins and admin changes, and a log
+  stream delivers them to your SIEM. Selecting a threat numbers each step of its attack path and ends at what the attacker
+  gains.
+zones: [Outside your org, Your organization, Your apps and teams, Your Auth0 tenant, Tenant management, Login flow, Security
+    operations, Workforce identity, Social login]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your apps and teams: boundary
+  Your Auth0 tenant: vendor
+  Tenant management: vendor
+  Login flow: vendor
+  Security operations: operations
+  Workforce identity: boundary
+  Social login: external
+layout:
+  columns:
+  - [36, 150]
+  - [262, 156]
+  - [516, 164]
+  - [744, 164]
+  - [990, 136]
+  rows: [114, 198, 306, 390, 474, 598]
+  node_height: 50
+  size: [1150, 676]
+  zones:
+    Outside your org: [20, 20, 182, 640, 32, 40]
+    Your organization: [242, 20, 900, 540, 254, 40]
+    Your apps and teams: [252, 52, 176, 494, 262, 70]
+    Your Auth0 tenant: [492, 52, 440, 494, 504, 70]
+    Tenant management: [502, 82, 420, 182, 512, 100]
+    Login flow: [502, 272, 420, 264, 512, 290]
+    Security operations: [976, 272, 158, 100, 986, 290]
+    Workforce identity: [976, 448, 158, 88, 986, 466]
+    Social login: [728, 566, 196, 94, 740, 584]
 nodes:
-  actor:
-    label: Out-of-scope identity
-    sub: Attacker or wrong tenant
+  attacker:
+    label: Attacker
+    sub: Leaked passwords, links
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Login protections
-    sub: Attack protection, MFA
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Application session
-    sub: Tokens for your app
+    zone: Outside your org
+    col: 0
+    row: 0
+  evil:
+    label: Attacker's site
+    sub: Catches codes, tokens
+    kind: service
+    zone: Outside your org
+    col: 0
+    row: 4
+  users:
+    label: End users
+    sub: Sign in to your apps
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 3
+    sources: [arch-auth-code-flow]
+  social:
+    label: Social providers
+    sub: Google, LinkedIn
+    kind: service
+    zone: Social login
+    col: 3
+    row: 5
+    sources: [arch-identity-providers]
+  admins:
+    label: Tenant admins
+    sub: Dashboard members
+    kind: actor
+    zone: Your apps and teams
+    col: 1
+    row: 0
+    sources: [arch-dashboard-roles]
+  pipeline:
+    label: Deploy pipeline
+    sub: M2M client secret
+    kind: identity
+    zone: Your apps and teams
+    col: 1
+    row: 1
+    sources: [arch-deploy-cli-auth, arch-mgmt-api-tokens]
+  app:
+    label: Your applications
+    sub: Registered callbacks
+    kind: service
+    zone: Your apps and teams
+    col: 1
+    row: 3
+    sources: [arch-auth-code-flow]
+  api:
+    label: Your APIs
+    sub: Trust Auth0 tokens
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Tenant administration
-    sub: Roles, tenants, secrets
+    zone: Your apps and teams
+    col: 1
+    row: 4
+    sources: [arch-auth-code-flow]
+  enterprise:
+    label: Enterprise IdP
+    sub: SAML, OIDC, AD/LDAP
+    kind: service
+    zone: Workforce identity
+    col: 4
+    row: 4
+    sources: [arch-enterprise-connections]
+  mgmt:
+    label: Dashboard, Mgmt API
+    sub: Admin entry points
+    kind: entry
+    zone: Tenant management
+    col: 2
+    row: 0
+    sources: [arch-dashboard-roles, arch-mgmt-api-tokens]
+  login:
+    label: Universal Login
+    sub: /authorize endpoint
+    kind: entry
+    zone: Login flow
+    col: 2
+    row: 2
+    sources: [arch-auth-code-flow]
+  protect:
+    label: Attack Protection
+    sub: Brute force, bots, IPs
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Production tenant
-    sub: Auth settings, clients
+    zone: Login flow
+    col: 3
+    row: 2
+    sources: [arch-attack-protection]
+  conns:
+    label: Connections
+    sub: Database, social, SSO
+    kind: service
+    zone: Login flow
+    col: 3
+    row: 3
+    sources: [arch-identity-providers]
+  actions:
+    label: Post-login Actions
+    sub: Your code in the flow
+    kind: service
+    zone: Login flow
+    col: 3
+    row: 4
+    sources: [arch-post-login]
+  mfa:
+    label: MFA
+    sub: Factors, policy
+    kind: boundary
+    zone: Login flow
+    col: 2
+    row: 4
+    sources: [arch-mfa]
+  config:
+    label: Tenant settings
+    sub: Clients, connections
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Client trust settings
-    sub: Callbacks, Actions, IdPs
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Trust decisions
-    sub: Who your apps accept
-    kind: asset
-    zone: Product
-  boundary-4:
-    label: Log streaming
-    sub: Stream health, filters
-    kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Auth audit trail
+    zone: Tenant management
+    col: 3
+    row: 0
+    sources: [arch-mgmt-api-tokens]
+  tenantlogs:
+    label: Tenant logs
     sub: Logins, admin changes
     kind: asset
-    zone: Product
-  entry-1:
-    label: Login request
-    sub: Universal Login, API
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Tenant admin
-    sub: Dashboard, Mgmt API
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: App authorization
-    sub: Redirect, code, token
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Identity event
-    sub: Login, admin, API log
-    kind: entry
-    zone: Control boundary
+    zone: Tenant management
+    col: 2
+    row: 1
+    sources: [arch-logs]
+  streams:
+    label: Log streams
+    sub: Pauses when failing
+    kind: service
+    zone: Tenant management
+    col: 3
+    row: 1
+    sources: [arch-log-streams]
+  authz:
+    label: Authorization server
+    sub: Codes, /oauth/token
+    kind: service
+    zone: Login flow
+    col: 2
+    row: 3
+    sources: [arch-auth-code-flow]
+  siem:
+    label: Your SIEM
+    sub: Splunk, Datadog, webhook
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 2
+    sources: [arch-log-streams]
 edges:
-  cross-1: [actor, entry-1, tries login]
-  reach-1: [boundary-1, asset-1, issues session]
-  cross-2: [actor, entry-2, administers]
-  reach-2: [boundary-2, asset-2, changes config]
-  cross-3: [actor, entry-3, starts auth flow]
-  reach-3: [boundary-3, asset-3, decides trust]
-  cross-4: [actor, entry-4, generates]
-  reach-4: [boundary-4, asset-4, stores events]
-  apply-1: [entry-1, boundary-1, screens attempt]
-  apply-2: [entry-2, boundary-2, checks role]
-  apply-3: [entry-3, boundary-3, checks client]
-  apply-4: [entry-4, boundary-4, streams]
+  uses: [users, app, uses]
+  redirect:
+    from: app
+    to: login
+    label: to /authorize
+    points: [[380, 390], [380, 331], [516, 331]]
+    label_at: [448, 345, middle]
+  replay:
+    from: attacker
+    to: login
+    label: replays passwords
+    points: [[186, 147], [216, 147], [216, 318], [516, 318]]
+  screen: [login, protect, screens]
+  verify: [protect, conns, checks login]
+  federate-social:
+    from: conns
+    to: social
+    label: federates
+    points: [[908, 421], [941, 421], [941, 623], [908, 623]]
+    label_at: [935, 582, end]
+  federate-sso:
+    from: conns
+    to: enterprise
+    label: SSO
+    points: [[908, 409], [957, 409], [957, 499], [990, 499]]
+    label_at: [936, 401, middle]
+  postlogin: [conns, actions, runs Actions]
+  stepup: [actions, mfa, prompts]
+  issue: [mfa, authz, issues code]
+  callback: [authz, app, sends code]
+  call-api: [app, api, access token]
+  administer:
+    from: admins
+    to: mgmt
+    label: administers
+    points: [[418, 131], [516, 131]]
+  steal:
+    from: attacker
+    to: pipeline
+    label: steals secret
+    points: [[186, 131], [232, 131], [232, 223], [262, 223]]
+  deploy:
+    from: pipeline
+    to: mgmt
+    label: client credentials
+    points: [[418, 223], [466, 223], [466, 147], [516, 147]]
+  change: [mgmt, config, changes]
+  record: [login, tenantlogs, records]
+  export: [tenantlogs, streams, exports]
+  deliver:
+    from: streams
+    to: siem
+    label: delivers
+    points: [[908, 223], [962, 223], [962, 331], [990, 331]]
+    label_at: [937, 216, middle]
+  lure:
+    from: attacker
+    to: users
+    label: sends crafted link
+    drawn: false
+    points: [[36, 139], [28, 139], [28, 415], [36, 415]]
+  follow:
+    from: users
+    to: login
+    label: opens crafted /authorize
+    drawn: false
+    points: [[186, 403], [240, 403], [240, 344], [516, 344]]
+  leak:
+    from: authz
+    to: evil
+    label: code to attacker URL
+    drawn: false
+    points: [[516, 428], [470, 428], [470, 575], [214, 575], [214, 499], [186, 499]]
 threats:
   t1:
     title: Unexpected sign-in to a protected application
     impact: An unapproved identity can receive application access.
     description: Credential stuffing, password spraying or a breached password lets an attacker sign in to a protected application
       as a real user, especially where MFA is not required.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: app
+    marker: login
+    path: [replay, screen, verify, postlogin, stepup, issue, callback]
+    steps: [Replay leaked passwords, Pass bot and IP checks, Password matches, Actions allow it, No MFA prompt, Code issued, Code to app]
+    outcome:
+      label: Account taken over
+      sub: In every app that trusts the tenant
+      cell: [0, 2]
+      points: [[262, 403], [248, 403], [248, 331], [186, 331]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -139,9 +391,15 @@ threats:
     impact: Production authentication settings may change outside change control.
     description: A compromised or over-privileged dashboard admin, or a leaked Management API client secret, changes production
       authentication settings, or a credential from a test tenant works against production.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: config
+    marker: mgmt
+    path: [steal, deploy, change]
+    steps: [Steal the M2M secret, Get a Management API token, Weaken MFA or clients]
+    outcome:
+      label: Controls weakened
+      sub: For every app at once
+      cell: [4, 0]
+      points: [[908, 139], [990, 139]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -163,9 +421,15 @@ threats:
     impact: A client may accept an unintended identity or redirect destination.
     description: A permissive callback URL, an unreviewed connection or a faulty Action lets an attacker redirect authorization
       codes or tokens, or makes an app accept an identity it should not trust.
-    target: asset-3
-    marker: entry-3
-    path: [cross-3, apply-3, reach-3]
+    target: evil
+    marker: authz
+    path: [lure, follow, screen, verify, postlogin, stepup, issue, leak]
+    steps: [Send a crafted login link, User opens /authorize, Checks pass, Password matches, Actions run, MFA passes, Code issued, Code sent to attacker URL]
+    outcome:
+      label: Tokens stolen
+      sub: Logins bypass intended checks
+      cell: [0, 5]
+      points: [[111, 524], [111, 598]]
     stride: [Spoofing, Tampering]
     attack:
     - id: T1528
@@ -185,9 +449,15 @@ threats:
     impact: An unexpected identity decision can go uninvestigated.
     description: The log stream is paused or failing, or nobody watches its destination, so account takeover attempts and
       admin changes are never investigated.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, apply-4, reach-4]
+    target: siem
+    marker: streams
+    path: [replay, record, export, deliver]
+    steps: [Replay leaked passwords, Login recorded, Stream paused or failing, Nothing reaches review]
+    outcome:
+      label: Never reviewed
+      sub: Goes unnoticed
+      cell: [4, 3]
+      points: [[1058, 356], [1058, 390]]
     stride: [Repudiation]
     attack:
     - id: T1685.002
@@ -210,7 +480,7 @@ controls:
       date: Oct 2026
       sources:
       - vc-auth0-com-6c0307
-    at: [boundary-1]
+    at: [protect]
     coverage:
       t1: limits
     coverage_notes:
@@ -229,7 +499,7 @@ controls:
       status: pack
       technique: monitor-auth0-1-1-brute-force-enabled
   '1.2':
-    at: [boundary-1]
+    at: [protect]
     coverage:
       t1: limits
     coverage_notes:
@@ -249,7 +519,7 @@ controls:
       status: pack
       technique: monitor-auth0-1-2-throttling-enabled
   '1.3':
-    at: [boundary-1]
+    at: [protect]
     coverage:
       t1: limits
     coverage_notes:
@@ -269,7 +539,7 @@ controls:
       status: pack
       technique: monitor-auth0-1-3-detection-enabled
   '1.4':
-    at: [boundary-1]
+    at: [protect]
     coverage:
       t1: limits
     coverage_notes:
@@ -295,7 +565,7 @@ controls:
       date: Aug 2026
       sources:
       - vc-auth0-com-6c0307
-    at: [boundary-1]
+    at: [conns]
     coverage:
       t1: limits
     coverage_notes:
@@ -321,7 +591,7 @@ controls:
       date: Sep 2026
       sources:
       - vc-auth0-com-6c0307
-    at: [boundary-1]
+    at: [mfa]
     coverage:
       t1: limits
     coverage_notes:
@@ -340,7 +610,7 @@ controls:
       status: pack
       technique: monitor-auth0-2-2-mfa-requirement
   '2.3':
-    at: [boundary-1]
+    at: [mfa]
     coverage:
       t1: limits
     coverage_notes:
@@ -359,7 +629,7 @@ controls:
       unknown: No risk assessment, unsupported flow or remembered session prevents attribution.
       status: gap
   '3.1':
-    at: [boundary-2]
+    at: [mgmt]
     coverage:
       t2: limits
     coverage_notes:
@@ -378,7 +648,7 @@ controls:
       unknown: Roster evidence excludes separately managed organization access and session history.
       status: gap
   '3.2':
-    at: [boundary-2]
+    at: [config]
     coverage:
       t2: limits
     coverage_notes:
@@ -397,7 +667,7 @@ controls:
       unknown: An environment tag alone cannot establish isolation.
       status: gap
   '3.3':
-    at: [boundary-2]
+    at: [pipeline]
     coverage:
       t2: limits
     coverage_notes:
@@ -416,7 +686,7 @@ controls:
       unknown: No version attribution or retained rotation record leaves retirement unknown.
       status: gap
   '4.1':
-    at: [boundary-3]
+    at: [conns]
     coverage:
       t3: limits
     coverage_notes:
@@ -437,7 +707,7 @@ controls:
       status: pack
       technique: monitor-auth0-4-1-connection-strategy
   '4.2':
-    at: [boundary-3]
+    at: [authz]
     coverage:
       t3: limits
     coverage_notes:
@@ -471,7 +741,7 @@ controls:
       sources:
       - vc-auth0-com-6c0307
       - vc-auth0-com-131aa3
-    at: [boundary-3]
+    at: [actions]
     coverage:
       t3: limits
     coverage_notes:
@@ -492,7 +762,7 @@ controls:
         Action code or error handling.
       status: gap
   '5.1':
-    at: [boundary-4]
+    at: [streams]
     coverage:
       t4: detects
     coverage_notes:

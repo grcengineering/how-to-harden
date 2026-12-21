@@ -126,6 +126,33 @@ def validate_path(threat, edges, nodes):
     require(previous == threat["target"], f"path does not reach {threat['target']!r}")
 
 
+def validate_story(threat, model, nodes):
+    """Optional numbered steps (one short action per path hop) and the outcome the attack ends in.
+    An outcome is drawn in a layout cell that no part uses, so it needs a hand layout."""
+    steps = threat.get("steps")
+    if steps is not None:
+        require(isinstance(steps, list) and len(steps) == len(threat["path"]) and all(map(string, steps)),
+                "steps must give one action for each hop of the path")
+        require(all(len(step) <= 32 for step in steps), "each step must be 32 characters or fewer")
+    outcome = threat.get("outcome")
+    if outcome is None:
+        return
+    fields(outcome, "label sub", "outcome", "cell points")
+    require(string(outcome["label"]) and string(outcome["sub"]), "outcome: needs a label and a sub")
+    layout = model.get("layout")
+    cell = outcome.get("cell")
+    if cell is not None:
+        require(layout is not None, "outcome: a cell needs a layout")
+        require(isinstance(cell, list) and len(cell) == 2 and all(isinstance(v, int) and v >= 0 for v in cell)
+                and cell[0] < len(layout["columns"]) and cell[1] < len(layout["rows"]),
+                "outcome: cell must be [col, row] inside the layout")
+        require(not any((n.get("col"), n.get("row")) == tuple(cell) for n in nodes.values()),
+                "outcome: cell is already used by a part")
+    points = outcome.get("points")
+    require(points is None or (cell is not None and isinstance(points, list) and len(points) >= 2 and all(map(point, points))),
+            "outcome: points must be a list of [x, y] pairs, with a cell")
+
+
 class UniqueLoader(yaml.SafeLoader):
     def construct_mapping(self, node, deep=False):
         pairs = self.construct_pairs(node, deep=deep)
@@ -220,9 +247,13 @@ def validate(model, guide, catalogs=None):
     require(isinstance(model["guide_gaps"], list) and all(map(string, model["guide_gaps"])), "invalid guide gaps")
     nodes = records(model, "nodes", r"[a-z][a-z0-9-]*")
     for name, node in nodes.items():
-        fields(node, "label sub kind zone", name, "col row")
+        fields(node, "label sub kind zone", name, "col row sources")
         require(string(node["label"]) and string(node["sub"]) and node["kind"] in KINDS and node["zone"] in model["zones"],
                 f"{name}: invalid node")
+        if "sources" in node:
+            # The official pages that show this part exists and behaves as drawn.
+            require(node["sources"], f"{name}: node sources must name at least one source")
+            cited |= cited_keys(node["sources"], sources, f"{name} sources")
     validate_layout(model, nodes)
     edges = {name: edge_ends(name, edge, nodes)
              for name, edge in records(model, "edges", r"[a-z][a-z0-9-]*").items()}
@@ -235,7 +266,7 @@ def validate(model, guide, catalogs=None):
     threats = records(model, "threats", r"t[1-9][0-9]*")
     for name, threat in threats.items():
         fields(threat, "title impact description target marker path stride attack atlas phantom_b pasta incidents",
-               name, "ai_note")
+               name, "ai_note steps outcome")
         require(string(threat["title"]) and string(threat["impact"]) and threat["target"] in nodes
                 and string(threat["description"]), f"{name}: invalid threat")
         try:
@@ -243,6 +274,7 @@ def validate(model, guide, catalogs=None):
             on_path = {edges[threat["path"][0]][0], *(edges[e][1] for e in threat["path"])}
             on_path |= {e for e in threat["path"] if drawn(model["edges"][e])}
             require(threat["marker"] in on_path, f"marker {threat['marker']!r} is not a part or drawn flow on the attack path")
+            validate_story(threat, model, nodes)
             stride = threat["stride"]
             require(isinstance(stride, list) and stride and len(set(stride)) == len(stride)
                     and all(s in STRIDE for s in stride), f"stride must list categories from {STRIDE}")
@@ -272,6 +304,12 @@ def validate(model, guide, catalogs=None):
             cited |= sourced(threat["incidents"], "source summary", sources, "incidents")
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
+    told = [n for n, t in threats.items() if "steps" in t or "outcome" in t]
+    if told:
+        # A diagram that tells one threat as numbered steps tells them all, each ending in its outcome.
+        untold = [n for n, t in threats.items() if "steps" not in t or "outcome" not in t
+                  or ("layout" in model and "cell" not in t["outcome"])]
+        require(not untold, f"every threat needs steps and an outcome (with a cell in a hand layout): {untold}")
     require(reachable == nodes.keys(), f"disconnected model nodes: {sorted(nodes.keys() - reachable)}")
     # Also reject two independent actor-to-asset islands inside one model.
     connected = {next(iter(nodes))}
@@ -351,7 +389,7 @@ def validate(model, guide, catalogs=None):
     require(changed == (check["result"] == "changes"),
             "vendor_check: result is changes exactly when a control has a changed_since_guide note")
     require(published == set(controls), f"published controls missing: {sorted(published - set(controls))}")
-    require(cited == set(sources), f"sources not cited by any incident, public use or vendor check: {sorted(set(sources) - cited)}")
+    require(cited == set(sources), f"sources not cited by any node, incident, public use or vendor check: {sorted(set(sources) - cited)}")
 
 
 def catalog_index(path):
@@ -441,7 +479,14 @@ def check_linkage(slug, model, guide, source_dir, generated):
     return len(expected)
 
 
-def inventory(docs, full=False, only=None, index=None):
+def environment_diagram(model):
+    """Drawn in the environment style: a hand layout with nested zones, and every threat told as
+    numbered steps ending in an outcome box."""
+    return bool(model.get("layout", {}).get("zones")) and all(
+        "steps" in t and "cell" in t.get("outcome", {}) for t in model["threats"].values())
+
+
+def inventory(docs, full=False, only=None, index=None, generic=None):
     guides = guide_index(docs)
     files = {}
     for file in sorted((docs / "_data/threat_control_models").iterdir()):
@@ -460,6 +505,7 @@ def inventory(docs, full=False, only=None, index=None):
             if any("monitoring" in types for types in data.values()):
                 raise ValueError(f"orphan generated monitoring pack {file.stem}")
     catalogs = taxonomy(docs) if index is None else catalog_index(index)
+    drawn = 0
     for slug, file in files.items():
         if only and slug not in only:
             continue
@@ -472,8 +518,14 @@ def inventory(docs, full=False, only=None, index=None):
         except (AttributeError, KeyError, OSError, ValueError, TypeError, yaml.YAMLError) as error:
             raise ValueError(f"{file.name}: {error}") from error
         print(f"{slug}: {len(model['threats'])} paths, {len(model['controls'])} controls, {count} linked checks")
+        if environment_diagram(model):
+            drawn += 1
+        elif generic is not None:
+            generic.append(slug)
     missing = sorted(guides.keys() - files.keys())
     print(f"{len(guides)} guides; {len(files)} validated models; {len(missing)} missing")
+    if not only:
+        print(f"{drawn} of {len(files)} models drawn as environment diagrams (nested zones, numbered steps, outcomes)")
     if full and missing:
         raise ValueError("full coverage failed; missing: " + ", ".join(missing))
     return missing
@@ -485,13 +537,18 @@ def main():
     group.add_argument("--incremental", action="store_true", help="validate all authored models and pack links")
     group.add_argument("--full", action="store_true", help="also require a model for every guide slug")
     parser.add_argument("--list-missing", action="store_true", help="print remaining slugs in incremental mode")
+    parser.add_argument("--list-generic", action="store_true",
+                        help="print models not yet drawn as environment diagrams (see the threat-control-model skill)")
     parser.add_argument("--only", help="comma-separated guide slugs to validate (for authoring; CI checks all)")
     parser.add_argument("--catalog-index", help="check ids against a catalog index JSON instead of the taxonomy")
     args = parser.parse_args()
+    generic = [] if args.list_generic else None
     missing = inventory(DOCS, full=args.full, only=set(args.only.split(",")) if args.only else None,
-                        index=args.catalog_index)
+                        index=args.catalog_index, generic=generic)
     if args.list_missing:
         print("\n".join(missing))
+    if args.list_generic:
+        print("\n".join(generic))
 
 
 if __name__ == "__main__":
