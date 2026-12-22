@@ -1,0 +1,872 @@
+ai_components: true
+parts_label: your Wingify account
+diagram_description: Your website, SmartCode, the Wingify console and its security settings, visitor recordings, your identity
+  provider and the Claude connector, with six attack paths from outside your organization or from an over-broad user.
+sources:
+  wingify-security:
+    title: Configure Security Settings in Your Wingify Account
+    date: Relayed 2026-12-21
+    by: Wingify
+    url: https://help.wingify.com/hc/en-us/articles/58796734098201
+  wingify-sso:
+    title: Enabling Single Sign-on in Wingify
+    date: Relayed 2026-12-21
+    by: Wingify
+    url: https://help.wingify.com/hc/en-us/articles/58797112227225
+  wingify-roles:
+    title: Roles and Permissions in Wingify
+    date: Relayed 2026-12-21
+    by: Wingify
+    url: https://help.wingify.com/hc/en-us/articles/58759151167769
+  wingify-consent:
+    title: Configuring Wingify SmartCode for Your Website's Cookie Consent
+    date: Relayed 2026-12-21
+    by: Wingify
+    url: https://help.wingify.com/hc/en-us/articles/58793817111961
+  wingify-recordings:
+    title: Secure Your Visitors Data in Wingify Session Recordings
+    date: Relayed 2026-12-21
+    by: Wingify
+    url: https://help.wingify.com/hc/en-us/articles/58760372362649
+  wingify-csp:
+    title: How to Whitelist Wingify in Your Website's Content Security Policy (CSP)?
+    date: Relayed 2026-12-21
+    by: Wingify
+    url: https://help.wingify.com/hc/en-us/articles/58822043671449
+  wingify-claude:
+    title: Configure Wingify Connector in Claude
+    date: Relayed 2026-12-21
+    by: Wingify
+    url: https://help.wingify.com/hc/en-us/articles/58792563478553
+scope: Wingify (VWO) console authentication, roles, support access, SmartCode consent and registration, session-recording privacy,
+  visitor-data requests, Content Security Policy for the page integration, and the Claude connector.
+caveats:
+- The author of this model did not open the Wingify help pages. A separate Claude session read them on 2026-12-21 and relayed
+  summaries, which were compared with the guide. Check node and control claims against the pages before relying on them.
+- ATT&CK, ATLAS and D3FEND ids are checked against the versions recorded in the committed taxonomy. A taxonomy match supplies
+  no evidence that a setting works.
+- No control has a checked monitoring pack, so every monitoring row is a gap that names what a reviewer would observe by hand.
+- ATLAS and PHANTOM-B cover the Claude connector path only. The other paths have no AI part, and each says so.
+- SmartCode runs inside the customer's own site, so a console compromise or a changed script reaches every visitor.
+zones:
+- Outside your org
+- Your organization
+- Your website and teams
+- Your Wingify account
+- Console
+- SmartCode and data
+- Identity provider
+- Security operations
+zone_styles:
+  Outside your org: external
+  Your organization: tenant
+  Your website and teams: boundary
+  Your Wingify account: vendor
+  Console: vendor
+  SmartCode and data: vendor
+  Identity provider: boundary
+  Security operations: operations
+layout:
+  columns:
+  - [36, 150]
+  - [262, 160]
+  - [522, 170]
+  - [770, 170]
+  - [1030, 150]
+  rows: [114, 206, 298, 414, 506, 598]
+  node_height: 50
+  size: [1212, 704]
+  zones:
+    Outside your org: [20, 20, 182, 664, 32, 40]
+    Your organization: [242, 20, 958, 664, 254, 40]
+    Your website and teams: [252, 52, 180, 622, 262, 70]
+    Your Wingify account: [500, 52, 458, 622, 512, 70]
+    Console: [512, 82, 436, 278, 524, 100]
+    SmartCode and data: [512, 366, 436, 300, 800, 382]
+    Identity provider: [1018, 82, 174, 94, 1030, 100]
+    Security operations: [1018, 266, 174, 96, 1030, 284]
+nodes:
+  attacker:
+    label: Attacker
+    sub: Stolen logins, cloned pages
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 0
+  claude:
+    label: Claude
+    sub: Calls Wingify tools
+    kind: service
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources: [wingify-claude]
+  visitor:
+    label: Site visitor
+    sub: Views your pages
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 3
+    sources: [wingify-consent]
+  clone:
+    label: Unregistered site
+    sub: Copy of your snippet
+    kind: service
+    zone: Outside your org
+    col: 0
+    row: 4
+    sources: [wingify-security]
+  team:
+    label: Wingify users
+    sub: Your Owners to Browse
+    kind: actor
+    zone: Your website and teams
+    col: 1
+    row: 1
+    sources: [wingify-roles]
+  csp:
+    label: Your CSP header
+    sub: Must allow Wingify
+    kind: boundary
+    zone: Your website and teams
+    col: 1
+    row: 2
+    sources: [wingify-csp]
+  site:
+    label: Your website pages
+    sub: Run SmartCode
+    kind: asset
+    zone: Your website and teams
+    col: 1
+    row: 3
+    sources: [wingify-consent, wingify-csp]
+  cmp:
+    label: Consent manager
+    sub: Holds visitor choice
+    kind: boundary
+    zone: Your website and teams
+    col: 1
+    row: 4
+    sources: [wingify-consent]
+  codetab:
+    label: SmartCode snippet
+    sub: From the Code tab
+    kind: entry
+    zone: Your website and teams
+    col: 1
+    row: 5
+    sources: [wingify-consent]
+  login:
+    label: app.wingify.com login
+    sub: Password or SAML SSO
+    kind: entry
+    zone: Console
+    col: 2
+    row: 0
+    sources: [wingify-sso, wingify-security]
+  support:
+    label: Wingify support access
+    sub: Temporary, opt-in
+    kind: entry
+    zone: Console
+    col: 3
+    row: 0
+    sources: [wingify-security]
+  roles:
+    label: Roles and permissions
+    sub: Owner, Admin, Publish
+    kind: boundary
+    zone: Console
+    col: 2
+    row: 1
+    sources: [wingify-roles]
+  settings:
+    label: Security settings
+    sub: Users, IPs, stop switch
+    kind: asset
+    zone: Console
+    col: 3
+    row: 1
+    sources: [wingify-security, wingify-roles]
+  campaigns:
+    label: Campaigns
+    sub: Variations and their code
+    kind: asset
+    zone: Console
+    col: 2
+    row: 2
+    sources: [wingify-roles, wingify-claude]
+  mcp:
+    label: Wingify MCP connector
+    sub: Permission level per grant
+    kind: identity
+    zone: Console
+    col: 3
+    row: 2
+    sources: [wingify-claude]
+  smartcode:
+    label: SmartCode
+    sub: Script served to pages
+    kind: service
+    zone: SmartCode and data
+    col: 2
+    row: 3
+    sources: [wingify-security, wingify-consent]
+  recordings:
+    label: Session Recordings
+    sub: Masked visitor replays
+    kind: asset
+    zone: SmartCode and data
+    col: 3
+    row: 3
+    sources: [wingify-recordings]
+  gate:
+    label: Cookie consent setting
+    sub: Block, partial or none
+    kind: boundary
+    zone: SmartCode and data
+    col: 2
+    row: 4
+    sources: [wingify-consent]
+  uuid:
+    label: UUID data requests
+    sub: Extract or delete
+    kind: entry
+    zone: SmartCode and data
+    col: 3
+    row: 4
+    sources: [wingify-security]
+  idp:
+    label: SAML identity provider
+    sub: Okta, Azure AD, Google
+    kind: identity
+    zone: Identity provider
+    col: 4
+    row: 0
+    sources: [wingify-sso]
+  mailbox:
+    label: Admin alert email
+    sub: Logins and changes
+    kind: asset
+    zone: Security operations
+    col: 4
+    row: 2
+    sources: [wingify-security]
+edges:
+  phish:
+    from: attacker
+    to: login
+    label: stolen password
+    drawn: false
+  signin:
+    from: team
+    to: login
+    label: signs in
+    points: [[422, 219], [462, 219], [462, 151], [522, 151]]
+  federate:
+    from: login
+    to: idp
+    label: SAML sign-in
+    points: [[640, 114], [640, 94], [1105, 94], [1105, 114]]
+  grant: [login, roles, role applies]
+  admin: [roles, settings, can change]
+  publish-right: [roles, campaigns, can launch]
+  supportentry: [settings, support, admits]
+  alert:
+    from: settings
+    to: mailbox
+    label: emails
+    points: [[940, 243], [990, 243], [990, 323], [1030, 323]]
+  ask:
+    from: team
+    to: claude
+    label: asks
+    points: [[262, 243], [214, 243], [214, 335], [186, 335]]
+  plant:
+    from: attacker
+    to: claude
+    label: planted instruction
+    drawn: false
+  tool:
+    from: claude
+    to: mcp
+    label: tool calls
+    points: [[186, 311], [230, 311], [230, 278], [855, 278], [855, 298]]
+  act: [mcp, campaigns, edits]
+  publish: [campaigns, smartcode, publishes]
+  visit: [visitor, site, visits]
+  load:
+    from: site
+    to: smartcode
+    label: loads
+    points: [[422, 427], [522, 427]]
+  run:
+    from: smartcode
+    to: site
+    label: runs on pages
+    points: [[522, 453], [422, 453]]
+  policy: [site, csp, sent with]
+  install:
+    from: site
+    to: codetab
+    label: holds
+    points: [[262, 453], [250, 453], [250, 623], [262, 623]]
+    label_at: [246, 578, end]
+  banner: [site, cmp, asks consent]
+  state: [cmp, gate, consent state]
+  hold:
+    from: gate
+    to: smartcode
+    label: holds tracking
+    label_at: [600, 500, end]
+  record: [smartcode, recordings, records]
+  lookup:
+    from: recordings
+    to: uuid
+    label: by UUID
+    label_at: [862, 500, start]
+  tamper:
+    from: attacker
+    to: smartcode
+    label: alters script
+    drawn: false
+    points: [[111, 114], [111, 108], [492, 108], [492, 414], [560, 414]]
+  copy:
+    from: attacker
+    to: clone
+    label: copies snippet
+    drawn: false
+    points: [[36, 139], [28, 139], [28, 531], [36, 531]]
+  report:
+    from: clone
+    to: recordings
+    label: reports data
+    points: [[186, 531], [236, 531], [236, 490], [800, 490], [800, 464]]
+    label_at: [468, 502, middle]
+threats:
+  t1:
+    title: A stolen console login publishes script to your site
+    impact: A stolen or orphaned console login can publish code that runs on your site.
+    description: A leaver, a phished user or a credential-stuffing attacker signs in with a password that bypasses the identity
+      provider, then launches a campaign whose code reaches every visitor.
+    target: site
+    marker: login
+    path: [phish, grant, publish-right, publish, run]
+    steps: [Sign in with stolen password, Inherit the user's role, Launch a campaign, Code ships in SmartCode, Script runs on your pages]
+    outcome:
+      label: Site runs their code
+      sub: Every visitor gets it
+      cell: [0, 5]
+      points: [[262, 439], [226, 439], [226, 623], [186, 623]]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    ai_note: This path concerns human console sign-in, which has no AI or LLM part.
+    pasta:
+      threat_analysis: The console publishes code that runs on the customer's site, so one login is a site-wide event.
+      weakness: Password login left open beside SSO, or an exempt administrator without strong controls.
+      attack_path: Phish or replay a console password, then launch a campaign with the user's role.
+      impact: Script injection into the customer's site and exposure of visitor data.
+    incidents: []
+  t2:
+    title: A broad role changes security settings unseen
+    impact: An over-privileged user or a standing support entry changes security settings or users.
+    description: A user holds Admin beyond their duties, or vendor access stays on, and a setting such as an IP restriction
+      changes with no alert that anyone reads.
+    target: settings
+    marker: roles
+    path: [signin, grant, admin]
+    steps: [Sign in as a normal user, Hold a role beyond duties, Change security settings]
+    outcome:
+      label: Controls weakened
+      sub: Users or limits changed
+      cell: [4, 1]
+      points: [[940, 219], [1030, 219]]
+    stride: [Tampering, Repudiation, Elevation of privilege]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1199
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    ai_note: This path concerns role assignment and support access, which has no AI or LLM part.
+    pasta:
+      threat_analysis: Owner and Admin roles manage users, SSO and IP restrictions.
+      weakness: Broad Owner and Admin membership and a standing support-access option.
+      attack_path: Use a broad role to change settings.
+      impact: Unreviewed changes to who can reach the account.
+    incidents: []
+  t3:
+    title: Visitor data is captured without consent or beyond need
+    impact: Personal data is recorded for visitors who did not agree or should not be recorded.
+    description: SmartCode tracks before consent, or session recordings keep elements and pages that hold personal data.
+    target: recordings
+    marker: smartcode
+    path: [visit, load, record]
+    steps: [A visitor opens a page, Page loads SmartCode, Replay keeps the data]
+    outcome:
+      label: Personal data stored
+      sub: Replayable by users
+      cell: [4, 3]
+      points: [[940, 439], [1030, 439]]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1056
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    ai_note: This path concerns visitor capture and consent, which has no AI or LLM part.
+    pasta:
+      threat_analysis: Recordings replay what a visitor saw, so a missed mask becomes a stored record.
+      weakness: Consent left non-blocking, or masking and URL exclusions not set for sensitive pages.
+      attack_path: A visitor loads a sensitive page and SmartCode records it.
+      impact: Privacy and regulatory exposure.
+    incidents: []
+  t4:
+    title: A changed script runs on your pages
+    impact: Altered SmartCode content runs in every visitor's browser on your site.
+    description: SmartCode is third-party script on your pages. Content altered at the vendor, or a second unreviewed load
+      path, changes what visitors run.
+    target: site
+    marker: smartcode
+    path: [tamper, run]
+    steps: [Alter the served script, Visitors run the change]
+    outcome:
+      label: Site runs their code
+      sub: Forms and sessions exposed
+      cell: [0, 5]
+      points: [[262, 439], [226, 439], [226, 623], [186, 623]]
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1059.007
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    ai_note: This path concerns the SmartCode script load, which has no AI or LLM part.
+    pasta:
+      threat_analysis: A vendor script has the same reach on a page as your own code.
+      weakness: No script policy on the site, or SmartCode loaded from places nobody reviews.
+      attack_path: Alter what the allowed host serves and let it run on each page view.
+      impact: Script injection and loss of trust in the site.
+    incidents: []
+  t5:
+    title: A delegated assistant changes campaigns without review
+    impact: Claude, holding a high permission level, starts, edits or deletes campaigns after reading planted text.
+    description: A user authorizes the Wingify connector at a high level and sets write tools to Always allow, so an injected
+      instruction or a defect in generated code reaches visitors.
+    target: campaigns
+    marker: mcp
+    path: [plant, tool, act]
+    steps: [Plant text Claude will read, Claude calls a write tool, Campaign changes]
+    outcome:
+      label: Unreviewed launch
+      sub: Or a deleted campaign
+      cell: [2, 5]
+      points: [[522, 335], [498, 335], [498, 623], [522, 623]]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1059.007
+      tactic: Execution
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0101
+      tactic: Impact
+    phantom_b:
+    - letter: P
+      why: Text the assistant reads can carry an instruction that steers its tool calls.
+    - letter: H
+      why: Generated variation code can include calls or handlers the author did not intend.
+    - letter: O
+      why: An approver who trusts generated code removes the second reader.
+    pasta:
+      threat_analysis: The approver picks the permission level granted to the assistant.
+      weakness: A high permission level and write tools set to Always allow.
+      attack_path: Steer the assistant through content it reads, then start, edit or delete a campaign.
+      impact: Unwanted launches or deletions and code that runs in visitors' browsers.
+    incidents: []
+  t6:
+    title: A copied snippet reports into your account
+    impact: An unregistered or cloned site sends visitor data into your Wingify account.
+    description: Your snippet names your account, so a copy of it on another site can report there unless SmartCode usage is
+      restricted to registered websites and apps.
+    target: recordings
+    marker: clone
+    path: [copy, report]
+    steps: [Copy your snippet to a site, Its visitors report to you]
+    outcome:
+      label: Foreign data in account
+      sub: Visitors you never served
+      cell: [4, 3]
+      points: [[940, 439], [1030, 439]]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1189
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    ai_note: This path concerns a copied script tag, which has no AI or LLM part.
+    pasta:
+      threat_analysis: The snippet is public on every page that carries it.
+      weakness: SmartCode usage not restricted to registered domains.
+      attack_path: Copy the snippet to another host.
+      impact: Polluted experiment data and collection from people outside your consent process.
+    incidents: []
+controls:
+  '1.1':
+    at: [login, idp]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Once SSO is active, covered users sign in through the identity provider, where offboarding applies.
+    basis: Wingify disables password login once SSO is active, except for users an Owner or Admin exempts. SSO needs the
+      Enterprise plan.
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the identity provider becomes the place where sign-in policy is set.'
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58797112227225
+      configuration: Identity owner reviews SSO status, the workspaces it covers and the list of SSO-exempt users.
+      functional: Match a past console login by a covered user with an identity-provider sign-in event.
+      trigger: After user, role or SSO changes and quarterly.
+      failure: A covered user signed in with a local password, or more than one exempt administrator exists.
+      unknown: No audit log or user-export interface is known, so exempt users and past logins cannot be listed. Sessions
+        open before SSO was enabled stay signed in.
+      status: gap
+  '1.2':
+    at: [login, idp]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: A second factor stops a stolen password from being enough to sign in.
+    basis: Owners and Admins can enable account two-factor, and the identity provider enforces the factor when SSO is on.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58759151167769
+      configuration: Identity owner reviews the identity-provider MFA policy for Wingify, or the account two-factor setting.
+      functional: Match a past console login with a factor decision for that user.
+      trigger: After SSO or login-policy changes and quarterly.
+      failure: A console login completed without the factor, or the break-glass account has none.
+      unknown: A policy name cannot establish which factor was used, and the two-factor article was not read.
+      status: gap
+  '1.3':
+    at: [login]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: An IP or location restriction limits where a stolen credential can be used from.
+    basis: The security page documents IP and location restrictions, with regular expressions for address patterns.
+    d3fend:
+    - id: D3-NTF
+      fit: 'Closest fit: console logins are admitted only from approved addresses and locations.'
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58796734098201
+      configuration: Account Owner reviews each allow-list pattern against approved egress ranges.
+      functional: Attempt a login from an approved and a disapproved network in a staging account.
+      trigger: After network changes and quarterly.
+      failure: The list is empty, a pattern admits more than approved egress, or a disallowed login succeeded.
+      unknown: Regular expressions cannot be fully judged by reading them.
+      status: gap
+  '1.4':
+    at: [login]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Password expiry, reuse blocking and idle logout shorten the life of a stolen password or an unattended session.
+    basis: The security page documents 90-day password expiry, reuse blocking and logout after 15 idle minutes.
+    d3fend:
+    - id: D3-CH
+    - id: D3-ST
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58796734098201
+      configuration: Account Owner reviews the expiry, reuse and idle-logout options.
+      functional: Observe that a test account is logged out after the idle period and cannot reuse a recent password.
+      trigger: After policy changes and quarterly.
+      failure: An option is off.
+      unknown: A setting alone does not show how many accounts are exempt from SSO.
+      status: gap
+  '2.1':
+    at: [roles]
+    coverage:
+      t2: limits
+      t5: limits
+    coverage_notes:
+      t2: Narrow roles keep user, SSO and IP management with few people.
+      t5: The Design and Publish split gives generated work a second reader before launch.
+    basis: Wingify's role table separates drafting from launching, and keeps user and security management to Owner and Admin.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58759151167769
+      configuration: Account Owner reviews each user's role against current duties.
+      functional: Test that a Design user cannot launch a campaign or change security settings.
+      trigger: After joiner, mover or leaver events and quarterly.
+      failure: A user holds Owner, Admin or Publish beyond approved duties.
+      unknown: Who can edit custom code, view recordings or export data per role is not established.
+      status: gap
+  '2.2':
+    at: [support]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Keeping temporary support access off removes a standing entry path.
+    basis: The security page documents temporary support access and a list of who may contact support.
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a policy setting decides whether vendor staff may enter.'
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58796734098201
+      configuration: Account Owner reviews the support-access option and the support-ticket allow-list.
+      functional: Match each period the option was on to a named support case.
+      trigger: Before and after each support case and quarterly.
+      failure: Access is on without an open case, or the ticket list admits unapproved domains.
+      unknown: No log of vendor staff access is known.
+      status: gap
+  '2.3':
+    at: [mailbox]
+    coverage:
+      t1: detects
+      t2: detects
+    coverage_notes:
+      t1: A login alert shows use of the exempt account that bypasses the identity provider.
+      t2: Change alerts surface a new administrator or a lifted restriction when the mailbox is read.
+    basis: The security page documents email alerts to main-workspace admins for login attempts and account changes.
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it alerts administrators to sign-in and account changes that need review.'
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58796734098201
+      configuration: Security owner reviews that alerts are on and reach a monitored mailbox.
+      functional: Make a test change in a staging account and confirm an alert arrives and is triaged.
+      trigger: After alert or mailbox changes and monthly.
+      failure: Alerts are off, or a change produced no alert that a person reviewed.
+      unknown: No audit-log interface is known, so missed alerts cannot be detected.
+      status: gap
+  '2.4':
+    at: [settings]
+    coverage:
+      t1: limits
+      t4: limits
+    coverage_notes:
+      t1: Stopping execution limits how long a bad publish reaches visitors.
+      t4: Stopping execution on a workspace's site removes the script's effect while the cause is found.
+    basis: The security page documents stopping Wingify execution per workspace and disabling URL redirection.
+    d3fend: []
+    d3fend_note: No D3FEND technique matches a per-workspace switch that stops a vendor script service.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58796734098201
+      configuration: Incident owner confirms which Owner or Admin may use the switch and that the runbook names them.
+      functional: Stop and resume execution in a staging workspace and observe that campaigns stop and restart.
+      trigger: After role changes and at least twice a year.
+      failure: No named person can use the switch, or a rehearsal did not stop execution.
+      unknown: A visible control does not prove that execution stops on every page and cache layer.
+      status: gap
+  '3.1':
+    at: [gate, cmp]
+    coverage:
+      t3: blocks
+    coverage_notes:
+      t3: With Completely Block Wingify, no SmartCode and no cookies load until the visitor accepts.
+    basis: Wingify documents a cookie-consent setting that blocks completely by default while consent is pending. Direct
+      preview links ignore it.
+    d3fend: []
+    d3fend_note: Consent gating of visitor tracking is a privacy control with no matching D3FEND technique.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58793817111961
+      configuration: Privacy owner reviews the consent option, the pending behavior and the consent-manager rules for both
+        cookie prefixes.
+      functional: In a fresh private window, confirm no Wingify cookies or requests appear before accept.
+      trigger: After consent-manager, SmartCode or site changes and quarterly.
+      failure: Wingify cookies or tracking requests appear before consent.
+      unknown: A saved setting does not show how the consent manager delivers state.
+      status: gap
+  '3.2':
+    at: [settings]
+    coverage:
+      t6: limits
+    coverage_notes:
+      t6: The restriction blocks data collection from unregistered domains.
+    basis: The security page documents restricting SmartCode usage to registered websites and apps.
+    d3fend: []
+    d3fend_note: No D3FEND technique matches limiting which sites may report into a vendor account.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58796734098201
+      configuration: Account Owner reviews the setting and the registered sites against real hostnames.
+      functional: Load the snippet on an unregistered test host and confirm no data reaches the account.
+      trigger: After new hostnames are added and quarterly.
+      failure: The setting is off, or an unregistered host still reports.
+      unknown: The page describes blocked collection, not whether the script is still served.
+      status: gap
+  '3.3':
+    at: [recordings]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Key-press anonymization, masking and URL exclusions limit what a recording stores.
+    basis: Wingify anonymizes key presses by default and documents element anonymization, text hiding and excluded URLs.
+    d3fend: []
+    d3fend_note: Masking fields in a vendor recording is data minimization, with no matching D3FEND technique.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58760372362649
+      configuration: Privacy owner reviews the anonymize selectors, excluded URLs and the canvas option.
+      functional: Record a test session on a page with a form and confirm values and masked elements replay masked.
+      trigger: After page, form or recording-setting changes and quarterly.
+      failure: A typed value or personal element replays unmasked, or an excluded page is recorded.
+      unknown: No retention setting is known, and the anonymize option does not hide images.
+      status: gap
+  '3.4':
+    at: [site]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Sending only opaque identifiers keeps personal fields out of attributes and integrations.
+    basis: The guide limits attributes, events and integrations to experiment and variation identifiers. Owners and Admins
+      manage integrations.
+    d3fend: []
+    d3fend_note: Keeping personal fields out of integrations is data handling, with no matching D3FEND technique.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58759151167769
+      configuration: Privacy owner inventories integrations, attributes, events and URL parameters.
+      functional: Submit a test visit and inspect what reaches each integration for an email address or name.
+      trigger: After integration or attribute changes and quarterly.
+      failure: A personal field appears in an attribute, event, URL or integration payload.
+      unknown: Attribute and integration pages were not read, so the inventory surface is unconfirmed.
+      status: gap
+  '3.5':
+    at: [uuid]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: A documented request path lets one visitor's data be extracted or deleted.
+    basis: The security page documents extracting or deleting data by UUID, followed up by support.
+    d3fend: []
+    d3fend_note: A visitor privacy-request process is organizational, with no matching D3FEND technique.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58796734098201
+      configuration: Privacy owner confirms who may submit requests and where the visitor UUID is found.
+      functional: Submit a request for a test visitor and confirm support follows up and the data is removed.
+      trigger: After privacy-process changes and annually.
+      failure: A request is not answered inside the legal window.
+      unknown: No completion record is known, so removal cannot be confirmed without support.
+      status: gap
+  '4.1':
+    at: [csp]
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: A script and connection policy limits which hosts the page may load from and send to.
+    basis: Wingify asks sites with a CSP to allow its sources, listed on an in-app page. The article names no directives
+      or hosts.
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: script and connection directives limit which hosts the page reaches.'
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58822043671449
+      configuration: Web owner reviews the deployed CSP header against the sources listed in the console.
+      functional: Run a report-only policy against the production page and review violations.
+      trigger: After site, header or SmartCode changes and monthly.
+      failure: No restricting policy is served, or it allows hosts beyond those listed.
+      unknown: A host allow-list cannot detect altered content from an allowed host.
+      status: gap
+  '4.2':
+    at: [codetab]
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: Loading the snippet from reviewed layout code removes a second publishing path through a tag manager.
+    basis: The guide installs the Code tab snippet in the shared layout under code review.
+    d3fend: []
+    d3fend_note: Change control over which script a layout loads has no matching D3FEND technique.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58793817111961
+      configuration: Web owner searches the layout and tag-manager containers for SmartCode.
+      functional: Load a production page and count SmartCode requests and their initiators.
+      trigger: After layout or container changes and quarterly.
+      failure: SmartCode loads from a tag manager, or loads more than once.
+      unknown: The snippet is generated per account behind login, so no public reference copy exists.
+      status: gap
+  '5.1':
+    at: [mcp]
+    coverage:
+      t5: limits
+    coverage_notes:
+      t5: A low permission level and confirmation on write tools cap what the assistant can launch or delete.
+    basis: The connector's authorization request has a permission level, and write tools stay gated until set to Always
+      allow. Running campaigns cannot be modified through Claude.
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: the permission level caps what the delegated identity can do.'
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58792563478553
+      configuration: Account Owner reviews who authorized the connector, at what level, and the confirmation setting.
+      functional: In a non-production workspace, test that a Design grant cannot start or pause a campaign.
+      trigger: After connector authorization and quarterly.
+      failure: A level above Design without a stated need, or write tools set to Always allow.
+      unknown: No tool list or revocation interface is known, so granted authority cannot be enumerated.
+      status: gap
+  '5.2':
+    at: [campaigns]
+    coverage:
+      t5: limits
+    coverage_notes:
+      t5: A second reader checks generated variation code for extra network calls and field capture.
+    basis: The guide requires a Publish reviewer to read generated variation code before launch.
+    d3fend: []
+    d3fend_note: Human review of generated code is change review, with no matching D3FEND technique.
+    public_use: []
+    monitoring:
+      source: https://help.wingify.com/hc/en-us/articles/58759151167769
+      configuration: Web owner reviews that drafters hold Design, approvers hold Publish, and each launch records a reviewer.
+      functional: Compare a launched variation's code with the reviewer's sign-off for the same version.
+      trigger: Each launch and quarterly.
+      failure: A variation launched without a second reader.
+      unknown: Who can edit custom code is not established, and no variation history export is known.
+      status: gap
+guide_gaps:
+- Wingify's developer API reference refused automated retrieval (HTTP 403 on 2026-12-18), so no control has an API-backed check.
+- No admin audit or activity log is known. Section 2.3 email alerts are the only documented change signal.
+- No retention setting for session recordings is known, so retention of recorded visitor data is unconfirmed.
+- SCIM or automated provisioning is not described for SSO, so joiner and leaver handling needs a manual review step.
+vendor_check:
+  checked_on: '2026-12-21'
+  baseline: '2026-12-18'
+  result: unchecked
+  reason: The author could not open Wingify's help pages. A separate Claude session read seven of them on 2026-12-21 and
+    relayed summaries, which is not a first-hand comparison and covered no release notes or changelog.
+  sources: []
