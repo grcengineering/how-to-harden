@@ -1178,6 +1178,18 @@ webex:
   api_docs: "https://developer.webex.com/docs/getting-started"
   hardening_docs: "https://help.webex.com/en-us/article/v5rgi1/Cisco-Webex-Best-Practices-for-Secure-Meetings-Site-Administration"
 
+wingify:
+  product_docs: "https://help.wingify.com/hc/en-us"
+  api_docs: "https://developers.vwo.com/"
+  hardening_docs:
+    - label: "Configure Security Settings"
+      url: "https://help.wingify.com/hc/en-us/articles/58796734098201-Configure-Security-Settings-in-Your-Wingify-Account"
+    - label: "Enable Single Sign-on"
+      url: "https://help.wingify.com/hc/en-us/articles/58797112227225-Enable-Single-Sign-on-in-Wingify"
+    - label: "Roles and Permissions"
+      url: "https://help.wingify.com/hc/en-us/articles/58759151167769-Roles-and-Permissions-in-Wingify"
+  code_pack: "https://github.com/grcengineering/how-to-harden/tree/main/packs/wingify"
+
 wiz:
   product_docs: "https://docs.wiz.io/"
   api_docs: "https://docs.wiz.io/"
