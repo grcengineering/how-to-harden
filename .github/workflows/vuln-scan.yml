@@ -50,3 +50,31 @@ jobs:
       scan-args: |-
         --recursive
         ./
+
+  # A scheduled scan that fails on main reddens every open PR at once. This job
+  # makes that visible the first time instead of the first time someone opens a PR.
+  notify-on-failure:
+    needs: [trivy, osv-scanner]
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@bf7454d06d71f1098171f2acdf0cd4708d7b5920 # v2.20.0
+        with:
+          egress-policy: audit
+      - name: Open or update the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Vulnerability Scan failing on main"
+          body="The scheduled Vulnerability Scan failed. Every open pull request fails osv-scan until main is fixed. Run: ${RUN_URL}"
+          number=$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --search "${title} in:title" --json number --jq '.[0].number // empty')
+          if [ -n "${number}" ]; then
+            gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "${body}"
+          else
+            gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"
+          fi
