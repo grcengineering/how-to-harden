@@ -15,6 +15,61 @@ sources:
     date: Undated, read Dec 2026
     by: Abnormal AI
     url: https://abnormal.ai/platform/whats-new/new-rest-api-endpoint-for-audit-log-data
+  arch-rest-api:
+    title: Abnormal Security Client API 1.4.3 (OpenAPI) - Abnormal AI docs
+    date: Undated, read Dec 2026
+    by: Abnormal AI
+    url: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+  arch-m365:
+    title: 'Abnormal + Microsoft 365: The Perfect Match for Email Security - Abnormal AI'
+    date: Feb 2023
+    by: Abnormal AI
+    url: https://abnormal.ai/blog/abnormal-email-security-for-microsoft-365
+  arch-spm:
+    title: 'Misconfigured No More: Security Posture Management for Microsoft 365 - Abnormal AI'
+    date: Aug 2025
+    by: Abnormal AI
+    url: https://abnormal.ai/blog/security-posture-management-microsoft-365
+  arch-knowledge-bases:
+    title: Introducing Three New Knowledge Bases and the Email Security Posture Management Add-On - Abnormal AI
+    date: Nov 2022
+    by: Abnormal AI
+    url: https://abnormal.ai/blog/introducing-security-posture-management
+  arch-siem-audit:
+    title: 'New SIEM Event Type: Audit Log - Abnormal AI'
+    date: Nov 2022
+    by: Abnormal AI
+    url: https://abnormal.ai/platform/whats-new/new-siem-event-type-audit-log
+  arch-api-integrations:
+    title: Enrich Security Operations Workflows with New Abnormal API Integrations - Abnormal AI
+    date: Feb 2023
+    by: Abnormal AI
+    url: https://abnormal.ai/blog/abnormal-api-integrations
+  arch-ai-mailbox:
+    title: AI Security Mailbox - Abnormal AI
+    date: Undated, read Dec 2026
+    by: Abnormal AI
+    url: https://abnormal.ai/platform/ai-security-mailbox
+  arch-security-privacy:
+    title: An Abnormal Commitment to Security and Privacy - Abnormal AI
+    date: Dec 2021
+    by: Abnormal AI
+    url: https://abnormal.ai/blog/commitment-security-privacy
+  arch-search-respond:
+    title: 'Introducing Search and Respond: Find and Remediate Messages with Ease - Abnormal AI'
+    date: Aug 2021
+    by: Abnormal AI
+    url: https://abnormal.ai/blog/search-respond-find-remediate-messages
+  arch-vendorbase:
+    title: Stopping Vendor Fraud with Continuous Risk Intelligence from VendorBase - Abnormal AI
+    date: Apr 2026
+    by: Abnormal AI
+    url: https://abnormal.ai/blog/vendor-risk-intelligence-vendorbase
+  arch-rbac:
+    title: Expansion of Abnormal RBAC with User Management for Custom Roles - Abnormal AI
+    date: Oct 2024
+    by: Abnormal AI
+    url: https://abnormal.ai/platform/whats-new/expansion-of-abnormal-rbac-with-user-management-for-custom-roles
 scope: Abnormal Portal administration, API delegation, posture management and case review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -25,81 +80,291 @@ caveats:
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones: [Caller, Control boundary, Product]
+parts_label: your Abnormal tenant and the mail it protects
+diagram_description: Your organization holds your Portal admins and API collector, security operations, workforce identity,
+  your Microsoft 365 or Google Workspace tenant, and your Abnormal tenant (hosted by Abnormal). Admins sign in to the Abnormal
+  Portal through Okta SSO and MFA and change roles and security settings, which are recorded in Audit Logs. A collector holding
+  an API Bearer token calls the REST API for audit logs, threats and cases and forwards them to your SIEM. Abnormal reads
+  mail and tenant configuration through the mail platform's API; the Behavior Platform opens cases and builds VendorBase profiles,
+  Posture Management checks configuration, and the AI Security Mailbox triages user reports. Selecting a threat numbers each
+  step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your admins and tools, Security operations, Workforce identity, Your M365 or
+    Google Workspace, Your Abnormal tenant, Portal and REST API, Detection and response]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your admins and tools: boundary
+  Security operations: operations
+  Workforce identity: boundary
+  Your M365 or Google Workspace: boundary
+  Your Abnormal tenant: vendor
+  Portal and REST API: vendor
+  Detection and response: vendor
+layout:
+  columns: [[36, 150], [262, 150], [478, 150], [714, 156], [960, 156], [1206, 156]]
+  rows: [116, 210, 320, 414, 508]
+  node_height: 50
+  size: [1404, 630]
+  zones:
+    Outside your org: [20, 20, 182, 594, 32, 40]
+    Your organization: [242, 20, 1142, 594, 254, 40]
+    Your admins and tools: [252, 52, 170, 220, 262, 70]
+    Security operations: [252, 284, 170, 98, 262, 302]
+    Workforce identity: [468, 52, 170, 124, 478, 70]
+    Your M365 or Google Workspace: [468, 382, 170, 214, 478, 400]
+    Your Abnormal tenant: [694, 52, 678, 550, 706, 70]
+    Portal and REST API: [704, 84, 658, 188, 714, 102]
+    Detection and response: [704, 284, 658, 312, 714, 302]
 nodes:
-  actor:
-    label: Outside identity
-    sub: User or integration
+  attacker:
+    label: Attacker
+    sub: Phishing, stolen tokens
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Federation and role
-    sub: Okta SSO, MFA, roles
+    zone: Outside your org
+    col: 0
+    row: 0
+  vendors:
+    label: Vendors, partners
+    sub: Email your employees
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 4
+    sources: [arch-vendorbase]
+  admins:
+    label: Portal admins
+    sub: Admins, custom roles
+    kind: actor
+    zone: Your admins and tools
+    col: 1
+    row: 0
+    sources: [arch-rbac, vc-abnormal-ai-67c504]
+  collector:
+    label: API collector
+    sub: SIEM/SOAR job, API token
+    kind: identity
+    zone: Your admins and tools
+    col: 1
+    row: 1
+    sources: [arch-rest-api, arch-api-integrations]
+  siem:
+    label: SIEM
+    sub: Audit and threat events
+    kind: service
+    zone: Security operations
+    col: 1
+    row: 2
+    sources: [arch-siem-audit]
+  okta:
+    label: Okta SSO and MFA
+    sub: Portal sign-in
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Admin session
-    sub: Portal settings access
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [arch-security-privacy]
+  mailcfg:
+    label: Tenant configuration
+    sub: Mail rules, apps, CA
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Token and audit
-    sub: API token scope, logs
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Tenant administration
-    sub: Policies, remediation
+    zone: Your M365 or Google Workspace
+    col: 2
+    row: 3
+    sources: [arch-spm, arch-knowledge-bases]
+  mailboxes:
+    label: Mailboxes
+    sub: Inbound, internal, reports
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Posture and cases
-    sub: Findings, case review
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Response decision
-    sub: Triage and follow-up
+    zone: Your M365 or Google Workspace
+    col: 2
+    row: 4
+    sources: [arch-m365, arch-ai-mailbox]
+  portal:
+    label: Abnormal Portal
+    sub: Cases, Search and Respond
+    kind: entry
+    zone: Portal and REST API
+    col: 3
+    row: 0
+    sources: [arch-security-privacy, arch-search-respond]
+  roles:
+    label: Roles, custom roles
+    sub: User Management grants
+    kind: service
+    zone: Portal and REST API
+    col: 4
+    row: 0
+    sources: [arch-rbac, vc-abnormal-ai-67c504]
+  settings:
+    label: Security settings
+    sub: Session timeouts, policy
     kind: asset
-    zone: Product
-  entry-1:
-    label: Portal login
-    sub: Interactive sign-in
+    zone: Portal and REST API
+    col: 5
+    row: 1
+    sources: [arch-rest-api, arch-security-privacy]
+  restapi:
+    label: REST API
+    sub: Bearer token, IP allowlist
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Admin integration
-    sub: Abnormal API token
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Security finding
-    sub: Posture check or case
-    kind: entry
-    zone: Control boundary
+    zone: Portal and REST API
+    col: 3
+    row: 1
+    sources: [arch-rest-api]
+  auditlog:
+    label: Audit Logs
+    sub: Portal and API actions
+    kind: service
+    zone: Portal and REST API
+    col: 4
+    row: 1
+    sources: [arch-siem-audit, arch-search-respond, vc-abnormal-ai-c0a1f8]
+  threats:
+    label: Threat Log, cases
+    sub: Remediation actions
+    kind: asset
+    zone: Detection and response
+    col: 4
+    row: 2
+    sources: [arch-api-integrations, arch-rest-api]
+  spm:
+    label: Posture Management
+    sub: SPM checks, timelines
+    kind: service
+    zone: Detection and response
+    col: 3
+    row: 3
+    sources: [arch-spm, arch-rest-api]
+  platform:
+    label: Behavior Platform
+    sub: Baselines, auto-remediation
+    kind: service
+    zone: Detection and response
+    col: 3
+    row: 4
+    sources: [arch-m365, arch-vendorbase]
+  vendorbase:
+    label: VendorBase
+    sub: Vendor risk, vendor cases
+    kind: service
+    zone: Detection and response
+    col: 4
+    row: 4
+    sources: [arch-vendorbase, arch-rest-api]
+  asm:
+    label: AI Security Mailbox
+    sub: Triages user reports
+    kind: service
+    zone: Detection and response
+    col: 5
+    row: 4
+    sources: [arch-ai-mailbox, arch-rest-api]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, entry-2, calls API]
-  reach-2: [boundary-2, asset-2, administers]
-  cross-3: [actor, entry-3, raises]
-  reach-3: [boundary-3, asset-3, informs]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, scoped by]
-  apply-3: [entry-3, boundary-3, reviewed by]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: phishes
+  admins-okta:
+    from: admins
+    to: okta
+    label: signs in
+  okta-portal:
+    from: okta
+    to: portal
+    label: SAML SSO
+  portal-roles:
+    from: portal
+    to: roles
+    label: assigns
+    points: [[870, 133], [960, 133]]
+  portal-restapi:
+    from: portal
+    to: restapi
+    label: issues tokens
+  portal-settings:
+    from: portal
+    to: settings
+    label: changes settings
+    points: [[870, 156], [905, 156], [905, 188], [1284, 188], [1284, 210]]
+    label_at: [1180, 183, middle]
+  settings-auditlog:
+    from: settings
+    to: auditlog
+    label: logged
+  restapi-auditlog:
+    from: restapi
+    to: auditlog
+    label: /auditlogs
+  collector-restapi:
+    from: collector
+    to: restapi
+    label: Bearer token
+  collector-siem:
+    from: collector
+    to: siem
+    label: forwards
+    points: [[412, 250], [440, 250], [440, 345], [412, 345]]
+    label_at: [446, 300, start]
+  restapi-threats:
+    from: restapi
+    to: threats
+    label: threats, cases
+    points: [[870, 250], [895, 250], [895, 338], [960, 338]]
+  platform-threats:
+    from: platform
+    to: threats
+    label: opens cases
+    points: [[870, 520], [925, 520], [925, 360], [960, 360]]
+  platform-vendorbase:
+    from: platform
+    to: vendorbase
+    label: vendor profiles
+    points: [[870, 545], [960, 545]]
+  mailboxes-platform:
+    from: mailboxes
+    to: platform
+    label: mail via API
+  mailcfg-spm:
+    from: mailcfg
+    to: spm
+    label: config via API
+  vendors-mailboxes:
+    from: vendors
+    to: mailboxes
+    label: sends mail
+  mailboxes-asm:
+    from: mailboxes
+    to: asm
+    label: user reports
+    points: [[553, 558], [553, 582], [1284, 582], [1284, 558]]
+    label_at: [1160, 577, middle]
+  attacker-collector:
+    from: attacker
+    to: collector
+    label: steals token
+    drawn: false
+    points: [[111, 166], [111, 235], [262, 235]]
+  attacker-mailcfg:
+    from: attacker
+    to: mailcfg
+    label: changes config
+    drawn: false
+    points: [[150, 166], [150, 439], [478, 439]]
 threats:
   t1:
     title: An unintended identity gains portal authority
     impact: A privileged session can change protection settings.
     description: A phished or reused password, or an account with a broader role than needed, opens an Abnormal admin session
       that can change detection and remediation settings for the whole mail tenant.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: settings
+    marker: okta
+    path: [attacker-admins, admins-okta, okta-portal, portal-settings]
+    steps: [Phish an admin's password, Sign in through Okta, Open an admin Portal session, Relax protection settings]
+    outcome:
+      label: Bad mail let through
+      sub: For the whole organization
+      cell: [5, 2]
+      points: [[1284, 260], [1284, 320]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -121,9 +386,15 @@ threats:
     impact: Administrative activity exceeds the approved integration or escapes review.
     description: An API token issued for one integration keeps working after its project ends, or acts beyond its purpose,
       and its changes are not matched to an approved request.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: threats
+    marker: restapi
+    path: [attacker-collector, collector-restapi, restapi-threats]
+    steps: [Take a stale Bearer token, Call the REST API with it, Act on threats and cases]
+    outcome:
+      label: Unreviewed API actions
+      sub: Against the tenant
+      cell: [5, 2]
+      points: [[1116, 345], [1206, 345]]
     stride: [Spoofing, Repudiation]
     attack:
     - id: T1550.001
@@ -143,9 +414,15 @@ threats:
     impact: The security team misses a changed setting or unresolved case.
     description: A changed security setting, failed posture check or open case is never reviewed, so a weakened configuration
       or real attack stays in place.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: spm
+    marker: spm
+    path: [attacker-mailcfg, mailcfg-spm]
+    steps: [Weaken a mail-tenant setting, SPM flags it; nobody reviews]
+    outcome:
+      label: Change stays in place
+      sub: Missed attacks persist
+      cell: [3, 2]
+      points: [[792, 414], [792, 370]]
     stride: [Repudiation]
     attack:
     - id: T1685
@@ -160,7 +437,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [okta, portal]
     coverage:
       t1: limits
     coverage_notes:
@@ -184,7 +461,7 @@ controls:
       status: pack
       technique: monitor-abnormal-1-1-portal-sso
   '1.2':
-    at: [boundary-1]
+    at: [okta]
     coverage:
       t1: limits
     coverage_notes:
@@ -209,7 +486,7 @@ controls:
       date: Dec 2026
       sources:
       - vc-abnormal-ai-67c504
-    at: [boundary-1]
+    at: [roles]
     coverage:
       t1: limits
     coverage_notes:
@@ -232,7 +509,7 @@ controls:
       status: pack
       technique: monitor-abnormal-2-1-resource-permissions
   '2.2':
-    at: [boundary-1]
+    at: [roles]
     coverage:
       t1: limits
     coverage_notes:
@@ -256,7 +533,7 @@ controls:
       status: pack
       technique: monitor-abnormal-2-2-assigned-role
   '3.1':
-    at: [boundary-2]
+    at: [restapi]
     coverage:
       t2: limits
     coverage_notes:
@@ -279,7 +556,7 @@ controls:
       status: pack
       technique: monitor-abnormal-3-1-retired-token-status
   '4.1':
-    at: [boundary-2]
+    at: [auditlog]
     coverage:
       t2: detects
     coverage_notes:
@@ -301,7 +578,7 @@ controls:
       status: pack
       technique: monitor-abnormal-4-1-audit-result
   '5.1':
-    at: [boundary-3]
+    at: [spm]
     coverage:
       t3: detects
     coverage_notes:
@@ -323,7 +600,7 @@ controls:
       status: pack
       technique: monitor-abnormal-5-1-posture-evaluation
   '5.2':
-    at: [boundary-3]
+    at: [settings]
     coverage:
       t3: limits
     coverage_notes:
@@ -346,7 +623,7 @@ controls:
       status: pack
       technique: monitor-abnormal-5-2-inactivity-timeout
   '5.3':
-    at: [boundary-3]
+    at: [vendorbase]
     coverage:
       t3: detects
     coverage_notes:
@@ -364,7 +641,7 @@ controls:
       unknown: A recent modification may reflect an edit rather than completed investigation.
       status: gap
   '5.4':
-    at: [boundary-3]
+    at: [asm]
     coverage:
       t3: detects
     coverage_notes:

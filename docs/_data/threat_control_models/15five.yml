@@ -15,6 +15,46 @@ sources:
     date: Undated, read Dec 2026
     by: 15Five
     url: https://success.15five.com/hc/en-us/articles/36062624232219-What-s-New-in-15Five-Product-Releases
+  arch-api-token:
+    title: Generate an API Access Token in 15Five - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/50988220200091-Generate-an-API-Access-Token-in-15Five
+  arch-api-rules:
+    title: 15Five Public API - Supported Features, Limits, and Access Rules - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/50988142563483-15Five-Public-API-Supported-Features-Limits-and-Access-Rules
+  arch-core-api:
+    title: 15Five API - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://my.15five.com/api/public/coreapi/
+  arch-scim:
+    title: Configure SCIM provisioning with Azure AD - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/50988327927067-Configure-SCIM-provisioning-with-Azure-AD
+  arch-roles:
+    title: Roles and Permissions in 15Five - Overview - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/50988864135451-Roles-and-Permissions-in-15Five-Overview
+  arch-hris:
+    title: HRIS Connector - Feature Overview - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/13921199539483-HRIS-Connector
+  arch-sso-access:
+    title: Manage employee access and accounts with SSO enabled - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/50988724636571-Manage-employee-access-and-accounts-with-SSO-enabled
+  arch-security-audit:
+    title: View the security audit log - 15Five docs
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/360002688671-View-my-company-s-security-audit
 scope: Workforce sign-in, company Public API credentials and one person's account state in a 15Five company.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -24,49 +64,272 @@ caveats:
   is closed.
 - A company-wide Public API key is required for the user read. A High Fives-only key and a SCIM credential have different
   scopes.
-zones: [Caller, Access boundary, 15Five company]
+parts_label: your 15Five company and what reaches it
+diagram_description: Your organization holds your people, your SAML identity provider and HRIS, your integration servers,
+  your 15Five company (hosted by 15Five) and security operations. People sign in either with a 15Five password, while Allow
+  Password Sign In is on, or through SAML Single Sign-On from your IdP, which opens a session on their user account; that
+  account reads employee records and, with the Account Admin flag, reaches Company Settings. The SCIM 2.0 endpoint and the
+  HRIS Connector create and deactivate accounts, and integration servers present a Company API key to the Public API to read
+  employee records. The Security Audit log records logins and account changes and can be exported to your SIEM. Selecting
+  a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people, Identity and HR, Your integrations, Your 15Five company, Company
+    Settings, Sign-in, Accounts and data, Provisioning, Public API, Security operations]
 zone_styles:
-  Caller: external
-  Access boundary: boundary
-  15Five company: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Identity and HR: boundary
+  Your integrations: boundary
+  Your 15Five company: vendor
+  Company Settings: vendor
+  Sign-in: vendor
+  Accounts and data: vendor
+  Provisioning: vendor
+  Public API: vendor
+  Security operations: operations
+layout:
+  columns: [[36, 150], [292, 140], [530, 160], [770, 160], [990, 160], [1220, 140]]
+  rows: [138, 264, 392, 518, 604, 728]
+  node_height: 50
+  size: [1402, 834]
+  zones:
+    Outside your org: [20, 20, 182, 794, 32, 40]
+    Your organization: [242, 20, 1140, 794, 254, 40]
+    Your people: [252, 212, 192, 114, 262, 230]
+    Identity and HR: [252, 338, 192, 328, 262, 356]
+    Your integrations: [252, 678, 192, 112, 262, 696]
+    Your 15Five company: [510, 52, 664, 750, 522, 70]
+    Company Settings: [758, 84, 404, 116, 770, 102]
+    Sign-in: [518, 212, 184, 242, 530, 230]
+    Accounts and data: [758, 212, 404, 114, 770, 230]
+    Provisioning: [518, 466, 184, 200, 530, 484]
+    Public API: [518, 678, 424, 112, 530, 696]
+    Security operations: [1210, 84, 160, 116, 1220, 102]
 nodes:
-  actor:
-    label: Outside approval
-    sub: Staff, leavers, apps
+  attacker:
+    label: Attacker
+    sub: Old or reused password
     kind: actor
-    zone: Caller
+    zone: Outside your org
+    col: 0
+    row: 1
+  people:
+    label: Staff and admins
+    sub: Check-ins, reviews
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-roles]
+  idp:
+    label: Your SAML IdP
+    sub: Entra ID, Okta
+    kind: service
+    zone: Identity and HR
+    col: 1
+    row: 2
+    sources: [vc-success-15five-com-934259, arch-sso-access]
+  hris:
+    label: Your HRIS
+    sub: Workday, BambooHR
+    kind: service
+    zone: Identity and HR
+    col: 1
+    row: 4
+    sources: [arch-hris]
+  scripts:
+    label: Integration servers
+    sub: Hold Public API keys
+    kind: identity
+    zone: Your integrations
+    col: 1
+    row: 5
+    sources: [arch-api-token]
   login:
-    label: Workforce sign-in
-    sub: SAML or password
+    label: Password sign-in
+    sub: Allow Password Sign In
     kind: entry
-    zone: Access boundary
+    zone: Sign-in
+    col: 2
+    row: 1
+    sources: [vc-success-15five-com-934259, arch-sso-access]
+  saml:
+    label: SAML Single Sign-On
+    sub: Signed assertions
+    kind: boundary
+    zone: Sign-in
+    col: 2
+    row: 2
+    sources: [vc-success-15five-com-934259]
+  scim:
+    label: SCIM 2.0 endpoint
+    sub: /scim/v2/, SCIM token
+    kind: entry
+    zone: Provisioning
+    col: 2
+    row: 3
+    sources: [arch-scim]
+  hrisconn:
+    label: HRIS Connector
+    sub: Daily sync, deactivates
+    kind: service
+    zone: Provisioning
+    col: 2
+    row: 4
+    sources: [arch-hris]
   key:
-    label: Integration key
-    sub: Company Public API key
+    label: Company API key
+    sub: Full or High Fives only
     kind: identity
-    zone: Access boundary
+    zone: Public API
+    col: 2
+    row: 5
+    sources: [arch-api-token, vc-success-15five-com-6e3097]
+  publicapi:
+    label: Public API
+    sub: /api/public/, 1-year keys
+    kind: entry
+    zone: Public API
+    col: 3
+    row: 5
+    sources: [arch-core-api, arch-api-rules]
   user:
-    label: Workforce account
-    sub: Active and admin flags
+    label: User accounts
+    sub: Active, Account Admin flags
     kind: identity
-    zone: 15Five company
+    zone: Accounts and data
+    col: 3
+    row: 1
+    sources: [arch-roles, arch-core-api]
   records:
     label: Employee records
-    sub: Check-ins, reviews, OKRs
+    sub: Reviews, 1-on-1s, Pulse
     kind: asset
-    zone: 15Five company
+    zone: Accounts and data
+    col: 4
+    row: 1
+    sources: [arch-roles, arch-api-rules]
   admin:
-    label: Company settings
-    sub: SSO, keys, permissions
+    label: Company Settings
+    sub: SAML, SCIM, people, keys
     kind: asset
-    zone: 15Five company
+    zone: Company Settings
+    col: 3
+    row: 0
+    sources: [arch-roles, vc-success-15five-com-934259]
+  audit:
+    label: Security Audit
+    sub: Logins, SCIM, bulk imports
+    kind: service
+    zone: Company Settings
+    col: 4
+    row: 0
+    sources: [arch-security-audit]
+  siem:
+    label: Your SIEM
+    sub: Audit CSV or API pulls
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 0
+    sources: [arch-security-audit, arch-core-api]
 edges:
-  signin: [actor, login, signs in]
-  session: [login, user, opens session]
-  view: [user, records, reads]
-  credential: [actor, key, holds key]
-  api: [key, records, calls API]
-  administer: [user, admin, administers]
+  people-login:
+    from: people
+    to: login
+    label: password
+  people-idp:
+    from: people
+    to: idp
+    label: signs in
+    points: [[410, 314], [410, 392]]
+    label_at: [404, 380, end]
+  people-hris:
+    from: people
+    to: hris
+    label: HR updates
+    points: [[292, 300], [270, 300], [270, 629], [292, 629]]
+    label_at: [276, 488, start]
+  idp-saml:
+    from: idp
+    to: saml
+    label: assertion
+  login-user:
+    from: login
+    to: user
+    label: session
+  saml-user:
+    from: saml
+    to: user
+    label: session
+    points: [[690, 417], [730, 417], [730, 304], [770, 304]]
+    label_at: [736, 380, start]
+  idp-scim:
+    from: idp
+    to: scim
+    label: SCIM push
+    points: [[380, 442], [380, 543], [530, 543]]
+    label_at: [440, 536, middle]
+  hris-hrisconn:
+    from: hris
+    to: hrisconn
+    label: HR records
+  scim-user:
+    from: scim
+    to: user
+    label: creates, deactivates
+    points: [[690, 543], [800, 543], [800, 314]]
+    label_at: [806, 470, start]
+  hrisconn-user:
+    from: hrisconn
+    to: user
+    label: deactivates leavers
+    points: [[690, 629], [840, 629], [840, 314]]
+    label_at: [846, 600, start]
+  user-admin:
+    from: user
+    to: admin
+    label: Account Admin
+    points: [[880, 264], [880, 188]]
+    label_at: [886, 250, start]
+  user-records:
+    from: user
+    to: records
+    label: reads
+  admin-audit:
+    from: admin
+    to: audit
+    label: records
+  audit-siem:
+    from: audit
+    to: siem
+    label: CSV export
+  scripts-key:
+    from: scripts
+    to: key
+    label: presents
+  key-publicapi:
+    from: key
+    to: publicapi
+    label: authorizes
+  publicapi-records:
+    from: publicapi
+    to: records
+    label: reads
+    points: [[930, 753], [1070, 753], [1070, 314]]
+    label_at: [1076, 520, start]
+  attacker-login:
+    from: attacker
+    to: login
+    label: password sign-in
+    drawn: false
+    points: [[186, 277], [222, 277], [222, 200], [650, 200], [650, 264]]
+  attacker-scripts:
+    from: attacker
+    to: scripts
+    label: lifts the key
+    drawn: false
+    points: [[111, 314], [111, 741], [262, 741]]
 threats:
   t1:
     title: Unmanaged password sign-in
@@ -75,7 +338,13 @@ threats:
       do not apply. A leaver disabled in the IdP can still get in this way.
     target: records
     marker: login
-    path: [signin, session, view]
+    path: [attacker-login, login-user, user-records]
+    steps: [Try a reused or kept password, 'Password sign-in, no IdP check', Read reviews and check-ins]
+    outcome:
+      label: Records exposed
+      sub: Reviews, check-ins, employee data
+      cell: [5, 1]
+      points: [[1150, 289], [1220, 289]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -97,7 +366,13 @@ threats:
       the integration never needed.
     target: records
     marker: key
-    path: [credential, api]
+    path: [attacker-scripts, scripts-key, key-publicapi, publicapi-records]
+    steps: [Lift the key from a script, Present the Company API key, Company-wide scope accepted, Bulk-read employee records]
+    outcome:
+      label: Bulk data exposure
+      sub: Employee records via the API
+      cell: [5, 1]
+      points: [[1150, 289], [1220, 289]]
     stride: [Spoofing, Information disclosure]
     attack:
     - id: T1550.001
@@ -121,7 +396,13 @@ threats:
       SSO, keys and permissions for the whole company.
     target: admin
     marker: user
-    path: [signin, session, administer]
+    path: [people-idp, idp-saml, saml-user, user-admin]
+    steps: [Ex-admin signs in at the IdP, IdP still assigns 15Five, SAML session opens, Account Admin flag still set]
+    outcome:
+      label: Settings changed
+      sub: SSO and API keys, unapproved
+      cell: [2, 0]
+      points: [[770, 163], [690, 163]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -136,7 +417,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [login]
+    at: [login, saml]
     coverage:
       t1: limits
     coverage_notes:
