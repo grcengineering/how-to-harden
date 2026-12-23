@@ -10,6 +10,41 @@ sources:
     date: Undated, read Dec 2026
     by: Armis
     url: https://dev.armis.com/docs/authentication
+  arch-integration-mgmt:
+    title: Integration Management - Armis docs
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/integration-management
+  arch-policy-mgmt:
+    title: Policy Management - Armis docs
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/policy-management
+  arch-collector-deploy:
+    title: Collector Deployment - Armis docs
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/collector-deployment
+  arch-glossary:
+    title: Glossary - Armis docs
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/glossary
+  arch-alert-mgmt:
+    title: Alert Management - Armis docs
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/alert-management
+  arch-use-cases:
+    title: Use cases - Armis docs
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/use-cases
+  arch-collectors-brief:
+    title: Armis Centrix Collectors solution brief - Armis docs
+    date: '2025'
+    by: Armis
+    url: https://media.armis.com/sb-armis-collectors-en.pdf
 scope: Armis Centrix API identity, integration inventory and policy-management scopes.
 caveats:
 - Collector health and policy visibility are separate signals. An action listed on a policy does not establish that it was
@@ -20,63 +55,265 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Armis Centrix, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Armis Centrix tenant and what feeds it
+diagram_description: Your organization holds your Centrix users and API automation, your Armis Centrix tenant (hosted by Armis),
+  your networks and tools, and security operations. Users create secret keys in API Management; your automation and Armis
+  partner integrations exchange them at the OAuth token endpoint for short-lived scoped bearer tokens. Integrations run on
+  collectors and brokers, which read SPAN traffic and query source tools, and enrich the asset inventory. Policies match the
+  inventory with ASQ rules, raise alerts that your SIEM pulls, and trigger actions such as BLOCK that firewalls carry out.
+  Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Armis partners, Your organization, Your people and automation, Your Armis Centrix tenant, API access,
+  Data collection, Policies and alerts, Security operations, Your networks and tools]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Armis partners: external
+  Your organization: tenant
+  Your people and automation: boundary
+  Your Armis Centrix tenant: vendor
+  API access: vendor
+  Data collection: vendor
+  Policies and alerts: vendor
+  Security operations: operations
+  Your networks and tools: boundary
+layout:
+  columns: [[36, 140], [240, 140], [444, 140], [648, 140], [852, 140], [1056, 140], [1260, 140]]
+  rows: [144, 260, 360, 460, 600, 700]
+  node_height: 50
+  size: [1440, 800]
+  zones:
+    Outside your org: [22, 20, 168, 760, 32, 40]
+    Armis partners: [28, 410, 156, 112, 38, 428]
+    Your organization: [210, 20, 1210, 760, 222, 40]
+    Your people and automation: [228, 62, 164, 360, 238, 80]
+    Your Armis Centrix tenant: [424, 62, 792, 468, 436, 80]
+    API access: [434, 206, 160, 214, 444, 224]
+    Data collection: [638, 206, 160, 214, 648, 224]
+    Policies and alerts: [842, 206, 364, 214, 936, 224]
+    Security operations: [1250, 206, 160, 120, 1260, 224]
+    Your networks and tools: [434, 548, 568, 212, 444, 566]
 nodes:
   actor:
-    label: Out-of-scope principal
-    sub: User or integration
+    label: Attacker
+    sub: Steals secrets, phishes admins
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Scopes and collection
-    sub: OAuth scopes, collectors
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Integration visibility
-    sub: Asset inventory sources
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Enablement review
-    sub: Policy, action approval
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Detection governance
-    sub: Policies and actions
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Centrix API identity
-    sub: OAuth client
+    zone: Outside your org
+    col: 0
+    row: 1
+  vendorapp:
+    label: AIN partner integration
+    sub: Vendor ID, calls API v3
+    kind: actor
+    zone: Armis partners
+    col: 0
+    row: 3
+    sources: [vc-dev-armis-com-fe32f9, arch-glossary]
+  users:
+    label: Centrix users
+    sub: Policies, Settings UI
+    kind: actor
+    zone: Your people and automation
+    col: 1
+    row: 0
+    sources: [vc-dev-armis-com-fe32f9, arch-policy-mgmt]
+  automation:
+    label: Your API automation
+    sub: Client ID, client secret
+    kind: service
+    zone: Your people and automation
+    col: 1
+    row: 2
+    sources: [vc-dev-armis-com-fe32f9, arch-use-cases]
+  apimgmt:
+    label: API Management
+    sub: Secret keys per user
+    kind: identity
+    zone: API access
+    col: 2
+    row: 1
+    sources: [vc-dev-armis-com-fe32f9]
+  token:
+    label: /v3/oauth/token
+    sub: Scoped bearer, 15 min
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Policy definition
-    sub: Rules and actions
-    kind: entry
-    zone: Control boundary
+    zone: API access
+    col: 2
+    row: 2
+    sources: [vc-dev-armis-com-fe32f9]
+  inventory:
+    label: Asset inventory
+    sub: Devices, sites, boundaries
+    kind: asset
+    zone: Data collection
+    col: 3
+    row: 1
+    sources: [arch-glossary, arch-use-cases]
+  integrations:
+    label: Integrations
+    sub: ACTIVE, PAUSED, health
+    kind: service
+    zone: Data collection
+    col: 3
+    row: 2
+    sources: [arch-integration-mgmt, arch-glossary]
+  policies:
+    label: Policies
+    sub: ASQ rules, is_enabled
+    kind: service
+    zone: Policies and alerts
+    col: 4
+    row: 1
+    sources: [arch-policy-mgmt, arch-glossary]
+  actions:
+    label: Policy actions
+    sub: BLOCK, segmentation, tags
+    kind: service
+    zone: Policies and alerts
+    col: 4
+    row: 2
+    sources: [arch-policy-mgmt]
+  alerts:
+    label: Alerts
+    sub: Severity, policy_id
+    kind: asset
+    zone: Policies and alerts
+    col: 5
+    row: 1
+    sources: [arch-alert-mgmt]
+  siem:
+    label: SIEM and ITSM
+    sub: Pull /v3/alerts
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 1
+    sources: [arch-use-cases, arch-alert-mgmt]
+  network:
+    label: Switch SPAN ports
+    sub: Mirrored traffic
+    kind: asset
+    zone: Your networks and tools
+    col: 2
+    row: 4
+    sources: [arch-collectors-brief]
+  sourcetools:
+    label: Source tools
+    sub: CrowdStrike, Cisco ISE
+    kind: service
+    zone: Your networks and tools
+    col: 2
+    row: 5
+    sources: [arch-integration-mgmt, arch-glossary]
+  collector:
+    label: Collectors, brokers
+    sub: Physical, OVA, broker images
+    kind: service
+    zone: Your networks and tools
+    col: 3
+    row: 4
+    sources: [arch-collector-deploy, arch-collectors-brief, arch-integration-mgmt]
+  enforce:
+    label: Firewalls, WLC
+    sub: Carry out BLOCK actions
+    kind: service
+    zone: Your networks and tools
+    col: 4
+    row: 4
+    sources: [arch-policy-mgmt]
 edges:
-  cross-1: [actor, entry-1, authenticates]
-  reach-1: [boundary-1, asset-1, 'reads, edits']
-  cross-2: [actor, entry-2, edits policy]
-  reach-2: [boundary-2, asset-2, enforces]
-  apply-1: [entry-1, boundary-1, checks scopes]
-  apply-2: [entry-2, boundary-2, is reviewed]
+  steal:
+    from: actor
+    to: automation
+    label: steals secret
+    drawn: false
+    points: [[106, 310], [106, 335], [310, 335], [310, 360]]
+  takeover:
+    from: actor
+    to: users
+    label: phishes admin
+    drawn: false
+    points: [[106, 260], [106, 169], [240, 169]]
+  keys:
+    from: users
+    to: apimgmt
+    label: creates key
+    points: [[310, 194], [310, 285], [444, 285]]
+  edit:
+    from: users
+    to: policies
+    label: edits policies
+    points: [[340, 144], [340, 120], [922, 120], [922, 260]]
+    label_at: [600, 113, middle]
+  mint:
+    from: automation
+    to: token
+    label: credentials
+  partner:
+    from: vendorapp
+    to: token
+    label: Vendor ID
+    points: [[176, 485], [514, 485], [514, 410]]
+    label_at: [300, 478, middle]
+  secret:
+    from: apimgmt
+    to: token
+    label: secret
+  bearer:
+    from: token
+    to: integrations
+    label: bearer
+  enrich:
+    from: integrations
+    to: inventory
+    label: enriches
+  span:
+    from: collector
+    to: network
+    label: reads SPAN
+  pull:
+    from: collector
+    to: sourcetools
+    label: queries
+    points: [[748, 650], [748, 725], [584, 725]]
+    label_at: [666, 718, middle]
+  run:
+    from: integrations
+    to: collector
+    label: runs on
+  match:
+    from: inventory
+    to: policies
+    label: ASQ
+  alert:
+    from: policies
+    to: alerts
+    label: ALERT
+  pullalerts:
+    from: alerts
+    to: siem
+    label: API pull
+  trigger:
+    from: policies
+    to: actions
+    label: triggers
+  block:
+    from: actions
+    to: enforce
+    label: BLOCK
 threats:
   t1:
     title: A principal or collection integration reaches beyond delegated scope
     impact: An inventory can expose unrelated assets or silently lose coverage.
     description: An OAuth client with broad scopes can read the whole asset inventory or edit integrations, and a misassigned
       collector can gather from the wrong source or silently stop.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: inventory
+    marker: token
+    path: [steal, mint, bearer, enrich]
+    steps: [Steal the client secret, Mint a broad-scope token, Edit or pause integrations, Read and starve inventory]
+    outcome:
+      label: Asset map exposed
+      sub: Collection coverage lost
+      cell: [3, 0]
+      points: [[770, 260], [770, 194]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
@@ -96,9 +333,15 @@ threats:
     impact: Expected visibility or oversight of disruptive actions can be lost.
     description: A required detection policy is disabled or scoped wrong, or an action such as device isolation is turned
       on without review. Visibility drops, or a policy cuts off essential devices.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: enforce
+    marker: policies
+    path: [takeover, edit, trigger, block]
+    steps: [Take over a Centrix admin, Disable or narrow a policy, Turn on a BLOCK action, Firewall cuts off devices]
+    outcome:
+      label: Detections or ops lost
+      sub: Missed alerts, outages
+      cell: [5, 4]
+      points: [[992, 625], [1056, 625]]
     stride: [Tampering, Denial of service]
     attack:
     - id: T1685
@@ -113,7 +356,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [apimgmt, token]
     coverage:
       t1: limits
     coverage_notes:
@@ -133,7 +376,7 @@ controls:
       status: pack
       technique: monitor-armis-centrix-1-1-identity-scopes
   '1.2':
-    at: [boundary-1]
+    at: [integrations, collector]
     coverage:
       t1: detects
     coverage_notes:
@@ -155,7 +398,7 @@ controls:
       status: pack
       technique: monitor-armis-centrix-1-2-integration-state
   '2.1':
-    at: [boundary-2]
+    at: [policies]
     coverage:
       t2: detects
     coverage_notes:
@@ -177,7 +420,7 @@ controls:
       status: pack
       technique: monitor-armis-centrix-2-1-policy-enabled
   '2.2':
-    at: [boundary-2]
+    at: [actions]
     coverage:
       t2: limits
     coverage_notes:

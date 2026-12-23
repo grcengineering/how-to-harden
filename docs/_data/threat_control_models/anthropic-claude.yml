@@ -10,6 +10,51 @@ sources:
     date: Dec 2026
     by: Anthropic
     url: https://claude.com/changelog
+  arch-sso:
+    title: Set up single sign-on (SSO) - Claude Help Center docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso
+  arch-tenant:
+    title: Enforce network-level access control with Tenant Restrictions - Claude Help Center docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions
+  arch-parent:
+    title: Get started with centralized management - Claude Help Center docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://support.claude.com/en/articles/18232924-get-started-with-centralized-management
+  arch-session:
+    title: Configuring session security settings - Claude Help Center docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://support.claude.com/en/articles/13163631-configuring-session-security-settings
+  arch-domain-capture:
+    title: Claim and migrate accounts on your domain - Claude Help Center docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://support.claude.com/en/articles/14625619-claim-and-migrate-accounts-on-your-domain
+  arch-ip-allowlist:
+    title: IP allowlisting - Claude Platform docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://platform.claude.com/docs/en/manage-claude/ip-allowlist
+  arch-inference-hooks:
+    title: Inference hooks - Claude Platform docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://platform.claude.com/docs/en/manage-claude/inference-hooks
+  arch-admin-api:
+    title: Admin API - Claude Platform docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://platform.claude.com/docs/en/manage-claude/admin-api
+  arch-compliance:
+    title: Compliance API - Claude Platform docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://platform.claude.com/docs/en/manage-claude/compliance-api
 scope: Common administration across Claude Console and Claude Enterprise, including parent management where enrolled.
 caveats:
 - Choose the child organization and product before interpreting SSO, role or key settings. Enterprise inference hooks do not
@@ -20,99 +65,292 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK campaigns C0062 and
   C0064 used Claude as the attacker's own tool rather than targeting a customer's organization, so no campaign badge shows.
 - PHANTOM-B has no ids, so each threat lists its letters with a line on why.
-zones: [Caller, Control boundary, Product]
+parts_label: your Claude organizations and the identity, network and audit around them
+diagram_description: Your organization holds your people and network, workforce identity, your Claude organizations (hosted
+  by Anthropic) and security operations. Employees reach Claude through your egress proxy, which adds the allowed organization
+  IDs that Tenant Restrictions checks; the IP allowlist checks the source address, Require SSO sends sign-in to your IdP,
+  and session security bounds the session. In the Claude apps, inference hooks send prompts and tool calls to your AI security
+  server for an allow or deny verdict before the model runs, and denials reach the Activity Feed that your SIEM polls through
+  the Compliance API. Parent admins work at admin.claude.com, whose parent-wide keys reach the Admin API that manages members,
+  roles and invites. Personal Claude accounts sit outside your organization. Selecting a threat numbers each step of its attack
+  path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people and network, Workforce identity, Your Claude organizations, Sign-in
+    and network checks, Governed use, Compliance, Centralized management, Org administration, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people and network: boundary
+  Workforce identity: boundary
+  Your Claude organizations: vendor
+  Sign-in and network checks: vendor
+  Governed use: vendor
+  Compliance: vendor
+  Centralized management: vendor
+  Org administration: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [266, 160], [486, 170], [716, 170], [946, 170]]
+  rows: [136, 246, 336, 426, 516, 636]
+  node_height: 50
+  size: [1160, 726]
+  zones:
+    Outside your org: [30, 20, 178, 686, 40, 38]
+    Your organization: [222, 20, 918, 686, 232, 38]
+    Your people and network: [250, 52, 192, 254, 260, 70]
+    Workforce identity: [250, 390, 192, 106, 260, 408]
+    Your Claude organizations: [470, 52, 662, 530, 480, 70]
+    Sign-in and network checks: [478, 214, 186, 360, 488, 232]
+    Governed use: [708, 84, 186, 312, 718, 102]
+    Compliance: [708, 484, 186, 90, 718, 502]
+    Centralized management: [938, 84, 186, 112, 948, 102]
+    Org administration: [938, 214, 186, 182, 948, 232]
+    Security operations: [708, 598, 416, 96, 718, 616]
 nodes:
-  actor:
-    label: Out-of-scope identity
-    sub: User or integration
+  attacker:
+    label: Attacker
+    sub: Phishes logins, finds keys
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Federation, domains
-    sub: SSO, verified domains
+    zone: Outside your org
+    col: 0
+    row: 0
+  personal:
+    label: Personal Claude accounts
+    sub: Free, Pro, Max, other orgs
+    kind: asset
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources: [arch-domain-capture, arch-tenant]
+  members:
+    label: Employees, admins
+    sub: Web, desktop, Claude Code
+    kind: actor
+    zone: Your people and network
+    col: 1
+    row: 0
+    sources: [arch-sso, arch-ip-allowlist]
+  proxy:
+    label: Egress proxy
+    sub: Adds allowed org-ID header
     kind: boundary
-    zone: Control boundary
-  asset-1:
+    zone: Your people and network
+    col: 1
+    row: 1
+    sources: [arch-tenant]
+  idp:
+    label: Your IdP
+    sub: SAML or OIDC, SCIM groups
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 3
+    sources: [arch-sso, arch-parent]
+  tenant:
+    label: Tenant Restrictions
+    sub: 403 for orgs not listed
+    kind: boundary
+    zone: Sign-in and network checks
+    col: 2
+    row: 1
+    sources: [arch-tenant]
+  ipallow:
+    label: IP allowlist
+    sub: Your egress ranges only
+    kind: boundary
+    zone: Sign-in and network checks
+    col: 2
+    row: 2
+    sources: [arch-ip-allowlist]
+  sso:
+    label: Require SSO
+    sub: Verified domains, JIT, SCIM
+    kind: boundary
+    zone: Sign-in and network checks
+    col: 2
+    row: 3
+    sources: [arch-sso, arch-domain-capture]
+  session:
     label: Org session
-    sub: Claude web, desktop
+    sub: 1 to 28 day session length
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Roles, admin keys
-    sub: Roles, invites, keys
+    zone: Sign-in and network checks
+    col: 2
+    row: 4
+    sources: [arch-session]
+  chats:
+    label: Claude apps
+    sub: claude.ai, Cowork, Code
+    kind: entry
+    zone: Governed use
+    col: 3
+    row: 0
+    sources: [arch-inference-hooks, arch-ip-allowlist]
+  hooks:
+    label: Inference hooks
+    sub: Prompt and tool-call checks
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Org administration
-    sub: Members, settings, keys
+    zone: Governed use
+    col: 3
+    row: 1
+    sources: [arch-inference-hooks]
+  inference:
+    label: Model inference
+    sub: Prompts, tool calls run
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Proxy and IP rules
-    sub: Tenant header, allowlist
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Claude tenant
-    sub: Your org IDs only
+    zone: Governed use
+    col: 3
+    row: 2
+    sources: [arch-inference-hooks]
+  activity:
+    label: Activity Feed
+    sub: Compliance API events
+    kind: service
+    zone: Compliance
+    col: 3
+    row: 4
+    sources: [arch-compliance, arch-inference-hooks]
+  hooksrv:
+    label: AI security server
+    sub: Returns allow or deny
+    kind: service
+    zone: Security operations
+    col: 3
+    row: 5
+    sources: [arch-inference-hooks]
+  siem:
+    label: SIEM
+    sub: Polls the Compliance API
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 5
+    sources: [arch-compliance]
+  parent:
+    label: Parent organization
+    sub: admin.claude.com, groups
+    kind: service
+    zone: Centralized management
+    col: 4
+    row: 0
+    sources: [arch-parent]
+  adminapi:
+    label: Admin API
+    sub: Admin keys, org:admin token
+    kind: identity
+    zone: Org administration
+    col: 4
+    row: 1
+    sources: [arch-admin-api, arch-parent]
+  roles:
+    label: Members, roles, invites
+    sub: Org roles, pending invites
     kind: asset
-    zone: Product
-  boundary-4:
-    label: Inline verdicts
-    sub: Signed inference hooks
-    kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Enterprise processing
-    sub: Prompts and tool calls
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workforce sign-in
-    sub: Browser, desktop
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Admin identity
-    sub: Admin user or API key
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Network request
-    sub: From corporate egress
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Governed interaction
-    sub: Prompt or tool call
-    kind: entry
-    zone: Control boundary
+    zone: Org administration
+    col: 4
+    row: 2
+    sources: [arch-admin-api]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, entry-2, administers]
-  reach-2: [boundary-2, asset-2, changes org]
-  cross-3: [actor, entry-3, sends traffic]
-  reach-3: [boundary-3, asset-3, reaches tenant]
-  cross-4: [actor, entry-4, submits]
-  reach-4: [boundary-4, asset-4, is processed]
-  apply-1: [entry-1, boundary-1, checks SSO]
-  apply-2: [entry-2, boundary-2, checks role]
-  apply-3: [entry-3, boundary-3, 'pins org, IP']
-  apply-4: [entry-4, boundary-4, inspects]
+  members-chats:
+    from: members
+    to: chats
+    label: uses Claude
+  members-parent:
+    from: members
+    to: parent
+    label: parent admins sign in
+    points: [[346, 136], [346, 116], [1031, 116], [1031, 136]]
+    label_at: [560, 110, middle]
+  members-proxy:
+    from: members
+    to: proxy
+    label: corporate egress
+  proxy-tenant:
+    from: proxy
+    to: tenant
+    label: org ID
+    label_at: [461, 264, middle]
+  tenant-ipallow:
+    from: tenant
+    to: ipallow
+    label: source IP
+  ipallow-sso:
+    from: ipallow
+    to: sso
+    label: signs in
+  sso-idp:
+    from: sso
+    to: idp
+    label: SAML, OIDC
+  sso-session:
+    from: sso
+    to: session
+    label: issues session
+  chats-hooks:
+    from: chats
+    to: hooks
+    label: prompt, tool_call
+  hooks-inference:
+    from: hooks
+    to: inference
+    label: allow verdict
+  hooks-hooksrv:
+    from: hooks
+    to: hooksrv
+    label: signed POST
+    points: [[716, 261], [676, 261], [676, 661], [716, 661]]
+    label_at: [682, 586, start]
+  hooks-activity:
+    from: hooks
+    to: activity
+    label: denials
+    points: [[716, 281], [692, 281], [692, 541], [716, 541]]
+    label_at: [698, 406, start]
+  activity-siem:
+    from: activity
+    to: siem
+    label: Compliance API
+    points: [[886, 541], [1031, 541], [1031, 636]]
+    label_at: [958, 534, middle]
+  parent-adminapi:
+    from: parent
+    to: adminapi
+    label: parent-wide keys
+  adminapi-roles:
+    from: adminapi
+    to: roles
+    label: manages
+  att-members:
+    from: attacker
+    to: members
+    label: takes a login
+    drawn: false
+  att-ipallow:
+    from: attacker
+    to: ipallow
+    label: signs in
+    drawn: false
+    points: [[159, 186], [159, 321], [456, 321], [456, 361], [486, 361]]
+  tenant-personal:
+    from: tenant
+    to: personal
+    label: not blocked
+    drawn: false
+    points: [[486, 286], [466, 286], [466, 361], [194, 361]]
 threats:
   t1:
     title: An unintended identity retains access
     impact: A connected domain or active session can admit an account outside current workforce approval.
     description: A personal account on a company domain, a member who left, or a long-lived session keeps reaching Claude
       outside current workforce approval. It can read projects and conversations the account can see.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: session
+    marker: sso
+    path: [att-ipallow, ipallow-sso, sso-session]
+    steps: [Use a leftover or stolen login, SSO not required for it, Session lasts for weeks]
+    outcome:
+      label: History exposed
+      sub: Chats and project content
+      cell: [1, 4]
+      points: [[486, 541], [426, 541]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -131,9 +369,15 @@ threats:
     impact: An unreviewed identity, invitation or key extends administrative authority.
     description: An unreviewed admin, a stale invite with an elevated role, or an unscoped Admin API key extends authority
       over the whole organization. Admins inherit workspace admin everywhere, and Console admin keys cannot be scoped down.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: roles
+    marker: adminapi
+    path: [att-members, members-parent, parent-adminapi, adminapi-roles]
+    steps: [Take an admin or invitee login, Sign in at admin.claude.com, Use a parent-wide key, 'Change roles, members, keys']
+    outcome:
+      label: Org-wide control
+      sub: New keys, member changes
+      cell: [4, 3]
+      points: [[1031, 386], [1031, 426]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -154,9 +398,15 @@ threats:
     impact: A managed client can reach a different organization or an exception can broaden ingress.
     description: From the corporate network, an employee uses a personal Claude account or another organization's tenant,
       or an IP exception lets requests in from unapproved networks. Corporate data then leaves governed tenants.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: personal
+    marker: tenant
+    path: [members-proxy, proxy-tenant, tenant-personal]
+    steps: [Open a personal Claude account, Proxy adds no org-ID header, Personal org is not blocked]
+    outcome:
+      label: Data in ungoverned org
+      sub: Outside your tenants
+      cell: [0, 3]
+      points: [[119, 386], [119, 426]]
     stride: [Information disclosure]
     attack:
     - id: T1567
@@ -175,9 +425,15 @@ threats:
     impact: Unavailable or nonenforcing inspection can leave a governed request without the intended decision.
     description: Inline inspection is off, still in shadow mode, failing open or excluding some roles, so governed prompts
       and tool calls proceed without a verdict. Sensitive text reaches the model and risky tool calls run.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, apply-4, reach-4]
+    target: inference
+    marker: hooks
+    path: [members-chats, chats-hooks, hooks-inference]
+    steps: ['Paste governed text, run tools', 'Hook off, shadow or fail-open', 'No verdict; model, tools run']
+    outcome:
+      label: Uninspected use
+      sub: Text disclosed, tools run
+      cell: [3, 3]
+      points: [[801, 386], [801, 426]]
     stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1567
@@ -202,7 +458,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [sso]
     coverage:
       t1: limits
     coverage_notes:
@@ -224,7 +480,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-1-1-product-sso
   '1.2':
-    at: [boundary-2]
+    at: [roles]
     coverage:
       t2: limits
     coverage_notes:
@@ -245,7 +501,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-1-2-console-role
   '1.3':
-    at: [boundary-2]
+    at: [adminapi]
     coverage:
       t2: limits
     coverage_notes:
@@ -269,7 +525,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-1-3-admin-scopes
   '1.4':
-    at: [boundary-3]
+    at: [proxy, tenant]
     coverage:
       t3: limits
     coverage_notes:
@@ -294,7 +550,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-1-4-proxy-tenants
   '1.5':
-    at: [boundary-1]
+    at: [session]
     coverage:
       t1: limits
     coverage_notes:
@@ -318,7 +574,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-1-5-session-duration
   '1.6':
-    at: [boundary-1]
+    at: [sso]
     coverage:
       t1: limits
     coverage_notes:
@@ -337,7 +593,7 @@ controls:
       unknown: A verified domain by itself cannot establish migration, consent or completion.
       status: gap
   '1.7':
-    at: [boundary-2]
+    at: [parent]
     coverage:
       t2: limits
     coverage_notes:
@@ -359,7 +615,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-1-7-parent-admins
   '1.8':
-    at: [boundary-3]
+    at: [ipallow]
     coverage:
       t3: limits
     coverage_notes:
@@ -382,7 +638,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-1-8-ip-policy
   '2.1':
-    at: [boundary-2]
+    at: [roles]
     coverage:
       t2: detects
     coverage_notes:
@@ -405,7 +661,7 @@ controls:
       status: pack
       technique: monitor-anthropic-claude-2-1-pending-invites
   '2.2':
-    at: [boundary-2]
+    at: [adminapi]
     coverage:
       t2: limits
     coverage_notes:
@@ -433,7 +689,7 @@ controls:
       sources:
       - vc-platform-claude-com-db8bf5
       - vc-claude-com-c9f9f4
-    at: [boundary-4]
+    at: [hooks]
     coverage:
       t4: limits
     coverage_notes:
