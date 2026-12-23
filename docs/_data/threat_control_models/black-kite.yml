@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  arch-bk-platform:
+    title: Cyber Risk Management Platform - Black Kite docs
+    date: Undated, read Dec 2026
+    by: Black Kite
+    url: https://blackkite.com/platform/
+  arch-bk-integrate:
+    title: Integrate with Black Kite API & Connectors - Black Kite docs
+    date: Undated, read Dec 2026
+    by: Black Kite
+    url: https://blackkite.com/integrate
+  arch-bk-bridge:
+    title: Introducing Black Kite Bridge for Vendor Engagement - Black Kite docs
+    date: Undated, read Dec 2026
+    by: Black Kite
+    url: https://blackkite.com/blog/introducing-black-kite-bridge-to-reduce-supply-chain-risk
+  arch-bk-trust:
+    title: Black Kite Trust Center - Black Kite docs
+    date: Undated, read Dec 2026
+    by: Black Kite
+    url: https://trust.blackkite.com/controls
+  arch-bk-rsi:
+    title: Ransomware Susceptibility Index (RSI) - Black Kite docs
+    date: Undated, read Dec 2026
+    by: Black Kite
+    url: https://blackkite.com/ransomware-susceptibility-index/
 scope: Black Kite ecosystem access, integration output and Bridge engagement oversight.
 caveats:
 - Public materials describe integration and Bridge capabilities. Exact tenant grants, credential scopes, retention and a mandatory
@@ -7,63 +32,230 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Black Kite tenant and what reaches it
+diagram_description: Your organization holds your TPRM admins, analysts and GRC tools, your Black Kite tenant (access and
+  ecosystems, risk intelligence and API, and Bridge collaboration), and your SIEM. Public OSINT and threat feeds stay outside
+  your organization alongside monitored suppliers. Analysts sign in through tenant and ecosystem roles scoped to vendor ecosystems.
+  The Risk Intelligence Engine scores suppliers into portfolio risk data queried through the Black Kite API and Extend connectors
+  by GRC tools and your SIEM. Black Kite Bridge shares findings with monitored suppliers and records outreach and closure
+  history in Bridge Activities. Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your TPRM team & tools, Your Black Kite tenant, Access & ecosystems, Risk intelligence
+    & API, Bridge collaboration, Security operations, Third-party vendors]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your TPRM team & tools: boundary
+  Your Black Kite tenant: vendor
+  Access & ecosystems: vendor
+  Risk intelligence & API: vendor
+  Bridge collaboration: vendor
+  Security operations: operations
+  Third-party vendors: external
+layout:
+  columns: [[44, 150], [240, 156], [454, 160], [668, 170], [900, 170], [1128, 162], [1342, 160]]
+  rows: [120, 240, 360]
+  node_height: 50
+  size: [1546, 480]
+  zones:
+    Outside your org: [30, 20, 178, 434, 40, 38]
+    Your organization: [222, 20, 1088, 434, 232, 38]
+    Your TPRM team & tools: [230, 60, 178, 250, 240, 78]
+    Your Black Kite tenant: [432, 52, 656, 390, 442, 70]
+    Access & ecosystems: [442, 86, 408, 104, 452, 104]
+    Risk intelligence & API: [442, 204, 636, 114, 452, 222]
+    Bridge collaboration: [656, 330, 422, 102, 666, 348]
+    Security operations: [1110, 204, 192, 114, 1120, 222]
+    Third-party vendors: [1326, 326, 192, 114, 1336, 344]
 nodes:
-  actor:
-    label: Out-of-scope principal
-    sub: User or integration
+  osint:
+    label: Public OSINT & feeds
+    sub: Non-intrusive web signals
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Ecosystem roles
-    sub: Roles, output recipients
+    zone: Outside your org
+    col: 0
+    row: 0
+    sources: [arch-bk-platform, arch-bk-trust]
+  actor:
+    label: Unauthorized principal
+    sub: Over-scoped user or contact
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 2
+  analysts:
+    label: TPRM admins & analysts
+    sub: Tenant & ecosystem staff
+    kind: actor
+    zone: Your TPRM team & tools
+    col: 1
+    row: 0
+    sources: [arch-bk-trust, arch-bk-platform]
+  grctools:
+    label: GRC & ticketing tools
+    sub: ServiceNow, Aravo, Axonius
+    kind: actor
+    zone: Your TPRM team & tools
+    col: 1
+    row: 1
+    sources: [arch-bk-integrate]
+  roles:
+    label: Tenant & ecosystem roles
+    sub: Admin vs scoped visibility
     kind: boundary
-    zone: Control boundary
-  asset-1:
+    zone: Access & ecosystems
+    col: 2
+    row: 0
+    sources: [arch-bk-trust]
+  ecosystems:
+    label: Vendor ecosystems
+    sub: Supplier portfolios & tiers
+    kind: boundary
+    zone: Access & ecosystems
+    col: 3
+    row: 0
+    sources: [arch-bk-platform]
+  engine:
+    label: Risk Intelligence Engine
+    sub: Technical, Open FAIR, RSI
+    kind: service
+    zone: Risk intelligence & API
+    col: 2
+    row: 1
+    sources: [arch-bk-platform, arch-bk-rsi]
+  api:
+    label: Black Kite API & Extend
+    sub: Scorecard API, connectors
+    kind: entry
+    zone: Risk intelligence & API
+    col: 3
+    row: 1
+    sources: [arch-bk-integrate]
+  portfolio:
     label: Portfolio risk data
-    sub: Ratings, vendor findings
+    sub: Ratings, FocusTags, findings
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Recipient review
-    sub: Approval, history
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Remediation record
-    sub: Bridge activities
+    zone: Risk intelligence & API
+    col: 4
+    row: 1
+    sources: [arch-bk-platform, arch-bk-rsi]
+  bridge:
+    label: Black Kite Bridge
+    sub: Vendor outreach & reminders
+    kind: entry
+    zone: Bridge collaboration
+    col: 3
+    row: 2
+    sources: [arch-bk-bridge]
+  activities:
+    label: Bridge Activities
+    sub: Outreach & closure history
     kind: asset
-    zone: Product
-  entry-1:
-    label: Portfolio identity
-    sub: User or integration
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Bridge engagement
-    sub: Outreach to a vendor
-    kind: entry
-    zone: Control boundary
+    zone: Bridge collaboration
+    col: 4
+    row: 2
+    sources: [arch-bk-bridge]
+  siem:
+    label: Your SIEM
+    sub: Splunk HEC, CrowdStrike
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 1
+    sources: [arch-bk-integrate]
+  vendors:
+    label: Monitored suppliers
+    sub: External vendor contacts
+    kind: actor
+    zone: Third-party vendors
+    col: 6
+    row: 2
+    sources: [arch-bk-bridge]
 edges:
-  cross-1: [actor, entry-1, requests data]
-  reach-1: [boundary-1, asset-1, scopes access]
-  cross-2: [actor, entry-2, proposes outreach]
-  reach-2: [boundary-2, asset-2, records]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
+  osint-engine:
+    from: osint
+    to: engine
+    label: feeds data
+    points: [[194, 145], [218, 145], [218, 200], [534, 200], [534, 240]]
+    label_at: [360, 193, middle]
+  analysts-roles:
+    from: analysts
+    to: roles
+    label: signs in
+    label_at: [425, 134, middle]
+  roles-ecosystems:
+    from: roles
+    to: ecosystems
+    label: scopes
+  ecosystems-portfolio:
+    from: ecosystems
+    to: portfolio
+    label: groups
+    points: [[753, 170], [753, 204], [985, 204], [985, 240]]
+    label_at: [870, 197, middle]
+  grctools-api:
+    from: grctools
+    to: api
+    label: API sync
+    points: [[396, 265], [420, 265], [420, 298], [753, 298], [753, 290]]
+    label_at: [576, 310, middle]
+  roles-api:
+    from: roles
+    to: api
+    label: authorizes
+    points: [[534, 170], [534, 214], [753, 214], [753, 240]]
+    label_at: [644, 210, middle]
+  engine-portfolio:
+    from: engine
+    to: portfolio
+    label: scores
+    points: [[534, 290], [534, 312], [985, 312], [985, 290]]
+    label_at: [760, 306, middle]
+  api-portfolio:
+    from: api
+    to: portfolio
+    label: queries
+  portfolio-siem:
+    from: portfolio
+    to: siem
+    label: exports risk
+    label_at: [1098, 254, middle]
+  bridge-activities:
+    from: bridge
+    to: activities
+    label: logs actions
+  bridge-vendors:
+    from: bridge
+    to: vendors
+    label: shares finding
+    points: [[753, 410], [753, 434], [1422, 434], [1422, 410]]
+    label_at: [1150, 427, middle]
+  actor-roles:
+    from: actor
+    to: roles
+    label: uses broad role
+    drawn: false
+    points: [[194, 368], [216, 368], [216, 74], [534, 74], [534, 120]]
+  actor-bridge:
+    from: actor
+    to: bridge
+    label: skips review
+    drawn: false
+    points: [[194, 392], [668, 392]]
 threats:
   t1:
     title: Risk information reaches an unintended audience
     impact: A portfolio or downstream recipient can exceed the customer-approved boundary.
     description: A broad role or an integration sends vendor ratings and findings to people or systems outside the approved
       ecosystem.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: portfolio
+    marker: roles
+    path: [actor-roles, roles-api, api-portfolio]
+    steps: [Use broad role or API key, Query unapproved ecosystem, Export vendor risk findings]
+    outcome:
+      label: Vendor risk leaked
+      sub: Weaknesses and plans exposed
+      cell: [4, 0]
+      points: [[985, 240], [985, 170]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -84,9 +276,15 @@ threats:
     impact: Recipients or recorded remediation may differ from the owner’s intent.
     description: Bridge outreach goes to an unverified recipient or carries more findings than approved, and closed items
       are taken as proof of a fix.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: activities
+    marker: bridge
+    path: [actor-bridge, bridge-activities]
+    steps: [Pose as vendor or skip review, Close issue without evidence]
+    outcome:
+      label: Unverified closure
+      sub: Findings leaked, risk misfiled
+      cell: [5, 2]
+      points: [[1070, 385], [1128, 385]]
     stride: [Information disclosure, Repudiation]
     attack:
     - id: T1684.001
@@ -101,7 +299,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [roles]
     coverage:
       t1: limits
     coverage_notes:
@@ -120,7 +318,7 @@ controls:
       unknown: Public sources did not establish an authoritative current tenant role matrix or export.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [api]
     coverage:
       t1: limits
     coverage_notes:
@@ -141,7 +339,7 @@ controls:
       unknown: An integration catalog does not document tenant-specific scope fields, delivery or revocation.
       status: gap
   '2.1':
-    at: [boundary-2]
+    at: [bridge]
     coverage:
       t2: limits
     coverage_notes:
@@ -159,7 +357,7 @@ controls:
       unknown: Public documentation does not establish an enforced pre-send approval gate.
       status: gap
   '2.2':
-    at: [boundary-2]
+    at: [activities]
     coverage:
       t2: detects
     coverage_notes:
