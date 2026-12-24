@@ -54,11 +54,12 @@
     <div class="tm-stage">
       <div id="tm-view-d" class="tm-view" role="tabpanel" aria-labelledby="tm-tab-d">
         <div class="tm-cwrap">
-          <div class="tm-canvas" id="tm-canvas"><div id="tm-svg-host"><svg id="tm-graph" role="img" aria-labelledby="tm-graph-title tm-graph-desc"></svg></div></div>
+          <div class="tm-canvas" id="tm-canvas" role="group" aria-label="Diagram"><div id="tm-svg-host"><svg id="tm-graph" role="img" aria-labelledby="tm-graph-title tm-graph-desc"></svg></div></div>
           <div class="tm-zoom" role="group" aria-label="Zoom the diagram">
             <button type="button" id="tm-zm-out" aria-label="Zoom out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-            <button type="button" id="tm-zm-fit" aria-label="Fit the whole diagram">Fit</button>
+            <button type="button" id="tm-zm-fit" aria-label="Fit the whole diagram" aria-pressed="true">Fit</button>
             <button type="button" id="tm-zm-in" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <span class="tm-sr" id="tm-zm-level" role="status"></span>
           </div>
         </div>
         <div class="tm-peek" id="tm-peek" aria-live="polite"></div>
