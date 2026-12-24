@@ -10,6 +10,61 @@ sources:
     date: Undated, read Dec 2026
     by: Akamai
     url: https://techdocs.akamai.com/iam-api/changelog
+  arch-edgegrid:
+    title: EdgeGrid - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/developer/docs/set-up-authentication-credentials
+  arch-iam-concepts:
+    title: Identity and Access Management concepts - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/iam-api/reference/api-concepts
+  arch-allowlist:
+    title: View IP allowlist status - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/iam-api/reference/get-allowlist-status
+  arch-sso-config:
+    title: Get started - Single Sign-On Configuration API - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/sso-config/reference/get-started
+  arch-papi-concepts:
+    title: PAPI concepts - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/property-mgr/reference/api-concepts
+  arch-activation:
+    title: How activation works - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/property-mgr/docs/how-activation-works
+  arch-appsec-concepts:
+    title: API concepts - Application Security API - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/application-security/reference/api-concepts
+  arch-edge-dns:
+    title: Welcome to Edge DNS - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/edge-dns/docs/welcome-edge-dns
+  arch-event-types:
+    title: Event types and activities - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/event-viewer/docs/event-types-and-activities
+  arch-event-viewer-api:
+    title: Event Viewer API - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/event-viewer/reference/api
+  arch-tf-activation:
+    title: Activation - Akamai Terraform provider - Akamai docs
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/terraform/docs/pm-resources
 scope: Account-scoped Control Center IAM and EdgeGrid clients.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -19,63 +74,319 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Akamai account and what reaches it
+diagram_description: Your organization holds your admins and engineers, your SAML identity provider, your Terraform and Akamai
+  CLI pipelines, your Akamai account (hosted by Akamai) and security operations. Admins sign in to Control Center through
+  the IP allowlist with a password and MFA, or through SAML single sign-on, and their session acts through a role on each
+  group; pipelines sign API calls with EdgeGrid credentials that identify an API client, whose API and group grants decide
+  what it can change. Groups and roles reach Edge DNS zones, Property Manager properties and App & API Protector security
+  configurations, which activate to Akamai's edge servers and name servers that serve your site visitors; Event Viewer records
+  logins, IAM changes and activations for your SIEM. Selecting a threat numbers each step of its attack path and ends at what
+  the attacker gains.
+zones: [Outside your org, Internet, Akamai edge network, Your organization, Your people, Workforce identity, Your pipelines,
+  Your Akamai account, Control Center sign-in, Identity and Access Management, Edge configuration, Activity log, Security
+    operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Internet: external
+  Akamai edge network: vendor
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your pipelines: boundary
+  Your Akamai account: vendor
+  Control Center sign-in: vendor
+  Identity and Access Management: vendor
+  Edge configuration: vendor
+  Activity log: vendor
+  Security operations: operations
+layout:
+  columns: [[36, 150], [240, 150], [470, 156], [700, 156], [940, 156], [1180, 152]]
+  rows: [116, 216, 316, 416, 516, 630]
+  node_height: 50
+  size: [1412, 720]
+  zones:
+    Outside your org: [20, 20, 182, 680, 30, 38]
+    Internet: [1164, 84, 230, 92, 1174, 102]
+    Akamai edge network: [1164, 184, 230, 192, 1174, 202]
+    Your organization: [214, 20, 922, 680, 224, 38]
+    Your people: [226, 84, 178, 92, 236, 102]
+    Workforce identity: [226, 184, 178, 92, 236, 202]
+    Your pipelines: [226, 384, 178, 92, 236, 402]
+    Your Akamai account: [446, 52, 674, 536, 456, 70]
+    Control Center sign-in: [456, 84, 414, 192, 466, 102]
+    Identity and Access Management: [456, 284, 414, 292, 466, 302]
+    Edge configuration: [926, 184, 184, 292, 936, 202]
+    Activity log: [926, 484, 184, 92, 936, 502]
+    Security operations: [926, 598, 184, 92, 936, 616]
 nodes:
-  actor:
-    label: Outside principal
-    sub: User or API client
+  attacker:
+    label: Attacker
+    sub: Phished or reused passwords
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Network and MFA
-    sub: IP allowlist, factors
+    zone: Outside your org
+    col: 0
+    row: 0
+  admins:
+    label: Admins and engineers
+    sub: Control Center users
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-iam-concepts]
+  idp:
+    label: Your SAML IdP
+    sub: Entity ID, your MFA policy
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 1
+    sources: [arch-sso-config]
+  pipeline:
+    label: Terraform, Akamai CLI
+    sub: Read .edgerc credentials
+    kind: service
+    zone: Your pipelines
+    col: 1
+    row: 3
+    sources: [arch-edgegrid, arch-tf-activation, arch-edge-dns]
+  allowlist:
+    label: IP allowlist
+    sub: Filters user logins by CIDR
     kind: boundary
-    zone: Control boundary
-  asset-1:
+    zone: Control Center sign-in
+    col: 2
+    row: 0
+    sources: [vc-techdocs-akamai-com-2270c3, arch-allowlist]
+  login:
+    label: Control Center login
+    sub: Password and MFA, or SSO
+    kind: entry
+    zone: Control Center sign-in
+    col: 2
+    row: 1
+    sources: [vc-techdocs-akamai-com-2270c3, arch-sso-config, arch-event-types]
+  session:
     label: Control Center session
-    sub: Account administration
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Group assignment
-    sub: Roles, groups, APIs
+    sub: Acts on the account
+    kind: identity
+    zone: Control Center sign-in
+    col: 3
+    row: 1
+    sources: [arch-iam-concepts, arch-event-types]
+  creds:
+    label: EdgeGrid credentials
+    sub: client_token, secret, access
+    kind: identity
+    zone: Identity and Access Management
+    col: 2
+    row: 3
+    sources: [arch-edgegrid]
+  roles:
+    label: Groups and roles
+    sub: One role per group, cascades
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Delegated config
-    sub: CDN, security, DNS
+    zone: Identity and Access Management
+    col: 3
+    row: 2
+    sources: [arch-iam-concepts, arch-papi-concepts]
+  clients:
+    label: API clients
+    sub: Basic, Managed, Advanced
+    kind: entry
+    zone: Identity and Access Management
+    col: 3
+    row: 3
+    sources: [arch-edgegrid, arch-iam-concepts, vc-techdocs-akamai-com-2270c3]
+  switchkeys:
+    label: Account switch keys
+    sub: Managed clients, other accts
+    kind: identity
+    zone: Identity and Access Management
+    col: 3
+    row: 4
+    sources: [arch-edgegrid, vc-techdocs-akamai-com-2270c3]
+  dns:
+    label: Edge DNS zones
+    sub: Zone Management API
     kind: asset
-    zone: Product
-  entry-1:
-    label: Interactive sign-in
-    sub: Local or federated
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: User or client grant
-    sub: Role or EdgeGrid client
-    kind: entry
-    zone: Control boundary
+    zone: Edge configuration
+    col: 4
+    row: 1
+    sources: [arch-edge-dns]
+  props:
+    label: Property Manager
+    sub: Property versions, rules
+    kind: asset
+    zone: Edge configuration
+    col: 4
+    row: 2
+    sources: [arch-papi-concepts, arch-activation]
+  appsec:
+    label: App & API Protector
+    sub: Security configs, WAF rules
+    kind: asset
+    zone: Edge configuration
+    col: 4
+    row: 3
+    sources: [arch-appsec-concepts]
+  events:
+    label: Event Viewer
+    sub: Logins, IAM, activations
+    kind: service
+    zone: Activity log
+    col: 4
+    row: 4
+    sources: [arch-event-types, arch-event-viewer-api]
+  siem:
+    label: Your SIEM
+    sub: Pulls Event Viewer API
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 5
+    sources: [arch-event-viewer-api]
+  visitors:
+    label: Site visitors
+    sub: Requests to your hostnames
+    kind: actor
+    zone: Internet
+    col: 5
+    row: 0
+    sources: [arch-activation]
+  nameservers:
+    label: Edge DNS name servers
+    sub: Anycast, authoritative
+    kind: service
+    zone: Akamai edge network
+    col: 5
+    row: 1
+    sources: [arch-edge-dns]
+  edge:
+    label: Edge servers
+    sub: Staging and production
+    kind: service
+    zone: Akamai edge network
+    col: 5
+    row: 2
+    sources: [arch-activation, arch-appsec-concepts]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, entry-2, gets grant]
-  reach-2: [boundary-2, asset-2, configures]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, scoped by]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: phishes
+  attacker-pipeline:
+    from: attacker
+    to: pipeline
+    label: lifts .edgerc
+    drawn: false
+    points: [[111, 166], [111, 441], [240, 441]]
+  admins-allowlist:
+    from: admins
+    to: allowlist
+    label: signs in
+  admins-idp:
+    from: admins
+    to: idp
+    label: SSO
+    label_at: [321, 174, start]
+  idp-login:
+    from: idp
+    to: login
+    label: SAML
+  allowlist-login:
+    from: allowlist
+    to: login
+    label: permits
+  login-session:
+    from: login
+    to: session
+    label: opens
+  session-roles:
+    from: session
+    to: roles
+    label: role per group
+  pipeline-creds:
+    from: pipeline
+    to: creds
+    label: signs with
+  creds-clients:
+    from: creds
+    to: clients
+    label: identify
+  clients-roles:
+    from: clients
+    to: roles
+    label: APIs, groups
+  clients-switchkeys:
+    from: clients
+    to: switchkeys
+    label: account_key
+  roles-dns:
+    from: roles
+    to: dns
+    label: zones
+    label_at: [902, 234, start]
+    points: [[856, 331], [898, 331], [898, 241], [940, 241]]
+  roles-props:
+    from: roles
+    to: props
+    label: properties
+  roles-appsec:
+    from: roles
+    to: appsec
+    label: configs
+    label_at: [902, 434, start]
+    points: [[856, 351], [898, 351], [898, 441], [940, 441]]
+  dns-nameservers:
+    from: dns
+    to: nameservers
+    label: publishes
+  props-edge:
+    from: props
+    to: edge
+    label: activates
+  appsec-edge:
+    from: appsec
+    to: edge
+    label: activates
+    points: [[1096, 441], [1216, 441], [1216, 366]]
+  appsec-events:
+    from: appsec
+    to: events
+    label: logged
+  events-siem:
+    from: events
+    to: siem
+    label: API pull
+  visitors-nameservers:
+    from: visitors
+    to: nameservers
+    label: resolves
+    label_at: [1262, 181, start]
+  visitors-edge:
+    from: visitors
+    to: edge
+    label: HTTPS
+    label_at: [1352, 245, start]
+    points: [[1332, 141], [1348, 141], [1348, 341], [1332, 341]]
 threats:
   t1:
     title: Interactive account reaches administration outside policy
     impact: An unapproved sign-in path can expose account administration.
     description: A stolen or guessed administrator password is used from an unapproved network to open a Control Center session
       without a second factor.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: edge
+    marker: allowlist
+    path: [attacker-admins, admins-allowlist, allowlist-login, login-session, session-roles, roles-props, props-edge]
+    steps: [Phish or reuse an admin password, Sign in from own network, 'Allowlist off, login passes', Password alone opens session,
+      Admin role on the top group, Edit a property version, Activate it on production]
+    outcome:
+      label: Edge config hijacked
+      sub: Edge configuration in attacker hands
+      cell: [5, 4]
+      points: [[1286, 366], [1286, 516]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -95,9 +406,16 @@ threats:
     impact: A principal can reach groups or APIs outside its assigned responsibility.
     description: A user role or EdgeGrid client with account-wide group access, or APIs it does not need, is used to change
       delivery or security configuration outside its job.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: edge
+    marker: roles
+    path: [attacker-pipeline, pipeline-creds, creds-clients, clients-roles, roles-appsec, appsec-edge]
+    steps: [Lift .edgerc from a pipeline, Sign calls with its secret, EdgeGrid accepts the client, 'Client holds extra APIs, groups',
+      Top group reaches all configs, Activate weakened WAF rules]
+    outcome:
+      label: Protections weakened
+      sub: Or traffic redirected, many sites
+      cell: [5, 4]
+      points: [[1286, 366], [1286, 516]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -116,7 +434,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [allowlist]
     coverage:
       t1: limits
     coverage_notes:
@@ -139,7 +457,7 @@ controls:
       status: pack
       technique: monitor-akamai-control-center-1-1-allowlist-state
   '1.2':
-    at: [boundary-2]
+    at: [roles]
     coverage:
       t2: limits
     coverage_notes:
@@ -161,7 +479,7 @@ controls:
       status: pack
       technique: monitor-akamai-control-center-1-2-group-role-assignments
   '2.1':
-    at: [boundary-1]
+    at: [login, idp]
     coverage:
       t1: limits
     coverage_notes:
@@ -181,7 +499,7 @@ controls:
       unknown: A factor enrollment flag alone cannot establish enforcement across local and federated paths.
       status: gap
   '2.2':
-    at: [boundary-2]
+    at: [clients]
     coverage:
       t2: limits
     coverage_notes:
