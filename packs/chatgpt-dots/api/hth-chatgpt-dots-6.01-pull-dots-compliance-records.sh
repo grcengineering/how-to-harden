@@ -8,6 +8,8 @@
 # Current official list/download contract fetched 2026-11-05:
 # https://developers.openai.com/downloads/compliance-api/download_compliance_files.sh
 # Event family support: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
+# AGENT_TRACES support: https://learn.chatgpt.com/docs/enterprise/compliance-api (fetched 2026-12-20)
+# Trace scope & roadmap: https://cdn.openai.com/pdf/how-dots-work-securely.pdf (pp. 15-16, 20, Dec 2026)
 # Reads workspace logs and writes private LOCAL evidence/checkpoints only.
 # No live policy checks, lifecycle inference, writes to OpenAI or automatic SIEM send.
 set -euo pipefail
@@ -25,6 +27,8 @@ trap 'rm -rf "$work"' EXIT
 HTH_PROFILE_LEVEL="${HTH_PROFILE_LEVEL:-1}"
 [[ "$HTH_PROFILE_LEVEL" =~ ^[1234]$ && "$HTH_PROFILE_LEVEL" -ge 2 ]] || { echo 'This pack requires profile 2 or higher (1-4)' >&2; exit 2; }
 # Explicit authorized log families only. No invented agent.run/connector.* enums.
+# Default is CODEX_LOG. Set HTH_EVENT_TYPES="CODEX_LOG,AGENT_TRACES" when the Admin API
+# key holds Agent traces > Read (or Compliance logging platform > Read).
 IFS=',' read -r -a families <<< "${HTH_EVENT_TYPES:-CODEX_LOG}"
 [[ "${#families[@]}" -gt 0 ]] || hth_die 'at least one event family required'
 for family in "${families[@]}"; do
