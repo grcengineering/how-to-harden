@@ -10,6 +10,96 @@ sources:
     date: Undated, read Dec 2026
     by: Aqua Security
     url: https://support.aquasec.com/support/solutions/folders/16000099177
+  arch-sso:
+    title: Single Sign-On (SSO) Overview - Aqua Security docs
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000181547-single-sign-on-sso-overview
+  arch-api-auth:
+    title: How to authenticate to the Enterprise API in the CSPM platform - Aqua Security docs
+    date: Dec 27, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000127855-how-to-authenticate-to-the-enterprise-api-in-the-cspm-platform
+  arch-cspm-api:
+    title: CSPM API - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177826-cspm-api
+  arch-developers:
+    title: Aqua Developer Center - Aqua Security docs
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://cloud.aquasec.com/developers
+  arch-api-sample-aqua:
+    title: saas-api-samples sample-python helpers/aqua.py - Aqua Security docs
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://raw.githubusercontent.com/aquasecurity/saas-api-samples/master/sample-python/helpers/aqua.py
+  arch-api-sample-auth:
+    title: saas-api-samples sample-python helpers/auth.py - Aqua Security docs
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://raw.githubusercontent.com/aquasecurity/saas-api-samples/master/sample-python/helpers/auth.py
+  arch-intro:
+    title: Introduction to Aqua CSPM - Aqua Security docs
+    date: Feb 5, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177777-introduction-to-aqua-cspm
+  arch-cloud-accounts:
+    title: Cloud Accounts - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177779-cloud-accounts
+  arch-connect-aws:
+    title: Connecting an AWS Account to Aqua CSPM - Aqua Security docs
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://cloudsploit.freshdesk.com/support/solutions/articles/17000008755-connecting-an-aws-account-to-aqua-cspm
+  arch-api-onboard:
+    title: Using the API to onboard new AWS accounts - Aqua Security docs
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://cloudsploit.freshdesk.com/support/solutions/articles/17000105849-using-the-api-to-onboard-new-aws-accounts
+  arch-scans:
+    title: Scans - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177780-scans
+  arch-events:
+    title: Events - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177782-events
+  arch-remediations:
+    title: Remediations - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177783-remediations
+  arch-compliance:
+    title: Compliance - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177798-compliance
+  arch-alerts:
+    title: Alerts - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177799-alerts
+  arch-integrations:
+    title: CSPM Integrations - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177800-cspm-integrations
+  arch-settings:
+    title: CSPM Settings - Aqua Security docs
+    date: May 8, 2024
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177824-cspm-settings
+  arch-cspm-product:
+    title: 'Posture Management: CSPM and KSPM - Aqua Security docs'
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://www.aquasec.com/products/cspm/
 scope: Aqua SaaS CSPM organization, connected cloud accounts and review of existing assessment metadata.
 caveats:
 - The public SaaS helper is illustrative. A cloud-account record is distinct from an Aqua user API credential. Self-hosted
@@ -20,63 +110,323 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Aqua Security, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Aqua CSPM tenant and the cloud accounts it watches
+diagram_description: Your organization holds your Aqua admins, your audit automation, your SAML identity provider, your cloud
+  accounts, your security tools and your Aqua Platform tenant (hosted by Aqua). Admins reach the Aqua console through SAML
+  SSO, which Aqua support sets up, or through password sign-in that returns a Bearer token; automation signs CSPM API calls
+  with an API key and secret. Cloud Accounts register each AWS, Azure, GCP or OCI account through a cross-account role; scans
+  read configuration through that role, feed compliance reports and can trigger remediations that change the account, and
+  real-time events stream from the accounts into alerts sent to your security tools. Audit logs record write activity. Selecting
+  a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Workforce identity, Your people, Your automation, Your Aqua Platform tenant,
+  Sign-in, CSPM API access, Aqua CSPM, Your cloud accounts, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Workforce identity: boundary
+  Your people: boundary
+  Your automation: boundary
+  Your Aqua Platform tenant: vendor
+  Sign-in: vendor
+  CSPM API access: vendor
+  Aqua CSPM: vendor
+  Your cloud accounts: boundary
+  Security operations: operations
+layout:
+  columns: [[40, 150], [256, 150], [472, 160], [698, 160], [924, 160], [1150, 160], [1376, 160]]
+  rows: [156, 280, 404, 520, 648]
+  node_height: 50
+  size: [1610, 760]
+  zones:
+    Outside your org: [20, 34, 196, 706, 32, 52]
+    Your organization: [236, 34, 1354, 706, 248, 52]
+    Workforce identity: [246, 70, 170, 148, 256, 88]
+    Your people: [246, 228, 170, 114, 256, 246]
+    Your automation: [246, 352, 170, 114, 256, 370]
+    Your Aqua Platform tenant: [452, 70, 868, 516, 464, 88]
+    Sign-in: [462, 104, 406, 238, 472, 122]
+    CSPM API access: [462, 352, 406, 114, 472, 370]
+    Aqua CSPM: [914, 104, 396, 472, 924, 122]
+    Your cloud accounts: [1366, 228, 214, 238, 1376, 246]
+    Security operations: [1140, 596, 180, 114, 1150, 614]
 nodes:
-  actor:
-    label: Out-of-scope identity
-    sub: User or API key
+  attacker:
+    label: Attacker
+    sub: Phishes, changes accounts
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Sign-in and scope
-    sub: SSO, API-only identity
+    zone: Outside your org
+    col: 0
+    row: 1
+  idp:
+    label: SAML 2.0 IdP
+    sub: Okta, JumpCloud, OneLogin
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 0
+    sources: [arch-sso]
+  admins:
+    label: Aqua admins
+    sub: Console, account admins
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-sso, arch-settings]
+  automation:
+    label: Audit automation
+    sub: AQUA_API_KEY, secret
+    kind: actor
+    zone: Your automation
+    col: 1
+    row: 2
+    sources: [arch-api-sample-auth, arch-developers]
+  samlsso:
+    label: SAML SSO
+    sub: Set up by Aqua support
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: CSPM administration
-    sub: Settings, cloud accounts
+    zone: Sign-in
+    col: 2
+    row: 0
+    sources: [arch-sso]
+  pwlogin:
+    label: Password sign-in
+    sub: Email login, Bearer token
+    kind: entry
+    zone: Sign-in
+    col: 2
+    row: 1
+    sources: [arch-api-auth]
+  console:
+    label: Aqua console
+    sub: cloud.aquasec.com
+    kind: service
+    zone: Sign-in
+    col: 3
+    row: 0
+    sources: [arch-developers, arch-connect-aws]
+  apikeys:
+    label: API key, secret
+    sub: HMAC-SHA256 x-signature
+    kind: identity
+    zone: CSPM API access
+    col: 2
+    row: 2
+    sources: [arch-api-sample-auth, arch-cspm-api]
+  api:
+    label: CSPM API
+    sub: api.cloudsploit.com/v2
+    kind: entry
+    zone: CSPM API access
+    col: 3
+    row: 2
+    sources: [arch-api-sample-aqua, arch-cspm-api, arch-developers]
+  auditlogs:
+    label: Audit logs
+    sub: Write activity, recent only
+    kind: service
+    zone: Aqua CSPM
+    col: 4
+    row: 0
+    sources: [arch-settings]
+  cloudacct:
+    label: Cloud Accounts
+    sub: Role ARN, external ID
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Account scope review
-    sub: Approved accounts, scans
+    zone: Aqua CSPM
+    col: 4
+    row: 1
+    sources: [arch-cloud-accounts, arch-connect-aws, arch-api-onboard, arch-api-sample-aqua]
+  compliance:
+    label: Compliance reports
+    sub: Programs, controls
+    kind: asset
+    zone: Aqua CSPM
+    col: 4
+    row: 2
+    sources: [arch-compliance, arch-api-sample-aqua]
+  remediations:
+    label: Remediations
+    sub: Aqua applies the fix
+    kind: service
+    zone: Aqua CSPM
+    col: 5
+    row: 0
+    sources: [arch-remediations]
+  scans:
+    label: Scans and plugins
+    sub: Pass, warn, fail, unknown
+    kind: service
+    zone: Aqua CSPM
+    col: 5
+    row: 1
+    sources: [arch-scans, arch-compliance, arch-api-sample-aqua]
+  events:
+    label: Real-time events
+    sub: Push from event streams
+    kind: service
+    zone: Aqua CSPM
+    col: 5
+    row: 2
+    sources: [arch-events, arch-integrations]
+  alerts:
+    label: Alerts
+    sub: Scan and event alerts
+    kind: service
+    zone: Aqua CSPM
+    col: 5
+    row: 3
+    sources: [arch-alerts, arch-integrations]
+  xrole:
+    label: Cross-account role
+    sub: From CloudFormation stack
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Posture reporting
-    sub: Findings per account
+    zone: Your cloud accounts
+    col: 6
+    row: 1
+    sources: [arch-connect-aws, arch-cspm-product]
+  cloudres:
+    label: Accounts, subscriptions
+    sub: AWS, Azure, GCP, OCI
     kind: asset
-    zone: Product
-  entry-1:
-    label: User or API identity
-    sub: Console or API key
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Account registration
-    sub: Connected cloud account
-    kind: entry
-    zone: Control boundary
+    zone: Your cloud accounts
+    col: 6
+    row: 2
+    sources: [arch-cloud-accounts, arch-intro, arch-cspm-product]
+  siem:
+    label: Your security tools
+    sub: Get reports and alerts
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 4
+    sources: [arch-integrations, arch-alerts]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, administers]
-  cross-2: [actor, entry-2, registers]
-  reach-2: [boundary-2, asset-2, reports]
-  apply-1: [entry-1, boundary-1, 'checks route, role']
-  apply-2: [entry-2, boundary-2, checks scope]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: phishes
+  admins-idp:
+    from: admins
+    to: idp
+    label: SAML sign-in
+  idp-samlsso:
+    from: idp
+    to: samlsso
+    label: assertion
+  samlsso-console:
+    from: samlsso
+    to: console
+    label: session
+    points: [[632, 175], [698, 175]]
+    label_at: [665, 168, middle]
+  admins-pwlogin:
+    from: admins
+    to: pwlogin
+    label: password
+  pwlogin-console:
+    from: pwlogin
+    to: console
+    label: Bearer token
+    points: [[632, 305], [665, 305], [665, 195], [698, 195]]
+    label_at: [671, 250, start]
+  console-auditlogs:
+    from: console
+    to: auditlogs
+    label: logged
+    points: [[858, 175], [924, 175]]
+    label_at: [891, 168, middle]
+  console-cloudacct:
+    from: console
+    to: cloudacct
+    label: adds accounts
+    points: [[858, 195], [880, 195], [880, 299], [924, 299]]
+    label_at: [874, 250, end]
+  automation-apikeys:
+    from: automation
+    to: apikeys
+    label: signs
+  apikeys-api:
+    from: apikeys
+    to: api
+    label: x-api-key
+  api-cloudacct:
+    from: api
+    to: cloudacct
+    label: /v2/keys
+    points: [[858, 417], [902, 417], [902, 313], [924, 313]]
+    label_at: [908, 370, start]
+  api-compliance:
+    from: api
+    to: compliance
+    label: reports
+    points: [[858, 437], [924, 437]]
+    label_at: [891, 450, middle]
+  cloudacct-scans:
+    from: cloudacct
+    to: scans
+    label: schedules
+    points: [[1084, 305], [1150, 305]]
+  xrole-scans:
+    from: xrole
+    to: scans
+    label: config data
+  cloudres-xrole:
+    from: cloudres
+    to: xrole
+    label: cloud APIs
+  scans-compliance:
+    from: scans
+    to: compliance
+    label: results
+    points: [[1150, 318], [1117, 318], [1117, 429], [1084, 429]]
+    label_at: [1111, 380, end]
+  scans-remediations:
+    from: scans
+    to: remediations
+    label: failing plugins
+    label_at: [1236, 243, start]
+  remediations-cloudres:
+    from: remediations
+    to: cloudres
+    label: applies fix
+    points: [[1310, 181], [1556, 181], [1556, 429], [1536, 429]]
+    label_at: [1440, 174, middle]
+  cloudres-events:
+    from: cloudres
+    to: events
+    label: events
+  events-alerts:
+    from: events
+    to: alerts
+    label: event alerts
+    label_at: [1236, 495, start]
+  alerts-siem:
+    from: alerts
+    to: siem
+    label: Integrations
+    label_at: [1224, 590, end]
+  attacker-cloudres:
+    from: attacker
+    to: cloudres
+    label: changes resources
+    drawn: false
+    points: [[115, 330], [115, 725], [1456, 725], [1456, 454]]
 threats:
   t1:
     title: An identity retains unapproved CSPM access
     impact: Organization settings or connected-account information can be exposed.
     description: An administrator signs in through an alternate route that skips the IdP, or an automation key holds broad
       rights. Either can change organization settings or read connected cloud account details.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: console
+    marker: pwlogin
+    path: [attacker-admins, admins-pwlogin, pwlogin-console]
+    steps: [Phish an admin's password, Use email + password sign-in, Session skips the IdP]
+    outcome:
+      label: CSPM access gained
+      sub: Accounts, findings, settings
+      cell: [3, 1]
+      points: [[778, 206], [778, 280]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -97,9 +447,15 @@ threats:
     description: A cloud account is missing from the connected list, attributed to the wrong owner, or last scanned long ago.
       Reports look clean while real findings go unseen, and an account created or moved outside the registered scope is never
       assessed.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: compliance
+    marker: scans
+    path: [attacker-cloudres, cloudres-xrole, xrole-scans, scans-compliance]
+    steps: [Change an unwatched account, Change waits for the next read, Latest scan is stale or absent, Report still looks clean]
+    outcome:
+      label: False confidence
+      sub: In posture reports
+      cell: [4, 3]
+      points: [[1004, 454], [1004, 520]]
     stride: [Tampering, Repudiation]
     attack:
     - id: T1666
@@ -114,7 +470,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [samlsso, pwlogin]
     coverage:
       t1: limits
     coverage_notes:
@@ -134,7 +490,7 @@ controls:
       unknown: The public route cannot verify an organization-wide enforcement switch or recovery permissions.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [apikeys]
     coverage:
       t1: limits
     coverage_notes:
@@ -153,7 +509,7 @@ controls:
       unknown: The sample does not define a tenant-wide effective-grant export.
       status: gap
   '2.1':
-    at: [boundary-2]
+    at: [cloudacct]
     coverage:
       t2: limits
     coverage_notes:
@@ -176,7 +532,7 @@ controls:
       status: pack
       technique: monitor-aqua-security-2-1-connected-accounts
   '2.2':
-    at: [boundary-2]
+    at: [scans, remediations]
     coverage:
       t2: detects
     coverage_notes:

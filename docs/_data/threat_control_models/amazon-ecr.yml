@@ -20,147 +20,353 @@ sources:
     date: Accessed 2026-12-07
     by: Amazon Web Services
     url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/lp_creation.html
+  arch-concepts:
+    title: Concepts and components of Amazon ECR - AWS docs
+    date: Undated, read Dec 2026
+    by: AWS
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/concept-and-components.html
+  arch-registry-auth:
+    title: Private registry authentication in Amazon ECR - AWS docs
+    date: Undated, read Dec 2026
+    by: AWS
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry_auth.html
+  arch-cloudtrail:
+    title: Logging Amazon ECR actions with AWS CloudTrail - AWS docs
+    date: Undated, read Dec 2026
+    by: AWS
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/logging-using-cloudtrail.html
+  arch-pull-through-cache:
+    title: Sync an upstream registry with an Amazon ECR private registry - AWS docs
+    date: Undated, read Dec 2026
+    by: AWS
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/pull-through-cache.html
+  arch-ecs-secrets:
+    title: Pass sensitive data to an Amazon ECS container - AWS docs
+    date: Undated, read Dec 2026
+    by: AWS
+    url: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html
 scope: Private Amazon ECR release repositories, regional scan policy, build inputs and rollback images.
 caveats:
 - Repository configuration is not evidence that the deployed digest was approved, that scanning completed, or that a
   caller had effective access.
 - Third-party deployments, pull-through caches and scanner modes have different evidence. This model covers the guide’s
   private release repositories.
-zones:
-- Actor
-- Enforcement
-- AWS evidence
+parts_label: your Amazon ECR private registry and what reaches it
+diagram_description: Your organization holds your teams and pipelines, your AWS account (with IAM, your Amazon ECR private
+  registry, Amazon Inspector, AWS CloudTrail and your ECS or EKS workloads) and security operations. A build job assumes an
+  IAM role, gets a 12-hour authorization token and pushes to a release repository, where the repository policy allows the
+  push and the tag resolves to an image manifest digest and its layers; a pull through cache rule brings in base images from
+  upstream registries. The scanning configuration sends matching repositories to Amazon Inspector, whose findings attach to
+  each digest; a deploy job points ECS tasks or EKS pods at a digest, which read runtime secrets from Secrets Manager. A lifecycle
+  policy expires or archives old images, and CloudTrail records registry API calls for your SIEM. Selecting a threat numbers
+  each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your teams and pipelines, Your AWS account, IAM, Your ECR private registry, Your
+    workloads, Security operations]
 zone_styles:
-  Actor: external
-  Enforcement: boundary
-  AWS evidence: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your teams and pipelines: boundary
+  Your AWS account: vendor
+  IAM: vendor
+  Your ECR private registry: vendor
+  Your workloads: boundary
+  Security operations: operations
+layout:
+  columns: [[40, 140], [236, 140], [432, 150], [640, 150], [846, 150], [1052, 150], [1258, 150], [1478, 130]]
+  rows: [150, 260, 370, 460, 550, 690]
+  node_height: 50
+  size: [1648, 812]
+  zones:
+    Outside your org: [24, 20, 172, 772, 36, 40]
+    Your organization: [216, 20, 1412, 772, 228, 40]
+    Your teams and pipelines: [226, 52, 160, 730, 236, 70]
+    Your AWS account: [404, 52, 1024, 730, 416, 70]
+    IAM: [416, 88, 192, 232, 426, 106]
+    Your ECR private registry: [630, 206, 588, 412, 640, 224]
+    Your workloads: [1040, 638, 378, 116, 1050, 656]
+    Security operations: [1446, 52, 172, 730, 1456, 70]
 nodes:
-  actor:
-    label: Unapproved registry actor
-    sub: Identity outside approved use
+  attacker:
+    label: Attacker
+    sub: Stolen keys, build access
     kind: actor
-    zone: Actor
-  entry-1:
-    label: Image publication
-    sub: Approved control-plane surface
-    kind: entry
-    zone: Enforcement
-  boundary-1:
-    label: Repository write policy
-    sub: Policy and scoped evidence
+    zone: Outside your org
+    col: 0
+    row: 1
+  upstream:
+    label: Upstream registries
+    sub: Docker Hub, GHCR, Quay
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources: [arch-pull-through-cache]
+  engineers:
+    label: Platform engineers
+    sub: Edit repository settings
+    kind: actor
+    zone: Your teams and pipelines
+    col: 1
+    row: 4
+    sources: [ecr-lifecycle-policy, ecr-repository-policy]
+  build:
+    label: Build job
+    sub: docker build, docker push
+    kind: service
+    zone: Your teams and pipelines
+    col: 1
+    row: 1
+    sources: [arch-registry-auth]
+  deploy:
+    label: Deploy job
+    sub: ECS task def, EKS pod spec
+    kind: service
+    zone: Your teams and pipelines
+    col: 1
+    row: 5
+    sources: [arch-concepts]
+  iam:
+    label: IAM identity policies
+    sub: ecr:GetAuthorizationToken
     kind: boundary
-    zone: Enforcement
-  asset-1:
-    label: Approved release image
-    sub: Protected asset or record
-    kind: asset
-    zone: AWS evidence
-  entry-2:
-    label: Release candidate
-    sub: Approved control-plane surface
-    kind: entry
-    zone: Enforcement
-  boundary-2:
-    label: Regional scanning and release review
-    sub: Policy and scoped evidence
+    zone: IAM
+    col: 2
+    row: 0
+    sources: [ecr-repository-policy, arch-registry-auth]
+  token:
+    label: Authorization token
+    sub: Regional, valid 12 hours
+    kind: identity
+    zone: IAM
+    col: 2
+    row: 1
+    sources: [arch-registry-auth]
+  repopolicy:
+    label: Repository policy
+    sub: Principals, pull and push
     kind: boundary
-    zone: Enforcement
-  asset-2:
-    label: Production workload
-    sub: Protected asset or record
+    zone: Your ECR private registry
+    col: 3
+    row: 1
+    sources: [ecr-repository-policy]
+  repo:
+    label: Release repository
+    sub: Tag immutability setting
+    kind: service
+    zone: Your ECR private registry
+    col: 4
+    row: 1
+    sources: [ecr-tag-mutability, arch-concepts]
+  image:
+    label: Image manifest
+    sub: sha256 digest and tags
     kind: asset
-    zone: AWS evidence
-  entry-3:
-    label: Image retrieval
-    sub: Approved control-plane surface
+    zone: Your ECR private registry
+    col: 4
+    row: 2
+    sources: [arch-concepts, arch-cloudtrail]
+  layers:
+    label: Image layers
+    sub: Files, history, ENV
+    kind: asset
+    zone: Your ECR private registry
+    col: 4
+    row: 3
+    sources: [arch-concepts, arch-cloudtrail]
+  rollback:
+    label: Rollback digests
+    sub: Prior releases kept
+    kind: asset
+    zone: Your ECR private registry
+    col: 4
+    row: 4
+    sources: [ecr-lifecycle-policy]
+  ptc:
+    label: Pull through cache rule
+    sub: ecr-pullthroughcache/ secret
     kind: entry
-    zone: Enforcement
-  boundary-3:
-    label: Build secret handling
-    sub: Policy and scoped evidence
+    zone: Your ECR private registry
+    col: 3
+    row: 2
+    sources: [arch-pull-through-cache]
+  lifecycle:
+    label: Lifecycle policy
+    sub: Expire or archive, preview
+    kind: service
+    zone: Your ECR private registry
+    col: 3
+    row: 4
+    sources: [ecr-lifecycle-policy, arch-cloudtrail]
+  scanconf:
+    label: Scanning configuration
+    sub: Continuous or on-push filters
     kind: boundary
-    zone: Enforcement
-  asset-3:
-    label: Build credential
-    sub: Protected asset or record
-    kind: asset
-    zone: AWS evidence
-  entry-4:
-    label: Lifecycle update
-    sub: Approved control-plane surface
-    kind: entry
-    zone: Enforcement
-  boundary-4:
-    label: Retention review
-    sub: Policy and scoped evidence
-    kind: boundary
-    zone: Enforcement
-  asset-4:
-    label: Rollback image
-    sub: Protected asset or record
-    kind: asset
-    zone: AWS evidence
+    zone: Your ECR private registry
+    col: 5
+    row: 1
+    sources: [ecr-enhanced-scanning]
+  inspector:
+    label: Amazon Inspector
+    sub: Enhanced scanning findings
+    kind: service
+    zone: Your AWS account
+    col: 6
+    row: 1
+    sources: [ecr-enhanced-scanning]
+  cloudtrail:
+    label: AWS CloudTrail
+    sub: PutImage, BatchGetImage
+    kind: service
+    zone: Your AWS account
+    col: 6
+    row: 0
+    sources: [arch-cloudtrail]
+  workload:
+    label: ECS tasks, EKS pods
+    sub: Run the pulled image
+    kind: service
+    zone: Your workloads
+    col: 5
+    row: 5
+    sources: [arch-concepts, ecr-enhanced-scanning]
+  secrets:
+    label: Secrets Manager
+    sub: ECS secrets at task start
+    kind: service
+    zone: Your workloads
+    col: 6
+    row: 5
+    sources: [arch-ecs-secrets]
+  siem:
+    label: Your SIEM
+    sub: Trail to S3, alerts
+    kind: service
+    zone: Security operations
+    col: 7
+    row: 0
+    sources: [arch-cloudtrail]
 edges:
-  request-1:
-  - actor
-  - entry-1
-  - submits request
-  eval-1:
-  - entry-1
-  - boundary-1
-  - evaluates scope
-  reach-1:
-  - boundary-1
-  - asset-1
-  - reaches asset
-  request-2:
-  - actor
-  - entry-2
-  - submits request
-  eval-2:
-  - entry-2
-  - boundary-2
-  - evaluates scope
-  reach-2:
-  - boundary-2
-  - asset-2
-  - reaches asset
-  request-3:
-  - actor
-  - entry-3
-  - submits request
-  eval-3:
-  - entry-3
-  - boundary-3
-  - evaluates scope
-  reach-3:
-  - boundary-3
-  - asset-3
-  - reaches asset
-  request-4:
-  - actor
-  - entry-4
-  - submits request
-  eval-4:
-  - entry-4
-  - boundary-4
-  - evaluates scope
-  reach-4:
-  - boundary-4
-  - asset-4
-  - reaches asset
+  build-iam:
+    from: build
+    to: iam
+    label: assumes IAM role
+    points: [[306, 260], [306, 185], [432, 185]]
+    label_at: [300, 230, end]
+  iam-token:
+    from: iam
+    to: token
+    label: authorizes
+  token-repopolicy:
+    from: token
+    to: repopolicy
+    label: push, pull
+  repopolicy-repo:
+    from: repopolicy
+    to: repo
+    label: allows
+  repo-image:
+    from: repo
+    to: image
+    label: tag to digest
+  image-layers:
+    from: image
+    to: layers
+    label: references
+  repo-scanconf:
+    from: repo
+    to: scanconf
+    label: scan filters
+  scanconf-inspector:
+    from: scanconf
+    to: inspector
+    label: scans
+  inspector-image:
+    from: inspector
+    to: image
+    label: findings by digest
+    points: [[1333, 310], [1333, 345], [960, 345], [960, 370]]
+    label_at: [1150, 338, middle]
+  image-workload:
+    from: image
+    to: workload
+    label: pulled by digest
+    points: [[996, 410], [1024, 410], [1024, 715], [1052, 715]]
+    label_at: [1030, 560, start]
+  workload-secrets:
+    from: workload
+    to: secrets
+    label: reads
+  engineers-deploy:
+    from: engineers
+    to: deploy
+    label: approves digest
+  deploy-workload:
+    from: deploy
+    to: workload
+    label: deploys digest
+    points: [[306, 740], [306, 770], [1127, 770], [1127, 740]]
+    label_at: [700, 764, middle]
+  engineers-lifecycle:
+    from: engineers
+    to: lifecycle
+    label: edits rules
+  lifecycle-rollback:
+    from: lifecycle
+    to: rollback
+    label: expires
+  upstream-ptc:
+    from: upstream
+    to: ptc
+    label: cached pulls
+  ptc-build:
+    from: ptc
+    to: build
+    label: base images
+    points: [[715, 370], [715, 334], [306, 334], [306, 310]]
+    label_at: [500, 328, middle]
+  repo-cloudtrail:
+    from: repo
+    to: cloudtrail
+    label: API events
+    points: [[921, 260], [921, 175], [1258, 175]]
+    label_at: [1100, 168, middle]
+  cloudtrail-siem:
+    from: cloudtrail
+    to: siem
+    label: trail to S3
+  attacker-build:
+    from: attacker
+    to: build
+    label: takes over
+    drawn: false
+  attacker-iam:
+    from: attacker
+    to: iam
+    label: uses a role
+    drawn: false
+    points: [[110, 260], [110, 163], [432, 163]]
+  attacker-repo:
+    from: attacker
+    to: repo
+    label: pushes
+    drawn: false
+    points: [[90, 310], [90, 356], [880, 356], [880, 310]]
 threats:
   t1:
     title: A previously approved tag points to a different image
     impact: A write principal can change what a release tag resolves to when no immutability guarantee applies.
     description: 'Artifact substitution: A write principal can change what a release tag resolves to when no immutability
       guarantee applies.'
-    target: asset-1
-    marker: entry-1
-    path:
-    - request-1
-    - eval-1
-    - reach-1
+    target: image
+    marker: repo
+    path: [attacker-build, build-iam, iam-token, token-repopolicy, repopolicy-repo, repo-image]
+    steps: [Take over the build job, Assume its push role, Get a 12-hour push token, Push under the release tag, Policy allows
+        the push, Tag moves to the new digest]
+    outcome:
+      label: Release tag swapped
+      sub: Approved tag, different image
+      cell: [5, 2]
+      points: [[996, 385], [1052, 385]]
     stride:
     - Tampering
     attack:
@@ -179,12 +385,16 @@ threats:
     impact: A repository can be outside scan filters or the review can cover a different digest.
     description: 'Unsafe image promotion: A repository can be outside scan filters or the review can cover a different
       digest.'
-    target: asset-2
-    marker: entry-2
-    path:
-    - request-2
-    - eval-2
-    - reach-2
+    target: workload
+    marker: scanconf
+    path: [attacker-repo, repo-scanconf, scanconf-inspector, inspector-image, image-workload]
+    steps: [Push to a release repository, Repo matches no scan filter, Inspector never scans it, No findings for this digest,
+      Workload pulls it by digest]
+    outcome:
+      label: Bad image in production
+      sub: No useful scan evidence
+      cell: [4, 5]
+      points: [[1052, 730], [996, 730]]
     stride:
     - Tampering
     attack:
@@ -204,12 +414,16 @@ threats:
       controls.
     description: 'Build credential disclosure: A build embeds a credential in filesystem layers or metadata; repository
       access and secret handling are separate controls.'
-    target: asset-3
-    marker: entry-3
-    path:
-    - request-3
-    - eval-3
-    - reach-3
+    target: layers
+    marker: image
+    path: [attacker-iam, iam-token, token-repopolicy, repopolicy-repo, repo-image, image-layers]
+    steps: [Use a role allowed to pull, Get a 12-hour pull token, Pull the release image, Policy allows the pull, Resolve the
+        release digest, 'Unpack layers, read secret']
+    outcome:
+      label: Build secret exposed
+      sub: Reaches anyone who can pull
+      cell: [3, 3]
+      points: [[846, 485], [790, 485]]
     stride:
     - Information disclosure
     attack:
@@ -229,12 +443,15 @@ threats:
     impact: A lifecycle rule can match an active or recovery digest that was meant to remain available.
     description: 'Lost rollback artifact: A lifecycle rule can match an active or recovery digest that was meant to remain
       available.'
-    target: asset-4
-    marker: entry-4
-    path:
-    - request-4
-    - eval-4
-    - reach-4
+    target: rollback
+    marker: lifecycle
+    path: [engineers-lifecycle, lifecycle-rollback]
+    steps: [Apply rules without a preview, Rule expires a rollback digest]
+    outcome:
+      label: Rollback image lost
+      sub: Expired without review
+      cell: [3, 5]
+      points: [[880, 600], [880, 650], [715, 650], [715, 690]]
     stride:
     - Denial of service
     attack:
@@ -250,8 +467,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [repo]
     coverage:
       t1: limits
     coverage_notes:
@@ -274,8 +490,7 @@ controls:
     public_use: []
     d3fend_note: No sufficiently precise mapping was verified for this specific vendor control.
   '1.2':
-    at:
-    - boundary-1
+    at: [repopolicy, iam]
     coverage:
       t1: limits
     coverage_notes:
@@ -295,8 +510,7 @@ controls:
       status: gap
     public_use: []
   '2.1':
-    at:
-    - boundary-2
+    at: [scanconf]
     coverage:
       t2: detects
     coverage_notes:
@@ -317,8 +531,7 @@ controls:
     public_use: []
     d3fend_note: No sufficiently precise mapping was verified for this specific vendor control.
   '2.2':
-    at:
-    - boundary-2
+    at: [inspector, deploy]
     coverage:
       t2: limits
     coverage_notes:
@@ -337,8 +550,7 @@ controls:
     public_use: []
     d3fend_note: No sufficiently precise mapping was verified for this specific vendor control.
   '2.3':
-    at:
-    - boundary-3
+    at: [build, secrets]
     coverage:
       t3: limits
     coverage_notes:
@@ -359,8 +571,7 @@ controls:
       status: gap
     public_use: []
   '3.1':
-    at:
-    - boundary-4
+    at: [lifecycle]
     coverage:
       t4: limits
     coverage_notes:

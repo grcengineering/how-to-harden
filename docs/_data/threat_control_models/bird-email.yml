@@ -10,69 +10,270 @@ sources:
     date: Undated, read Dec 2026
     by: Bird
     url: https://bird.com/docs/guides/email/sending-domains
+  arch-bird-api:
+    title: Introduction - Bird docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/api
+  arch-bird-email-ov:
+    title: Email overview - Bird docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/guides/email/overview
+  arch-bird-get-domain:
+    title: Get a sending domain - Bird docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/api/reference/get-domain
+  arch-bird-webhooks:
+    title: Webhooks and events - Bird docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/guides/webhooks
 scope: Bird workspace workload keys and email sending-domain authorization.
 caveats:
 - Bird domain ownership and sending capability are separate. Tracking capability and delivery outcomes need independent evidence.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones: [Caller, Control boundary, Product]
+parts_label: your Bird workspace and what reaches it
+diagram_description: Your organization holds your workspace admins, backend workloads, your domain DNS, your Bird workspace
+  (developer tools and auth, email and sending domains, plus contacts and events) and your webhook receiver. Admins manage
+  workspace API keys and register sending domains in the Bird Dashboard. Backend workloads send requests with a regional bk_us1_
+  or bk_eu1_ API key to the matching Regional Bird API, which reads and writes contacts and logs and hands email to Email
+  delivery. Your domain DNS backs Sending domains verification (DKIM, Return-Path, DMARC) before mail goes outside your organization
+  to recipient mail servers. Signed webhooks POST delivery and bounce events to your receiver. Selecting a threat numbers
+  each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Recipient mail servers, Your organization, 'Your people, apps & DNS', Your Bird workspace, Developer
+    tools & auth, Email & sending domains, Contacts & events, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Recipient mail servers: external
+  Your organization: tenant
+  Your people, apps & DNS: boundary
+  Your Bird workspace: vendor
+  Developer tools & auth: vendor
+  Email & sending domains: vendor
+  Contacts & events: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [240, 156], [464, 156], [684, 170], [920, 170], [1144, 160], [1360, 160]]
+  rows: [120, 240, 360, 490]
+  node_height: 50
+  size: [1564, 610]
+  zones:
+    Outside your org: [30, 20, 178, 560, 40, 38]
+    Your organization: [222, 20, 1102, 560, 232, 38]
+    Your people, apps & DNS: [230, 60, 178, 380, 240, 78]
+    Your Bird workspace: [438, 52, 674, 514, 448, 70]
+    Developer tools & auth: [448, 86, 422, 220, 458, 104]
+    Email & sending domains: [448, 326, 422, 114, 458, 344]
+    Contacts & events: [902, 198, 200, 356, 912, 216]
+    Security operations: [1128, 450, 188, 116, 1138, 468]
+    Recipient mail servers: [1344, 320, 192, 114, 1354, 338]
 nodes:
   actor:
-    label: Out-of-scope workload
-    sub: Leaked or overbroad key
+    label: Attacker
+    sub: Leaked key or spoofed mail
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Key scope and origin
-    sub: Scopes, IP allowlist
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Bird operations
-    sub: Messages, contacts, API
+    zone: Outside your org
+    col: 0
+    row: 1
+  recipients:
+    label: Recipient MX
+    sub: Checks DKIM, SPF, DMARC
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Domain verification
-    sub: DKIM, send permission
+    zone: Recipient mail servers
+    col: 6
+    row: 2
+    sources: [arch-bird-email-ov, vc-bird-com-415e89]
+  admins:
+    label: Workspace admins
+    sub: Dashboard, Bird CLI
+    kind: actor
+    zone: Your people, apps & DNS
+    col: 1
+    row: 0
+    sources: [vc-bird-com-9600e2, arch-bird-api]
+  workload:
+    label: Backend workloads
+    sub: REST SDK, SMTP, Bird CLI
+    kind: actor
+    zone: Your people, apps & DNS
+    col: 1
+    row: 1
+    sources: [vc-bird-com-9600e2, arch-bird-email-ov]
+  dns:
+    label: Your domain DNS
+    sub: DKIM TXT, Return-Path, DMARC
+    kind: actor
+    zone: Your people, apps & DNS
+    col: 1
+    row: 2
+    sources: [vc-bird-com-415e89, arch-bird-get-domain]
+  dashboard:
+    label: Bird Dashboard
+    sub: Workspace settings, keys
+    kind: service
+    zone: Developer tools & auth
+    col: 2
+    row: 0
+    sources: [arch-bird-api, arch-bird-webhooks]
+  apikeys:
+    label: Workspace API keys
+    sub: bk_us1_/eu1_, scopes, IPs
+    kind: identity
+    zone: Developer tools & auth
+    col: 3
+    row: 0
+    sources: [vc-bird-com-9600e2, arch-bird-api]
+  api:
+    label: Regional Bird API
+    sub: us1/eu1.platform.bird.com
+    kind: entry
+    zone: Developer tools & auth
+    col: 3
+    row: 1
+    sources: [arch-bird-email-ov, arch-bird-api]
+  domains:
+    label: Sending domains
+    sub: dom_..., sending capability
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Sending authority
-    sub: Mail as your domain
+    zone: Email & sending domains
+    col: 2
+    row: 2
+    sources: [vc-bird-com-415e89, arch-bird-get-domain]
+  delivery:
+    label: Email delivery
+    sub: /v1/email/messages, DKIM
+    kind: service
+    zone: Email & sending domains
+    col: 3
+    row: 2
+    sources: [arch-bird-email-ov]
+  contacts:
+    label: Contacts & logs
+    sub: Audiences, em_ outcomes
     kind: asset
-    zone: Product
-  entry-1:
-    label: Workload access
-    sub: Workspace API key
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Sender domain
-    sub: Registered in workspace
-    kind: entry
-    zone: Control boundary
+    zone: Contacts & events
+    col: 4
+    row: 1
+    sources: [arch-bird-api, arch-bird-email-ov]
+  webhooks:
+    label: Signed webhooks
+    sub: Standard Webhooks POST
+    kind: service
+    zone: Contacts & events
+    col: 4
+    row: 3
+    sources: [arch-bird-webhooks]
+  receiver:
+    label: Webhook receiver
+    sub: SIEM or app endpoint
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 3
+    sources: [arch-bird-webhooks]
 edges:
-  cross-1: [actor, entry-1, calls API]
-  reach-1: [boundary-1, asset-1, permits]
-  cross-2: [actor, entry-2, sends as]
-  reach-2: [boundary-2, asset-2, authorizes]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
+  admins-dashboard:
+    from: admins
+    to: dashboard
+    label: manages
+  dashboard-apikeys:
+    from: dashboard
+    to: apikeys
+    label: scopes
+    points: [[620, 145], [684, 145]]
+    label_at: [652, 134, middle]
+  dashboard-domains:
+    from: dashboard
+    to: domains
+    label: registers
+    points: [[495, 170], [495, 294], [460, 294], [460, 360], [495, 360]]
+    label_at: [454, 316, end]
+  workload-apikeys:
+    from: workload
+    to: apikeys
+    label: Bearer key
+    points: [[396, 250], [640, 250], [640, 145], [684, 145]]
+    label_at: [565, 243, middle]
+  workload-api:
+    from: workload
+    to: api
+    label: REST / SMTP
+    points: [[396, 266], [684, 266]]
+    label_at: [540, 282, middle]
+  actor-api:
+    from: actor
+    to: api
+    label: replays leaked key
+    drawn: false
+    points: [[194, 250], [216, 250], [216, 214], [769, 214], [769, 240]]
+  actor-delivery:
+    from: actor
+    to: domains
+    label: sends as domain
+    drawn: false
+    points: [[194, 280], [216, 280], [216, 444], [542, 444], [542, 410]]
+  apikeys-api:
+    from: apikeys
+    to: api
+    label: authorizes
+  api-contacts:
+    from: api
+    to: contacts
+    label: reads, writes
+  api-delivery:
+    from: api
+    to: delivery
+    label: 202 Accepted
+  dns-domains:
+    from: dns
+    to: domains
+    label: verifies DNS
+  domains-delivery:
+    from: domains
+    to: delivery
+    label: enables send
+  delivery-recipients:
+    from: delivery
+    to: recipients
+    label: DKIM-signed
+    points: [[854, 385], [1360, 385]]
+    label_at: [1095, 378, middle]
+  delivery-contacts:
+    from: delivery
+    to: contacts
+    label: em_ status
+    points: [[854, 372], [1005, 372], [1005, 290]]
+    label_at: [945, 365, middle]
+  delivery-webhooks:
+    from: delivery
+    to: webhooks
+    label: delivery event
+    points: [[769, 410], [769, 515], [920, 515]]
+    label_at: [845, 508, middle]
+  webhooks-receiver:
+    from: webhooks
+    to: receiver
+    label: POST
+    label_at: [1117, 508, middle]
 threats:
   t1:
     title: A workload retains excessive access
     impact: An integration can operate beyond its assignment.
     description: A workspace API key with broad scopes and no origin limit is leaked or reused, and works from anywhere for
       any operation it holds.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: contacts
+    marker: api
+    path: [actor-api, api-contacts]
+    steps: [Replay leaked API key, Read contacts or send mail]
+    outcome:
+      label: API abused
+      sub: Unauthorized mail or data
+      cell: [4, 0]
+      points: [[1090, 265], [1112, 265], [1112, 145], [1090, 145]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1552.001
@@ -92,9 +293,15 @@ threats:
     impact: Sender identity assurance no longer matches the authorized workspace.
     description: A sending domain stays verified in a workspace it no longer belongs to, or DMARC stays at p=none, so mail
       can go out under the brand without an enforced policy.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: recipients
+    marker: domains
+    path: [actor-delivery, domains-delivery, delivery-recipients]
+    steps: [Use stale sending domain, Bypass weak DMARC policy, Deliver spoofed brand mail]
+    outcome:
+      label: Domain spoofed
+      sub: Phishing under your brand
+      cell: [6, 1]
+      points: [[1520, 385], [1544, 385], [1544, 265], [1520, 265]]
     stride: [Spoofing]
     attack:
     - id: T1566
@@ -111,7 +318,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [apikeys]
     coverage:
       t1: limits
     coverage_notes:
@@ -136,7 +343,7 @@ controls:
       status: pack
       technique: monitor-bird-email-1-1-workload-scopes
   '2.1':
-    at: [boundary-2]
+    at: [domains]
     coverage:
       t2: limits
     coverage_notes:

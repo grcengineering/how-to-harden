@@ -55,6 +55,31 @@ sources:
     date: Undated, read Dec 2026
     by: Amplitude
     url: https://amplitude.com/docs/admin/account-management/user-roles-permissions
+  arch-scim:
+    title: Set up SCIM provisioning in Amplitude - Amplitude docs
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/account-management/scim-provision
+  arch-keys-tokens:
+    title: Keys and Tokens - Amplitude docs
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/apis/keys-and-tokens
+  arch-http-v2:
+    title: HTTP V2 API - Amplitude docs
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/apis/analytics/http-v2
+  arch-export-api:
+    title: Export API - Amplitude docs
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/apis/analytics/export
+  arch-remove-invalid-data:
+    title: Remove invalid or incorrect data - Amplitude docs
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/data/remove-invalid-data
 scope: Amplitude organization access, project-level analytics data, ingestion credentials and audit history.
 caveats:
 - The effective-access API is Early Access for eligible Enterprise organizations. Confirm the organization, region and licensing
@@ -62,99 +87,307 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Amplitude, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Amplitude organization and what reaches it
+diagram_description: Your organization holds your people, your SAML identity provider, your web and mobile apps, your Amplitude
+  organization (hosted by Amplitude) and security operations. People sign in with an email and password or through SAML SSO,
+  and your IdP pushes users and groups through SCIM provisioning into permission groups; members and roles decide which charts,
+  dashboards and project event data each person can see and export, and Managers and Admins hold the API Keys settings. Your
+  apps send events with the project API key to the HTTP V2 API, where block filters can stop them before they reach project
+  event data, and the Export API returns raw events to anyone holding the API key and secret key. Audit Logs record organization
+  changes and your SIEM pulls them through the Audit Logs API. Selecting a threat numbers each step of its attack path and
+  ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people, Workforce identity, Your apps, Your Amplitude organization, Access
+    and SSO, Organization settings, Your Amplitude project, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your apps: boundary
+  Your Amplitude organization: vendor
+  Access and SSO: vendor
+  Organization settings: vendor
+  Your Amplitude project: vendor
+  Security operations: operations
+layout:
+  columns: [[40, 140], [244, 150], [464, 150], [700, 150], [916, 150], [1122, 150], [1346, 130]]
+  rows: [140, 270, 370, 470, 590]
+  node_height: 50
+  size: [1520, 696]
+  zones:
+    Outside your org: [24, 20, 172, 656, 36, 40]
+    Your organization: [214, 20, 1290, 656, 226, 40]
+    Your people: [228, 52, 182, 156, 238, 70]
+    Workforce identity: [228, 218, 182, 122, 238, 236]
+    Your apps: [228, 412, 182, 120, 238, 430]
+    Your Amplitude organization: [436, 52, 860, 612, 448, 70]
+    Access and SSO: [450, 84, 178, 348, 460, 102]
+    Organization settings: [686, 84, 178, 448, 696, 102]
+    Your Amplitude project: [902, 220, 382, 432, 912, 238]
+    Security operations: [1330, 52, 164, 612, 1340, 70]
 nodes:
-  actor:
-    label: Out-of-scope person
-    sub: Outside analytics duties
+  attacker:
+    label: Attacker
+    sub: Phishing, leaked passwords
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Org authentication
-    sub: SAML, 2FA, sessions
+    zone: Outside your org
+    col: 0
+    row: 0
+  endusers:
+    label: Your app's end users
+    sub: Generate tracked events
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 4
+    sources: [arch-http-v2]
+  people:
+    label: Analysts and admins
+    sub: Viewer through Admin
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [vc-amplitude-com-566f6e]
+  idp:
+    label: Your SAML IdP
+    sub: Okta, Entra ID, Google
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 1
+    sources: [vc-amplitude-com-362464]
+  apps:
+    label: Your web and mobile apps
+    sub: SDK with project API key
+    kind: service
+    zone: Your apps
+    col: 1
+    row: 3
+    sources: [arch-keys-tokens, arch-http-v2]
+  pwlogin:
+    label: Email and password login
+    sub: Passkey optional
+    kind: entry
+    zone: Access and SSO
+    col: 2
+    row: 0
+    sources: [vc-amplitude-com-362464, vc-amplitude-com-b51fc5]
+  saml:
+    label: SAML SSO
+    sub: Require SSO, JIT users
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Analytics workspace
-    sub: Dashboards, charts
+    zone: Access and SSO
+    col: 2
+    row: 1
+    sources: [vc-amplitude-com-362464]
+  scim:
+    label: SCIM provisioning
+    sub: SCIM key, users and groups
+    kind: entry
+    zone: Access and SSO
+    col: 2
+    row: 2
+    sources: [arch-scim]
+  auditlog:
+    label: Audit Logs
+    sub: 90 days, admins only
+    kind: service
+    zone: Organization settings
+    col: 3
+    row: 0
+    sources: [vc-amplitude-com-42a364]
+  roles:
+    label: Members and roles
+    sub: Org and project roles
+    kind: identity
+    zone: Organization settings
+    col: 3
+    row: 1
+    sources: [vc-amplitude-com-566f6e, vc-amplitude-com-8b043f]
+  groups:
+    label: Permission groups
+    sub: Project access by team
+    kind: boundary
+    zone: Organization settings
+    col: 3
+    row: 2
+    sources: [vc-amplitude-com-8b043f, arch-scim]
+  keys:
+    label: API Keys settings
+    sub: API keys, secret keys
+    kind: identity
+    zone: Organization settings
+    col: 3
+    row: 3
+    sources: [vc-amplitude-com-f35b76, arch-keys-tokens]
+  charts:
+    label: Charts and dashboards
+    sub: Saved, discoverable content
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Org and project roles
-    sub: Admin, Manager, Viewer
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Project analytics
-    sub: Per-project datasets
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Project governance
-    sub: API keys, taxonomy
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Analytics dataset
+    zone: Your Amplitude project
+    col: 4
+    row: 1
+    sources: [vc-amplitude-com-566f6e]
+  events:
+    label: Project event data
     sub: Events, user properties
     kind: asset
-    zone: Product
-  boundary-4:
-    label: Audit history
-    sub: Activity log export
+    zone: Your Amplitude project
+    col: 4
+    row: 2
+    sources: [arch-http-v2, arch-export-api]
+  exportapi:
+    label: Export API
+    sub: API key + secret key
+    kind: entry
+    zone: Your Amplitude project
+    col: 4
+    row: 3
+    sources: [arch-export-api]
+  blockfilter:
+    label: Block filters
+    sub: Stop events at ingestion
     kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Review evidence
-    sub: Who changed what
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Member sign-in
-    sub: Browser login
+    zone: Your Amplitude project
+    col: 5
+    row: 3
+    sources: [arch-remove-invalid-data]
+  httpapi:
+    label: HTTP V2 API
+    sub: api2.amplitude.com
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Access assignment
-    sub: Role or group grant
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Event ingestion
-    sub: API keys, SDKs
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Admin activity
-    sub: Settings, member changes
-    kind: entry
-    zone: Control boundary
+    zone: Your Amplitude project
+    col: 5
+    row: 4
+    sources: [arch-http-v2]
+  siem:
+    label: Your SIEM
+    sub: Pulls the Audit Logs API
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 0
+    sources: [vc-amplitude-com-f779d3]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, entry-2, is granted]
-  reach-2: [boundary-2, asset-2, 'reads, exports']
-  cross-3: [actor, entry-3, sends events]
-  reach-3: [boundary-3, asset-3, writes]
-  cross-4: [actor, entry-4, changes org]
-  reach-4: [boundary-4, asset-4, keeps record]
-  apply-1: [entry-1, boundary-1, 'checks SSO, 2FA']
-  apply-2: [entry-2, boundary-2, resolves role]
-  apply-3: [entry-3, boundary-3, 'checks key, schema']
-  apply-4: [entry-4, boundary-4, is logged]
+  people-pwlogin:
+    from: people
+    to: pwlogin
+    label: password
+  people-idp:
+    from: people
+    to: idp
+    label: signs in
+    points: [[380, 190], [380, 270]]
+    label_at: [374, 258, end]
+  idp-saml:
+    from: idp
+    to: saml
+    label: assertion
+  idp-scim:
+    from: idp
+    to: scim
+    label: SCIM 2.0
+    points: [[319, 320], [319, 395], [464, 395]]
+    label_at: [330, 388, start]
+  pwlogin-roles:
+    from: pwlogin
+    to: roles
+    label: session
+    points: [[614, 165], [657, 165], [657, 283], [700, 283]]
+    label_at: [636, 158, middle]
+  saml-roles:
+    from: saml
+    to: roles
+    label: SSO session
+    points: [[614, 303], [700, 303]]
+  scim-groups:
+    from: scim
+    to: groups
+    label: pushes groups
+  groups-roles:
+    from: groups
+    to: roles
+    label: project roles
+  roles-auditlog:
+    from: roles
+    to: auditlog
+    label: logged
+    label_at: [781, 205, start]
+  roles-charts:
+    from: roles
+    to: charts
+    label: views, exports
+  roles-keys:
+    from: roles
+    to: keys
+    label: Manager, Admin
+    points: [[850, 310], [883, 310], [883, 445], [800, 445], [800, 470]]
+    label_at: [841, 440, middle]
+  keys-exportapi:
+    from: keys
+    to: exportapi
+    label: secret key
+  exportapi-events:
+    from: exportapi
+    to: events
+    label: raw events
+  charts-events:
+    from: charts
+    to: events
+    label: queries
+  endusers-apps:
+    from: endusers
+    to: apps
+    label: use
+    points: [[90, 590], [90, 510], [244, 510]]
+    label_at: [100, 503, start]
+  apps-httpapi:
+    from: apps
+    to: httpapi
+    label: events + API key
+    points: [[319, 520], [319, 615], [1122, 615]]
+    label_at: [700, 608, middle]
+  httpapi-blockfilter:
+    from: httpapi
+    to: blockfilter
+    label: ingests
+  blockfilter-events:
+    from: blockfilter
+    to: events
+    label: stores
+    points: [[1122, 490], [1094, 490], [1094, 405], [1066, 405]]
+    label_at: [1100, 450, start]
+  auditlog-siem:
+    from: auditlog
+    to: siem
+    label: Audit Logs API
+  attacker-people:
+    from: attacker
+    to: people
+    label: phishes
+    drawn: false
+  attacker-apps:
+    from: attacker
+    to: apps
+    label: lifts key
+    drawn: false
+    points: [[130, 190], [130, 480], [244, 480]]
 threats:
   t1:
     title: An account retains an unintended sign-in route
     impact: An account outside the intended authentication policy can continue reading organization data.
     description: A user signs in with a local password that skips SAML and 2FA, or reuses a session left open on a shared
       device. The session reads dashboards and exports built on user-behavior data.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: charts
+    marker: pwlogin
+    path: [attacker-people, people-pwlogin, pwlogin-roles, roles-charts]
+    steps: [Phish or replay a password, 'Sign in with email, password', Session as that member, 'Read dashboards, export']
+    outcome:
+      label: Analytics read as user
+      sub: Read and exported as them
+      cell: [5, 1]
+      points: [[1066, 295], [1122, 295]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -176,9 +409,16 @@ threats:
     impact: Membership or an administrative grant exposes analytics outside the member’s duties.
     description: A member holds Admin or Manager, or inherits project access through a group, beyond what their work needs.
       They can export data from projects they do not own or change organization settings.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: charts
+    marker: groups
+    path: [people-idp, idp-scim, scim-groups, groups-roles, roles-charts]
+    steps: [Member is in a broad IdP group, SCIM pushes that group, Group grants many projects, Manager role in each project,
+      Export from others' projects]
+    outcome:
+      label: Org-wide disclosure
+      sub: Analytics data across projects
+      cell: [5, 1]
+      points: [[1066, 295], [1122, 295]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
@@ -198,9 +438,15 @@ threats:
     impact: A misused ingestion credential or inconsistent event definition can affect data quality and privacy.
     description: A project API key or secret key leaks from client code, or an unmanaged event definition lets new properties
       in. Someone can inject false events or collect personal data the project should not hold.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: events
+    marker: httpapi
+    path: [attacker-apps, apps-httpapi, httpapi-blockfilter, blockfilter-events]
+    steps: [Copy the API key from app code, Send crafted events with it, No block filter stops them, Events land in the project]
+    outcome:
+      label: Analytics corrupted
+      sub: Fake events, extra personal data
+      cell: [5, 2]
+      points: [[1066, 382], [1122, 382]]
     stride: [Tampering, Information disclosure]
     attack:
     - id: T1552.001
@@ -220,9 +466,16 @@ threats:
     impact: Incomplete activity records delay review of a sensitive change.
     description: An admin promotion, project permission change or bulk export happens and the activity log is never exported
       or reviewed. The change cannot be tied to a person later.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, apply-4, reach-4]
+    target: siem
+    marker: auditlog
+    path: [people-idp, idp-saml, saml-roles, roles-auditlog, auditlog-siem]
+    steps: [Admin signs in at the IdP, SAML SSO lets them in, Grant a role or export data, Kept 90 days in Audit Logs, Nobody
+        pulls or reviews it]
+    outcome:
+      label: Misuse goes unnoticed
+      sub: No evidence to investigate
+      cell: [6, 1]
+      points: [[1411, 190], [1411, 270]]
     stride: [Repudiation]
     attack:
     - id: T1098
@@ -245,7 +498,7 @@ controls:
       sources:
       - vc-amplitude-com-deb689
       - vc-amplitude-com-362464
-    at: [boundary-1]
+    at: [saml]
     coverage:
       t1: limits
     coverage_notes:
@@ -271,7 +524,7 @@ controls:
       date: Oct 2026
       sources:
       - vc-amplitude-com-b51fc5
-    at: [boundary-1]
+    at: [idp, pwlogin]
     coverage:
       t1: limits
     coverage_notes:
@@ -289,7 +542,7 @@ controls:
       unknown: The reviewed Amplitude source does not establish a tenant-wide native two-factor switch or factor-result export.
       status: gap
   '1.3':
-    at: [boundary-1]
+    at: [pwlogin, saml]
     coverage:
       t1: limits
     coverage_notes:
@@ -317,7 +570,7 @@ controls:
       sources:
       - vc-amplitude-com-4ede9e
       - vc-amplitude-com-8b043f
-    at: [boundary-2]
+    at: [roles]
     coverage:
       t2: limits
     coverage_notes:
@@ -335,7 +588,7 @@ controls:
       unknown: Project-effective roles cannot establish a complete organization-role inventory.
       status: gap
   '2.2':
-    at: [boundary-2]
+    at: [groups]
     coverage:
       t2: limits
     coverage_notes:
@@ -355,7 +608,7 @@ controls:
       status: pack
       technique: monitor-amplitude-2-2-effective-project-role
   '2.3':
-    at: [boundary-2]
+    at: [roles]
     coverage:
       t2: limits
     coverage_notes:
@@ -380,7 +633,7 @@ controls:
       date: Oct 2026
       sources:
       - vc-amplitude-com-f35b76
-    at: [boundary-3]
+    at: [keys]
     coverage:
       t3: limits
     coverage_notes:
@@ -399,7 +652,7 @@ controls:
         not verified.
       status: gap
   '3.2':
-    at: [boundary-3]
+    at: [blockfilter]
     coverage:
       t3: limits
     coverage_notes:
@@ -428,7 +681,7 @@ controls:
       - vc-amplitude-com-31cff1
       - vc-amplitude-com-42a364
       - vc-amplitude-com-f779d3
-    at: [boundary-4]
+    at: [auditlog]
     coverage:
       t4: detects
     coverage_notes:

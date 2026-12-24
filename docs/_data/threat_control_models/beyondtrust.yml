@@ -15,105 +15,396 @@ sources:
     date: Dec 2024
     by: TechTarget
     url: https://www.techtarget.com/searchsecurity/news/366617426/BeyondTrust-SaaS-instances-breached-in-cyber-attack
+  arch-bt-pathfinder:
+    title: Welcome to the Pathfinder platform - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/bt-docs/docs/welcome-to-the-pathfinder-platform
+  arch-bt-pf-groups:
+    title: Group policies (PRA Pathfinder) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/pf-group-policies
+  arch-bt-cloud-groups:
+    title: Group policies (PRA Cloud) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/cloud-group-policies
+  arch-bt-onprem-sec:
+    title: Security (PRA On-prem) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/on-prem-security-settings
+  arch-bt-api-cfg:
+    title: API configuration (PRA Cloud) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/cloud-api-configuration
+  arch-bt-api-guide:
+    title: Introduction to the Privileged Remote Access API - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/reference/api-guide
+  arch-bt-jump-clients:
+    title: Jump Client guide - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/jump-clients
+  arch-bt-jumpoint:
+    title: Install a Windows Jumpoint - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/v25.2/docs/installation-windows
+  arch-bt-jump-policies:
+    title: Jump Policies (PRA Cloud) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/v25.3/docs/cloud-jump-policies
+  arch-bt-cloud-cfg:
+    title: Configuration (PRA Cloud) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/cloud-configuration
+  arch-bt-syslog:
+    title: Syslog guide (PRA) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/syslog
+  arch-bt-events:
+    title: Syslog events (PRA) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/pra/docs/events
+  arch-bt-bi-cfg:
+    title: Configuration (BeyondInsight) - BeyondTrust docs
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://docs.beyondtrust.com/bips/docs/configuration
 scope: Privileged Remote Access (PRA), BeyondInsight and Password Safe. Evidence is specific to the named deployment and product.
 caveats:
 - PRA Cloud, Pathfinder, appliances and Password Safe have distinct administrative planes. Scope-check the product and version
   before crediting any observation.
 - Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
   path require separate review.
-zones: [Caller, Control boundary, Product]
+parts_label: your BeyondTrust PRA deployment and what reaches it
+diagram_description: Your organization contains your admins and integration scripts, your SAML or OIDC identity provider,
+  your BeyondTrust PRA deployment (Pathfinder and admin plane, API and integrations, jump and session plane, and events and
+  alerts), your managed endpoints and your SIEM. Admins sign in through the IdP to Pathfinder and /login where Group Policies
+  control access to the B Series Appliance. Integration scripts authenticate to API Accounts with OAuth to call the XML APIs.
+  Jump sessions pass through Jump Policies and Session Logging, then reach managed endpoints through a Jumpoint or Gateway
+  or directly through Jump Clients. PRA Syslog and BeyondInsight SMTP send events and alerts to your SIEM. Selecting a threat
+  numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people & apps, Workforce identity, Your BeyondTrust PRA deployment, Pathfinder
+    & admin plane, API & integrations, Jump & session plane, Events & alerts, Your managed endpoints, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people & apps: boundary
+  Workforce identity: boundary
+  Your BeyondTrust PRA deployment: vendor
+  Pathfinder & admin plane: vendor
+  API & integrations: vendor
+  Jump & session plane: vendor
+  Events & alerts: vendor
+  Your managed endpoints: boundary
+  Security operations: operations
+layout:
+  columns: [[44, 150], [250, 156], [454, 156], [708, 170], [948, 170], [1188, 170], [1428, 170]]
+  rows: [120, 235, 340, 470, 585, 705]
+  node_height: 50
+  size: [1648, 830]
+  zones:
+    Outside your org: [30, 20, 178, 790, 40, 38]
+    Your organization: [228, 20, 1394, 790, 238, 38]
+    Your people & apps: [238, 60, 180, 355, 248, 78]
+    Workforce identity: [442, 60, 180, 150, 452, 78]
+    Your BeyondTrust PRA deployment: [686, 52, 692, 740, 696, 70]
+    Pathfinder & admin plane: [696, 86, 672, 118, 706, 104]
+    API & integrations: [696, 294, 434, 118, 706, 312]
+    Jump & session plane: [696, 438, 672, 210, 706, 456]
+    Events & alerts: [936, 668, 432, 108, 946, 686]
+    Your managed endpoints: [1414, 438, 198, 118, 1424, 456]
+    Security operations: [1414, 668, 198, 108, 1424, 686]
 nodes:
   actor:
-    label: Out-of-scope principal
-    sub: Admin, API or change
+    label: Attacker
+    sub: Stolen login, API key, CVE
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Group and IP policy
-    sub: MFA, roles, IP limits
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Privileged admin
-    sub: Console settings
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: API account policy
-    sub: Rotation, rate, alerts
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Integration operations
-    sub: What API keys can do
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Jump and access policy
-    sub: Jumpoints, approval
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Managed endpoint
-    sub: Systems reached remotely
-    kind: asset
-    zone: Product
-  boundary-4:
-    label: Alerting and patching
-    sub: SIEM, email, advisories
-    kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Operational evidence
-    sub: Logs, patch status
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Admin sign-in
-    sub: Pathfinder or console
+    zone: Outside your org
+    col: 0
+    row: 1
+  admins:
+    label: Admins & reps
+    sub: Access console, /login
+    kind: actor
+    zone: Your people & apps
+    col: 1
+    row: 0
+    sources: [arch-bt-pf-groups, arch-bt-events]
+  apiclient:
+    label: Integration scripts
+    sub: OAuth client, btapi CLI
+    kind: actor
+    zone: Your people & apps
+    col: 1
+    row: 2
+    sources: [arch-bt-api-guide]
+  idp:
+    label: Your SAML/OIDC IdP
+    sub: SSO provider, MFA policy
+    kind: identity
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [arch-bt-onprem-sec, arch-bt-pathfinder]
+  pathfinder:
+    label: Pathfinder /login
+    sub: Shared SaaS login, 2FA
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Integration request
-    sub: API account call
+    zone: Pathfinder & admin plane
+    col: 3
+    row: 0
+    sources: [arch-bt-pathfinder, arch-bt-pf-groups]
+  groups:
+    label: Group Policies
+    sub: Permissions, priority order
+    kind: boundary
+    zone: Pathfinder & admin plane
+    col: 4
+    row: 0
+    sources: [arch-bt-pf-groups, arch-bt-cloud-groups]
+  appliance:
+    label: B Series Appliance
+    sub: /appliance, IPs, release
+    kind: boundary
+    zone: Pathfinder & admin plane
+    col: 5
+    row: 0
+    sources: [arch-bt-onprem-sec, arch-bt-syslog]
+  apiacct:
+    label: API Accounts
+    sub: OAuth creds, perms, enabled
+    kind: identity
+    zone: API & integrations
+    col: 3
+    row: 2
+    sources: [arch-bt-api-cfg, arch-bt-api-guide]
+  xmlapi:
+    label: XML APIs
+    sub: Command, Reporting, Backup
     kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Remote session
-    sub: Jump to an endpoint
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Event or release
-    sub: Log event or new CVE
-    kind: entry
-    zone: Control boundary
+    zone: API & integrations
+    col: 4
+    row: 2
+    sources: [arch-bt-api-guide, arch-bt-api-cfg]
+  jumppol:
+    label: Jump Policies
+    sub: Approval rules, windows
+    kind: boundary
+    zone: Jump & session plane
+    col: 3
+    row: 3
+    sources: [arch-bt-jump-policies]
+  recording:
+    label: Session Logging
+    sub: Screen sharing recording
+    kind: service
+    zone: Jump & session plane
+    col: 4
+    row: 3
+    sources: [arch-bt-cloud-cfg]
+  jumpoint:
+    label: Jumpoint / Gateway
+    sub: Internal segment proxy
+    kind: service
+    zone: Jump & session plane
+    col: 5
+    row: 3
+    sources: [arch-bt-jumpoint]
+  jumpclient:
+    label: Jump Clients
+    sub: Persistent endpoint agent
+    kind: service
+    zone: Jump & session plane
+    col: 5
+    row: 4
+    sources: [arch-bt-jump-clients]
+  syslog:
+    label: PRA Syslog
+    sub: RFC 5424, TLS 6514 events
+    kind: service
+    zone: Events & alerts
+    col: 4
+    row: 5
+    sources: [arch-bt-syslog, arch-bt-events]
+  bismtp:
+    label: BeyondInsight SMTP
+    sub: Email alert notifications
+    kind: service
+    zone: Events & alerts
+    col: 5
+    row: 5
+    sources: [arch-bt-bi-cfg]
+  endpoints:
+    label: Managed endpoints
+    sub: RDP, SSH, VNC targets
+    kind: asset
+    zone: Your managed endpoints
+    col: 6
+    row: 3
+    sources: [arch-bt-jump-clients, arch-bt-jumpoint]
+  siem:
+    label: Your SIEM
+    sub: Up to 3 syslog collectors
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 5
+    sources: [arch-bt-syslog, arch-bt-events]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, grants admin]
-  cross-2: [actor, entry-2, calls API]
-  reach-2: [boundary-2, asset-2, permits]
-  cross-3: [actor, entry-3, starts session]
-  reach-3: [boundary-3, asset-3, reaches]
-  cross-4: [actor, entry-4, triggers]
-  reach-4: [boundary-4, asset-4, records]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
-  apply-3: [entry-3, boundary-3, checked by]
-  apply-4: [entry-4, boundary-4, reviewed by]
+  admins-idp:
+    from: admins
+    to: idp
+    label: signs in
+  idp-pathfinder:
+    from: idp
+    to: pathfinder
+    label: SAML / OIDC
+    points: [[610, 145], [708, 145]]
+    label_at: [659, 138, middle]
+  pathfinder-groups:
+    from: pathfinder
+    to: groups
+    label: applies policy
+    points: [[878, 145], [948, 145]]
+  groups-appliance:
+    from: groups
+    to: appliance
+    label: administers
+    points: [[1118, 145], [1188, 145]]
+  actor-pathfinder:
+    from: actor
+    to: pathfinder
+    label: uses stolen creds
+    drawn: false
+    points: [[194, 240], [216, 240], [216, 106], [793, 106], [793, 120]]
+  actor-apiacct:
+    from: actor
+    to: apiacct
+    label: replays stolen key
+    drawn: false
+    points: [[194, 285], [220, 285], [220, 385], [708, 385]]
+  actor-appliance:
+    from: actor
+    to: appliance
+    label: exploits flaw
+    drawn: false
+    points: [[194, 232], [208, 232], [208, 74], [1273, 74], [1273, 120]]
+  apiclient-apiacct:
+    from: apiclient
+    to: apiacct
+    label: OAuth request
+    points: [[406, 355], [708, 355]]
+  apiacct-xmlapi:
+    from: apiacct
+    to: xmlapi
+    label: issues token
+    points: [[878, 365], [948, 365]]
+  xmlapi-appliance:
+    from: xmlapi
+    to: appliance
+    label: API calls
+    points: [[1033, 340], [1033, 218], [1273, 218], [1273, 170]]
+    label_at: [1155, 212, middle]
+  xmlapi-jumppol:
+    from: xmlapi
+    to: jumppol
+    label: starts session
+    points: [[1033, 390], [1033, 434], [793, 434], [793, 470]]
+    label_at: [915, 428, middle]
+  groups-jumppol:
+    from: groups
+    to: jumppol
+    label: allows jump
+    points: [[980, 170], [980, 250], [662, 250], [662, 495], [708, 495]]
+    label_at: [820, 243, middle]
+  jumppol-recording:
+    from: jumppol
+    to: recording
+    label: opens session
+    points: [[878, 495], [948, 495]]
+  recording-jumpoint:
+    from: recording
+    to: jumpoint
+    label: via segment
+    points: [[1118, 495], [1188, 495]]
+  recording-jumpclient:
+    from: recording
+    to: jumpclient
+    label: direct jump
+    points: [[1033, 520], [1033, 610], [1188, 610]]
+    label_at: [1110, 603, middle]
+  jumpoint-endpoints:
+    from: jumpoint
+    to: endpoints
+    label: RDP, SSH
+    points: [[1358, 495], [1428, 495]]
+    label_at: [1393, 480, middle]
+  jumpclient-endpoints:
+    from: jumpclient
+    to: endpoints
+    label: unattended
+    points: [[1358, 610], [1394, 610], [1394, 512], [1428, 512]]
+    label_at: [1399, 578, start]
+  appliance-syslog:
+    from: appliance
+    to: syslog
+    label: admin events
+    points: [[1358, 158], [1394, 158], [1394, 668], [1033, 668], [1033, 705]]
+    label_at: [1390, 661, end]
+  recording-syslog:
+    from: recording
+    to: syslog
+    label: session events
+    points: [[1033, 520], [1033, 705]]
+    label_at: [1026, 650, end]
+  apiacct-syslog:
+    from: apiacct
+    to: syslog
+    label: API changes
+    points: [[793, 390], [793, 412], [684, 412], [684, 730], [948, 730]]
+    label_at: [730, 723, middle]
+  syslog-bismtp:
+    from: syslog
+    to: bismtp
+    label: alert rules
+    points: [[1118, 730], [1188, 730]]
+  syslog-siem:
+    from: syslog
+    to: siem
+    label: syslog / TLS
+    points: [[1033, 755], [1033, 790], [1513, 790], [1513, 755]]
+    label_at: [1273, 783, middle]
+  bismtp-siem:
+    from: bismtp
+    to: siem
+    label: SMTP alert
+    points: [[1358, 730], [1428, 730]]
 threats:
   t1:
     title: Access exceeds the approved identity or network boundary
     impact: Privileged settings could be changed outside assigned duties.
     description: A stolen admin password, a broad role or a login from an unexpected network lets someone change privileged
       access settings outside their duties.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: appliance
+    marker: pathfinder
+    path: [actor-pathfinder, pathfinder-groups, groups-appliance]
+    steps: [Sign in with stolen creds, Bypass weak MFA or broad role, Edit privileged settings]
+    outcome:
+      label: Privileged control
+      sub: Admin over managed access
+      cell: [6, 0]
+      points: [[1358, 145], [1428, 145]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -133,9 +424,15 @@ threats:
     impact: Privileged data or service capacity may be affected.
     description: An API key that is never rotated or bound to source IPs is stolen and used to reset local account passwords
       or run other API operations.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: appliance
+    marker: apiacct
+    path: [actor-apiacct, apiacct-xmlapi, xmlapi-appliance]
+    steps: [Replay stolen API key, Obtain OAuth token for API, Reset passwords via API]
+    outcome:
+      label: Instance takeover
+      sub: Access to managed systems
+      cell: [6, 2]
+      points: [[1358, 145], [1406, 145], [1406, 365], [1428, 365]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1550.001
@@ -158,9 +455,16 @@ threats:
     impact: Sensitive resources may be reached without required approval or recording.
     description: A remote session reaches a sensitive endpoint through a flat network path, with no approval step and no recording
       of what was done.
-    target: asset-3
-    marker: entry-3
-    path: [cross-3, apply-3, reach-3]
+    target: endpoints
+    marker: jumppol
+    path: [actor-pathfinder, pathfinder-groups, groups-jumppol, jumppol-recording, recording-jumpoint, jumpoint-endpoints]
+    steps: [Use compromised account, Hold broad jump permissions, Jump without approval, Skip session recording, Cross flat Jumpoint
+        path, Reach target endpoint]
+    outcome:
+      label: Unrecorded access
+      sub: Hands-on endpoint control
+      cell: [6, 4]
+      points: [[1513, 520], [1513, 585]]
     stride: [Elevation of privilege, Repudiation]
     attack:
     - id: T1133
@@ -180,9 +484,15 @@ threats:
     impact: Investigators may lack timely evidence of exposure.
     description: Unusual admin or API activity, or a known-exploited flaw in the installed release, goes unnoticed because
       alerts and logs are not reviewed and patches lag.
-    target: asset-4
-    marker: entry-4
-    path: [cross-4, apply-4, reach-4]
+    target: siem
+    marker: appliance
+    path: [actor-appliance, appliance-syslog, syslog-siem]
+    steps: [Exploit unpatched flaw, Events stay unreviewed, Delayed SIEM detection]
+    outcome:
+      label: Late detection
+      sub: Longer exposure window
+      cell: [2, 5]
+      points: [[1513, 755], [1513, 804], [532, 804], [532, 755]]
     stride: [Repudiation, Elevation of privilege]
     attack:
     - id: T1190
@@ -200,7 +510,7 @@ threats:
         one as known exploited.
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [pathfinder]
     coverage:
       t1: limits
     coverage_notes:
@@ -219,7 +529,7 @@ controls:
       unknown: Group settings cannot establish coverage for other PRA editions or API authentication.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [groups]
     coverage:
       t1: limits
     coverage_notes:
@@ -237,7 +547,7 @@ controls:
       unknown: Membership in a single group does not resolve policy precedence.
       status: gap
   '1.3':
-    at: [boundary-1]
+    at: [appliance]
     coverage:
       t1: limits
     coverage_notes:
@@ -255,7 +565,7 @@ controls:
       unknown: A reverse proxy or unclassified source prevents attribution.
       status: gap
   '2.1':
-    at: [boundary-2]
+    at: [apiacct]
     coverage:
       t2: limits
     coverage_notes:
@@ -279,7 +589,7 @@ controls:
       status: pack
       technique: monitor-beyondtrust-2-1-retired-api-account
   '2.2':
-    at: [boundary-2]
+    at: [xmlapi]
     coverage:
       t2: limits
     coverage_notes:
@@ -299,7 +609,7 @@ controls:
       unknown: The cited Password Safe SCIM release cannot establish a configurable PRA-wide limit.
       status: gap
   '2.3':
-    at: [boundary-2]
+    at: [syslog]
     coverage:
       t2: detects
     coverage_notes:
@@ -317,7 +627,7 @@ controls:
       unknown: Account administration events do not enumerate every API request or its rate.
       status: gap
   '3.1':
-    at: [boundary-3]
+    at: [jumpoint]
     coverage:
       t3: limits
     coverage_notes:
@@ -335,7 +645,7 @@ controls:
       unknown: Installation evidence alone omits firewall and endpoint enforcement.
       status: gap
   '3.2':
-    at: [boundary-3]
+    at: [jumpclient]
     coverage:
       t3: limits
     coverage_notes:
@@ -355,7 +665,7 @@ controls:
         designated jump server and any alternate route to be reconciled separately.
       status: gap
   '4.1':
-    at: [boundary-3]
+    at: [recording]
     coverage:
       t3: limits
     coverage_notes:
@@ -375,7 +685,7 @@ controls:
       status: pack
       technique: monitor-beyondtrust-4-1-screen-sharing-recording
   '4.2':
-    at: [boundary-3]
+    at: [jumppol]
     coverage:
       t3: limits
     coverage_notes:
@@ -393,7 +703,7 @@ controls:
       unknown: A ticket identifier alone cannot establish authorization.
       status: gap
   '5.1':
-    at: [boundary-4]
+    at: [bismtp]
     coverage:
       t4: detects
     coverage_notes:
@@ -411,7 +721,7 @@ controls:
       unknown: Configured transport alone cannot establish triggering or receipt.
       status: gap
   '5.2':
-    at: [boundary-4]
+    at: [syslog]
     coverage:
       t4: detects
     coverage_notes:
@@ -438,7 +748,7 @@ controls:
       date: Oct 2026
       sources:
       - vc-beyondtrust-com-a02868
-    at: [boundary-4]
+    at: [appliance]
     coverage:
       t4: limits
     coverage_notes:

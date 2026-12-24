@@ -10,6 +10,31 @@ sources:
     date: Undated, read Dec 2026
     by: Bito
     url: https://docs.bito.ai/ai-code-reviews-in-git/install-run-using-bito-cloud/create-or-customize-an-agent-instance
+  arch-bito-github:
+    title: Guide for GitHub - Bito docs
+    date: Undated, read Dec 2026
+    by: Bito
+    url: https://docs.bito.ai/ai-code-reviews-in-git/install-run-using-bito-cloud/guide-for-github
+  arch-bito-settings:
+    title: Agent settings - Bito docs
+    date: Undated, read Dec 2026
+    by: Bito
+    url: https://docs.bito.ai/ai-code-reviews-in-git/agent-settings
+  arch-bito-repocfg:
+    title: Repo level settings - Bito docs
+    date: Undated, read Dec 2026
+    by: Bito
+    url: https://docs.bito.ai/ai-code-reviews-in-git/agent-settings/repo-level-settings
+  arch-bito-props:
+    title: 'Agent Configuration: bito-cra.properties File - Bito docs'
+    date: Undated, read Dec 2026
+    by: Bito
+    url: https://docs.bito.ai/ai-code-reviews-in-git/install-run-as-a-self-hosted-service/agent-configuration-bito-cra.properties-file
+  arch-bito-sec:
+    title: Privacy and security - Bito docs
+    date: Undated, read Dec 2026
+    by: Bito
+    url: https://docs.bito.ai/privacy-and-security
 scope: Bito Cloud GitHub App installation and agent instance configuration, plus the separate self-hosted AI Code Review Agent
   property file.
 caveats:
@@ -20,63 +45,231 @@ caveats:
   and effective operation require independent evidence.
 - ATLAS and PHANTOM-B cover the AI review agent. PHANTOM-B has no ids, so each threat lists its letters with a line on why;
   the App access threat has no AI angle and says so.
-zones: [Caller, Control boundary, Product]
+parts_label: your Bito deployment and what reaches it
+diagram_description: Your organization holds your engineering and GitHub environment, your Bito deployment (the Bito Cloud
+  agent plane and optional self-hosted CRA container with scanners), and an independent CI secret check. Developers install
+  the Bito GitHub App granting access to selected or all repositories and connect it to a Bito Cloud workspace. Pull requests
+  and repo-level config files reach Agent instance settings, which govern the AI Code Review Agent that posts PR review comments
+  and findings. In self-hosted deployments, bito-cra.properties configures the CRA container and built-in secret and SAST
+  scanners alongside an independent non-AI required CI check. Selecting a threat numbers each step of its attack path and
+  ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your engineering & GitHub, Your Bito deployment, Bito Cloud agent plane, Self-hosted
+    CRA & scanners, Security checks & CI]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your engineering & GitHub: boundary
+  Your Bito deployment: vendor
+  Bito Cloud agent plane: vendor
+  Self-hosted CRA & scanners: vendor
+  Security checks & CI: operations
+layout:
+  columns: [[44, 150], [240, 156], [454, 160], [668, 170], [900, 170], [1132, 170], [1352, 170]]
+  rows: [120, 240, 360, 490]
+  node_height: 50
+  size: [1580, 610]
+  zones:
+    Outside your org: [30, 20, 178, 560, 40, 38]
+    Your organization: [222, 20, 1330, 560, 232, 38]
+    Your engineering & GitHub: [230, 60, 398, 380, 240, 78]
+    Your Bito deployment: [648, 52, 672, 514, 658, 70]
+    Bito Cloud agent plane: [658, 86, 652, 354, 668, 104]
+    Self-hosted CRA & scanners: [658, 454, 652, 102, 668, 472]
+    Security checks & CI: [1338, 454, 198, 102, 1348, 472]
 nodes:
   actor:
-    label: Unapproved input
+    label: Untrusted contributor
     sub: Repo, PR or config file
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Selected repo grant
-    sub: GitHub App scope
+    zone: Outside your org
+    col: 0
+    row: 1
+  devs:
+    label: Developers & admins
+    sub: GitHub org & PR merges
+    kind: actor
+    zone: Your engineering & GitHub
+    col: 1
+    row: 0
+    sources: [arch-bito-github]
+  ghapp:
+    label: Bito GitHub App grant
+    sub: All vs selected repos
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Org repositories
-    sub: Source and PRs
+    zone: Your engineering & GitHub
+    col: 2
+    row: 0
+    sources: [arch-bito-github, arch-bito-sec]
+  repos:
+    label: Org GitHub repositories
+    sub: Source code, PR branches
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Agent settings
-    sub: Admin policy, scanners
+    zone: Your engineering & GitHub
+    col: 2
+    row: 1
+    sources: [arch-bito-github]
+  repocfg:
+    label: Repo config & rules
+    sub: Branch-level overrides
+    kind: entry
+    zone: Your engineering & GitHub
+    col: 2
+    row: 2
+    sources: [arch-bito-repocfg, vc-docs-bito-ai-c51ef4]
+  workspace:
+    label: Bito Cloud workspace
+    sub: Instance & repo activation
+    kind: service
+    zone: Bito Cloud agent plane
+    col: 3
+    row: 0
+    sources: [arch-bito-github, vc-docs-bito-ai-c51ef4]
+  agentset:
+    label: Agent instance settings
+    sub: Allow config file toggle
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Review policy
-    sub: AI review and findings
+    zone: Bito Cloud agent plane
+    col: 3
+    row: 2
+    sources: [arch-bito-settings, vc-docs-bito-ai-c51ef4]
+  aiagent:
+    label: AI Code Review Agent
+    sub: LLM review & PR comments
+    kind: service
+    zone: Bito Cloud agent plane
+    col: 4
+    row: 2
+    sources: [arch-bito-settings, arch-bito-sec]
+  review:
+    label: PR review & findings
+    sub: Merge-path feedback
     kind: asset
-    zone: Product
-  entry-1:
-    label: GitHub App install
-    sub: Repository access
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Repo review config
-    sub: Config and agent rules
-    kind: entry
-    zone: Control boundary
+    zone: Bito Cloud agent plane
+    col: 5
+    row: 2
+    sources: [arch-bito-settings]
+  props:
+    label: bito-cra.properties
+    sub: secret_scanner_feedback
+    kind: boundary
+    zone: Self-hosted CRA & scanners
+    col: 3
+    row: 3
+    sources: [arch-bito-props]
+  selfhost:
+    label: Self-hosted CRA
+    sub: cli / server webhook mode
+    kind: service
+    zone: Self-hosted CRA & scanners
+    col: 4
+    row: 3
+    sources: [arch-bito-props]
+  scanners:
+    label: Secret & SAST scans
+    sub: Whispers, Snyk, linters
+    kind: service
+    zone: Self-hosted CRA & scanners
+    col: 5
+    row: 3
+    sources: [arch-bito-props, arch-bito-sec]
+  indscan:
+    label: Independent CI scan
+    sub: Non-AI required check
+    kind: service
+    zone: Security checks & CI
+    col: 6
+    row: 3
+    sources: [arch-bito-props]
 edges:
-  cross-1: [actor, entry-1, installs]
-  reach-1: [boundary-1, asset-1, reads]
-  cross-2: [actor, entry-2, submits PR]
-  reach-2: [boundary-2, asset-2, drives review]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
+  devs-ghapp:
+    from: devs
+    to: ghapp
+    label: installs
+  ghapp-repos:
+    from: ghapp
+    to: repos
+    label: grants scope
+  ghapp-workspace:
+    from: ghapp
+    to: workspace
+    label: connects
+    label_at: [644, 134, middle]
+  workspace-agentset:
+    from: workspace
+    to: agentset
+    label: configures
+    points: [[753, 170], [753, 360]]
+    label_at: [760, 265, start]
+  repos-repocfg:
+    from: repos
+    to: repocfg
+    label: contains PR
+  repocfg-agentset:
+    from: repocfg
+    to: agentset
+    label: overrides
+    label_at: [644, 374, middle]
+  agentset-aiagent:
+    from: agentset
+    to: aiagent
+    label: governs
+  aiagent-review:
+    from: aiagent
+    to: review
+    label: posts
+    label_at: [1101, 374, middle]
+  props-selfhost:
+    from: props
+    to: selfhost
+    label: configures
+  selfhost-scanners:
+    from: selfhost
+    to: scanners
+    label: runs scans
+  scanners-indscan:
+    from: scanners
+    to: indscan
+    label: pairs
+    label_at: [1327, 504, middle]
+  aiagent-selfhost:
+    from: aiagent
+    to: selfhost
+    label: optional mode
+    points: [[985, 410], [985, 490]]
+    label_at: [992, 449, start]
+  devs-props:
+    from: devs
+    to: props
+    label: configures file
+    points: [[240, 145], [226, 145], [226, 515], [668, 515]]
+    label_at: [450, 508, middle]
+  actor-ghapp:
+    from: actor
+    to: ghapp
+    label: abuses grant
+    drawn: false
+    points: [[194, 244], [214, 244], [214, 74], [534, 74], [534, 120]]
+  actor-repocfg:
+    from: actor
+    to: repocfg
+    label: opens PR
+    drawn: false
+    points: [[194, 286], [214, 286], [214, 434], [534, 434], [534, 410]]
 threats:
   t1:
     title: The App retains access to unintended repositories
     impact: A broad installation can expose source beyond the repositories approved for review.
     description: The Bito GitHub App is installed on all repositories, so the vendor service can read source that was never
       approved for AI review.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: repos
+    marker: ghapp
+    path: [actor-ghapp, ghapp-repos]
+    steps: [Abuse broad App install, Read unapproved repositories]
+    outcome:
+      label: Unapproved source out
+      sub: Source and secrets exposed
+      cell: [1, 1]
+      points: [[454, 265], [396, 265]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -100,9 +293,15 @@ threats:
     impact: Repository input can influence automated review while gaps in independent scanning remain unseen.
     description: A pull request carries a config file or agent rules that change how the AI reviews it, or text that steers
       the review, so a risky change or a committed secret passes without a finding.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: review
+    marker: repocfg
+    path: [actor-repocfg, repocfg-agentset, agentset-aiagent, aiagent-review]
+    steps: [Open PR with override rules, Override central agent policy, Steer AI review evaluation, Merge risky code or secret]
+    outcome:
+      label: Risky code merged
+      sub: Clean review hides secrets
+      cell: [6, 2]
+      points: [[1302, 385], [1352, 385]]
     stride: [Tampering, Elevation of privilege]
     attack:
     - id: T1685
@@ -129,7 +328,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [ghapp]
     coverage:
       t1: limits
     coverage_notes:
@@ -152,7 +351,7 @@ controls:
       status: pack
       technique: monitor-bito-1-1-repository-selection-granted-repositories
   '2.1':
-    at: [boundary-2]
+    at: [agentset]
     coverage:
       t2: limits
     coverage_notes:
@@ -174,7 +373,7 @@ controls:
       status: pack
       technique: monitor-bito-2-1-allow-repo-config
   '2.2':
-    at: [boundary-2]
+    at: [props]
     coverage:
       t2: detects
     coverage_notes:

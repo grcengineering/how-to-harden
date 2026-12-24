@@ -21,79 +21,351 @@ sources:
     date: Mar 2019
     by: The Register, on Adversis research
     url: https://www.theregister.com/2019/03/11/box_customers_exposed/
+  arch-box-auth:
+    title: Authentication - Box Dev Docs
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://developer.box.com/guides/authentication/
+  arch-box-oauth:
+    title: OAuth 2.0 authentication - Box Dev Docs
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://developer.box.com/guides/authentication/oauth2/
+  arch-box-jwt:
+    title: JWT authentication - Box Dev Docs
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://developer.box.com/guides/authentication/jwt/
+  arch-box-appappr:
+    title: Platform app approval - Box Dev Docs
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://developer.box.com/guides/authorization/platform-app-approval/
+  arch-box-events:
+    title: Enterprise Events - Box Dev Docs
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://developer.box.com/guides/events/enterprise-events/
+  arch-box-links:
+    title: Shared Links - Box Dev Docs
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://developer.box.com/guides/shared-links/
+  arch-box-entcfg:
+    title: Get enterprise configuration - Box Dev Docs
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://developer.box.com/reference/v2025.0/get-enterprise-configurations-id/
+  arch-box-devtrust:
+    title: Setting Up Device Trust Security Requirements - Box Support
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://support.box.com/hc/en-us/articles/360044194993-Setting-Up-Device-Trust-Security-Requirements
+  arch-box-restrict:
+    title: Restricting Applications from the Admin Console - Box Support
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://support.box.com/hc/en-us/articles/360043691294-Restricting-Applications-from-the-Admin-Console
+  arch-box-shield:
+    title: Shield Access Policy Settings - Box Support
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://support.box.com/hc/en-us/articles/14596333776403-Shield-Access-Policy-Settings
+  arch-box-secbest:
+    title: Best Practice - Choosing Security Settings - Box Support
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://support.box.com/hc/en-us/articles/360044193273-Best-Practice-Choosing-Security-Settings
 scope: Managed Box identities, enterprise settings, content sharing and application access.
 caveats:
 - Enterprise configuration captures use Box API version 2025.0. Group overrides, IdP factors, app grants and existing links
   have separate scopes.
-zones: [Caller, Control boundary, Product]
+parts_label: your Box enterprise and what reaches it
+diagram_description: Your organization holds your managed users and admins, your SAML identity provider, your Box enterprise
+  (authentication, sessions and roles; apps and service accounts; content, links and Shield; and Enterprise Events), and your
+  SIEM. Third-party OAuth apps sit outside your organization. Users sign in through your SAML IdP to Enterprise SSO and session
+  policies, Box Device Trust and the Admin Console. Server apps use JWT Service Accounts and user apps pass Platform App Approval
+  and OAuth 2.0 to reach the Box Content API and managed folders and files. Shared Links pass through Box Shield policy checks.
+  The Enterprise Events API streams admin and Shield events to your SIEM. Selecting a threat numbers each step of its attack
+  path and ends at what the attacker gains.
+zones: [Outside your org, Third-party apps, Your organization, Your users & devices, Workforce identity, Your Box enterprise,
+  'Auth, sessions & roles', Apps & service accounts, 'Content, links & Shield', Enterprise Events, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Third-party apps: external
+  Your organization: tenant
+  Your users & devices: boundary
+  Workforce identity: boundary
+  Your Box enterprise: vendor
+  Auth, sessions & roles: vendor
+  Apps & service accounts: vendor
+  Content, links & Shield: vendor
+  Enterprise Events: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [240, 156], [448, 156], [668, 170], [900, 170], [1132, 170], [1352, 170]]
+  rows: [120, 240, 360, 480, 600]
+  node_height: 50
+  size: [1586, 710]
+  zones:
+    Outside your org: [30, 20, 178, 660, 40, 38]
+    Third-party apps: [38, 326, 162, 102, 48, 344]
+    Your organization: [222, 20, 1336, 660, 232, 38]
+    Your users & devices: [230, 60, 178, 134, 240, 78]
+    Workforce identity: [434, 60, 184, 134, 444, 78]
+    Your Box enterprise: [648, 52, 672, 616, 658, 70]
+    Auth, sessions & roles: [658, 86, 652, 102, 668, 104]
+    Apps & service accounts: [658, 206, 652, 222, 668, 224]
+    Content, links & Shield: [658, 446, 652, 102, 668, 464]
+    Enterprise Events: [1114, 566, 196, 100, 1124, 584]
+    Security operations: [1338, 566, 200, 100, 1348, 584]
 nodes:
   actor:
-    label: Outside approved scope
-    sub: User, link holder or app
+    label: Attacker
+    sub: Stolen login, link or app
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Sign-in and session
-    sub: SSO, device, timeout
+    zone: Outside your org
+    col: 0
+    row: 1
+  oauthapps:
+    label: Third-party OAuth apps
+    sub: Partner & custom Box apps
+    kind: actor
+    zone: Third-party apps
+    col: 0
+    row: 2
+    sources: [arch-box-oauth, arch-box-restrict]
+  users:
+    label: Managed users & admins
+    sub: Web, Box Drive, co-admins
+    kind: actor
+    zone: Your users & devices
+    col: 1
+    row: 0
+    sources: [arch-box-secbest, arch-box-devtrust]
+  idp:
+    label: Your SAML IdP
+    sub: SSO, MFA, conditional access
+    kind: identity
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [arch-box-auth, arch-box-secbest]
+  sso:
+    label: Enterprise SSO & sessions
+    sub: SAML, inactivity timeout
+    kind: entry
+    zone: Auth, sessions & roles
+    col: 3
+    row: 0
+    sources: [arch-box-auth, arch-box-entcfg, vc-support-box-com-eac1ec]
+  devtrust:
+    label: Box Device Trust
+    sub: OS, encryption, screen lock
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Box user session
-    sub: The user's files
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Enterprise privileges
-    sub: Admin and service roles
+    zone: Auth, sessions & roles
+    col: 4
+    row: 0
+    sources: [arch-box-devtrust, vc-support-box-com-8e2d3c]
+  admincon:
+    label: Admin Console & roles
+    sub: Admin, co-admin privileges
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Managed content
-    sub: Enterprise folders
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Sharing and Shield
-    sub: Link scope, Shield rules
+    zone: Auth, sessions & roles
+    col: 5
+    row: 0
+    sources: [arch-box-secbest, arch-box-restrict]
+  svcacct:
+    label: JWT Service Accounts
+    sub: Server-to-server app creds
+    kind: identity
+    zone: Apps & service accounts
+    col: 4
+    row: 1
+    sources: [arch-box-jwt]
+  boxapi:
+    label: Box Content API
+    sub: v2025.0 file & admin API
+    kind: entry
+    zone: Apps & service accounts
+    col: 5
+    row: 1
+    sources: [arch-box-entcfg, arch-box-auth]
+  appappr:
+    label: Platform App Approval
+    sub: Allowlist & scope review
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Shared files
-    sub: Links and collaborations
-    kind: asset
-    zone: Product
-  boundary-4:
-    label: App approval
-    sub: OAuth app allowlist
+    zone: Apps & service accounts
+    col: 3
+    row: 2
+    sources: [arch-box-appappr, arch-box-restrict]
+  oauth:
+    label: OAuth 2.0 authorization
+    sub: Delegated user access token
+    kind: identity
+    zone: Apps & service accounts
+    col: 4
+    row: 2
+    sources: [arch-box-oauth]
+  links:
+    label: Shared Links
+    sub: Audience, password, expiry
+    kind: entry
+    zone: Content, links & Shield
+    col: 3
+    row: 3
+    sources: [arch-box-links, box-links-2019]
+  shield:
+    label: Box Shield
+    sub: Classification & alerts
     kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Delegated files
-    sub: Reachable by app tokens
+    zone: Content, links & Shield
+    col: 4
+    row: 3
+    sources: [arch-box-shield]
+  files:
+    label: Managed folders & files
+    sub: Enterprise content store
     kind: asset
-    zone: Product
+    zone: Content, links & Shield
+    col: 5
+    row: 3
+    sources: [arch-box-links, arch-box-shield]
+  events:
+    label: Enterprise Events API
+    sub: /events, admin_logs stream
+    kind: service
+    zone: Enterprise Events
+    col: 5
+    row: 4
+    sources: [arch-box-events, vc-support-box-com-73bc6e]
+  siem:
+    label: Your SIEM
+    sub: Monitors alerts & drift
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 4
+    sources: [arch-box-events]
 edges:
-  cross-1: [actor, boundary-1, signs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, boundary-2, administers]
-  reach-2: [boundary-2, asset-2, controls]
-  cross-3: [actor, boundary-3, opens link]
-  reach-3: [boundary-3, asset-3, exposes]
-  cross-4: [actor, boundary-4, requests consent]
-  reach-4: [boundary-4, asset-4, delegates]
+  users-idp:
+    from: users
+    to: idp
+    label: signs in
+  idp-sso:
+    from: idp
+    to: sso
+    label: SAML
+    label_at: [636, 134, middle]
+  sso-devtrust:
+    from: sso
+    to: devtrust
+    label: checks
+  devtrust-admincon:
+    from: devtrust
+    to: admincon
+    label: opens
+  devtrust-files:
+    from: devtrust
+    to: files
+    label: allows user
+    points: [[985, 170], [985, 200], [1106, 200], [1106, 444], [1217, 444], [1217, 480]]
+    label_at: [1100, 325, end]
+  admincon-svcacct:
+    from: admincon
+    to: svcacct
+    label: manages
+    points: [[1217, 170], [1217, 202], [985, 202], [985, 240]]
+    label_at: [1155, 196, end]
+  svcacct-boxapi:
+    from: svcacct
+    to: boxapi
+    label: JWT token
+  oauthapps-appappr:
+    from: oauthapps
+    to: appappr
+    label: requests
+    label_at: [430, 374, middle]
+  appappr-oauth:
+    from: appappr
+    to: oauth
+    label: approves
+  oauth-boxapi:
+    from: oauth
+    to: boxapi
+    label: bearer
+    points: [[1070, 385], [1217, 385], [1217, 290]]
+    label_at: [1145, 378, middle]
+  boxapi-files:
+    from: boxapi
+    to: files
+    label: reads/writes
+    points: [[1217, 290], [1217, 480]]
+    label_at: [1224, 412, start]
+  links-shield:
+    from: links
+    to: shield
+    label: checks policy
+  shield-files:
+    from: shield
+    to: files
+    label: controls
+  shield-events:
+    from: shield
+    to: events
+    label: alerts
+    points: [[985, 530], [985, 625], [1132, 625]]
+    label_at: [1058, 618, middle]
+  files-events:
+    from: files
+    to: events
+    label: audit log
+    points: [[1217, 530], [1217, 600]]
+    label_at: [1224, 565, start]
+  events-siem:
+    from: events
+    to: siem
+    label: streams
+    label_at: [1327, 616, middle]
+  actor-sso:
+    from: actor
+    to: sso
+    label: stolen creds
+    drawn: false
+    points: [[194, 244], [216, 244], [216, 74], [753, 74], [753, 120]]
+  actor-admincon:
+    from: actor
+    to: admincon
+    label: abuses admin
+    drawn: false
+    points: [[194, 256], [210, 256], [210, 62], [1217, 62], [1217, 120]]
+  actor-appappr:
+    from: actor
+    to: appappr
+    label: unapproved app
+    drawn: false
+    points: [[194, 274], [216, 274], [216, 336], [753, 336], [753, 360]]
+  actor-links:
+    from: actor
+    to: links
+    label: opens URL
+    drawn: false
+    points: [[194, 286], [206, 286], [206, 505], [668, 505]]
 threats:
   t1:
     title: Access outside the workforce policy
     impact: An unmanaged session can expose the files assigned to the account.
     description: A phished or reused password, a session on an unmanaged device or a long-lived idle web session gives someone
       a working Box session outside workforce policy.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, reach-1]
+    target: files
+    marker: sso
+    path: [actor-sso, sso-devtrust, devtrust-files]
+    steps: [Use stolen creds or session, Bypass Device Trust check, Open user-accessible files]
+    outcome:
+      label: User files exposed
+      sub: All files account can open
+      cell: [6, 0]
+      points: [[1302, 505], [1334, 505], [1334, 145], [1352, 145]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -115,9 +387,15 @@ threats:
     impact: An overprivileged person or service can administer content outside its approved duties.
     description: A co-admin or service account keeps broad rights after its duties change, so its compromise lets someone
       change sharing settings or pull content across the enterprise.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, reach-2]
+    target: files
+    marker: admincon
+    path: [actor-admincon, admincon-svcacct, svcacct-boxapi, boxapi-files]
+    steps: [Compromise over-scoped admin, Use broad JWT service account, Call Box Content API, Pull enterprise content]
+    outcome:
+      label: Org content exposed
+      sub: Enterprise files & controls
+      cell: [6, 1]
+      points: [[1302, 505], [1334, 505], [1334, 265], [1352, 265]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -137,9 +415,15 @@ threats:
     impact: An open link or an ungoverned classified file can expose enterprise content.
     description: A file or folder shared with an open or guessable link, or a classified file shared externally, can be opened
       by anyone who finds the URL.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, reach-3]
+    target: files
+    marker: links
+    path: [actor-links, links-shield, shield-files]
+    steps: [Guess or open public URL, No Shield block or alert, Download confidential file]
+    outcome:
+      label: Docs public online
+      sub: Confidential files downloaded
+      cell: [6, 3]
+      points: [[1302, 505], [1352, 505]]
     stride: [Information disclosure]
     attack:
     - id: T1530
@@ -160,9 +444,15 @@ threats:
     impact: The application can retain permissions granted to it by the enterprise or a user.
     description: A user consents to an unapproved or later-compromised OAuth app, whose token keeps reading Box content without
       further sign-in or MFA.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, reach-4]
+    target: files
+    marker: appappr
+    path: [actor-appappr, appappr-oauth, oauth-boxapi, boxapi-files]
+    steps: [Approve rogue OAuth app, Mint MFA-free access token, Call Box Content API, Exfiltrate delegated files]
+    outcome:
+      label: Files exfiltrated
+      sub: MFA-free OAuth API access
+      cell: [6, 2]
+      points: [[1302, 505], [1334, 505], [1334, 385], [1352, 385]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1550.001
@@ -181,7 +471,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [sso]
     coverage:
       t1: limits
     coverage_notes:
@@ -202,7 +492,7 @@ controls:
       status: pack
       technique: monitor-box-1-1-sso-required
   '1.2':
-    at: [boundary-2]
+    at: [admincon]
     coverage:
       t2: limits
     coverage_notes:
@@ -228,7 +518,7 @@ controls:
       date: Undated, read Dec 2026
       sources:
       - vc-support-box-com-8e2d3c
-    at: [boundary-1]
+    at: [devtrust]
     coverage:
       t1: limits
     coverage_notes:
@@ -251,7 +541,7 @@ controls:
       status: pack
       technique: monitor-box-1-3-device-trust-event
   '1.4':
-    at: [boundary-1]
+    at: [sso]
     coverage:
       t1: limits
     coverage_notes:
@@ -272,7 +562,7 @@ controls:
       status: pack
       technique: monitor-box-1-4-web-session-duration
   '2.1':
-    at: [boundary-3]
+    at: [links]
     coverage:
       t3: limits
     coverage_notes:
@@ -292,7 +582,7 @@ controls:
       status: pack
       technique: monitor-box-2-1-file-link-audience
   '3.1':
-    at: [boundary-4]
+    at: [appappr]
     coverage:
       t4: limits
     coverage_notes:
@@ -313,7 +603,7 @@ controls:
       status: pack
       technique: monitor-box-3-1-app-authorization-event
   '3.2':
-    at: [boundary-2]
+    at: [svcacct]
     coverage:
       t2: limits
     coverage_notes:
@@ -334,7 +624,7 @@ controls:
       status: pack
       technique: monitor-box-3-2-service-account-status
   '4.1':
-    at: [boundary-3]
+    at: [shield]
     coverage:
       t3: detects
     coverage_notes:

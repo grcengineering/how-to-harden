@@ -15,6 +15,36 @@ sources:
     date: Undated, read Dec 2026
     by: Assembled
     url: https://support.assembled.com/hc/en-us/articles/50413354064909-November-13-2026-security-incident
+  arch-scim:
+    title: SCIM provisioning - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/45775797385613-SCIM-provisioning
+  arch-roles:
+    title: Roles and permissions - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions
+  arch-custom-integrations:
+    title: Custom integrations - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/47949671516813-Custom-integrations
+  arch-integrations:
+    title: Third-party integrations - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations
+  arch-mcp-server:
+    title: Assembled MCP server - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/45407559982221-Assembled-MCP-server
+  arch-api-reference:
+    title: API Reference - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://docs.assembled.com/
 scope: Assembled company-wide administration. Support manages mandatory SSO, WorkOS supports directory sync, and external
   client access through the Assembled MCP server is separate from AI-agent MCP connectors.
 caveats:
@@ -26,63 +56,297 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Assembled, so no campaign badge shows.
 - PHANTOM-B has no ids, so each threat lists its letters with a line on why.
-zones: [Caller, Control boundary, Product]
+parts_label: your Assembled company and what connects to it
+diagram_description: Your organization holds your SAML identity provider, admins, custom integrations, integration owners,
+  the platforms Assembled syncs with and your Assembled company (hosted by Assembled). People sign in at the Assembled sign-in
+  page with SAML, a password or Google; SCIM provisioning through WorkOS Directory Sync creates and deactivates people, whose
+  roles decide who can edit company settings. Custom integrations call the Assembled API with a key, and an outside AI assistant
+  reads workforce data through the Assembled MCP server. Integration owners connect platforms such as Zendesk and Salesforce,
+  and Assembled stores their credentials to sync. Selecting a threat numbers each step of its path and ends at what it causes.
+zones: [Outside your org, Third-party AI assistants, Your organization, Workforce identity, Your people, Your apps, Integration
+    owners, Your connected platforms, Your Assembled company, Sign-in and SCIM, Manage team, Company data, API and MCP, Third-party
+    integrations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Third-party AI assistants: external
+  Your organization: tenant
+  Workforce identity: boundary
+  Your people: boundary
+  Your apps: boundary
+  Integration owners: boundary
+  Your connected platforms: boundary
+  Your Assembled company: vendor
+  Sign-in and SCIM: vendor
+  Manage team: vendor
+  Company data: vendor
+  API and MCP: vendor
+  Third-party integrations: vendor
+layout:
+  columns: [[56, 150], [306, 150], [530, 156], [740, 156], [950, 156], [1190, 150]]
+  rows: [116, 216, 316, 416, 516, 616, 716]
+  node_height: 50
+  size: [1400, 810]
+  zones:
+    Outside your org: [16, 20, 204, 766, 28, 40]
+    Third-party AI assistants: [24, 484, 188, 92, 34, 502]
+    Your organization: [234, 20, 1152, 766, 246, 40]
+    Workforce identity: [292, 180, 178, 96, 302, 198]
+    Your people: [292, 282, 178, 94, 302, 300]
+    Your apps: [292, 384, 178, 92, 302, 402]
+    Integration owners: [292, 584, 178, 92, 302, 602]
+    Your connected platforms: [1176, 584, 178, 92, 1186, 602]
+    Your Assembled company: [516, 148, 604, 536, 528, 166]
+    Sign-in and SCIM: [522, 180, 172, 196, 532, 198]
+    Manage team: [732, 180, 172, 196, 742, 198]
+    Company data: [942, 280, 172, 196, 952, 298]
+    API and MCP: [522, 384, 172, 192, 532, 402]
+    Third-party integrations: [522, 584, 382, 92, 532, 602]
 nodes:
-  actor:
-    label: Former user or app
-    sub: Workforce or integration
+  former-user:
+    label: Former employee
+    sub: Account left active
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: SSO, SCIM, roles
-    sub: IdP, WorkOS sync, roles
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Company admin
-    sub: Settings, roles, people
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Keys and connections
-    sub: API keys, MCP role
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Workforce data
-    sub: Schedules, external apps
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workforce account
-    sub: SSO sign-in
+    zone: Outside your org
+    col: 0
+    row: 0
+    sources: [arch-scim, vc-support-assembled-com-ad72ff]
+  ai-client:
+    label: AI assistant
+    sub: Claude, ChatGPT client
+    kind: actor
+    zone: Third-party AI assistants
+    col: 0
+    row: 4
+    sources: [arch-mcp-server]
+  attacker:
+    label: Attacker
+    sub: Holds stolen credentials
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 6
+  idp:
+    label: Your SAML IdP
+    sub: Okta, Entra ID; NameID email
+    kind: identity
+    zone: Workforce identity
+    col: 1
+    row: 1
+    sources: [vc-support-assembled-com-ad72ff, arch-scim]
+  admins:
+    label: Admins, managers
+    sub: Admin or custom roles
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 2
+    sources: [arch-roles]
+  custom-app:
+    label: Custom integration
+    sub: Your code holds an API key
+    kind: service
+    zone: Your apps
+    col: 1
+    row: 3
+    sources: [arch-custom-integrations]
+  owners:
+    label: Integration owners
+    sub: Connect with own account
+    kind: actor
+    zone: Integration owners
+    col: 1
+    row: 5
+    sources: [arch-integrations]
+  signin:
+    label: Assembled sign-in
+    sub: SAML, password or Google
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Integration or AI
-    sub: Connector, MCP client
+    zone: Sign-in and SCIM
+    col: 2
+    row: 1
+    sources: [vc-support-assembled-com-ad72ff]
+  scim:
+    label: SCIM provisioning
+    sub: WorkOS Directory Sync
+    kind: service
+    zone: Sign-in and SCIM
+    col: 2
+    row: 2
+    sources: [arch-scim]
+  people-mgmt:
+    label: People management
+    sub: Active or deactivated
+    kind: identity
+    zone: Manage team
+    col: 3
+    row: 1
+    sources: [arch-scim, arch-roles]
+  roles:
+    label: Roles and permissions
+    sub: Who edits roles, keys, MCP
+    kind: identity
+    zone: Manage team
+    col: 3
+    row: 2
+    sources: [arch-roles, arch-custom-integrations, arch-mcp-server]
+  settings:
+    label: Company settings
+    sub: Roles, people, integrations
+    kind: asset
+    zone: Company data
+    col: 4
+    row: 2
+    sources: [arch-roles]
+  wfm-data:
+    label: WFM data
+    sub: Schedules, forecasts, adherence
+    kind: asset
+    zone: Company data
+    col: 4
+    row: 3
+    sources: [arch-mcp-server, arch-api-reference]
+  api:
+    label: Assembled API
+    sub: sk_live_ key, Basic auth
     kind: entry
-    zone: Control boundary
+    zone: API and MCP
+    col: 2
+    row: 3
+    sources: [arch-api-reference, arch-custom-integrations]
+  mcp:
+    label: Assembled MCP server
+    sub: OAuth; reads all MCP data
+    kind: entry
+    zone: API and MCP
+    col: 2
+    row: 4
+    sources: [arch-mcp-server]
+  integrations:
+    label: Third-party integrations
+    sub: Connected, sync status
+    kind: service
+    zone: Third-party integrations
+    col: 2
+    row: 5
+    sources: [arch-integrations]
+  creds:
+    label: Integration credentials
+    sub: Tokens Assembled stores
+    kind: asset
+    zone: Third-party integrations
+    col: 3
+    row: 5
+    sources: [arch-integrations, vc-support-assembled-com-c146d9]
+  platforms:
+    label: Zendesk, Salesforce, Slack
+    sub: Drive, Calendar, Intercom
+    kind: service
+    zone: Your connected platforms
+    col: 5
+    row: 5
+    sources: [arch-integrations, vc-support-assembled-com-c146d9]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, administers]
-  cross-2: [actor, entry-2, connects]
-  reach-2: [boundary-2, asset-2, 'reads, changes']
-  apply-1: [entry-1, boundary-1, 'checks SSO, role']
-  apply-2: [entry-2, boundary-2, 'checks key, role']
+  former-user-signin:
+    from: former-user
+    to: signin
+    label: password or Google
+    points: [[206, 141], [493, 141], [493, 226], [530, 226]]
+    label_at: [350, 134, middle]
+  admins-idp:
+    from: admins
+    to: idp
+    label: SSO
+    label_at: [388, 291, start]
+  idp-signin:
+    from: idp
+    to: signin
+    label: SAML
+  idp-scim:
+    from: idp
+    to: scim
+    label: Directory Sync
+    points: [[456, 256], [480, 256], [480, 341], [530, 341]]
+    label_at: [475, 306, end]
+  signin-people-mgmt:
+    from: signin
+    to: people-mgmt
+    label: by email
+  scim-people-mgmt:
+    from: scim
+    to: people-mgmt
+    label: deactivates
+    points: [[686, 341], [713, 341], [713, 251], [740, 251]]
+    label_at: [708, 300, end]
+  people-mgmt-roles:
+    from: people-mgmt
+    to: roles
+    label: assigns role
+  roles-settings:
+    from: roles
+    to: settings
+    label: edits
+  admins-custom-app:
+    from: admins
+    to: custom-app
+    label: issues API key
+    label_at: [388, 388, start]
+  custom-app-api:
+    from: custom-app
+    to: api
+    label: key as user
+  api-wfm-data:
+    from: api
+    to: wfm-data
+    label: reads, writes
+  ai-client-mcp:
+    from: ai-client
+    to: mcp
+    label: OAuth
+  mcp-wfm-data:
+    from: mcp
+    to: wfm-data
+    label: reads all data
+    points: [[686, 541], [1028, 541], [1028, 466]]
+    label_at: [860, 534, middle]
+  owners-integrations:
+    from: owners
+    to: integrations
+    label: connects
+  integrations-creds:
+    from: integrations
+    to: creds
+    label: stores
+  creds-platforms:
+    from: creds
+    to: platforms
+    label: syncs as owner
+  platforms-wfm-data:
+    from: platforms
+    to: wfm-data
+    label: syncs data
+    points: [[1265, 616], [1265, 441], [1106, 441]]
+    label_at: [1272, 530, start]
+  attacker-creds:
+    from: attacker
+    to: creds
+    label: obtains
+    drawn: false
+    points: [[206, 741], [818, 741], [818, 666]]
 threats:
   t1:
     title: A workforce account remains usable outside its approved role
     impact: A valid cloud account can retain access or privileged permissions after a role change or departure.
     description: A user who left or changed roles keeps an active account because suspending them in the IdP did not deactivate
       Assembled, or keeps a role that can edit roles. They can still change company settings and access.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: settings
+    marker: people-mgmt
+    path: [former-user-signin, signin-people-mgmt, people-mgmt-roles, roles-settings]
+    steps: [Skip SSO with a password, Account never deactivated, Role can still edit roles, Change company settings]
+    outcome:
+      label: Settings changed
+      sub: Workforce data exposed
+      cell: [4, 1]
+      points: [[1080, 316], [1080, 266]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -104,9 +368,15 @@ threats:
     description: An API key, a stored integration credential or an external AI assistant's MCP access reaches more company
       data or external systems than approved. MCP access reads all company data available through MCP, whatever other role
       restrictions say.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: platforms
+    marker: creds
+    path: [attacker-creds, creds-platforms]
+    steps: [Obtain stored integration creds, Act with the owner's rights]
+    outcome:
+      label: Connected tools abused
+      sub: Data read or changed
+      cell: [5, 6]
+      points: [[1265, 666], [1265, 716]]
     stride: [Information disclosure, Tampering]
     attack:
     - id: T1552
@@ -137,7 +407,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [signin, idp]
     coverage:
       t1: limits
     coverage_notes:
@@ -161,7 +431,7 @@ controls:
         the other sign-in methods.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [roles]
     coverage:
       t1: limits
     coverage_notes:
@@ -184,7 +454,7 @@ controls:
       status: pack
       technique: monitor-assembled-1-2-privileged-members
   '1.3':
-    at: [boundary-1]
+    at: [scim, people-mgmt]
     coverage:
       t1: limits
     coverage_notes:
@@ -208,7 +478,7 @@ controls:
       status: pack
       technique: monitor-assembled-1-3-sync-state
   '3.1':
-    at: [boundary-2]
+    at: [api]
     coverage:
       t2: limits
     coverage_notes:
@@ -231,7 +501,7 @@ controls:
       status: pack
       technique: monitor-assembled-3-1-key-inventory
   '3.2':
-    at: [boundary-2]
+    at: [integrations, creds]
     coverage:
       t2: limits
     coverage_notes:
@@ -254,7 +524,7 @@ controls:
       status: pack
       technique: monitor-assembled-3-2-connected-integrations
   '3.3':
-    at: [boundary-2]
+    at: [mcp]
     coverage:
       t2: limits
     coverage_notes:
@@ -277,7 +547,7 @@ controls:
       status: pack
       technique: monitor-assembled-3-3-mcp-access
   '5.1':
-    at: [boundary-2]
+    at: [integrations, platforms]
     coverage:
       t2: detects
     coverage_notes:
