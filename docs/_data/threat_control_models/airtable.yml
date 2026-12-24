@@ -15,6 +15,36 @@ sources:
     date: Undated, read Dec 2026
     by: Airtable
     url: https://support.airtable.com/docs/accessing-enterprise-audit-logs-in-airtable
+  arch-sso:
+    title: Configuring SSO in the admin panel - Airtable docs
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://support.airtable.com/docs/configuring-sso-in-the-admin-panel
+  arch-api-auth:
+    title: Authentication - Airtable Web API - Airtable docs
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://airtable.com/developers/web/api/authentication
+  arch-oauth:
+    title: Third-party integrations via OAuth overview - Airtable docs
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://support.airtable.com/docs/third-party-integrations-via-oauth-overview
+  arch-integrations:
+    title: Options for integrating with Airtable - Airtable docs
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://support.airtable.com/articles/9906627822-options-for-integrating-with-airtable
+  arch-share-links:
+    title: Creating Airtable base share links - Airtable docs
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://support.airtable.com/articles/7934312431-creating-airtable-base-share-links
+  arch-audit-api:
+    title: Audit log events - Airtable Web API - Airtable docs
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://airtable.com/developers/web/api/audit-log-events
 scope: Business and Enterprise Scale identity, base collaboration and enterprise administration. IP restrictions require vendor
   enablement; enterprise audit access and retention features are edition dependent.
 caveats:
@@ -27,64 +57,291 @@ caveats:
   IDs and the reviewed fields.
 - The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
   and independent outcome. A pack verdict covers only its named capture.
-zones: [Caller, Airtable, Company data]
+parts_label: your Airtable organization and what reaches it
+diagram_description: Your organization holds your members and admins, your Airtable organization (hosted by Airtable), your
+  SAML identity provider and a log pipeline for security operations. Members sign in at airtable.com through SSO or a password,
+  and their workspace and base roles decide which bases they reach; outside collaborators are invited into the same roles
+  and anyone with a public share link can read the shared base or view. Personal access tokens and OAuth grants call the Web
+  API as the user who made them, third-party integrations hold OAuth grants, and Omni reads bases and prompts AI model developers.
+  Admins change admin panel settings, which the audit log records for your log pipeline. Selecting a threat numbers each step
+  of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Outside collaborators, Integrations and AI vendors, Your organization, Your people, Security operations,
+  Your Airtable organization, Sign-in, Admin panel, Workspaces and bases, API and AI, Workforce identity]
 zone_styles:
-  Caller: external
-  Airtable: boundary
-  Company data: tenant
+  Outside your org: external
+  Outside collaborators: external
+  Integrations and AI vendors: external
+  Your organization: tenant
+  Your people: boundary
+  Security operations: operations
+  Your Airtable organization: vendor
+  Sign-in: vendor
+  Admin panel: vendor
+  Workspaces and bases: vendor
+  API and AI: vendor
+  Workforce identity: boundary
+layout:
+  columns: [[44, 150], [276, 150], [500, 160], [724, 160], [972, 160], [1196, 150], [1420, 150]]
+  rows: [136, 256, 356, 476, 576, 676, 776]
+  node_height: 50
+  size: [1600, 870]
+  zones:
+    Outside your org: [30, 20, 180, 830, 42, 40]
+    Outside collaborators: [1406, 206, 180, 110, 1416, 224]
+    Integrations and AI vendors: [1406, 526, 180, 324, 1416, 544]
+    Your organization: [252, 20, 1110, 830, 264, 40]
+    Your people: [266, 84, 170, 332, 276, 102]
+    Security operations: [266, 426, 170, 110, 276, 444]
+    Your Airtable organization: [480, 52, 668, 696, 492, 70]
+    Sign-in: [490, 84, 180, 112, 500, 102]
+    Admin panel: [490, 206, 180, 330, 500, 224]
+    Workspaces and bases: [714, 206, 180, 430, 724, 224]
+    API and AI: [962, 426, 180, 310, 1040, 444]
+    Workforce identity: [1186, 84, 170, 112, 1196, 102]
 nodes:
-  actor:
-    label: Outside approval
-    sub: Users, guests, apps
+  attacker:
+    label: Attacker
+    sub: Phishes, steals passwords
     kind: actor
-    zone: Caller
+    zone: Outside your org
+    col: 0
+    row: 0
+  public:
+    label: Anyone with a link
+    sub: Public share link viewers
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 4
+    sources: [arch-share-links]
+  members:
+    label: Org members
+    sub: Owners, creators, editors
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-sso, arch-share-links]
+  admins:
+    label: Admins
+    sub: Admins, super admins
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [vc-support-airtable-com-ecb53f]
+  collector:
+    label: Your log pipeline
+    sub: Pulls audit log events
+    kind: service
+    zone: Security operations
+    col: 1
+    row: 3
+    sources: [arch-audit-api]
   login:
-    label: Workforce login
-    sub: SSO, 2FA, session
+    label: airtable.com sign-in
+    sub: SSO or password, 2FA
     kind: entry
-    zone: Airtable
+    zone: Sign-in
+    col: 2
+    row: 0
+    sources: [arch-sso, vc-support-airtable-com-ecb53f]
   member:
-    label: Managed identity
-    sub: Enterprise user, admin
+    label: Users and groups
+    sub: Roles, groups, service accts
     kind: identity
-    zone: Airtable
-  grant:
-    label: Collaboration grant
-    sub: Workspace, base, view
-    kind: boundary
-    zone: Airtable
-  api:
-    label: Integration authority
-    sub: API, extensions, AI
-    kind: identity
-    zone: Airtable
-  share:
-    label: Release boundary
-    sub: Share links, exports
-    kind: boundary
-    zone: Airtable
-  base:
-    label: Base records
-    sub: Tables, fields, files
-    kind: asset
-    zone: Company data
+    zone: Admin panel
+    col: 2
+    row: 1
+    sources: [vc-support-airtable-com-ecb53f, arch-sso, arch-api-auth]
   admin:
-    label: Enterprise settings
-    sub: Admin Panel policies
+    label: Admin panel settings
+    sub: Security, sharing, AI, API
     kind: asset
-    zone: Company data
+    zone: Admin panel
+    col: 2
+    row: 2
+    sources: [vc-support-airtable-com-ecb53f]
+  audit:
+    label: Audit log
+    sub: 180 days, CSV or API
+    kind: service
+    zone: Admin panel
+    col: 2
+    row: 3
+    sources: [vc-support-airtable-com-654d80, arch-audit-api]
+  grant:
+    label: Workspace, base roles
+    sub: Creator, editor, read only
+    kind: boundary
+    zone: Workspaces and bases
+    col: 3
+    row: 1
+    sources: [arch-share-links, arch-oauth, arch-sso]
+  base:
+    label: Bases
+    sub: Tables, records, attachments
+    kind: asset
+    zone: Workspaces and bases
+    col: 3
+    row: 2
+    sources: [arch-integrations, arch-share-links]
+  share:
+    label: Share links
+    sub: Public base and view links
+    kind: boundary
+    zone: Workspaces and bases
+    col: 3
+    row: 4
+    sources: [arch-share-links, vc-support-airtable-com-ecb53f]
+  api:
+    label: Web API
+    sub: api.airtable.com/v0
+    kind: entry
+    zone: API and AI
+    col: 4
+    row: 3
+    sources: [arch-api-auth, vc-support-airtable-com-ecb53f]
+  tokens:
+    label: PATs, OAuth grants
+    sub: Act as the granting user
+    kind: identity
+    zone: API and AI
+    col: 4
+    row: 4
+    sources: [arch-api-auth, arch-oauth]
+  omni:
+    label: Omni, Airtable AI
+    sub: Acts with the user's access
+    kind: service
+    zone: API and AI
+    col: 4
+    row: 5
+    sources: [vc-support-airtable-com-302da9, vc-support-airtable-com-ecb53f]
+  idp:
+    label: Your SAML IdP
+    sub: SSO and SCIM, Okta or Entra
+    kind: service
+    zone: Workforce identity
+    col: 5
+    row: 0
+    sources: [arch-sso]
+  guests:
+    label: Outside collaborators
+    sub: Guests, portal guests
+    kind: actor
+    zone: Outside collaborators
+    col: 6
+    row: 1
+    sources: [vc-support-airtable-com-ecb53f, arch-sso]
+  thirdparty:
+    label: Third-party integrations
+    sub: Zapier, Make, OAuth apps
+    kind: actor
+    zone: Integrations and AI vendors
+    col: 6
+    row: 4
+    sources: [arch-integrations, arch-oauth]
+  models:
+    label: AI model developers
+    sub: OpenAI and others
+    kind: service
+    zone: Integrations and AI vendors
+    col: 6
+    row: 5
+    sources: [vc-support-airtable-com-302da9, vc-support-airtable-com-ecb53f]
 edges:
-  actor-login: [actor, login, signs in]
-  login-member: [login, member, opens session]
-  member-grant: [member, grant, collaborates]
-  grant-base: [grant, base, 'reads, edits']
-  actor-grant: [actor, grant, is invited]
-  actor-share: [actor, share, opens link]
-  share-base: [share, base, releases]
-  actor-api: [actor, api, connects]
-  api-base: [api, base, processes]
-  actor-member: [actor, member, acts as admin]
-  member-admin: [member, admin, administers]
+  steal:
+    from: attacker
+    to: members
+    label: steals a password
+    drawn: false
+  actor-login:
+    from: members
+    to: login
+    label: signs in
+  saml:
+    from: login
+    to: idp
+    label: SAML SSO
+  scim:
+    from: idp
+    to: member
+    label: SCIM provisions
+    points: [[1196, 176], [692, 176], [692, 271], [660, 271]]
+    label_at: [1060, 192, middle]
+  login-member:
+    from: login
+    to: member
+    label: opens session
+  actor-member:
+    from: admins
+    to: member
+    label: admin role
+  member-admin:
+    from: member
+    to: admin
+    label: changes settings
+  admin-audit:
+    from: admin
+    to: audit
+    label: logs changes
+  audit-collector:
+    from: audit
+    to: collector
+    label: audit log API
+  member-grant:
+    from: member
+    to: grant
+    label: works in
+    label_at: [664, 299, start]
+  actor-grant:
+    from: guests
+    to: grant
+    label: invited to bases
+    label_at: [1290, 275, middle]
+  grant-base:
+    from: grant
+    to: base
+    label: reads, edits
+  actor-share:
+    from: public
+    to: share
+    label: opens share link
+  share-base:
+    from: share
+    to: base
+    label: exposes records
+  api-base:
+    from: api
+    to: base
+    label: reads, writes
+    points: [[972, 501], [932, 501], [932, 384], [884, 384]]
+    label_at: [938, 466, start]
+  tokens-api:
+    from: tokens
+    to: api
+    label: Bearer token
+  thirdparty-tokens:
+    from: thirdparty
+    to: tokens
+    label: holds OAuth grants
+  omni-base:
+    from: omni
+    to: base
+    label: reads, edits
+    points: [[972, 701], [910, 701], [910, 398], [884, 398]]
+    label_at: [904, 668, end]
+  omni-models:
+    from: omni
+    to: models
+    label: prompts with data
+  steer:
+    from: base
+    to: omni
+    label: record text steers Omni
+    drawn: false
+    points: [[884, 398], [910, 398], [910, 701], [972, 701]]
 threats:
   t1:
     title: Unmanaged workforce access
@@ -93,7 +350,14 @@ threats:
       expires, and reaches every base they collaborate on.
     target: base
     marker: login
-    path: [actor-login, login-member, member-grant, grant-base]
+    path: [steal, actor-login, login-member, member-grant, grant-base]
+    steps: [Steal a member's password, 'Password sign-in, no SSO', Session as that member, Inherit their base roles, Read and
+        edit bases]
+    outcome:
+      label: Bases exposed
+      sub: Read and edit access
+      cell: [4, 2]
+      points: [[884, 368], [972, 368]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -119,6 +383,12 @@ threats:
     target: base
     marker: grant
     path: [actor-grant, grant-base]
+    steps: [Get invited to a base, See records beyond the audience]
+    outcome:
+      label: Records over-shared
+      sub: Beyond approved audience
+      cell: [4, 2]
+      points: [[884, 368], [972, 368]]
     stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1213
@@ -140,6 +410,12 @@ threats:
     target: base
     marker: share
     path: [actor-share, share-base]
+    steps: [Open a public share link, Read or download records]
+    outcome:
+      label: Records leaked
+      sub: Outside the company
+      cell: [4, 2]
+      points: [[884, 368], [972, 368]]
     stride: [Information disclosure]
     attack:
     - id: T1530
@@ -160,9 +436,15 @@ threats:
     impact: An integration or AI feature can process base data beyond its approved remit.
     description: An integration, extension or AI feature such as Omni reads base data and acts on it beyond its approved remit.
       Text in a record can steer the AI, or data can go to an unapproved model developer or the internet.
-    target: base
-    marker: api
-    path: [actor-api, api-base]
+    target: models
+    marker: omni
+    path: [actor-grant, grant-base, steer, omni-models]
+    steps: [Join as a collaborator, Plant steering text in a record, Omni reads the planted text, Send data to a model developer]
+    outcome:
+      label: Data sent out
+      sub: To unapproved models
+      cell: [6, 6]
+      points: [[1495, 726], [1495, 776]]
     stride: [Information disclosure, Elevation of privilege, Tampering]
     attack:
     - id: T1550.001
@@ -195,6 +477,12 @@ threats:
     target: admin
     marker: member
     path: [actor-member, member-admin]
+    steps: [Sign in with super admin reach, 'Change SSO, sharing or keys']
+    outcome:
+      label: Controls weakened
+      sub: Sharing, SSO, keys lost
+      cell: [1, 2]
+      points: [[500, 381], [426, 381]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -446,7 +734,7 @@ controls:
       date: Undated, read Dec 2026
       sources:
       - vc-support-airtable-com-302da9
-    at: [api]
+    at: [omni]
     coverage:
       t4: limits
     coverage_notes:
@@ -501,7 +789,7 @@ controls:
       unknown: A restrictive default cannot establish withdrawal of previously published content.
       status: gap
   '4.1':
-    at: [admin]
+    at: [audit]
     coverage:
       t5: detects
     coverage_notes:
@@ -521,7 +809,7 @@ controls:
       status: pack
       technique: monitor-airtable-4-1-audit-action
   '4.2':
-    at: [api]
+    at: [api, tokens]
     coverage:
       t4: limits
     coverage_notes:
@@ -540,7 +828,7 @@ controls:
       unknown: A list of issued tokens cannot establish each token's effective resource grants.
       status: gap
   '4.3':
-    at: [login]
+    at: [idp]
     coverage:
       t1: limits
     coverage_notes:

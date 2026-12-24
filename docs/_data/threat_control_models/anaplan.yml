@@ -20,6 +20,46 @@ sources:
     date: Undated, read Dec 2026
     by: Anaplan
     url: https://help.anaplan.com/audit-034cf52f-8ccf-49e0-a545-96861b12a645
+  arch-admin-roles:
+    title: Administration roles - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/administration-roles-84718424-a9ea-4d55-a25b-a1ee2e73e7f4
+  arch-model-access:
+    title: Control user access within models - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/control-user-access-within-models-8c495688-216e-49c4-aa56-a4b70487e5d7
+  arch-allowlist-tools:
+    title: Anaplan tools covered by the IP allowlist - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/anaplan-tools-covered-by-the-ip-allowlist-c39707d0-ab62-407e-896f-b41519ba76e9
+  arch-idp-connection:
+    title: Add a new identity provider connection - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/add-a-new-identity-provider-connection-327b8ca3-9a11-46fa-ac0c-e7caead0ddd3
+  arch-ca-cert:
+    title: Use CA certificate authentication - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/use-ca-certificate-authentication-1493b16d-7294-47d6-bd8d-056962e9b8da
+  arch-oauth-client:
+    title: Create an OAuth 2.0 client - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/0984a799-a667-4e70-8759-a134be32f48c
+  arch-connect:
+    title: Anaplan Connect - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/anaplan-connect-e3a9f00c-3924-4cfb-aed0-1ec14233821b
+  arch-cloudworks:
+    title: CloudWorks - Anaplan docs
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/cloudworks-96f951fe-52fc-45a3-b6cb-16b7fe38e1aa
 scope: Default tenant login policy, model roles and tenant audit review.
 caveats:
 - Visiting users fall outside the tenant IP allowlist. Model roles and selective access are separate decisions.
@@ -29,81 +69,297 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Anaplan, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Anaplan tenant and what reaches it
+diagram_description: Your organization holds tenant administrators, model users, your SAML identity provider, Anaplan Connect
+  scripts, your cloud storage, security operations and your Anaplan tenant (hosted by Anaplan). Users sign in through Anaplan
+  authentication with a password, SAML or a CA certificate, and the IP allowlist checks their source address for the default
+  tenant before a workspace session opens; model roles and Selective Access decide which modules and list items of the planning
+  models they reach. Tenant admins assign roles in Access Control, every change lands in Audit for 30 or 90 days, and your
+  SIEM pulls it through the Audit API. Integration admins run Anaplan Connect jobs that use an OAuth 2.0 client to call the
+  Integration API, and set up CloudWorks connections that move files between your cloud storage and models. Selecting a threat
+  numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people, Workforce identity, Your integrations, Your Anaplan tenant, Administration,
+  Sign-in, Workspaces and models, Anaplan integrations, Security operations, Your cloud storage]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your integrations: boundary
+  Your Anaplan tenant: vendor
+  Administration: vendor
+  Sign-in: vendor
+  Workspaces and models: vendor
+  Anaplan integrations: vendor
+  Security operations: operations
+  Your cloud storage: boundary
+layout:
+  columns: [[40, 150], [280, 150], [510, 160], [740, 160], [960, 160], [1184, 148]]
+  rows: [140, 260, 385, 505, 625]
+  node_height: 50
+  size: [1370, 765]
+  zones:
+    Outside your org: [20, 20, 188, 725, 32, 40]
+    Your organization: [236, 20, 1114, 725, 248, 40]
+    Your people: [266, 84, 178, 238, 276, 102]
+    Workforce identity: [266, 332, 178, 115, 276, 350]
+    Your integrations: [266, 455, 178, 232, 276, 473]
+    Your Anaplan tenant: [490, 52, 652, 646, 502, 70]
+    Administration: [728, 84, 404, 118, 738, 102]
+    Sign-in: [498, 200, 184, 487, 508, 218]
+    Workspaces and models: [728, 330, 404, 237, 840, 348]
+    Anaplan integrations: [728, 575, 404, 112, 738, 593]
+    Security operations: [1172, 84, 168, 118, 1182, 102]
+    Your cloud storage: [1172, 575, 168, 112, 1182, 593]
 nodes:
-  actor:
-    label: Out-of-scope identity
-    sub: User outside planning
+  attacker:
+    label: Attacker
+    sub: Stolen planner password
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Tenant IP allowlist
-    sub: Approved networks only
+    zone: Outside your org
+    col: 0
+    row: 1
+  admins:
+    label: Tenant admins
+    sub: Tenant, security, user
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-admin-roles]
+  planners:
+    label: Model users
+    sub: Planners, model builders
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-model-access]
+  idp:
+    label: Your SAML IdP
+    sub: Self-Service SAML
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 2
+    sources: [arch-idp-connection]
+  intadmins:
+    label: Integration admins
+    sub: Integration Admin role
+    kind: actor
+    zone: Your integrations
+    col: 1
+    row: 3
+    sources: [arch-cloudworks, arch-admin-roles]
+  connect:
+    label: Anaplan Connect
+    sub: .bat or .sh job scripts
+    kind: service
+    zone: Your integrations
+    col: 1
+    row: 4
+    sources: [arch-connect]
+  signin:
+    label: Anaplan authentication
+    sub: Web, SAML, CA certificate
+    kind: entry
+    zone: Sign-in
+    col: 2
+    row: 1
+    sources: [arch-ca-cert, vc-help-anaplan-com-0ed3c5]
+  allowlist:
+    label: IP allowlist
+    sub: Default tenant, not visitors
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Planning session
-    sub: Signed-in planner
-    kind: asset
-    zone: Product
-  boundary-2:
+    zone: Sign-in
+    col: 2
+    row: 2
+    sources: [vc-help-anaplan-com-0ed3c5, arch-allowlist-tools]
+  oauth:
+    label: OAuth 2.0 clients
+    sub: Auth code, device grant
+    kind: identity
+    zone: Sign-in
+    col: 2
+    row: 4
+    sources: [arch-oauth-client]
+  access:
+    label: Access Control
+    sub: Roles, Assignments screens
+    kind: service
+    zone: Administration
+    col: 3
+    row: 0
+    sources: [arch-admin-roles]
+  audit:
+    label: Audit
+    sub: 30 or 90 days, Tenant auditor
+    kind: service
+    zone: Administration
+    col: 4
+    row: 0
+    sources: [vc-help-anaplan-com-0c2cca]
+  siem:
+    label: Your SIEM
+    sub: Pulls Audit API events
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 0
+    sources: [vc-help-anaplan-com-0c2cca]
+  roles:
     label: Model roles
-    sub: Roles, selective access
+    sub: Module, list, action rights
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Planning model
-    sub: Budgets, forecasts
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Audit review window
-    sub: Edition-based history
+    zone: Workspaces and models
+    col: 3
+    row: 2
+    sources: [arch-model-access]
+  selective:
+    label: Selective Access
+    sub: List items per user
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Change evidence
-    sub: Tenant audit events
+    zone: Workspaces and models
+    col: 3
+    row: 3
+    sources: [arch-model-access]
+  models:
+    label: Planning models
+    sub: Modules, lists, versions
     kind: asset
-    zone: Product
-  entry-1:
-    label: Login request
-    sub: Browser and API clients
+    zone: Workspaces and models
+    col: 4
+    row: 3
+    sources: [arch-model-access]
+  integapi:
+    label: Integration API v2.0
+    sub: Imports, exports, processes
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Model membership
-    sub: Role assignment
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Tenant change
-    sub: Admin and user actions
-    kind: entry
-    zone: Control boundary
+    zone: Anaplan integrations
+    col: 3
+    row: 4
+    sources: [arch-allowlist-tools, arch-connect]
+  cloudworks:
+    label: CloudWorks
+    sub: Connections, schedules
+    kind: service
+    zone: Anaplan integrations
+    col: 4
+    row: 4
+    sources: [arch-cloudworks]
+  storage:
+    label: Cloud storage
+    sub: S3, Azure Blob, BigQuery
+    kind: asset
+    zone: Your cloud storage
+    col: 5
+    row: 4
+    sources: [arch-cloudworks]
 edges:
-  cross-1: [actor, entry-1, logs in]
-  reach-1: [boundary-1, asset-1, opens session]
-  cross-2: [actor, entry-2, is assigned]
-  reach-2: [boundary-2, asset-2, 'reads, edits']
-  cross-3: [actor, entry-3, changes tenant]
-  reach-3: [boundary-3, asset-3, keeps record]
-  apply-1: [entry-1, boundary-1, checks source IP]
-  apply-2: [entry-2, boundary-2, applies role]
-  apply-3: [entry-3, boundary-3, is logged]
+  admins-access:
+    from: admins
+    to: access
+    label: assigns roles
+  access-audit:
+    from: access
+    to: audit
+    label: logged
+  audit-siem:
+    from: audit
+    to: siem
+    label: Audit API
+  planners-signin:
+    from: planners
+    to: signin
+    label: signs in
+  planners-idp:
+    from: planners
+    to: idp
+    label: SSO
+    points: [[420, 310], [420, 385]]
+    label_at: [414, 372, end]
+  idp-signin:
+    from: idp
+    to: signin
+    label: SAML
+    points: [[430, 410], [470, 410], [470, 300], [510, 300]]
+    label_at: [464, 372, end]
+  signin-allowlist:
+    from: signin
+    to: allowlist
+    label: source IP
+  allowlist-roles:
+    from: allowlist
+    to: roles
+    label: session
+  access-roles:
+    from: access
+    to: roles
+    label: workspace members
+    points: [[780, 190], [780, 385]]
+    label_at: [786, 300, start]
+  roles-selective:
+    from: roles
+    to: selective
+    label: narrows
+  selective-models:
+    from: selective
+    to: models
+    label: reads, edits
+  connect-oauth:
+    from: connect
+    to: oauth
+    label: gets token
+  oauth-integapi:
+    from: oauth
+    to: integapi
+    label: bearer token
+  integapi-models:
+    from: integapi
+    to: models
+    label: runs actions
+    points: [[900, 640], [930, 640], [930, 547], [960, 547]]
+    label_at: [936, 610, start]
+  intadmins-connect:
+    from: intadmins
+    to: connect
+    label: runs jobs
+  intadmins-cloudworks:
+    from: intadmins
+    to: cloudworks
+    label: sets up connections
+    points: [[280, 530], [252, 530], [252, 715], [1040, 715], [1040, 675]]
+    label_at: [700, 731, middle]
+  cloudworks-models:
+    from: cloudworks
+    to: models
+    label: imports
+  cloudworks-storage:
+    from: cloudworks
+    to: storage
+    label: reads, writes
+  attacker-signin:
+    from: attacker
+    to: signin
+    label: stolen password
+    drawn: false
+    points: [[115, 260], [115, 225], [470, 225], [470, 272], [510, 272]]
 threats:
   t1:
     title: Login from an unapproved network
     impact: An account can reach planning tools from outside the intended network.
     description: A valid account signs in from a network the organization never approved, such as a home connection or attacker
       infrastructure. Planning data opens with nothing tying the session to a managed path.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: models
+    marker: allowlist
+    path: [attacker-signin, signin-allowlist, allowlist-roles, roles-selective, selective-models]
+    steps: [Sign in from own network, 'Allowlist off, any IP passes', Open the planner's workspace, Inherit the planner's role,
+      Read or change plans]
+    outcome:
+      label: Plans read or changed
+      sub: From an unmanaged location
+      cell: [5, 2]
+      points: [[1120, 520], [1155, 520], [1155, 410], [1184, 410]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -121,9 +377,16 @@ threats:
     impact: A model user may see or change planning data beyond their assignment.
     description: A user keeps workspace administrator or Full Access rights, or broad list and cell access, after their duties
       narrow. They can read or change budgets and forecasts they no longer own.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: models
+    marker: roles
+    path: [planners-signin, signin-allowlist, allowlist-roles, roles-selective, selective-models]
+    steps: [Keep access after a move, Pass the usual sign-in, Open the old workspace, Broad role still assigned, 'No list limits;
+        read, edit']
+    outcome:
+      label: Plans exposed
+      sub: Disclosed or quietly changed
+      cell: [5, 2]
+      points: [[1120, 520], [1155, 520], [1155, 410], [1184, 410]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
@@ -143,9 +406,15 @@ threats:
     impact: A change can escape review when the tenant export is incomplete.
     description: An administrative change lands and is not reviewed before it ages out of the edition's audit history, and
       no export was kept. The change can no longer be tied to a person.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: audit
+    marker: audit
+    path: [admins-access, access-audit]
+    steps: [Change a role or user, Event ages out of Audit]
+    outcome:
+      label: Change unattributable
+      sub: No one can say who did it
+      cell: [4, 1]
+      points: [[1040, 190], [1040, 260]]
     stride: [Repudiation]
     attack:
     - id: T1098
@@ -160,7 +429,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [allowlist]
     coverage:
       t1: limits
     coverage_notes:
@@ -182,7 +451,7 @@ controls:
       status: pack
       technique: monitor-anaplan-1-1-default-tenant-policy
   '1.2':
-    at: [boundary-2]
+    at: [roles, selective]
     coverage:
       t2: limits
     coverage_notes:
@@ -203,7 +472,7 @@ controls:
       status: pack
       technique: monitor-anaplan-1-2-model-role
   '1.3':
-    at: [boundary-3]
+    at: [audit]
     coverage:
       t3: detects
     coverage_notes:

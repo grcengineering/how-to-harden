@@ -10,6 +10,41 @@ sources:
     date: Undated, read Dec 2026
     by: Blueshift (BlueConic)
     url: https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
+  arch-bs-sso:
+    title: SAML SSO Configuration in Blueshift - Blueshift docs
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://support-blueshift.blueconic.com/en/articles/809465-saml-sso-configuration-in-blueshift
+  arch-bs-apikeys:
+    title: API Keys - Blueshift docs
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://support-blueshift.blueconic.com/en/articles/809452-api-keys
+  arch-bs-apphub:
+    title: The App Hub - Blueshift docs
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://support-blueshift.blueconic.com/en/articles/809591-the-app-hub
+  arch-bs-auth:
+    title: Authorization - Blueshift docs
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://developer.blueshift.com/reference/authorization-1
+  arch-bs-intro:
+    title: Introduction - Blueshift docs
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://developer.blueshift.com/reference/introduction
+  arch-bs-events:
+    title: Send an event - Blueshift docs
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://developer.blueshift.com/reference/post_api-v1-event
+  arch-bs-cust:
+    title: Search customers - Blueshift docs
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://developer.blueshift.com/reference/get_api-v1-customers
 scope: Blueshift account administration and authentication of email from a single approved sending domain. Identity-provider
   policy, account roles, DNS publication and actual message alignment have different evidence owners.
 caveats:
@@ -18,54 +53,234 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Blueshift account and what reaches it
+diagram_description: Your organization holds your marketers, admins, apps and domain DNS, your SAML identity provider, your
+  Blueshift account (account and access, CDP and APIs, and campaigns and email) and your audit and DMARC review function.
+  Recipient mail servers sit outside your organization. Marketers and admins sign in through SAML SSO to User Management roles,
+  where Admins hold the Users API key that reaches unified customer profiles in the Customer Data Platform and downstream
+  App Hub adapters. Campaigns send mail through Sending domain config backed by SPF, DKIM and DMARC records in your domain
+  DNS. Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, 'Your teams, apps & DNS', Workforce identity, Your Blueshift account, Account
+    & access, CDP & APIs, Campaigns & email, Security operations, Recipient mail servers]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your teams, apps & DNS: boundary
+  Workforce identity: boundary
+  Your Blueshift account: vendor
+  Account & access: vendor
+  CDP & APIs: vendor
+  Campaigns & email: vendor
+  Security operations: operations
+  Recipient mail servers: external
+layout:
+  columns: [[44, 150], [240, 156], [448, 156], [668, 170], [900, 170], [1128, 162], [1350, 160]]
+  rows: [120, 240, 360, 490]
+  node_height: 50
+  size: [1564, 600]
+  zones:
+    Outside your org: [30, 20, 178, 550, 40, 38]
+    Your organization: [222, 20, 1102, 550, 232, 38]
+    Your teams, apps & DNS: [230, 60, 178, 500, 240, 78]
+    Workforce identity: [434, 60, 184, 134, 444, 78]
+    Your Blueshift account: [648, 52, 656, 396, 658, 70]
+    Account & access: [658, 86, 422, 102, 668, 104]
+    CDP & APIs: [658, 204, 638, 102, 668, 222]
+    Campaigns & email: [658, 326, 422, 108, 668, 344]
+    Security operations: [1110, 326, 198, 108, 1120, 344]
+    Recipient mail servers: [1338, 326, 190, 108, 1348, 344]
 nodes:
   actor:
-    label: Unapproved user
-    sub: Or a spoofed sender
+    label: Attacker
+    sub: Stale login or spoofed From
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: SAML and user roles
-    sub: Federation, admin roles
+    zone: Outside your org
+    col: 0
+    row: 1
+  operators:
+    label: Marketers & admins
+    sub: Dashboard & role owners
+    kind: actor
+    zone: Your teams, apps & DNS
+    col: 1
+    row: 0
+    sources: [vc-support-blueshift-blueconic-com-7cc46c]
+  clients:
+    label: Web & backend apps
+    sub: Event SDK & REST callers
+    kind: actor
+    zone: Your teams, apps & DNS
+    col: 1
+    row: 1
+    sources: [arch-bs-events, arch-bs-intro]
+  dns:
+    label: Your domain DNS
+    sub: SPF, DKIM, DMARC records
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Campaign admin
-    sub: Campaigns, customer data
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: DMARC policy
-    sub: quarantine or reject
+    zone: Your teams, apps & DNS
+    col: 1
+    row: 3
+    sources: [vc-support-blueshift-blueconic-com-5f0cca]
+  idp:
+    label: Your SAML IdP
+    sub: Okta, Entra ID, OneLogin
+    kind: identity
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [arch-bs-sso]
+  sso:
+    label: Account Settings SSO
+    sub: ACS URL, Entity ID, login
+    kind: entry
+    zone: Account & access
+    col: 3
+    row: 0
+    sources: [arch-bs-sso]
+  roles:
+    label: User Management roles
+    sub: Admin vs custom RBAC
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Recipient trust
-    sub: Mail from your domain
+    zone: Account & access
+    col: 4
+    row: 0
+    sources: [vc-support-blueshift-blueconic-com-7cc46c]
+  apikeys:
+    label: Users & Event API keys
+    sub: Admin-only Users API key
+    kind: identity
+    zone: CDP & APIs
+    col: 3
+    row: 1
+    sources: [arch-bs-apikeys, arch-bs-auth]
+  cdp:
+    label: Customer Data Platform
+    sub: Unified customer profiles
     kind: asset
-    zone: Product
-  entry-1:
-    label: Account sign-in
-    sub: Blueshift login
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Message as your domain
-    sub: From header
-    kind: entry
-    zone: Control boundary
+    zone: CDP & APIs
+    col: 4
+    row: 1
+    sources: [arch-bs-cust, arch-bs-intro]
+  apphub:
+    label: App Hub & Adapters
+    sub: S3, Snowflake, ESP creds
+    kind: service
+    zone: CDP & APIs
+    col: 5
+    row: 1
+    sources: [arch-bs-apphub]
+  campaigns:
+    label: Campaign execution
+    sub: Segments, email, push, SMS
+    kind: service
+    zone: Campaigns & email
+    col: 3
+    row: 2
+    sources: [arch-bs-intro]
+  sending:
+    label: Sending domain config
+    sub: Whitelabel, From alignment
+    kind: service
+    zone: Campaigns & email
+    col: 4
+    row: 2
+    sources: [vc-support-blueshift-blueconic-com-5f0cca]
+  audit:
+    label: Audit trail & DMARC
+    sub: Admin review, RUA/RUF
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 2
+    sources: [vc-support-blueshift-blueconic-com-5f0cca, vc-support-blueshift-blueconic-com-7cc46c]
+  recipients:
+    label: Recipient MX
+    sub: Checks SPF, DKIM, DMARC
+    kind: asset
+    zone: Recipient mail servers
+    col: 6
+    row: 2
+    sources: [vc-support-blueshift-blueconic-com-5f0cca]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, grants role]
-  cross-2: [actor, entry-2, sends mail]
-  reach-2: [boundary-2, asset-2, protects]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
+  operators-idp:
+    from: operators
+    to: idp
+    label: signs in
+  idp-sso:
+    from: idp
+    to: sso
+    label: SAML
+    label_at: [636, 134, middle]
+  sso-roles:
+    from: sso
+    to: roles
+    label: grants role
+  roles-apikeys:
+    from: roles
+    to: apikeys
+    label: reads key
+    points: [[985, 170], [985, 198], [753, 198], [753, 240]]
+    label_at: [870, 192, middle]
+  clients-apikeys:
+    from: clients
+    to: apikeys
+    label: event / REST key
+    label_at: [532, 254, middle]
+  apikeys-cdp:
+    from: apikeys
+    to: cdp
+    label: queries
+  cdp-apphub:
+    from: cdp
+    to: apphub
+    label: syncs
+    label_at: [1098, 254, middle]
+  cdp-campaigns:
+    from: cdp
+    to: campaigns
+    label: targets
+    points: [[985, 290], [985, 314], [753, 314], [753, 360]]
+    label_at: [870, 308, middle]
+  campaigns-sending:
+    from: campaigns
+    to: sending
+    label: sends mail
+  dns-sending:
+    from: dns
+    to: sending
+    label: aligns
+    points: [[396, 502], [985, 502], [985, 410]]
+    label_at: [690, 495, middle]
+  sending-recipients:
+    from: sending
+    to: recipients
+    label: DKIM mail
+    points: [[1070, 396], [1096, 396], [1096, 444], [1400, 444], [1400, 410]]
+    label_at: [1248, 437, middle]
+  dns-recipients:
+    from: dns
+    to: recipients
+    label: DMARC check
+    points: [[396, 526], [1438, 526], [1438, 410]]
+    label_at: [940, 540, middle]
+  roles-audit:
+    from: roles
+    to: audit
+    label: admin log
+    points: [[1070, 145], [1306, 145], [1306, 385], [1290, 385]]
+    label_at: [1300, 210, end]
+  actor-sso:
+    from: actor
+    to: sso
+    label: stale account
+    drawn: false
+    points: [[194, 244], [216, 244], [216, 74], [753, 74], [753, 120]]
+  actor-dns:
+    from: actor
+    to: dns
+    label: spoofs From
+    drawn: false
+    points: [[194, 286], [216, 286], [216, 515], [240, 515]]
 threats:
   t1:
     title: An unauthorized account retains privileged access
@@ -73,9 +288,15 @@ threats:
       duties.
     description: A former operator or an over-privileged account still signs in and uses admin-only features, such as the
       User API key, to reach customer data.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: cdp
+    marker: roles
+    path: [actor-sso, sso-roles, roles-apikeys, apikeys-cdp]
+    steps: [Sign in with stale account, Retain Admin role rights, Use Admin Users API key, Access customer profiles]
+    outcome:
+      label: Customer data exposed
+      sub: Profiles & campaigns abused
+      cell: [5, 0]
+      points: [[1070, 265], [1096, 265], [1096, 145], [1128, 145]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -95,9 +316,15 @@ threats:
     impact: A missing or weakened policy can reduce protection for mail bearing that domain.
     description: The From domain has no DMARC record or only p=none, so receivers deliver spoofed mail that claims to come
       from the brand.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: recipients
+    marker: dns
+    path: [actor-dns, dns-recipients]
+    steps: [Send unaligned From domain, Weak DMARC delivers spoof]
+    outcome:
+      label: Customers phished
+      sub: Spoofed mail under brand
+      cell: [6, 1]
+      points: [[1510, 385], [1534, 385], [1534, 265], [1510, 265]]
     stride: [Spoofing]
     attack:
     - id: T1566
@@ -115,7 +342,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [roles]
     coverage:
       t1: limits
     coverage_notes:
@@ -137,7 +364,7 @@ controls:
       status: pack
       technique: monitor-blueshift-1-1-active-admins
   '2.1':
-    at: [boundary-2]
+    at: [dns]
     coverage:
       t2: limits
     coverage_notes:

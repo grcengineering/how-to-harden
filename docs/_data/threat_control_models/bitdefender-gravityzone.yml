@@ -1,5 +1,50 @@
 ai_components: false
-sources: {}
+sources:
+  arch-gz-cc:
+    title: GravityZone Control Center - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77211-78199-gravityzone-control-center.html
+  arch-gz-sso:
+    title: Configuring GravityZone Control Center single sign-on using a 3rd party identity provider - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77211-1577503-configuring-gravityzone-control-center-single-sign-on-using-a-3rd-party-identity-provider.html
+  arch-gz-2fa:
+    title: Enforcing two-factor authentication (2FA) in GravityZone Cloud FAQ - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77211-149659-enforcing-two-factor-authentication--2fa--in-gravityzone-cloud-faq.html
+  arch-gz-rights:
+    title: User rights - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77212-124345-user-rights.html
+  arch-gz-svckeys:
+    title: Service API keys - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77211-1658556-service-api-keys.html
+  arch-gz-pubapi:
+    title: Public API - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77211-125277-public-api.html
+  arch-gz-activity:
+    title: User activity log - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77209-94052-user-activity-log.html
+  arch-gz-push:
+    title: Sending events from GravityZone Cloud platform to SIEMs lacking HTTPS listeners - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77209-144080-build-an-event-push-service-api-connector-for-cef-standard.html
+  arch-gz-best:
+    title: Endpoint protection - Bitdefender docs
+    date: Undated, read Dec 2026
+    by: Bitdefender
+    url: https://www.bitdefender.com/business/support/en/77212-376327-endpoint-protection.html
 scope: GravityZone Cloud Control Center human identities, service API keys and administrative records.
 caveats:
 - Direct authentication, federated authentication and service keys have different evidence. Console authority does not establish
@@ -7,63 +52,243 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your GravityZone Cloud deployment and what reaches it
+diagram_description: Your organization holds your security admins and automation clients, your SAML 2.0 identity provider,
+  your GravityZone Cloud deployment (Control Center access, Public API and tenants, and telemetry and activity), your managed
+  endpoints running BEST agents and Relays, and your SIEM or Event Push connector. Admins sign in directly with 2FA or through
+  SAML SSO to Control Center login, where user rights and target scope govern changes to endpoint policies pushed to BEST
+  agents. Automation clients authenticate with scoped Service API keys to call the JSON-RPC 2.0 Public API against managed
+  companies and network groups. The User activity log records admin and key lifecycle actions, and the Event Push Service
+  sends CEF or JSON alerts to your SIEM. Selecting a threat numbers each step of its attack path and ends at what the attacker
+  gains.
+zones: [Outside your org, Your organization, Your people & integrations, Workforce identity, Your GravityZone Cloud, Control
+    Center access, Public API & tenants, Telemetry & activity, Managed endpoints, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people & integrations: boundary
+  Workforce identity: boundary
+  Your GravityZone Cloud: vendor
+  Control Center access: vendor
+  Public API & tenants: vendor
+  Telemetry & activity: vendor
+  Managed endpoints: boundary
+  Security operations: operations
+layout:
+  columns: [[44, 150], [240, 156], [448, 156], [668, 170], [900, 170], [1132, 170], [1352, 170]]
+  rows: [120, 240, 360, 490]
+  node_height: 50
+  size: [1580, 610]
+  zones:
+    Outside your org: [30, 20, 178, 560, 40, 38]
+    Your organization: [222, 20, 1330, 560, 232, 38]
+    Your people & integrations: [230, 60, 178, 380, 240, 78]
+    Workforce identity: [434, 60, 184, 134, 444, 78]
+    Your GravityZone Cloud: [648, 52, 672, 514, 658, 70]
+    Control Center access: [658, 86, 652, 114, 668, 104]
+    Public API & tenants: [658, 326, 652, 114, 668, 344]
+    Telemetry & activity: [884, 454, 426, 102, 894, 472]
+    Managed endpoints: [1338, 206, 198, 104, 1348, 224]
+    Security operations: [1338, 454, 198, 102, 1348, 472]
 nodes:
   actor:
-    label: Out-of-scope identity
-    sub: Admin or integration
+    label: Attacker
+    sub: Stolen admin or API key
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: IdP and target scope
-    sub: 2FA, rights, companies
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Company admin
-    sub: Endpoint policies
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Key rights review
-    sub: Modules, expiry, log
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Delegated authority
-    sub: What keys can change
-    kind: asset
-    zone: Product
-  entry-1:
+    zone: Outside your org
+    col: 0
+    row: 1
+  admins:
+    label: Security admins
+    sub: Direct or SSO login
+    kind: actor
+    zone: Your people & integrations
+    col: 1
+    row: 0
+    sources: [arch-gz-cc, arch-gz-rights]
+  integrations:
+    label: Automation clients
+    sub: SIEM, ticketing, scripts
+    kind: actor
+    zone: Your people & integrations
+    col: 1
+    row: 2
+    sources: [arch-gz-svckeys, arch-gz-pubapi]
+  idp:
+    label: Your SAML 2.0 IdP
+    sub: SSO, conditional access
+    kind: identity
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [arch-gz-sso]
+  login:
     label: Control Center login
-    sub: Direct or federated
+    sub: Direct 2FA or SAML SSO
     kind: entry
-    zone: Control boundary
-  entry-2:
+    zone: Control Center access
+    col: 3
+    row: 0
+    sources: [arch-gz-sso, arch-gz-2fa]
+  rights:
+    label: User rights & scope
+    sub: Roles, company/group tree
+    kind: boundary
+    zone: Control Center access
+    col: 4
+    row: 0
+    sources: [arch-gz-rights]
+  policies:
+    label: Endpoint policies
+    sub: Protection & EDR rules
+    kind: asset
+    zone: Control Center access
+    col: 5
+    row: 0
+    sources: [arch-gz-best, arch-gz-cc]
+  svckeys:
     label: Service API keys
-    sub: Integration credentials
+    sub: Scoped modules, expiry
+    kind: identity
+    zone: Public API & tenants
+    col: 3
+    row: 2
+    sources: [arch-gz-svckeys]
+  pubapi:
+    label: GravityZone Public API
+    sub: JSON-RPC 2.0, X-API-Key
     kind: entry
-    zone: Control boundary
+    zone: Public API & tenants
+    col: 4
+    row: 2
+    sources: [arch-gz-pubapi]
+  companies:
+    label: Companies & network
+    sub: Managed tenants & groups
+    kind: asset
+    zone: Public API & tenants
+    col: 5
+    row: 2
+    sources: [arch-gz-rights, arch-gz-pubapi]
+  activity:
+    label: User activity log
+    sub: Admin & key lifecycle
+    kind: service
+    zone: Telemetry & activity
+    col: 4
+    row: 3
+    sources: [arch-gz-activity, arch-gz-svckeys]
+  eventpush:
+    label: Event Push Service
+    sub: CEF / JSON webhook push
+    kind: service
+    zone: Telemetry & activity
+    col: 5
+    row: 3
+    sources: [arch-gz-push]
+  best:
+    label: BEST agents & Relays
+    sub: Windows, macOS, Linux
+    kind: asset
+    zone: Managed endpoints
+    col: 6
+    row: 1
+    sources: [arch-gz-best]
+  siem:
+    label: Your SIEM / Connector
+    sub: HTTPS or Syslog forwarder
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 3
+    sources: [arch-gz-push]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, scopes admin]
-  cross-2: [actor, entry-2, calls API]
-  reach-2: [boundary-2, asset-2, grants rights]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
+  admins-idp:
+    from: admins
+    to: idp
+    label: signs in
+  idp-login:
+    from: idp
+    to: login
+    label: SAML
+    label_at: [636, 134, middle]
+  login-rights:
+    from: login
+    to: rights
+    label: authorizes
+  rights-policies:
+    from: rights
+    to: policies
+    label: edits policy
+  policies-best:
+    from: policies
+    to: best
+    label: pushes rules
+    points: [[1217, 170], [1217, 265], [1352, 265]]
+    label_at: [1278, 257, middle]
+  integrations-svckeys:
+    from: integrations
+    to: svckeys
+    label: X-API-Key
+  svckeys-pubapi:
+    from: svckeys
+    to: pubapi
+    label: scopes
+    label_at: [869, 374, middle]
+  pubapi-companies:
+    from: pubapi
+    to: companies
+    label: manages
+  svckeys-activity:
+    from: svckeys
+    to: activity
+    label: key lifecycle
+    points: [[753, 410], [753, 515], [900, 515]]
+    label_at: [820, 508, middle]
+  rights-activity:
+    from: rights
+    to: activity
+    label: admin events
+    points: [[985, 170], [985, 294], [1100, 294], [1100, 444], [985, 444], [985, 490]]
+    label_at: [1042, 287, middle]
+  companies-eventpush:
+    from: companies
+    to: eventpush
+    label: security alerts
+    points: [[1217, 410], [1217, 490]]
+    label_at: [1224, 449, start]
+  eventpush-siem:
+    from: eventpush
+    to: siem
+    label: CEF
+    label_at: [1327, 504, middle]
+  actor-login:
+    from: actor
+    to: login
+    label: uses stolen admin
+    drawn: false
+    points: [[194, 248], [216, 248], [216, 224], [753, 224], [753, 170]]
+  actor-svckeys:
+    from: actor
+    to: svckeys
+    label: replays stale key
+    drawn: false
+    points: [[194, 282], [216, 282], [216, 304], [634, 304], [634, 376], [668, 376]]
 threats:
   t1:
     title: An identity administers an unintended target
     impact: The wrong company or group can receive administrative changes.
     description: A stolen or over-scoped administrator account changes endpoint security policy for companies or groups outside
       its duties, for example weakening protection on many devices.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: policies
+    marker: login
+    path: [actor-login, login-rights, rights-policies]
+    steps: [Use stolen or broad admin, Skip 2FA or over-scoped role, Weaken endpoint policies]
+    outcome:
+      label: Protection weakened
+      sub: Managed fleet policy altered
+      cell: [6, 0]
+      points: [[1302, 145], [1352, 145]]
     stride: [Spoofing, Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -83,9 +308,15 @@ threats:
     impact: An integration retains more authority than its owner approved.
     description: A service API key keeps broad module rights or no expiry after its integration or owner is gone, so anyone
       holding it still reaches the console API.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: companies
+    marker: svckeys
+    path: [actor-svckeys, svckeys-pubapi, pubapi-companies]
+    steps: [Use stale Service API key, Call JSON-RPC Public API, Keep unapproved admin reach]
+    outcome:
+      label: Lasting API access
+      sub: Unapproved integration reach
+      cell: [6, 2]
+      points: [[1302, 385], [1352, 385]]
     stride: [Elevation of privilege]
     attack:
     - id: T1098.001
@@ -102,7 +333,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [login]
     coverage:
       t1: limits
     coverage_notes:
@@ -121,7 +352,7 @@ controls:
       unknown: The direct-login FAQ provides no evidence of the IdP's enforcement.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [rights]
     coverage:
       t1: limits
     coverage_notes:
@@ -141,7 +372,7 @@ controls:
       status: pack
       technique: monitor-bitdefender-gravityzone-1-2-assigned-rights
   '2.1':
-    at: [boundary-2]
+    at: [svckeys]
     coverage:
       t2: limits
     coverage_notes:
@@ -163,7 +394,7 @@ controls:
       status: pack
       technique: monitor-bitdefender-gravityzone-2-1-service-api-permissions
   '2.2':
-    at: [boundary-2]
+    at: [activity]
     coverage:
       t2: detects
     coverage_notes:

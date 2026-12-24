@@ -20,59 +20,330 @@ sources:
     date: Aug 2024
     by: Palo Alto Networks Unit 42
     url: https://unit42.paloaltonetworks.com/large-scale-cloud-extortion-operation/
+  arch-trusted-access:
+    title: Using AWS Organizations with other AWS services - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html
+  arch-stacksets:
+    title: Create CloudFormation StackSets with service-managed permissions - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-associate-stackset-with-org.html
+  arch-mgmt-bp:
+    title: Best practices for the management account - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html
+  arch-sra-mgmt:
+    title: The management account, trusted access, and delegated administrators - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/management-account.html
+  arch-sra-tooling:
+    title: Security OU - Security Tooling account - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/security-tooling.html
+  arch-third-party:
+    title: Access to AWS accounts owned by third parties - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html
+  arch-log-validation:
+    title: Validating CloudTrail log file integrity - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html
+  arch-member-access:
+    title: Accessing member accounts in an organization with AWS Organizations - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html
+  arch-concepts:
+    title: Terminology and concepts for AWS Organizations - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html
+  arch-iam-bp:
+    title: Security best practices in IAM - AWS docs
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
 scope: AWS Organizations management, delegated services and audit delivery across member accounts.
 caveats:
 - SCPs bound permissions in member accounts. Management-account principals and service-linked roles are exempt.
 - A configured organization trail and an enabled policy type each require independent evidence of the intended outcome.
-zones: [Identities, Organization, Member accounts]
+parts_label: your AWS organization and what reaches it
+diagram_description: Your organization holds your people and apps, your AWS organization and security operations. Admins sign
+  in through IAM Identity Center to the management account, which attaches service control policies to the Workloads OU, enables
+  trusted access, runs CloudFormation StackSets and creates the organization trail. Requests from IAM users and third-party
+  roles in member accounts are capped by SCPs; the management account itself is not. The organization trail delivers logs
+  and signed digest files to a bucket in the Log Archive account, which the security team validates. Selecting a threat numbers
+  each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Third-party vendors, Your organization, Your people and apps, Your AWS organization, Management
+    account, Workloads OU, Security OU, Log Archive account, Security operations]
 zone_styles:
-  Identities: external
-  Organization: boundary
-  Member accounts: tenant
+  Outside your org: external
+  Third-party vendors: external
+  Your organization: tenant
+  Your people and apps: boundary
+  Your AWS organization: vendor
+  Management account: vendor
+  Workloads OU: vendor
+  Security OU: vendor
+  Log Archive account: vendor
+  Security operations: operations
+layout:
+  columns: [[40, 150], [246, 150], [476, 170], [726, 170], [951, 160], [1166, 150]]
+  rows: [144, 234, 400, 490, 580, 754]
+  node_height: 50
+  size: [1356, 840]
+  zones:
+    Outside your org: [20, 20, 196, 800, 32, 40]
+    Third-party vendors: [716, 704, 190, 116, 728, 722]
+    Your organization: [226, 20, 1110, 668, 238, 40]
+    Your people and apps: [236, 52, 170, 414, 246, 70]
+    Your AWS organization: [458, 52, 683, 624, 470, 70]
+    Management account: [466, 92, 667, 208, 478, 110]
+    Workloads OU: [466, 316, 440, 346, 478, 334]
+    Security OU: [916, 316, 217, 346, 928, 334]
+    Log Archive account: [926, 350, 197, 206, 936, 368]
+    Security operations: [1156, 530, 170, 136, 1166, 548]
 nodes:
-  actor:
-    label: Threat actor
-    sub: Holds stolen credentials
+  attacker:
+    label: Attacker
+    sub: Hunts leaked keys, logins
     kind: actor
-    zone: Identities
-  admin:
-    label: Cloud principal
-    sub: IAM user, role or SSO
+    zone: Outside your org
+    col: 0
+    row: 1
+  vendor:
+    label: Integration vendor
+    sub: SaaS in its own AWS account
+    kind: actor
+    zone: Third-party vendors
+    col: 3
+    row: 5
+    sources: [arch-third-party]
+  admins:
+    label: Cloud admins
+    sub: Corporate sign-in
+    kind: actor
+    zone: Your people and apps
+    col: 1
+    row: 0
+    sources: [arch-member-access]
+  apps:
+    label: Your apps and CI
+    sub: Hold IAM access keys
     kind: identity
-    zone: Identities
-  org:
-    label: Organization root
-    sub: SCPs, policy types
-    kind: boundary
-    zone: Organization
-  delegate:
-    label: Delegated service
-    sub: Trusted access, admins
+    zone: Your people and apps
+    col: 1
+    row: 2
+    sources: [arch-iam-bp, unit42-env-extortion]
+  secteam:
+    label: Security team
+    sub: Read-only audit roles
+    kind: actor
+    zone: Security operations
+    col: 5
+    row: 4
+    sources: [arch-sra-tooling]
+  idc:
+    label: IAM Identity Center
+    sub: AWS access portal
+    kind: entry
+    zone: Management account
+    col: 2
+    row: 0
+    sources: [arch-member-access]
+  mgmt:
+    label: Management account
+    sub: Payer; SCPs do not apply
+    kind: identity
+    zone: Management account
+    col: 3
+    row: 0
+    sources: [arch-mgmt-bp, arch-concepts, vc-docs-aws-amazon-com-081441]
+  trusted:
+    label: Trusted access
+    sub: Services act in all accounts
     kind: service
-    zone: Organization
+    zone: Management account
+    col: 4
+    row: 0
+    sources: [arch-trusted-access, arch-sra-mgmt]
+  stacksets:
+    label: CloudFormation StackSets
+    sub: Auto-deploy to new accounts
+    kind: service
+    zone: Management account
+    col: 3
+    row: 1
+    sources: [arch-stacksets]
   trail:
     label: Organization trail
-    sub: CloudTrail, all Regions
+    sub: CloudTrail, every account
     kind: service
-    zone: Organization
+    zone: Management account
+    col: 4
+    row: 1
+    sources: [vc-docs-aws-amazon-com-b9d2e3, arch-sra-mgmt]
+  keys:
+    label: IAM user access keys
+    sub: Long-term member creds
+    kind: identity
+    zone: Workloads OU
+    col: 2
+    row: 2
+    sources: [arch-iam-bp, vc-docs-aws-amazon-com-081441]
+  org:
+    label: Service control policies
+    sub: Cap member permissions
+    kind: boundary
+    zone: Workloads OU
+    col: 2
+    row: 3
+    sources: [vc-docs-aws-amazon-com-081441, arch-concepts]
+  vendorrole:
+    label: Third-party IAM role
+    sub: Trust policy, external ID
+    kind: identity
+    zone: Workloads OU
+    col: 3
+    row: 3
+    sources: [arch-third-party, arch-stacksets]
   member:
-    label: Account resources
-    sub: Workloads, data, IAM
+    label: Member account resources
+    sub: Data, roles, services
     kind: asset
-    zone: Member accounts
+    zone: Workloads OU
+    col: 2
+    row: 4
+    sources: [arch-concepts, vc-docs-aws-amazon-com-081441]
   records:
-    label: Audit archive
-    sub: Protected S3 log bucket
+    label: Log Archive S3 bucket
+    sub: o-id/account-ID folders
     kind: asset
-    zone: Member accounts
+    zone: Log Archive account
+    col: 4
+    row: 2
+    sources: [vc-docs-aws-amazon-com-b9d2e3, arch-sra-tooling]
+  digest:
+    label: Digest files
+    sub: SHA-256, signed hourly
+    kind: asset
+    zone: Log Archive account
+    col: 4
+    row: 3
+    sources: [arch-log-validation]
+  delegate:
+    label: Security Tooling account
+    sub: Delegated admin for services
+    kind: service
+    zone: Security OU
+    col: 4
+    row: 4
+    sources: [arch-sra-tooling, arch-concepts]
 edges:
-  account: [actor, admin, steals or abuses]
-  govern: [admin, org, acts under]
-  boundary: [org, member, caps permissions]
-  delegate: [org, delegate, trusts service]
-  authority: [delegate, member, administers]
-  selectors: [org, trail, scopes logging]
-  delivery: [trail, records, delivers logs]
+  admins-idc:
+    from: admins
+    to: idc
+    label: signs in
+  idc-mgmt:
+    from: idc
+    to: mgmt
+    label: role session
+  mgmt-trusted:
+    from: mgmt
+    to: trusted
+    label: enables
+    points: [[896, 160], [951, 160]]
+  mgmt-trail:
+    from: mgmt
+    to: trail
+    label: creates trail
+    points: [[896, 184], [921, 184], [921, 259], [951, 259]]
+  mgmt-stacksets:
+    from: mgmt
+    to: stacksets
+    label: runs
+  mgmt-org:
+    from: mgmt
+    to: org
+    label: attaches SCPs
+    points: [[740, 194], [740, 214], [686, 214], [686, 500], [646, 500]]
+    label_at: [692, 380, start]
+  trusted-trail:
+    from: trusted
+    to: trail
+    label: trusted access
+    label_at: [1041, 204, start]
+  trail-records:
+    from: trail
+    to: records
+    label: delivers logs
+    points: [[1100, 284], [1100, 400]]
+    label_at: [1094, 340, end]
+  digest-records:
+    from: digest
+    to: records
+    label: hashes each file
+  stacksets-vendorrole:
+    from: stacksets
+    to: vendorrole
+    label: deploys role
+  vendor-vendorrole:
+    from: vendor
+    to: vendorrole
+    label: AssumeRole, external ID
+    points: [[870, 754], [870, 540]]
+  apps-keys:
+    from: apps
+    to: keys
+    label: signs calls
+  keys-org:
+    from: keys
+    to: org
+    label: checked by SCPs
+  vendorrole-org:
+    from: vendorrole
+    to: org
+    label: SCPs apply
+    points: [[726, 525], [646, 525]]
+    label_at: [686, 518, middle]
+  org-member:
+    from: org
+    to: member
+    label: within the cap
+  secteam-delegate:
+    from: secteam
+    to: delegate
+    label: reviews
+  secteam-digest:
+    from: secteam
+    to: digest
+    label: validates logs
+    points: [[1306, 580], [1306, 515], [1111, 515]]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: uses a stolen login
+    drawn: false
+    points: [[115, 234], [115, 169], [246, 169]]
+  attacker-apps:
+    from: attacker
+    to: apps
+    label: reads exposed .env
+    drawn: false
+    points: [[135, 284], [135, 425], [246, 425]]
+  attacker-vendor:
+    from: attacker
+    to: vendor
+    label: breaches vendor
+    drawn: false
+    points: [[95, 284], [95, 779], [726, 779]]
 threats:
   t1:
     title: Member-account authority exceeds the intended boundary
@@ -81,7 +352,13 @@ threats:
       by creating admin roles, switching off security services or working in unapproved Regions.
     target: member
     marker: org
-    path: [account, govern, boundary]
+    path: [attacker-apps, apps-keys, keys-org, org-member]
+    steps: [Find keys in an exposed .env, Call AWS with the leaked key, No SCP denies role creation, 'Create admin role, act freely']
+    outcome:
+      label: Data stolen, extorted
+      sub: Resource abuse in member accounts
+      cell: [1, 4]
+      points: [[476, 605], [396, 605]]
     stride: [Elevation of privilege, Spoofing]
     attack:
     - id: T1078.004
@@ -108,8 +385,14 @@ threats:
     description: A trusted service, third-party integration role or StackSet keeps administrative access across more member
       accounts than approved, so compromising that service or vendor reaches all of them.
     target: member
-    marker: delegate
-    path: [account, govern, delegate, authority]
+    marker: vendorrole
+    path: [attacker-vendor, vendor-vendorrole, vendorrole-org, org-member]
+    steps: [Breach the integration vendor, Assume its role in an account, Role grants pass the SCPs, Act across member accounts]
+    outcome:
+      label: Org-wide access
+      sub: Through one trusted relationship
+      cell: [1, 4]
+      points: [[476, 605], [396, 605]]
     stride: [Elevation of privilege]
     attack:
     - id: T1199
@@ -131,7 +414,14 @@ threats:
       so member-account activity goes missing from the archive.
     target: records
     marker: trail
-    path: [account, govern, selectors, delivery]
+    path: [attacker-admins, admins-idc, idc-mgmt, mgmt-trail, trail-records]
+    steps: [Use a cloud admin's login, Sign in at the access portal, Get a management session, Stop or narrow the org trail, Delivery
+        to the bucket breaks]
+    outcome:
+      label: No reliable record
+      sub: Of member-account activity
+      cell: [5, 2]
+      points: [[1111, 425], [1166, 425]]
     stride: [Repudiation]
     attack:
     - id: T1685.002
@@ -167,7 +457,7 @@ controls:
       status: pack
       technique: monitor-aws-1-1-feature-set
   '1.2':
-    at: [delegate]
+    at: [trusted, delegate, stacksets, vendorrole]
     coverage:
       t2: limits
     coverage_notes:
@@ -186,7 +476,7 @@ controls:
       unknown: Incomplete service inventory or unavailable service-specific records leaves actual use unknown.
       status: gap
   '2.1':
-    at: [trail, records]
+    at: [trail, records, digest]
     coverage:
       t3: detects
     coverage_notes:

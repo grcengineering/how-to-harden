@@ -10,6 +10,56 @@ sources:
     date: Undated, read Dec 2026
     by: Articulate
     url: https://www.articulatesupport.com/article/Reach-360-Manage-API-Keys
+  arch-a360-team:
+    title: 'Articulate 360 Teams: Managing People, Groups, and Invites - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Articulate-360-Teams-Managing-People-Groups-and-Invites
+  arch-reach-sso:
+    title: 'Reach 360: How to Enable Single Sign-On (SSO) - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Reach-360-How-to-Enable-Single-Sign-On-SSO
+  arch-reach-sso-groups:
+    title: 'Reach 360: Manage Groups and Learners with Single Sign-On (SSO) - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Reach-360-Manage-Groups-and-Learners-with-Single-Sign-On-SSO
+  arch-reach-api:
+    title: 'Reach 360: Introduction to Reach 360 API - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Reach-360-Introduction-to-Reach-360-API
+  arch-reach-users-api:
+    title: 'Reach 360: Users API - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Reach-360-Users-API
+  arch-reach-webhooks:
+    title: 'Reach 360: Webhooks API - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Reach-360-Webhooks-API
+  arch-reach-publish:
+    title: 'Reach 360: Publish Training - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Reach-360-Publish-Training
+  arch-rise-reach:
+    title: 'Rise 360: Facilitate Training with Reach 360 - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Rise-360-Facilitate-Training-with-Reach-360
+  arch-review-share:
+    title: 'Review 360: Share Link Permissions - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Review-360-Share-Link-Permissions
+  arch-review-invite:
+    title: 'Review 360: Invite Stakeholders to Review Content - Articulate docs'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Review-360-Invite-Stakeholders-to-Review-Content
 scope: Articulate team sign-in and membership, and separately one Reach 360 training role.
 caveats:
 - Creators and admins use a team sign-in arrangement. Reach learner SSO and group scope have separate settings.
@@ -19,54 +69,283 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Articulate 360, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Articulate 360 team and Reach 360 account
+diagram_description: Your organization holds your creators, admins and learners, two separate SAML apps in your identity provider,
+  your Articulate 360 AI Teams account and your Reach 360 account (both hosted by Articulate), and your access review. Creators
+  sign in to Articulate ID through SAML, Manage Team grants their seat, and they author in Storyline 360 and Rise 360, share
+  drafts in Review 360 and submit courses to Reach 360. Learners and Reach admins sign in to Reach 360 through its own SAML
+  or SCIM app, where Reach roles decide who manages learner reports; a read-only audit uses an API key on the Reach 360 API.
+  Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people, Workforce identity, Your Articulate 360 AI Teams account, Authoring
+    apps, Your Reach 360 account, Reach API, Security and GRC]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your Articulate 360 AI Teams account: vendor
+  Authoring apps: vendor
+  Your Reach 360 account: vendor
+  Reach API: vendor
+  Security and GRC: operations
+layout:
+  columns: [[44, 166], [290, 166], [536, 176], [792, 166], [1038, 166], [1284, 166], [1530, 160]]
+  rows: [120, 230, 330, 440, 550, 660]
+  node_height: 50
+  size: [1730, 780]
+  zones:
+    Outside your org: [30, 20, 194, 740, 42, 40]
+    Your organization: [252, 20, 1452, 740, 264, 40]
+    Your people: [276, 52, 194, 568, 286, 70]
+    Workforce identity: [522, 52, 204, 568, 532, 70]
+    Your Articulate 360 AI Teams account: [768, 52, 706, 250, 780, 70]
+    Authoring apps: [778, 190, 686, 102, 788, 208]
+    Your Reach 360 account: [768, 400, 706, 340, 780, 418]
+    Reach API: [778, 620, 446, 108, 788, 638]
+    Security and GRC: [1508, 52, 190, 688, 1518, 70]
 nodes:
   actor:
-    label: Out-of-scope member
-    sub: Creator or trainer
+    label: Departed creator
+    sub: Old Articulate ID password
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Team SSO, roster
-    sub: Managed sign-in, review
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Authoring team
-    sub: Courses, team settings
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Training role
-    sub: Reach 360 account role
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Training admin
-    sub: Learners, reports
-    kind: asset
-    zone: Product
+    zone: Outside your org
+    col: 0
+    row: 1
+  reviewers:
+    label: Review 360 reviewers
+    sub: Comment via share link
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources: [arch-review-invite, arch-review-share]
+  creators:
+    label: Creators and admins
+    sub: 360 admins, group managers
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-a360-team]
+  learners:
+    label: Reach users
+    sub: Learners, admins, managers
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 4
+    sources: [arch-reach-sso, arch-reach-users-api]
+  idp-a360:
+    label: Articulate 360 SSO
+    sub: SAML app, JIT IDs, no SCIM
+    kind: identity
+    zone: Workforce identity
+    col: 2
+    row: 0
+    sources: [vc-articulatesupport-com-25dc43]
+  idp-reach:
+    label: Reach 360 SSO
+    sub: SAML app, groups, SCIM
+    kind: identity
+    zone: Workforce identity
+    col: 2
+    row: 4
+    sources: [arch-reach-sso, arch-reach-sso-groups]
   entry-1:
-    label: Team assignment
-    sub: Seat or manager role
+    label: Articulate ID sign-in
+    sub: Email, then IdP redirect
     kind: entry
-    zone: Control boundary
+    zone: Your Articulate 360 AI Teams account
+    col: 3
+    row: 0
+    sources: [vc-articulatesupport-com-25dc43]
+  boundary-1:
+    label: Manage Team, People
+    sub: Roles, groups, invites
+    kind: boundary
+    zone: Your Articulate 360 AI Teams account
+    col: 4
+    row: 0
+    sources: [arch-a360-team]
+  apps:
+    label: Storyline 360, Rise 360
+    sub: Desktop and web authoring
+    kind: service
+    zone: Authoring apps
+    col: 4
+    row: 1
+    sources: [vc-articulatesupport-com-25dc43, arch-rise-reach]
+  review360:
+    label: Review 360
+    sub: Review items, share links
+    kind: service
+    zone: Authoring apps
+    col: 3
+    row: 1
+    sources: [arch-review-share, arch-review-invite]
+  asset-1:
+    label: Shared team content
+    sub: Courses, slides, templates
+    kind: asset
+    zone: Authoring apps
+    col: 5
+    row: 1
+    sources: [arch-a360-team]
   entry-2:
-    label: Reach identity
-    sub: Learner or admin user
+    label: Reach 360 sign-in
+    sub: SSO or Set Password
     kind: entry
-    zone: Control boundary
+    zone: Your Reach 360 account
+    col: 3
+    row: 4
+    sources: [arch-reach-sso]
+  boundary-2:
+    label: Reach roles
+    sub: Admin, manager, reporter
+    kind: boundary
+    zone: Your Reach 360 account
+    col: 4
+    row: 4
+    sources: [arch-reach-users-api, arch-a360-team]
+  publish:
+    label: Manage, Courses
+    sub: Submitted, then published
+    kind: service
+    zone: Your Reach 360 account
+    col: 4
+    row: 3
+    sources: [arch-reach-publish, arch-rise-reach]
+  asset-2:
+    label: Learner reports
+    sub: Progress, completions
+    kind: asset
+    zone: Your Reach 360 account
+    col: 5
+    row: 4
+    sources: [arch-reach-api]
+  apikeys:
+    label: Manage API Keys
+    sub: Unscoped, last use shown
+    kind: service
+    zone: Reach API
+    col: 3
+    row: 5
+    sources: [vc-articulatesupport-com-404281]
+  reachapi:
+    label: Reach 360 API
+    sub: REST, webhooks; US or EU
+    kind: service
+    zone: Reach API
+    col: 4
+    row: 5
+    sources: [arch-reach-api, arch-reach-webhooks]
+  job:
+    label: Reach role audit
+    sub: One key per integration
+    kind: service
+    zone: Security and GRC
+    col: 6
+    row: 5
+    sources: [vc-articulatesupport-com-404281, arch-reach-users-api]
+  review:
+    label: Access review
+    sub: Members CSV, last login
+    kind: service
+    zone: Security and GRC
+    col: 6
+    row: 0
+    sources: [arch-a360-team]
 edges:
-  cross-1: [actor, entry-1, is assigned]
-  reach-1: [boundary-1, asset-1, edits content]
-  cross-2: [actor, entry-2, signs in]
-  reach-2: [boundary-2, asset-2, manages]
-  apply-1: [entry-1, boundary-1, 'checks SSO, role']
-  apply-2: [entry-2, boundary-2, applies role]
+  creators-idp:
+    from: creators
+    to: idp-a360
+    label: signs in
+  idp-entry1:
+    from: idp-a360
+    to: entry-1
+    label: SAML 2.0
+  entry1-team:
+    from: entry-1
+    to: boundary-1
+    label: checks seat
+  team-apps:
+    from: boundary-1
+    to: apps
+    label: grants Create
+  apps-content:
+    from: apps
+    to: asset-1
+    label: saves
+  apps-review:
+    from: apps
+    to: review360
+    label: shares
+  reviewers-review:
+    from: reviewers
+    to: review360
+    label: comments
+    points: [[210, 355], [875, 355], [875, 280]]
+  team-review:
+    from: boundary-1
+    to: review
+    label: exports members CSV
+  apps-publish:
+    from: apps
+    to: publish
+    label: submits to Reach
+  publish-records:
+    from: publish
+    to: asset-2
+    label: enrolls
+    points: [[1204, 465], [1244, 465], [1244, 562], [1284, 562]]
+  learners-idp:
+    from: learners
+    to: idp-reach
+    label: signs in
+  idpr-entry2:
+    from: idp-reach
+    to: entry-2
+    label: SAML, SCIM
+  entry2-roles:
+    from: entry-2
+    to: boundary-2
+    label: applies role
+  roles-records:
+    from: boundary-2
+    to: asset-2
+    label: manages
+    points: [[1204, 588], [1284, 588]]
+  roles-publish:
+    from: boundary-2
+    to: publish
+    label: publishes
+  keys-api:
+    from: apikeys
+    to: reachapi
+    label: Bearer key
+  api-job:
+    from: reachapi
+    to: job
+    label: returns /users
+  admins-keys:
+    from: learners
+    to: apikeys
+    label: generates key
+    points: [[373, 600], [373, 685], [792, 685]]
+  api-roles:
+    from: reachapi
+    to: boundary-2
+    label: reads role
+  job-review:
+    from: job
+    to: review
+    label: role evidence
+  actor-entry1:
+    from: actor
+    to: entry-1
+    label: password sign-in
+    drawn: false
+    points: [[127, 230], [127, 205], [750, 205], [750, 160], [792, 160]]
 threats:
   t1:
     title: Unexpected creator or manager access
@@ -75,7 +354,13 @@ threats:
       still edit courses or manage the team.
     target: asset-1
     marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    path: [actor-entry1, entry1-team, team-apps, apps-content]
+    steps: [Sign in with old Articulate ID, Team seat never removed, Open Rise and Storyline, Edit or copy team courses]
+    outcome:
+      label: Courses changed
+      sub: Or leaked, with team settings
+      cell: [5, 2]
+      points: [[1367, 280], [1367, 330]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -95,7 +380,13 @@ threats:
       learner records and reports or change assignments.
     target: asset-2
     marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    path: [learners-idp, idpr-entry2, entry2-roles, roles-records]
+    steps: [Ex-admin signs in as usual, SSO lets them in, Old admin role still applies, Read or change learner data]
+    outcome:
+      label: Records exposed
+      sub: Training data seen, altered
+      cell: [5, 3]
+      points: [[1367, 550], [1367, 490]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
@@ -112,7 +403,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [entry-1]
     coverage:
       t1: limits
     coverage_notes:

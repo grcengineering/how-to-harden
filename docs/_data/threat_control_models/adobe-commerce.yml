@@ -15,6 +15,81 @@ sources:
     date: Oct 2024
     by: Sansec
     url: https://sansec.io/research/cosmicsting-fallout
+  arch-user-access:
+    title: Manage User Access - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/project/user-access?lang=en
+  arch-saas-iam:
+    title: Identity and Access Management - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/access-control
+  arch-saas-users:
+    title: User management - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce/cloud-service/user-management
+  arch-ims-overview:
+    title: Adobe Identity Management Service (IMS) integration overview - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-admin/start/admin/ims/adobe-ims-integration-overview
+  arch-2fa:
+    title: Two-factor authentication (2FA) - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-admin/systems/security/tfa/security-two-factor-authentication
+  arch-integrations:
+    title: Integrations - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-admin/systems/integrations
+  arch-token-auth:
+    title: Token-Based Authentication - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/commerce/webapi/get-started/authentication/gs-authentication-token
+  arch-s2s:
+    title: Server-to-server Authentication - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/commerce/webapi/rest/integration/
+  arch-encryption-key:
+    title: Encryption key - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-admin/systems/security/encryption-key
+  arch-key-rotation:
+    title: 'Troubleshooting Encryption Key Rotation: CVE-2024-34102 - Adobe Commerce docs'
+    date: Aug 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-27134
+  arch-action-log:
+    title: Action logs - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-admin/systems/action-logs/action-log
+  arch-cloud-arch:
+    title: Cloud architecture for Commerce - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/architecture/cloud-architecture
+  arch-pro-workflow:
+    title: Pro project workflow - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/architecture/pro-develop-deploy-workflow
+  arch-fastly:
+    title: Fastly services overview - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/cdn/fastly
+  arch-incident:
+    title: Respond to a security incident - Adobe Commerce docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-operations/implementation-playbook/best-practices/maintenance/respond-to-security-incident
 scope: Adobe Commerce native Admin, PaaS project roles and integration resource grants.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -24,72 +99,314 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Adobe Commerce project and what reaches it
+diagram_description: Your organization holds your store team, your Adobe org in Adobe IMS, your developers, your Adobe Commerce
+  project (hosted by Adobe) and security operations. Store admins sign in to the Commerce Admin with native 2FA or, when the
+  IMS integration is on, with their Adobe ID, and change store settings that are kept in the store's data and recorded in
+  Action Logs. Third-party integration apps and IMS server-to-server clients call the Commerce web API, where each integration's
+  resource grant decides what it may read or write; the encryption key protects stored secrets. Developers reach the cloud
+  project through Cloud Console project and environment roles, push to the Git repository that builds and deploys the production
+  environment, with SSH where their role allows; shoppers reach production through Fastly, and New Relic collects its logs.
+  Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Third-party apps, Your organization, Your store team, Your Adobe org, Your developers, Your Commerce
+    project, Commerce application, Cloud infrastructure, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Third-party apps: external
+  Your organization: tenant
+  Your store team: boundary
+  Your Adobe org: vendor
+  Your developers: boundary
+  Your Commerce project: vendor
+  Commerce application: vendor
+  Cloud infrastructure: vendor
+  Security operations: operations
+layout:
+  columns: [[40, 156], [262, 156], [496, 160], [740, 160], [984, 156], [1214, 140]]
+  rows: [136, 264, 358, 486, 580]
+  node_height: 50
+  size: [1392, 690]
+  zones:
+    Outside your org: [20, 20, 200, 656, 32, 40]
+    Third-party apps: [30, 304, 180, 118, 40, 322]
+    Your organization: [236, 20, 1140, 656, 248, 40]
+    Your store team: [248, 52, 180, 144, 258, 70]
+    Your Adobe org: [248, 208, 180, 116, 258, 226]
+    Your developers: [248, 432, 180, 114, 258, 450]
+    Your Commerce project: [480, 52, 680, 604, 492, 70]
+    Commerce application: [488, 84, 664, 336, 498, 102]
+    Cloud infrastructure: [488, 432, 664, 212, 498, 450]
+    Security operations: [1180, 52, 186, 604, 1190, 70]
 nodes:
-  actor:
-    label: Outside account
-    sub: Not on commerce ops team
+  attacker:
+    label: Attacker
+    sub: Phishes, forges API tokens
     kind: actor
-    zone: Caller
+    zone: Outside your org
+    col: 0
+    row: 0
+  entry-3:
+    label: Integration app
+    sub: Holds integration tokens
+    kind: identity
+    zone: Third-party apps
+    col: 0
+    row: 2
+    sources: [arch-integrations, arch-token-auth]
+  shoppers:
+    label: Shoppers
+    sub: Browse and check out
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 4
+    sources: [arch-cloud-arch]
+  admins:
+    label: Store admins
+    sub: Commerce Admin users
+    kind: actor
+    zone: Your store team
+    col: 1
+    row: 0
+    sources: [arch-saas-users, arch-ims-overview]
+  ims:
+    label: Adobe IMS org
+    sub: Profiles, MFA, S2S creds
+    kind: identity
+    zone: Your Adobe org
+    col: 1
+    row: 1
+    sources: [arch-ims-overview, arch-saas-iam, arch-s2s]
+  devs:
+    label: Developers
+    sub: Git, SSH keys, API tokens
+    kind: actor
+    zone: Your developers
+    col: 1
+    row: 3
+    sources: [arch-user-access]
   boundary-1:
-    label: Native Admin auth
-    sub: Commerce 2FA
+    label: Admin sign-in
+    sub: Native 2FA or Adobe ID
     kind: boundary
-    zone: Control boundary
+    zone: Commerce application
+    col: 2
+    row: 0
+    sources: [arch-2fa, arch-ims-overview]
   asset-1:
-    label: Store administration
+    label: Admin store settings
     sub: Catalog, CMS, checkout
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Cloud project roles
-    sub: Project and env access
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Commerce infra
-    sub: Code, SSH, environments
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Resource grant
-    sub: Allowed API resources
-    kind: boundary
-    zone: Control boundary
+    zone: Commerce application
+    col: 3
+    row: 0
+    sources: [arch-action-log, arch-integrations]
+  actionlog:
+    label: Action Logs
+    sub: Admin Actions Report
+    kind: service
+    zone: Commerce application
+    col: 4
+    row: 0
+    sources: [arch-action-log]
   asset-3:
-    label: Store API resources
+    label: Store data
     sub: Orders, customers, CMS
     kind: asset
-    zone: Product
-  entry-1:
-    label: Admin account
-    sub: Commerce Admin user
+    zone: Commerce application
+    col: 3
+    row: 1
+    sources: [arch-cloud-arch, arch-token-auth]
+  cryptkey:
+    label: Encryption key
+    sub: crypt/key in env.php
+    kind: asset
+    zone: Commerce application
+    col: 4
+    row: 1
+    sources: [arch-encryption-key, arch-key-rotation]
+  webapi:
+    label: Commerce web API
+    sub: REST, SOAP; Bearer tokens
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Project membership
-    sub: Cloud Console user
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Integration identity
-    sub: API token or OAuth app
-    kind: entry
-    zone: Control boundary
+    zone: Commerce application
+    col: 2
+    row: 2
+    sources: [arch-token-auth, arch-s2s]
+  boundary-3:
+    label: Integrations
+    sub: All or Custom resources
+    kind: boundary
+    zone: Commerce application
+    col: 3
+    row: 2
+    sources: [arch-integrations, arch-token-auth]
+  boundary-2:
+    label: Cloud Console access
+    sub: Project, env roles; SSH
+    kind: boundary
+    zone: Cloud infrastructure
+    col: 2
+    row: 3
+    sources: [arch-user-access]
+  gitrepo:
+    label: Cloud Git repository
+    sub: integration, staging, master
+    kind: service
+    zone: Cloud infrastructure
+    col: 3
+    row: 3
+    sources: [arch-pro-workflow]
+  fastly:
+    label: Fastly
+    sub: CDN, WAF, VCL snippets
+    kind: service
+    zone: Cloud infrastructure
+    col: 2
+    row: 4
+    sources: [arch-fastly, arch-cloud-arch]
+  asset-2:
+    label: Production
+    sub: 3-node HA cluster, SSH
+    kind: asset
+    zone: Cloud infrastructure
+    col: 3
+    row: 4
+    sources: [arch-cloud-arch, arch-user-access]
+  newrelic:
+    label: New Relic Logs
+    sub: Staging, Production logs
+    kind: service
+    zone: Cloud infrastructure
+    col: 4
+    row: 4
+    sources: [arch-incident, arch-cloud-arch]
+  secteam:
+    label: Your security team
+    sub: Audits Action Logs
+    kind: actor
+    zone: Security operations
+    col: 5
+    row: 2
+    sources: [arch-incident]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, administers]
-  cross-2: [actor, entry-2, joins project]
-  reach-2: [boundary-2, asset-2, deploys to]
-  cross-3: [actor, entry-3, calls API]
-  reach-3: [boundary-3, asset-3, 'reads, writes']
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, scoped by]
-  apply-3: [entry-3, boundary-3, scoped by]
+  admins-login:
+    from: admins
+    to: boundary-1
+    label: signs in
+    points: [[418, 155], [496, 155]]
+  admins-ims:
+    from: admins
+    to: ims
+    label: Adobe ID
+    points: [[400, 186], [400, 264]]
+    label_at: [394, 252, end]
+  ims-login:
+    from: ims
+    to: boundary-1
+    label: IMS sign-in
+    points: [[418, 279], [450, 279], [450, 171], [496, 171]]
+    label_at: [456, 222, start]
+  ims-webapi:
+    from: ims
+    to: webapi
+    label: IMS token
+    points: [[418, 299], [470, 299], [470, 371], [496, 371]]
+    label_at: [476, 340, start]
+  login-settings:
+    from: boundary-1
+    to: asset-1
+    label: administers
+    points: [[656, 161], [740, 161]]
+  settings-log:
+    from: asset-1
+    to: actionlog
+    label: logged
+    points: [[900, 161], [984, 161]]
+  settings-data:
+    from: asset-1
+    to: asset-3
+    label: stored in
+    points: [[820, 186], [820, 264]]
+    label_at: [826, 228, start]
+  key-data:
+    from: asset-3
+    to: cryptkey
+    label: encrypted by
+    points: [[900, 289], [984, 289]]
+  log-secteam:
+    from: actionlog
+    to: secteam
+    label: audited
+    points: [[1140, 161], [1284, 161], [1284, 358]]
+    label_at: [1290, 262, start]
+  extapp-webapi:
+    from: entry-3
+    to: webapi
+    label: OAuth-signed calls
+    points: [[196, 391], [496, 391]]
+    label_at: [340, 385, middle]
+  webapi-integ:
+    from: webapi
+    to: boundary-3
+    label: checks grant
+    points: [[656, 383], [740, 383]]
+  integ-data:
+    from: boundary-3
+    to: asset-3
+    label: reads, writes
+    points: [[820, 358], [820, 314]]
+    label_at: [826, 340, start]
+  devs-console:
+    from: devs
+    to: boundary-2
+    label: signs in
+    points: [[418, 511], [496, 511]]
+  console-git:
+    from: boundary-2
+    to: gitrepo
+    label: allows push
+    points: [[656, 503], [740, 503]]
+  git-prod:
+    from: gitrepo
+    to: asset-2
+    label: builds, deploys
+    points: [[820, 536], [820, 580]]
+    label_at: [826, 562, start]
+  shoppers-fastly:
+    from: shoppers
+    to: fastly
+    label: browse, buy
+    points: [[196, 605], [496, 605]]
+    label_at: [340, 599, middle]
+  fastly-prod:
+    from: fastly
+    to: asset-2
+    label: filters
+    points: [[656, 605], [740, 605]]
+  prod-newrelic:
+    from: asset-2
+    to: newrelic
+    label: sends logs
+    points: [[900, 605], [984, 605]]
+  newrelic-secteam:
+    from: newrelic
+    to: secteam
+    label: searched
+    points: [[1140, 605], [1284, 605], [1284, 408]]
+    label_at: [1290, 520, start]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: phishes
+    drawn: false
+    points: [[196, 161], [262, 161]]
+  attacker-extapp:
+    from: attacker
+    to: entry-3
+    label: takes its token
+    drawn: false
+    points: [[184, 186], [184, 358]]
 threats:
   t1:
     title: Unapproved store administration
@@ -98,7 +415,13 @@ threats:
       catalog, CMS and checkout content.
     target: asset-1
     marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    path: [attacker-admins, admins-login, login-settings]
+    steps: [Phish or stuff a password, 'Sign in, no 2FA prompt', Edit checkout and CMS]
+    outcome:
+      label: Checkout skimmed
+      sub: Orders altered too
+      cell: [2, 1]
+      points: [[740, 176], [698, 176], [698, 279], [656, 279]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -120,7 +443,13 @@ threats:
       production over SSH.
     target: asset-2
     marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    path: [devs-console, console-git, git-prod]
+    steps: [Old operator signs in, Stale role allows a push, Code deploys to production]
+    outcome:
+      label: Production backdoored
+      sub: Or data taken from it
+      cell: [4, 3]
+      points: [[900, 590], [942, 590], [942, 511], [984, 511]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -142,7 +471,13 @@ threats:
       CMS blocks and checkout content or read customer data.
     target: asset-3
     marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    path: [attacker-extapp, extapp-webapi, webapi-integ, integ-data]
+    steps: [Steal or forge its token, Call the API as the app, Grant covers all resources, Edit CMS blocks]
+    outcome:
+      label: Skimmer on checkout
+      sub: Customer data exposed too
+      cell: [2, 1]
+      points: [[740, 289], [656, 289]]
     stride: [Spoofing, Elevation of privilege, Tampering]
     attack:
     - id: T1606
@@ -164,7 +499,7 @@ threats:
         Sansec told merchants to remove unknown integrations whose tokens survive key rotation.
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [boundary-1, ims]
     coverage:
       t1: limits
     coverage_notes:

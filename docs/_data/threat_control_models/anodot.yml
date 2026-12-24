@@ -20,6 +20,36 @@ sources:
     date: Undated, read Dec 2026
     by: Anodot (Glassbox)
     url: https://www.anodot.com/whats-new/whats-new-for-december-28th
+  arch-api-reference:
+    title: Anodot API Reference - Anodot docs
+    date: Undated, read Dec 2026
+    by: Anodot
+    url: https://docs.anodot.com/
+  arch-activity-log:
+    title: Anodot Activity Log - Anodot docs
+    date: Undated, read Dec 2026
+    by: Anodot
+    url: https://support.anodot.com/docs/anodot-activity-log
+  arch-dashboards:
+    title: Managing your Dashboard and tiles - Anodot docs
+    date: Undated, read Dec 2026
+    by: Anodot
+    url: https://support.anodot.com/docs/managing-your-dashboard-and-tiles
+  arch-source-credentials:
+    title: Updating Source Credentials for Existing Sources - Anodot docs
+    date: Undated, read Dec 2026
+    by: Anodot
+    url: https://support.anodot.com/docs/updating-source-credentials-for-existing-sources
+  arch-snowflake-source:
+    title: Snowflake database source - Anodot docs
+    date: Undated, read Dec 2026
+    by: Anodot
+    url: https://support.anodot.com/hc/en-us/articles/360012344114
+  arch-channels:
+    title: Channels - Anodot docs
+    date: Undated, read Dec 2026
+    by: Anodot
+    url: https://support.anodot.com/hc/en-us/articles/207168999
 scope: Anodot cloud anomaly monitoring. Workforce sign-in, stream and channel RBAC, public dashboard distribution and upstream
   collector authority have different owners.
 caveats:
@@ -31,63 +61,300 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against Anodot, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [Caller, Control boundary, Product]
+parts_label: your Anodot account and what reaches it
+diagram_description: Your organization holds your users and Anodot admins, your SAML identity provider, your Snowflake data
+  source, security operations and your Anodot account (hosted by Anodot). Users sign in through SAML SSO, while admins can
+  still use an Anodot password unless SSO is enforced for admin users; either way the role in Users & Groups decides what
+  they see. Data collectors query your Snowflake warehouse into streams, whose Access tab limits them to groups, and API tokens
+  post metrics straight in; metrics and anomalies feed dashboards and alerts, alerts notify channels such as Slack or webhooks,
+  and a dashboard's Public Share link opens it without sign-in. The Activity Log records changes and is exported to your SIEM.
+  Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Workforce identity, Your people, Your data sources, Your Anodot account, Sign-in,
+  Management, Data collection, Dashboards and alerts, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Workforce identity: boundary
+  Your people: boundary
+  Your data sources: boundary
+  Your Anodot account: vendor
+  Sign-in: vendor
+  Management: vendor
+  Data collection: vendor
+  Dashboards and alerts: vendor
+  Security operations: operations
+layout:
+  columns: [[40, 150], [270, 150], [490, 160], [710, 160], [930, 160], [1160, 150]]
+  rows: [140, 262, 372, 495, 615, 735]
+  node_height: 50
+  size: [1350, 840]
+  zones:
+    Outside your org: [20, 20, 188, 800, 32, 40]
+    Your organization: [236, 20, 1094, 800, 248, 40]
+    Workforce identity: [256, 84, 178, 118, 266, 102]
+    Your people: [256, 210, 178, 224, 266, 228]
+    Your data sources: [256, 442, 178, 115, 266, 460]
+    Your Anodot account: [470, 52, 640, 756, 482, 70]
+    Sign-in: [478, 84, 184, 350, 488, 102]
+    Management: [698, 84, 404, 240, 708, 102]
+    Data collection: [478, 442, 624, 115, 488, 460]
+    Dashboards and alerts: [478, 565, 624, 232, 488, 583]
+    Security operations: [1146, 84, 176, 118, 1156, 102]
 nodes:
-  actor:
-    label: Unapproved identity
-    sub: Reader or integration
+  attacker:
+    label: Attacker
+    sub: Reused password, link
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: SAML, admin privileges
-    sub: IdP sign-in, admin role
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Monitoring admin
-    sub: Alerts, users, settings
+    zone: Outside your org
+    col: 0
+    row: 2
+  idp:
+    label: Your SAML IdP
+    sub: Login URL, X.509 cert
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 0
+    sources: [vc-support-anodot-com-bf002e]
+  users:
+    label: Users
+    sub: User, Read-only user
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [vc-support-anodot-com-9811c6, vc-support-anodot-com-861dad]
+  admins:
+    label: Anodot admins
+    sub: Admin role, sees all data
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 2
+    sources: [vc-support-anodot-com-9811c6, vc-support-anodot-com-861dad]
+  snowflake:
+    label: Your Snowflake
+    sub: Integration user, role
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Streams and sharing
-    sub: Groups, channels, links
+    zone: Your data sources
+    col: 1
+    row: 3
+    sources: [arch-snowflake-source]
+  saml:
+    label: SAML SSO
+    sub: Settings > Authentication
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Metrics, dashboards
-    sub: Business KPIs, anomalies
+    zone: Sign-in
+    col: 2
+    row: 0
+    sources: [vc-support-anodot-com-bf002e]
+  pwlogin:
+    label: Anodot password
+    sub: Admin bypass of SSO
+    kind: entry
+    zone: Sign-in
+    col: 2
+    row: 2
+    sources: [vc-support-anodot-com-bf002e]
+  usersgroups:
+    label: Users & Groups
+    sub: Admin, User, Read-only
+    kind: identity
+    zone: Management
+    col: 3
+    row: 1
+    sources: [vc-support-anodot-com-9811c6, vc-support-anodot-com-861dad]
+  activity:
+    label: Activity Log
+    sub: Admins only, JSON export
+    kind: service
+    zone: Management
+    col: 4
+    row: 0
+    sources: [arch-activity-log]
+  tokens:
+    label: API tokens
+    sub: Access Keys, collection key
+    kind: identity
+    zone: Management
+    col: 4
+    row: 1
+    sources: [arch-api-reference]
+  siem:
+    label: Your SIEM
+    sub: Activity Log exports
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 0
+    sources: [arch-activity-log]
+  collectors:
+    label: Data collectors
+    sub: Sources in Integrations
+    kind: entry
+    zone: Data collection
+    col: 2
+    row: 3
+    sources: [arch-source-credentials, arch-snowflake-source]
+  streams:
+    label: Streams
+    sub: Access tab, groups
+    kind: boundary
+    zone: Data collection
+    col: 3
+    row: 3
+    sources: [vc-support-anodot-com-861dad, arch-source-credentials]
+  metrics:
+    label: Metrics, anomalies
+    sub: Metric Explorer, boards
     kind: asset
-    zone: Product
-  entry-1:
-    label: Workforce session
-    sub: Browser sign-in
+    zone: Data collection
+    col: 4
+    row: 3
+    sources: [vc-support-anodot-com-861dad, arch-api-reference]
+  dashboards:
+    label: Dashboards
+    sub: Tiles from metrics
+    kind: asset
+    zone: Dashboards and alerts
+    col: 3
+    row: 4
+    sources: [arch-dashboards, vc-support-anodot-com-861dad]
+  alerts:
+    label: Alerts
+    sub: Owner groups, triggers
+    kind: service
+    zone: Dashboards and alerts
+    col: 4
+    row: 4
+    sources: [vc-support-anodot-com-861dad, vc-support-anodot-com-9811c6]
+  publink:
+    label: Public Share link
+    sub: Revoke all previous links
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Data source
-    sub: Collectors, API keys
-    kind: entry
-    zone: Control boundary
+    zone: Dashboards and alerts
+    col: 3
+    row: 5
+    sources: [arch-dashboards]
+  channels:
+    label: Channels
+    sub: Slack, Teams, webhooks
+    kind: service
+    zone: Dashboards and alerts
+    col: 4
+    row: 5
+    sources: [arch-channels, vc-support-anodot-com-861dad]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, administers]
-  cross-2: [actor, entry-2, connects source]
-  reach-2: [boundary-2, asset-2, exposes data]
-  apply-1: [entry-1, boundary-1, 'checks SAML, role']
-  apply-2: [entry-2, boundary-2, applies groups]
+  users-idp:
+    from: users
+    to: idp
+    label: SSO
+    points: [[400, 262], [400, 190]]
+    label_at: [394, 240, end]
+  idp-saml:
+    from: idp
+    to: saml
+    label: assertion
+  saml-usersgroups:
+    from: saml
+    to: usersgroups
+    label: session
+    points: [[650, 165], [790, 165], [790, 262]]
+    label_at: [720, 158, middle]
+  admins-pwlogin:
+    from: admins
+    to: pwlogin
+    label: password
+  pwlogin-usersgroups:
+    from: pwlogin
+    to: usersgroups
+    label: Admin session
+    points: [[570, 372], [570, 287], [710, 287]]
+    label_at: [576, 335, start]
+  usersgroups-activity:
+    from: usersgroups
+    to: activity
+    label: changes logged
+    points: [[850, 262], [850, 180], [930, 180]]
+    label_at: [856, 222, start]
+  activity-siem:
+    from: activity
+    to: siem
+    label: JSON
+  usersgroups-tokens:
+    from: usersgroups
+    to: tokens
+    label: keys
+  tokens-metrics:
+    from: tokens
+    to: metrics
+    label: Post Metrics
+    points: [[1010, 312], [1010, 495]]
+    label_at: [1016, 410, start]
+  admins-collectors:
+    from: admins
+    to: collectors
+    label: adds sources
+    points: [[420, 409], [455, 409], [455, 505], [490, 505]]
+    label_at: [461, 480, start]
+  collectors-snowflake:
+    from: collectors
+    to: snowflake
+    label: queries
+    points: [[490, 532], [420, 532]]
+  collectors-streams:
+    from: collectors
+    to: streams
+    label: rows
+  streams-metrics:
+    from: streams
+    to: metrics
+    label: metrics
+  metrics-dashboards:
+    from: metrics
+    to: dashboards
+    label: tiles
+    points: [[930, 532], [900, 532], [900, 640], [870, 640]]
+    label_at: [906, 590, start]
+  metrics-alerts:
+    from: metrics
+    to: alerts
+    label: anomalies
+  alerts-channels:
+    from: alerts
+    to: channels
+    label: notifies
+  publink-dashboards:
+    from: publink
+    to: dashboards
+    label: opens
+  attacker-pwlogin:
+    from: attacker
+    to: pwlogin
+    label: reused password
+    drawn: false
+    points: [[115, 372], [115, 342], [460, 342], [460, 385], [490, 385]]
+  attacker-publink:
+    from: attacker
+    to: publink
+    label: forwarded link
+    drawn: false
+    points: [[115, 422], [115, 760], [710, 760]]
 threats:
   t1:
     title: A cloud account outside the approved group retains authority
     impact: An account can continue to administer monitors and access operational information.
     description: An account that bypasses SAML, or keeps Administrator after leaving the owner group, can change monitors
       and read every stream. Administrators are not limited by stream RBAC.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: usersgroups
+    marker: pwlogin
+    path: [attacker-pwlogin, pwlogin-usersgroups]
+    steps: [Reuse an admin's password, 'Admin session, no SAML']
+    outcome:
+      label: Alerts can be silenced
+      sub: Full view of monitored data
+      cell: [3, 2]
+      points: [[790, 312], [790, 372]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -108,9 +375,15 @@ threats:
       connection.
     description: Sensitive metrics reach people outside the approved groups through a broad stream, an alert channel to an
       outside tool, a public dashboard link, or a collector credential that reads more than it needs.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: dashboards
+    marker: publink
+    path: [attacker-publink, publink-dashboards]
+    steps: [Get a forwarded public link, 'Link opens, no sign-in']
+    outcome:
+      label: Business metrics exposed
+      sub: Seen outside approved groups
+      cell: [2, 4]
+      points: [[710, 640], [650, 640]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -127,7 +400,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [saml, pwlogin]
     coverage:
       t1: limits
     coverage_notes:
@@ -152,7 +425,7 @@ controls:
       status: pack
       technique: monitor-anodot-1-1-saml-selected-admin-enforcement
   '1.2':
-    at: [boundary-1]
+    at: [usersgroups]
     coverage:
       t1: limits
     coverage_notes:
@@ -174,7 +447,7 @@ controls:
       status: pack
       technique: monitor-anodot-1-2-admin-members
   '1.3':
-    at: [boundary-2]
+    at: [streams, channels]
     coverage:
       t2: limits
     coverage_notes:
@@ -197,7 +470,7 @@ controls:
       status: pack
       technique: monitor-anodot-1-3-stream-open-to-all-stream-groups
   '1.4':
-    at: [boundary-2]
+    at: [publink]
     coverage:
       t2: limits
     coverage_notes:
@@ -219,7 +492,7 @@ controls:
         inventory was established.
       status: gap
   '1.5':
-    at: [boundary-2]
+    at: [tokens, collectors]
     coverage:
       t2: limits
     coverage_notes:

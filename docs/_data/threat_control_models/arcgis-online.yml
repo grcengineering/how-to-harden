@@ -15,6 +15,46 @@ sources:
     date: Dec 2025
     by: iTnews
     url: https://www.itnews.com.au/news/murray-irrigation-landholder-data-accidentally-leaked-622751
+  arch-configure-security:
+    title: Configure security settings - ArcGIS Online docs
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://doc.esri.com/en/arcgis-online/latest/administer/configure-security.html
+  arch-saml-logins:
+    title: Set up SAML logins - ArcGIS Online docs
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://doc.esri.com/en/arcgis-online/latest/administer/saml-logins.html
+  arch-share-items:
+    title: Share items - ArcGIS Online docs
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://doc.arcgis.com/en/arcgis-online/share-maps/share-items.htm
+  arch-configure-roles:
+    title: Configure member roles - ArcGIS Online docs
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://doc.esri.com/en/arcgis-online/latest/administer/configure-roles.html
+  arch-feature-services:
+    title: Introduction to feature services - Esri Developer docs
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://developers.arcgis.com/documentation/portal-and-data-services/data-services/feature-services/introduction/
+  arch-access-tokens:
+    title: Access tokens - Esri Developer docs
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://developers.arcgis.com/documentation/security-and-authentication/reference/access-tokens/
+  arch-portal-history:
+    title: '/history: Portal History - ArcGIS REST APIs docs'
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://developers.arcgis.com/rest/users-groups-and-items/portal-history/
+  arch-portal-self:
+    title: '/self: Portal Self (Organization) - ArcGIS REST APIs docs'
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://developers.arcgis.com/rest/users-groups-and-items/portal-self/
 scope: Federated sign-in and publication boundaries for an internal, non-Verified ArcGIS Online organization.
 caveats:
 - Esri login settings describe the federation surface. Phishing resistance depends on the external identity provider.
@@ -22,48 +62,252 @@ caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against ArcGIS Online, so no campaign badge shows.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
-zones: [People, Identity and sharing, GIS resources]
+parts_label: your ArcGIS Online organization and what reaches it
+diagram_description: Your organization holds your members, default administrators and apps, your workforce identity provider,
+  your ArcGIS Online organization (hosted by Esri) and security operations. Members sign in at the organization sign-in, which
+  sends SAML or OpenID Connect logins to your IdP and ArcGIS logins through ArcGIS MFA, and get a member session that opens
+  items shared to the organization or groups. Administrators set member roles and Access and permissions, which decide whether
+  items can be shared to Everyone; anyone can reach those items and export their hosted feature layers through www.arcgis.com.
+  Your apps call hosted feature layers with API keys or app tokens, and portal history records logins and sharing for your
+  review. Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people, Workforce identity, Your ArcGIS Online organization, Sign-in, Organization
+    settings, Content, Security operations]
 zone_styles:
-  People: external
-  Identity and sharing: boundary
-  GIS resources: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your ArcGIS Online organization: vendor
+  Sign-in: vendor
+  Organization settings: vendor
+  Content: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [266, 150], [486, 160], [700, 160], [914, 160], [1146, 140]]
+  rows: [112, 272, 396, 500, 600, 720]
+  node_height: 50
+  size: [1320, 820]
+  zones:
+    Outside your org: [30, 20, 178, 780, 42, 40]
+    Your organization: [252, 20, 1052, 780, 264, 40]
+    Your people: [258, 222, 166, 438, 268, 240]
+    Workforce identity: [690, 62, 180, 110, 700, 80]
+    Your ArcGIS Online organization: [476, 190, 608, 600, 596, 208]
+    Sign-in: [482, 222, 596, 110, 492, 240]
+    Organization settings: [482, 346, 398, 314, 492, 364]
+    Content: [904, 346, 174, 436, 914, 364]
+    Security operations: [1136, 670, 160, 110, 1146, 688]
 nodes:
   actor:
-    label: Threat actor
-    sub: Phisher or web searcher
+    label: Attacker
+    sub: Phishes, searches items
     kind: actor
-    zone: People
-  login:
-    label: Federated login
-    sub: SAML or OIDC IdP
+    zone: Outside your org
+    col: 0
+    row: 1
+  publicsite:
+    label: www.arcgis.com
+    sub: Public item URLs, search
     kind: entry
-    zone: Identity and sharing
+    zone: Outside your org
+    col: 0
+    row: 3
+    sources: [arch-share-items]
+  members:
+    label: Members
+    sub: Viewer, User, Publisher
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-configure-roles]
+  admins:
+    label: Default administrators
+    sub: Org settings and roles
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 2
+    sources: [arch-configure-roles, arch-configure-security]
+  yourapps:
+    label: Your apps and scripts
+    sub: Call layers with tokens
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 4
+    sources: [arch-access-tokens]
+  idp:
+    label: SAML or OIDC IdP
+    sub: Entra ID, Okta, AD FS
+    kind: service
+    zone: Workforce identity
+    col: 3
+    row: 0
+    sources: [arch-saml-logins, vc-doc-arcgis-com-7e8b2f]
+  login:
+    label: Organization sign-in
+    sub: ArcGIS, SAML, OIDC logins
+    kind: entry
+    zone: Sign-in
+    col: 2
+    row: 1
+    sources: [vc-doc-arcgis-com-7e8b2f, arch-configure-security]
+  mfa:
+    label: ArcGIS login MFA
+    sub: Enforce MFA, exemptions
+    kind: service
+    zone: Sign-in
+    col: 3
+    row: 1
+    sources: [vc-doc-arcgis-com-7e8b2f]
   member:
     label: Member session
-    sub: Signed-in member
+    sub: User access token
     kind: identity
-    zone: Identity and sharing
+    zone: Sign-in
+    col: 4
+    row: 1
+    sources: [arch-access-tokens]
+  roles:
+    label: Member roles
+    sub: Custom roles, privileges
+    kind: service
+    zone: Organization settings
+    col: 2
+    row: 2
+    sources: [arch-configure-roles]
   sharing:
-    label: Public audience
-    sub: Shared to Everyone
+    label: Access and permissions
+    sub: Anonymous, public sharing
     kind: boundary
-    zone: Identity and sharing
+    zone: Organization settings
+    col: 3
+    row: 2
+    sources: [arch-configure-security, arch-portal-self]
+  creds:
+    label: Developer credentials
+    sub: API keys, OAuth credentials
+    kind: identity
+    zone: Organization settings
+    col: 2
+    row: 4
+    sources: [arch-access-tokens, arch-configure-security]
   private:
-    label: Member GIS data
-    sub: Org-only layers, maps
+    label: Org and group items
+    sub: Web maps, apps, layers
     kind: asset
-    zone: GIS resources
+    zone: Content
+    col: 4
+    row: 2
+    sources: [arch-share-items]
   item:
-    label: Published item
-    sub: Public URL, services
+    label: Items shared to Everyone
+    sub: Public item pages
     kind: asset
-    zone: GIS resources
+    zone: Content
+    col: 4
+    row: 3
+    sources: [arch-share-items]
+  layers:
+    label: Hosted feature layers
+    sub: FeatureServer query, export
+    kind: asset
+    zone: Content
+    col: 4
+    row: 4
+    sources: [arch-feature-services, arch-share-items]
+  history:
+    label: Portal history
+    sub: /history login, share events
+    kind: service
+    zone: Content
+    col: 4
+    row: 5
+    sources: [arch-portal-history]
+  siem:
+    label: SIEM and review
+    sub: Pulls /history as CSV
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 5
+    sources: [arch-portal-history]
 edges:
-  signin: [actor, login, signs in]
-  session: [login, member, issues session]
-  read: [member, private, reads]
-  discover: [actor, sharing, finds item]
-  public: [sharing, item, exposes]
+  phish:
+    from: actor
+    to: members
+    label: phishes
+  signin:
+    from: members
+    to: login
+    label: signs in
+  redirect:
+    from: login
+    to: idp
+    label: SAML or OIDC
+    points: [[566, 272], [566, 137], [700, 137]]
+    label_at: [633, 129, middle]
+  session:
+    from: idp
+    to: member
+    label: assertion
+    points: [[860, 137], [994, 137], [994, 272]]
+  native:
+    from: login
+    to: mfa
+    label: ArcGIS
+  mfacode:
+    from: mfa
+    to: member
+    label: MFA
+  read:
+    from: member
+    to: private
+    label: opens items
+    label_at: [1002, 362, start]
+  assign:
+    from: admins
+    to: roles
+    label: assigns roles
+  policy:
+    from: admins
+    to: sharing
+    label: sets access
+    points: [[341, 446], [341, 470], [760, 470], [760, 446]]
+  everyone:
+    from: sharing
+    to: item
+    label: allows Everyone
+    points: [[820, 446], [820, 480], [994, 480], [994, 500]]
+  discover:
+    from: actor
+    to: publicsite
+    label: searches
+  public:
+    from: publicsite
+    to: item
+    label: public URL
+  export:
+    from: item
+    to: layers
+    label: public layer
+  apptoken:
+    from: yourapps
+    to: creds
+    label: API key
+  query:
+    from: creds
+    to: layers
+    label: queries
+  logged:
+    from: layers
+    to: history
+    label: item events
+  audit:
+    from: history
+    to: siem
+    label: CSV export
 threats:
   t1:
     title: Unauthorized federated member session
@@ -72,7 +316,14 @@ threats:
       or guessed. The session reaches every layer and map the member can see.
     target: private
     marker: login
-    path: [signin, session, read]
+    path: [phish, signin, redirect, session, read]
+    steps: [Phish a member's password, Sign in as the member, Redirect to the IdP, Password-only policy passes, Open org layers
+        and maps]
+    outcome:
+      label: Member data exposed
+      sub: Every item the member can open
+      cell: [5, 2]
+      points: [[1074, 421], [1146, 421]]
     stride: [Spoofing]
     attack:
     - id: T1566
@@ -92,9 +343,15 @@ threats:
     impact: An item shared to everyone can expose organization data beyond its intended audience.
     description: An item shared to Everyone, sometimes by a role with a publishing exception, is open to anyone with its URL,
       and search engines or scanners can find it.
-    target: item
-    marker: sharing
-    path: [discover, public]
+    target: layers
+    marker: item
+    path: [discover, public, export]
+    steps: [Search for public items, Open the public item URL, Export the layer data]
+    outcome:
+      label: Org data disclosed
+      sub: To anyone online
+      cell: [5, 4]
+      points: [[1074, 625], [1146, 625]]
     stride: [Information disclosure]
     attack:
     - id: T1593
@@ -115,7 +372,7 @@ threats:
         made publicly accessible.
 controls:
   '1.1':
-    at: [login]
+    at: [idp, login]
     coverage:
       t1: limits
     coverage_notes:

@@ -15,6 +15,51 @@ sources:
     date: Sep 2026
     by: Microsoft Security Blog
     url: https://microsoft.com/en-us/security/blog/2026/09/29/beyond-source-code-a-path-to-the-keys-to-the-kingdom
+  arch-resources:
+    title: Pipeline resource security - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/pipelines/security/resources?view=azure-devops
+  arch-best-practices:
+    title: Make your Azure DevOps secure - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/organizations/security/security-best-practices?view=azure-devops
+  arch-audit-stream:
+    title: Create audit streaming for Azure DevOps - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/organizations/audit/auditing-streaming?view=azure-devops
+  arch-pat-policies:
+    title: Manage personal access tokens using policies - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/manage-pats-with-policies-for-administrators?view=azure-devops
+  arch-wif:
+    title: Set a Resource Manager workload identity service connection - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops
+  arch-agents:
+    title: Secure agents, projects, and containers - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/pipelines/security/misc?view=azure-devops
+  arch-keyvault:
+    title: Link a variable group to secrets in Azure Key Vault - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/pipelines/library/link-variable-groups-to-key-vaults?view=azure-devops
+  arch-branch-policies:
+    title: Set and manage branch policies - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops
+  arch-ghazdo:
+    title: Configure GitHub Advanced Security for Azure DevOps features - Microsoft docs
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/repos/security/configure-github-advanced-security-features?view=azure-devops
 scope: Azure DevOps Services organizations, Entra-connected projects, Azure Repos and protected Azure Pipelines resources.
 caveats:
 - Runtime parameters lack secret-value support. The original numbered heading is preserved for review. The ARM scheme, policy
@@ -22,117 +67,305 @@ caveats:
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones: [Caller, Control boundary, Product]
+parts_label: your Azure DevOps organization and what reaches it
+diagram_description: Your organization holds your people, Microsoft Entra ID, your Azure DevOps organization, your Azure subscription
+  and security operations. Users sign in through Entra ID or personal access tokens and get rights from security groups; changes
+  land in the audit log, which audit streams send to Splunk or Azure Monitor. Developers push through Advanced Security push
+  protection and branch policies into Azure Repos, whose YAML triggers pipelines. Checks and approvals gate variable groups
+  linked to Key Vault and service connections that reach Azure through workload identity federation. Selecting a threat numbers
+  each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Workforce identity, Your people, Your Azure DevOps org, Organization settings,
+  Azure Repos, Azure Pipelines, Security operations, Your Azure]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Workforce identity: boundary
+  Your people: boundary
+  Your Azure DevOps org: vendor
+  Organization settings: vendor
+  Azure Repos: vendor
+  Azure Pipelines: vendor
+  Security operations: operations
+  Your Azure: boundary
+layout:
+  columns: [[40, 150], [246, 150], [476, 170], [726, 170], [976, 170], [1216, 160]]
+  rows: [144, 280, 416, 560, 650, 808]
+  node_height: 50
+  size: [1416, 910]
+  zones:
+    Outside your org: [20, 20, 196, 870, 32, 40]
+    Your organization: [226, 20, 1170, 870, 238, 40]
+    Workforce identity: [236, 52, 170, 158, 246, 70]
+    Your people: [236, 222, 170, 260, 246, 240]
+    Your Azure DevOps org: [466, 52, 700, 686, 478, 70]
+    Organization settings: [474, 92, 684, 254, 486, 110]
+    Azure Repos: [474, 362, 684, 116, 486, 380]
+    Azure Pipelines: [474, 494, 684, 232, 486, 512]
+    Security operations: [1206, 52, 180, 158, 1216, 70]
+    Your Azure: [466, 754, 440, 120, 478, 772]
 nodes:
-  actor:
-    label: Out-of-scope identity
-    sub: User, PAT or pipeline
+  attacker:
+    label: Attacker
+    sub: Takes over accounts
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Org and project access
-    sub: Entra, groups, PATs
+    zone: Outside your org
+    col: 0
+    row: 2
+  entra:
+    label: Microsoft Entra ID
+    sub: Conditional Access, MFA
+    kind: identity
+    zone: Workforce identity
+    col: 1
+    row: 0
+    sources: [arch-best-practices]
+  admins:
+    label: Org and project admins
+    sub: Project Collection Admins
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-audit-stream, arch-best-practices]
+  devs:
+    label: Developers
+    sub: Push code and YAML
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 2
+    sources: [arch-branch-policies]
+  groups:
+    label: Security groups
+    sub: Project Admins, Contributors
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Project administration
-    sub: Project settings, repos
+    zone: Organization settings
+    col: 2
+    row: 0
+    sources: [arch-best-practices]
+  pat:
+    label: Personal access tokens
+    sub: Scope, lifespan policies
+    kind: identity
+    zone: Organization settings
+    col: 2
+    row: 1
+    sources: [arch-pat-policies, arch-best-practices]
+  audit:
+    label: Audit log
+    sub: Org events, kept 90 days
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Deployment authority
-    sub: Service connections
+    zone: Organization settings
+    col: 3
+    row: 0
+    sources: [arch-audit-stream]
+  streams:
+    label: Audit streams
+    sub: May disable on failure
+    kind: service
+    zone: Organization settings
+    col: 4
+    row: 0
+    sources: [arch-audit-stream]
+  siem:
+    label: Splunk or Azure Monitor
+    sub: Audit stream target
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 0
+    sources: [arch-audit-stream]
+  ghazdo:
+    label: Advanced Security
+    sub: Push protection, CodeQL
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Deployment identity
-    sub: Cloud access for deploys
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Branch protection
-    sub: Policies and scanning
+    zone: Azure Repos
+    col: 2
+    row: 2
+    sources: [arch-ghazdo]
+  branchpol:
+    label: Branch policies
+    sub: Reviewers, build validation
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Release source
-    sub: Protected branches
+    zone: Azure Repos
+    col: 3
+    row: 2
+    sources: [arch-branch-policies]
+  repo:
+    label: Azure Repos Git
+    sub: Protected main, YAML files
     kind: asset
-    zone: Product
-  boundary-4:
-    label: Pipeline secrets
-    sub: Variable groups, checks
+    zone: Azure Repos
+    col: 4
+    row: 2
+    sources: [arch-branch-policies, arch-resources]
+  pipeline:
+    label: YAML pipelines
+    sub: Job access token
+    kind: service
+    zone: Azure Pipelines
+    col: 4
+    row: 3
+    sources: [arch-agents, arch-resources]
+  checks:
+    label: Checks and approvals
+    sub: Approvals, branch control
     kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Build configuration
-    sub: Secrets, variables
+    zone: Azure Pipelines
+    col: 3
+    row: 3
+    sources: [arch-resources]
+  vargroup:
+    label: Variable groups
+    sub: Secrets, Key Vault link
     kind: asset
-    zone: Product
-  boundary-5:
-    label: Audit and review
-    sub: Audit log, streams
-    kind: boundary
-    zone: Control boundary
-  asset-5:
-    label: Audit record
-    sub: Org security events
+    zone: Azure Pipelines
+    col: 2
+    row: 3
+    sources: [arch-resources, arch-keyvault]
+  svcconn:
+    label: Service connections
+    sub: ARM via WIF or a secret
+    kind: identity
+    zone: Azure Pipelines
+    col: 3
+    row: 4
+    sources: [arch-wif, arch-agents]
+  agents:
+    label: Agent pools
+    sub: Hosted or self-hosted
+    kind: service
+    zone: Azure Pipelines
+    col: 4
+    row: 4
+    sources: [arch-agents]
+  keyvault:
+    label: Azure Key Vault
+    sub: Get, List for the connection
     kind: asset
-    zone: Product
-  entry-1:
-    label: Org sign-in
-    sub: Entra account or PAT
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Resource request
-    sub: Pipeline asks for access
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Proposed revision
-    sub: Push or pull request
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Pipeline input
-    sub: Variables, parameters
-    kind: entry
-    zone: Control boundary
-  entry-5:
-    label: Org operation
-    sub: Permission, policy edits
-    kind: entry
-    zone: Control boundary
+    zone: Your Azure
+    col: 2
+    row: 5
+    sources: [arch-keyvault]
+  subscription:
+    label: Azure subscription
+    sub: Scoped resource groups
+    kind: asset
+    zone: Your Azure
+    col: 3
+    row: 5
+    sources: [arch-wif, arch-best-practices]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, administers]
-  cross-2: [actor, entry-2, runs pipeline]
-  reach-2: [boundary-2, asset-2, deploys as]
-  cross-3: [actor, entry-3, pushes code]
-  reach-3: [boundary-3, asset-3, merges]
-  cross-4: [actor, entry-4, passes input]
-  reach-4: [boundary-4, asset-4, configures build]
-  cross-5: [actor, entry-5, changes settings]
-  reach-5: [boundary-5, asset-5, stores events]
-  apply-1: [entry-1, boundary-1, checks access]
-  apply-2: [entry-2, boundary-2, checks approval]
-  apply-3: [entry-3, boundary-3, enforces policy]
-  apply-4: [entry-4, boundary-4, guards secrets]
-  apply-5: [entry-5, boundary-5, records]
+  entra-groups:
+    from: entra
+    to: groups
+    label: signs in
+    points: [[396, 160], [476, 160]]
+  admins-groups:
+    from: admins
+    to: groups
+    label: manage
+    points: [[396, 296], [436, 296], [436, 184], [476, 184]]
+  admins-pat:
+    from: admins
+    to: pat
+    label: set policies
+    points: [[396, 318], [476, 318]]
+  pat-groups:
+    from: pat
+    to: groups
+    label: acts as its user
+    label_at: [571, 226, start]
+  groups-audit:
+    from: groups
+    to: audit
+    label: logs changes
+  audit-streams:
+    from: audit
+    to: streams
+    label: exports
+  streams-siem:
+    from: streams
+    to: siem
+    label: sends
+  groups-repo:
+    from: groups
+    to: repo
+    label: grants access
+    points: [[646, 184], [686, 184], [686, 390], [1061, 390], [1061, 416]]
+    label_at: [692, 250, start]
+  devs-ghazdo:
+    from: devs
+    to: ghazdo
+    label: pushes
+  ghazdo-branchpol:
+    from: ghazdo
+    to: branchpol
+    label: PR to main
+  branchpol-repo:
+    from: branchpol
+    to: repo
+    label: merges
+  repo-pipeline:
+    from: repo
+    to: pipeline
+    label: triggers YAML
+  pipeline-checks:
+    from: pipeline
+    to: checks
+    label: requests
+  checks-vargroup:
+    from: checks
+    to: vargroup
+    label: allows
+  checks-svcconn:
+    from: checks
+    to: svcconn
+    label: allows
+  pipeline-agents:
+    from: pipeline
+    to: agents
+    label: runs jobs on
+  vargroup-keyvault:
+    from: vargroup
+    to: keyvault
+    label: fetches secrets
+  svcconn-subscription:
+    from: svcconn
+    to: subscription
+    label: WIF token
+  attacker-devs:
+    from: attacker
+    to: devs
+    label: uses a dev account
+    drawn: false
+  attacker-entra:
+    from: attacker
+    to: entra
+    label: takes over account
+    drawn: false
+    points: [[115, 416], [115, 169], [246, 169]]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: uses an admin account
+    drawn: false
+    points: [[135, 416], [135, 305], [246, 305]]
 threats:
   t1:
     title: A cloud account retains unapproved project access
     impact: Organization or project resources may be accessed beyond assigned duties.
     description: A taken-over Entra account, a long-lived PAT or a user in broad project groups keeps access to projects,
       repos and pipelines beyond assigned duties.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: repo
+    marker: groups
+    path: [attacker-entra, entra-groups, groups-repo]
+    steps: [Take over a user's account, Sign in to the organization, Group rights open projects]
+    outcome:
+      label: Projects exposed
+      sub: Code, pipelines, settings changed
+      cell: [5, 2]
+      points: [[1146, 441], [1216, 441]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -158,9 +391,16 @@ threats:
     impact: The deployment identity may operate outside its approved project boundary.
     description: A pipeline, possibly edited by an attacker, uses a service connection, agent pool or protected resource it
       was never approved for, and acts with the cloud identity behind it.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: subscription
+    marker: svcconn
+    path: [attacker-entra, entra-groups, groups-repo, repo-pipeline, pipeline-checks, checks-svcconn, svcconn-subscription]
+    steps: [Take over a user's account, Sign in to the organization, Edit the pipeline YAML, Run the edited pipeline, Ask for
+        the connection, No approval or branch check, Act as the cloud identity]
+    outcome:
+      label: Cloud creds stolen
+      sub: Unapproved deployments
+      cell: [4, 5]
+      points: [[896, 833], [976, 833]]
     stride: [Elevation of privilege]
     attack:
     - id: T1677
@@ -185,9 +425,15 @@ threats:
     impact: Unreviewed or sensitive content could enter a release.
     description: A commit goes straight to a protected branch, or merges without the required review or secret scanning, so
       unreviewed code or a hard-coded secret enters a release.
-    target: asset-3
-    marker: entry-3
-    path: [cross-3, apply-3, reach-3]
+    target: repo
+    marker: branchpol
+    path: [attacker-devs, devs-ghazdo, ghazdo-branchpol, branchpol-repo]
+    steps: [Use a developer's account, Push code or a secret, Secret goes unscanned, Merge without review]
+    outcome:
+      label: Tampered release
+      sub: Or credentials in released code
+      cell: [5, 2]
+      points: [[1146, 441], [1216, 441]]
     stride: [Tampering]
     attack:
     - id: T1195.002
@@ -207,9 +453,16 @@ threats:
     impact: Values intended for one job may be exposed more broadly.
     description: Secrets in a variable group, a linked Key Vault or a pipeline parameter reach a job, branch or log they were
       not meant for.
-    target: asset-4
-    marker: entry-4
-    path: [cross-4, apply-4, reach-4]
+    target: keyvault
+    marker: vargroup
+    path: [attacker-entra, entra-groups, groups-repo, repo-pipeline, pipeline-checks, checks-vargroup, vargroup-keyvault]
+    steps: [Take over a user's account, Sign in to the organization, Edit the pipeline YAML, Run it on any branch, Ask for the
+        variable group, No pipeline scope stops it, Fetch and print the secrets]
+    outcome:
+      label: Prod secrets disclosed
+      sub: Credentials for production
+      cell: [1, 5]
+      points: [[476, 833], [396, 833]]
     stride: [Information disclosure]
     attack:
     - id: T1555.006
@@ -229,9 +482,15 @@ threats:
     impact: Reviewers may lack evidence of a permission or configuration change.
     description: A permission, policy or pipeline security change is made and nobody reviews the audit log, or audit streaming
       is switched off.
-    target: asset-5
-    marker: boundary-5
-    path: [cross-5, apply-5, reach-5]
+    target: streams
+    marker: audit
+    path: [attacker-admins, admins-groups, groups-audit, audit-streams]
+    steps: [Use an admin's account, Change groups or policies, 'Logged, kept for 90 days', 'Stream off, nobody reviews']
+    outcome:
+      label: Changes go untraced
+      sub: Persistent access, tampering
+      cell: [4, 1]
+      points: [[1061, 194], [1061, 280]]
     stride: [Repudiation]
     attack:
     - id: T1685.002
@@ -248,7 +507,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [entra]
     coverage:
       t1: limits
     coverage_notes:
@@ -266,7 +525,7 @@ controls:
       unknown: PATs and workload identities require separate evidence.
       status: gap
   '1.2':
-    at: [boundary-1]
+    at: [groups]
     coverage:
       t1: limits
     coverage_notes:
@@ -284,7 +543,7 @@ controls:
       unknown: A group name alone omits inheritance.
       status: gap
   '1.3':
-    at: [boundary-1]
+    at: [pat]
     coverage:
       t1: limits
     coverage_notes:
@@ -304,7 +563,7 @@ controls:
       unknown: Policy edits do not establish retirement of already issued tokens.
       status: gap
   '2.1':
-    at: [boundary-2]
+    at: [svcconn]
     coverage:
       t2: limits
     coverage_notes:
@@ -326,7 +585,7 @@ controls:
       status: pack
       technique: monitor-azure-devops-2-1-endpoint-scheme
   '2.2':
-    at: [boundary-2]
+    at: [svcconn]
     coverage:
       t2: limits
     coverage_notes:
@@ -344,7 +603,7 @@ controls:
       unknown: Connection readiness alone cannot identify the credential version used.
       status: gap
   '2.3':
-    at: [boundary-2]
+    at: [checks]
     coverage:
       t2: limits
     coverage_notes:
@@ -362,7 +621,7 @@ controls:
       unknown: An approval on an environment does not cover a different connection.
       status: gap
   '3.1':
-    at: [boundary-2]
+    at: [pipeline]
     coverage:
       t2: limits
     coverage_notes:
@@ -381,7 +640,7 @@ controls:
       unknown: Source YAML alone omits expanded templates and resource permissions.
       status: gap
   '3.2':
-    at: [boundary-2]
+    at: [checks]
     coverage:
       t2: limits
     coverage_notes:
@@ -399,7 +658,7 @@ controls:
       unknown: One successful stage says nothing about alternate deployment resources.
       status: gap
   '3.3':
-    at: [boundary-2]
+    at: [agents]
     coverage:
       t2: limits
     coverage_notes:
@@ -418,7 +677,7 @@ controls:
       unknown: Pool membership does not establish host isolation or cleanup.
       status: gap
   '4.1':
-    at: [boundary-3]
+    at: [branchpol]
     coverage:
       t3: limits
     coverage_notes:
@@ -440,7 +699,7 @@ controls:
       status: pack
       technique: monitor-azure-devops-4-1-blocking-review
   '4.2':
-    at: [boundary-3]
+    at: [ghazdo]
     coverage:
       t3: detects
     coverage_notes:
@@ -460,7 +719,7 @@ controls:
       unknown: An absence of alerts alone cannot establish scan coverage.
       status: gap
   '5.1':
-    at: [boundary-4]
+    at: [vargroup]
     coverage:
       t4: limits
     coverage_notes:
@@ -482,7 +741,7 @@ controls:
       status: pack
       technique: monitor-azure-devops-5-1-variable-secret
   '5.2':
-    at: [boundary-4]
+    at: [pipeline]
     coverage:
       t4: limits
     coverage_notes:
@@ -519,7 +778,7 @@ controls:
       date: Aug 2026
       sources:
       - vc-learn-microsoft-com-bc869f
-    at: [boundary-5]
+    at: [audit, streams]
     coverage:
       t5: detects
     coverage_notes:

@@ -15,6 +15,51 @@ sources:
     date: Undated, read Dec 2026
     by: Acronis
     url: https://www.acronis.com/en/support/documentation/CyberConsoleGuide/se-security-settings.html
+  arch-tenants:
+    title: Tenants - Acronis docs
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/support/documentation/AcronisCyberCloud/managing-tenant.html
+  arch-user-roles:
+    title: User roles available for each service - Acronis docs
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/support/documentation/AcronisCyberCloud/user-roles.html
+  arch-api-client-create:
+    title: Creating an API client - Acronis docs
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en-us/support/documentation/AcronisCyberCloud/creating-api-client.html
+  arch-api-auth:
+    title: Authenticating to the platform - Account Management API - Acronis docs
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://developer.acronis.com/doc/account-management/v2/guide/getting-started/authenticating.html
+  arch-audit-log:
+    title: Audit log - Acronis docs
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/support/documentation/AcronisCyberCloud/audit-log.html
+  arch-registration-token:
+    title: Generating a registration token - Acronis docs
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/support/documentation/CyberProtectionService/generating-registration-token.html
+  arch-immutable-storage:
+    title: Immutable storage - Acronis docs
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/support/documentation/CyberProtectionService/immutable-storage.html
+  arch-connectwise-psa:
+    title: Integration with ConnectWise PSA (Manage) - Acronis docs
+    date: Jun 2025
+    by: Acronis
+    url: https://dl.acronis.com/u/pdf/ConnectWisePSAIntegration_quickstartguide_en-US.pdf
+  arch-psa-catalog:
+    title: Professional Services Automation - Acronis Integrations Catalog
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/integrations/catalog/category/automation/rmm-psa/
 scope: Partner Management Portal, customer tenancy, delegated administrators and API clients.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -25,63 +70,274 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Acronis partner tenant and what reaches it
+diagram_description: Your organization holds your MSP team and your Acronis partner tenant (hosted by Acronis). Partner admins
+  sign in to the Management Portal through security settings that require a password and a TOTP code, and assign roles and
+  custom roles that propagate to child tenants. API clients created in the Portal let PSA and RMM tools get an access token
+  at /idp/token and call the Account Management API, which acts in the client's tenant and its sub-tenants; the audit log
+  records events in a tenant and its children. In each child tenant the Cyber Protect console applies protection plans and
+  issues registration tokens, and protection agents on customer workloads upload backups to cloud storage. Selecting a threat
+  numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Integration vendors, Customer sites, Your organization, Your MSP team, Your Acronis partner tenant,
+  Management Portal, Cyber Platform API, Tenant hierarchy, Cyber Protection service, Cloud storage]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Integration vendors: external
+  Customer sites: external
+  Your organization: tenant
+  Your MSP team: boundary
+  Your Acronis partner tenant: vendor
+  Management Portal: vendor
+  Cyber Platform API: vendor
+  Tenant hierarchy: vendor
+  Cyber Protection service: vendor
+  Cloud storage: vendor
+layout:
+  columns: [[36, 150], [262, 150], [478, 156], [714, 156], [960, 156], [1206, 156]]
+  rows: [116, 210, 336, 430, 540, 650]
+  node_height: 50
+  size: [1410, 756]
+  zones:
+    Outside your org: [20, 20, 182, 716, 32, 40]
+    Integration vendors: [28, 304, 166, 94, 38, 322]
+    Customer sites: [28, 618, 166, 94, 38, 636]
+    Your organization: [242, 20, 1150, 716, 254, 40]
+    Your MSP team: [252, 52, 170, 124, 262, 70]
+    Your Acronis partner tenant: [458, 52, 924, 672, 470, 70]
+    Management Portal: [468, 84, 658, 188, 478, 102]
+    Cyber Platform API: [704, 304, 176, 188, 714, 322]
+    Tenant hierarchy: [950, 398, 422, 94, 960, 416]
+    Cyber Protection service: [704, 508, 668, 94, 714, 526]
+    Cloud storage: [950, 618, 422, 94, 960, 636]
 nodes:
-  actor:
-    label: Outside principal
-    sub: User or API client
+  attacker:
+    label: Attacker
+    sub: Phishing, stolen secrets
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Tenant auth and roles
-    sub: 2FA, custom roles
+    zone: Outside your org
+    col: 0
+    row: 0
+  thirdparty:
+    label: PSA, RMM tools
+    sub: Hold API client secrets
+    kind: service
+    zone: Integration vendors
+    col: 0
+    row: 2
+    sources: [arch-api-auth, arch-psa-catalog, arch-connectwise-psa]
+  agents:
+    label: Protection agents
+    sub: On customer workloads
+    kind: service
+    zone: Customer sites
+    col: 0
+    row: 5
+    sources: [arch-registration-token, arch-immutable-storage]
+  admins:
+    label: Partner admins
+    sub: Company Administrators
+    kind: actor
+    zone: Your MSP team
+    col: 1
+    row: 0
+    sources: [arch-user-roles]
+  security:
+    label: Security settings
+    sub: 2FA TOTP, login control
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Customer admin
-    sub: Backups, protect plans
-    kind: asset
-    zone: Product
-  boundary-2:
-    label: Client tenancy, audit
-    sub: API clients, audit log
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Admin evidence
-    sub: Who changed what, where
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Portal sign-in
-    sub: Management Portal
+    zone: Management Portal
+    col: 2
+    row: 0
+    sources: [vc-acronis-com-2d43a0]
+  portal:
+    label: Management Portal
+    sub: Tenants, users, services
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Client or change
-    sub: API client or edit
+    zone: Management Portal
+    col: 3
+    row: 0
+    sources: [arch-tenants, arch-user-roles]
+  roles:
+    label: Roles, custom roles
+    sub: Propagation on by default
+    kind: service
+    zone: Management Portal
+    col: 4
+    row: 0
+    sources: [vc-acronis-com-568ed7, arch-user-roles]
+  apiclients:
+    label: API clients
+    sub: Client ID, secret, tenant
+    kind: identity
+    zone: Management Portal
+    col: 3
+    row: 1
+    sources: [arch-api-client-create, arch-api-auth]
+  idp:
+    label: Token endpoint
+    sub: /idp/token, client creds
     kind: entry
-    zone: Control boundary
+    zone: Cyber Platform API
+    col: 3
+    row: 2
+    sources: [arch-api-auth]
+  api:
+    label: Account Mgmt API
+    sub: /api/2 tenants, users
+    kind: service
+    zone: Cyber Platform API
+    col: 3
+    row: 3
+    sources: [arch-api-auth]
+  customer:
+    label: Child tenants
+    sub: Folders, customers, units
+    kind: asset
+    zone: Tenant hierarchy
+    col: 4
+    row: 3
+    sources: [arch-tenants, vc-acronis-com-568ed7]
+  auditlog:
+    label: Audit log
+    sub: Tenant and children, 180 d
+    kind: service
+    zone: Tenant hierarchy
+    col: 5
+    row: 3
+    sources: [arch-audit-log]
+  regtoken:
+    label: Registration tokens
+    sub: Per user, 3-day default
+    kind: identity
+    zone: Cyber Protection service
+    col: 3
+    row: 4
+    sources: [arch-registration-token]
+  console:
+    label: Cyber Protect console
+    sub: Plans, scripts, recovery
+    kind: entry
+    zone: Cyber Protection service
+    col: 4
+    row: 4
+    sources: [arch-user-roles, arch-audit-log, arch-registration-token]
+  plans:
+    label: Protection plans
+    sub: Backup, schedules
+    kind: asset
+    zone: Cyber Protection service
+    col: 5
+    row: 4
+    sources: [arch-registration-token]
+  storage:
+    label: Cloud backup storage
+    sub: Recovery points, immutable
+    kind: asset
+    zone: Cloud storage
+    col: 4
+    row: 5
+    sources: [arch-immutable-storage]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, administers]
-  cross-2: [actor, entry-2, acts as client]
-  reach-2: [boundary-2, asset-2, records]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, scoped by]
+  attacker-admins:
+    from: attacker
+    to: admins
+    label: phishes
+  admins-security:
+    from: admins
+    to: security
+    label: signs in
+  security-portal:
+    from: security
+    to: portal
+    label: session
+  portal-roles:
+    from: portal
+    to: roles
+    label: assigns
+  portal-apiclients:
+    from: portal
+    to: apiclients
+    label: creates clients
+  roles-customer:
+    from: roles
+    to: customer
+    label: propagates to children
+    points: [[1090, 166], [1090, 430]]
+    label_at: [1098, 330, start]
+  apiclients-idp:
+    from: apiclients
+    to: idp
+    label: registered client
+    label_at: [818, 288, start]
+  thirdparty-idp:
+    from: thirdparty
+    to: idp
+    label: client credentials
+  idp-api:
+    from: idp
+    to: api
+    label: access token
+  api-customer:
+    from: api
+    to: customer
+    label: sub-tenants
+  customer-auditlog:
+    from: customer
+    to: auditlog
+    label: events
+  customer-console:
+    from: customer
+    to: console
+    label: opens console
+    points: [[1038, 480], [1038, 540]]
+    label_at: [1046, 532, start]
+  console-regtoken:
+    from: console
+    to: regtoken
+    label: generates
+  console-plans:
+    from: console
+    to: plans
+    label: applies
+  console-storage:
+    from: console
+    to: storage
+    label: recovery points
+    points: [[1090, 590], [1090, 650]]
+    label_at: [1098, 642, start]
+  regtoken-agents:
+    from: regtoken
+    to: agents
+    label: agent setup uses
+    points: [[714, 565], [172, 565], [172, 650]]
+    label_at: [440, 559, middle]
+  agents-storage:
+    from: agents
+    to: storage
+    label: uploads backups
+    label_at: [440, 669, middle]
+  attacker-thirdparty:
+    from: attacker
+    to: thirdparty
+    label: steals secret
+    drawn: false
+    points: [[172, 166], [172, 336]]
 threats:
   t1:
     title: An account reaches another customer's administration
     impact: Administrative decisions can extend beyond the intended tenant.
     description: A partner or customer administrator account is taken over, or holds a role propagated to child tenants, and
       is used to change or delete other customers' backups and protection plans.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: storage
+    marker: roles
+    path: [attacker-admins, admins-security, security-portal, portal-roles, roles-customer, customer-console, console-storage]
+    steps: [Phish a partner admin, Pass a password-only login, Open the Management Portal, Use a propagated custom role, Reach
+        child customer tenants, Open Cyber Protect console, Delete recovery points]
+    outcome:
+      label: Backups deleted
+      sub: Across many customers
+      cell: [5, 5]
+      points: [[1116, 675], [1206, 675]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -103,9 +359,16 @@ threats:
     impact: The partner may overlook a consequential administrative change.
     description: An API client created at partner scope acts across customer tenants, and its changes are credited to the
       wrong tenant or missed in the audit review.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: auditlog
+    marker: idp
+    path: [attacker-thirdparty, thirdparty-idp, idp-api, api-customer, customer-auditlog]
+    steps: [Steal the client secret, Get a token at /idp/token, Call /api/2 as the client, Change any sub-tenant, 'Logged, never
+        reconciled']
+    outcome:
+      label: Unexplained change
+      sub: Customer protection altered
+      cell: [5, 2]
+      points: [[1284, 430], [1284, 386]]
     stride: [Repudiation, Elevation of privilege]
     attack:
     - id: T1550.001
@@ -122,7 +385,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [security]
     coverage:
       t1: limits
     coverage_notes:
@@ -142,7 +405,7 @@ controls:
       status: pack
       technique: monitor-acronis-cyber-protect-cloud-1-1-tenant-two-factor
   '1.2':
-    at: [boundary-1]
+    at: [roles]
     coverage:
       t1: limits
     coverage_notes:
@@ -162,7 +425,7 @@ controls:
       status: pack
       technique: monitor-acronis-cyber-protect-cloud-1-2-role-propagation
   '2.1':
-    at: [boundary-2]
+    at: [apiclients]
     coverage:
       t2: limits
     coverage_notes:
@@ -185,7 +448,7 @@ controls:
       status: pack
       technique: monitor-acronis-cyber-protect-cloud-2-1-client-access-policies
   '2.2':
-    at: [boundary-2]
+    at: [auditlog]
     coverage:
       t2: detects
     coverage_notes:
