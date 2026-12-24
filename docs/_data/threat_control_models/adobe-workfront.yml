@@ -15,6 +15,61 @@ sources:
     date: Undated, read Dec 2026
     by: Adobe
     url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/create-manage-users/view-and-export-audit-logs
+  arch-wf-admin-console:
+    title: Manage Users in the Adobe Admin Console - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/create-manage-users/admin-console
+  arch-wf-admin-differences:
+    title: Administration differences between Adobe Workfront and Adobe Business Platform - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/get-started-administration/actions-in-admin-console
+  arch-wf-sso:
+    title: Overview of Single Sign-On in Adobe Workfront - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/sso/sso-in-workfront
+  arch-adobe-identity:
+    title: Set up identity with SSO - Adobe Admin Console docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/enterprise/using/set-up-identity.html
+  arch-wf-access-levels:
+    title: Access Levels Overview - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/access-levels/access-level-overview
+  arch-wf-audit-logs:
+    title: Audit Logs Overview - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/create-manage-users/audit-logs
+  arch-wf-api-basics:
+    title: API basics - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/adobe-workfront-api/api-general-information/api-basics
+  arch-wf-api-keys:
+    title: Manage API Keys - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/manage-wf/security/manage-api-keys
+  arch-wf-doc-integrations:
+    title: Configure Document Integrations - Adobe Workfront docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/configure-document-integrations
+  arch-wf-fusion-modules:
+    title: Adobe Workfront modules - Adobe Workfront Fusion docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/adobe-workfront-fusion/fusion-apps-and-modules/workfront-modules
+  arch-wf-fusion-connections:
+    title: Connection overview - Adobe Workfront Fusion docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront-fusion/using/get-started-with-fusion/understand-workfront-fusion/connection-overview
 scope: Workfront instances administered in Adobe Admin Console, Workfront access levels, API technical identities and supported
   audit events.
 caveats:
@@ -25,81 +80,264 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Workfront instance and what reaches it
+diagram_description: Your organization holds your users and admins, your SAML identity provider, your integrations, your Adobe
+  Business Platform services, your Workfront instance (hosted by Adobe), Workfront Fusion and security operations. People
+  sign in through your IdP and Adobe IMS; Admin Console assigns product profile administrators, and the access level on each
+  user scopes what they reach in projects, tasks, issues and documents. Developer Console issues a Server-to-Server credential
+  and creates a technical account; integrations and Fusion connections call the Workfront API, which acts as that account.
+  Audit Logs record access level changes for 90 days and export as CSV to your SIEM. Selecting a threat numbers each step
+  of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Your organization, Your people, Workforce identity, Your integrations, Adobe Business Platform,
+  Your Workfront instance, Setup, Work and documents, Workfront API, Workfront Fusion, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Workforce identity: boundary
+  Your integrations: boundary
+  Adobe Business Platform: vendor
+  Your Workfront instance: vendor
+  Setup: vendor
+  Work and documents: vendor
+  Workfront API: vendor
+  Workfront Fusion: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [262, 160], [502, 168], [756, 168], [1000, 170], [1262, 150]]
+  rows: [140, 276, 396, 516]
+  node_height: 50
+  size: [1456, 612]
+  zones:
+    Outside your org: [30, 20, 184, 576, 40, 38]
+    Your organization: [228, 20, 1212, 576, 238, 38]
+    Your people: [248, 84, 188, 118, 258, 102]
+    Workforce identity: [248, 224, 188, 114, 258, 242]
+    Your integrations: [248, 464, 188, 114, 258, 482]
+    Adobe Business Platform: [482, 52, 208, 530, 492, 70]
+    Your Workfront instance: [722, 52, 476, 530, 732, 70]
+    Setup: [736, 84, 200, 374, 746, 102]
+    Work and documents: [986, 224, 198, 114, 996, 242]
+    Workfront API: [986, 464, 198, 114, 996, 482]
+    Security operations: [1246, 52, 180, 150, 1256, 70]
+    Workfront Fusion: [1246, 464, 180, 114, 1256, 482]
 nodes:
-  actor:
-    label: Outside identity
-    sub: Beyond approved access
+  attacker:
+    label: Attacker
+    sub: Steals integration secrets
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Admin and grants
-    sub: Access levels, sharing
+    zone: Outside your org
+    col: 0
+    row: 3
+  users:
+    label: Users and admins
+    sub: Standard, Light, Contributor
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-wf-access-levels, arch-wf-admin-console]
+  idp:
+    label: Your SAML IdP
+    sub: Federated ID sign-in
+    kind: service
+    zone: Workforce identity
+    col: 1
+    row: 1
+    sources: [arch-adobe-identity]
+  workload:
+    label: Integration workload
+    sub: Server-to-Server client
+    kind: service
+    zone: Your integrations
+    col: 1
+    row: 3
+    sources: [vc-experienceleague-adobe-com-60f367]
+  adminconsole:
+    label: Adobe Admin Console
+    sub: Product profile admins
+    kind: service
+    zone: Adobe Business Platform
+    col: 2
+    row: 0
+    sources: [arch-wf-admin-console, arch-wf-admin-differences]
+  ims:
+    label: Adobe IMS
+    sub: Sign-on for Workfront
+    kind: service
+    zone: Adobe Business Platform
+    col: 2
+    row: 1
+    sources: [arch-wf-sso, arch-adobe-identity]
+  devconsole:
+    label: Developer Console
+    sub: Workfront API project
+    kind: service
+    zone: Adobe Business Platform
+    col: 2
+    row: 2
+    sources: [vc-experienceleague-adobe-com-60f367, arch-wf-api-basics]
+  auditlogs:
+    label: Audit Logs
+    sub: Change Tracking, 90 days
+    kind: service
+    zone: Setup
+    col: 3
+    row: 0
+    sources: [arch-wf-audit-logs, vc-experienceleague-adobe-com-6c465c]
+  accesslevels:
+    label: Access levels
+    sub: System Admin, Standard, Light
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Projects, settings
-    sub: Work, documents, setup
-    kind: asset
-    zone: Product
-  boundary-2:
+    zone: Setup
+    col: 3
+    row: 1
+    sources: [arch-wf-access-levels, arch-wf-admin-console]
+  techacct:
     label: Technical account
-    sub: Integration assignment
+    sub: techacct Workfront user
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: API authority
-    sub: What the API can change
+    zone: Setup
+    col: 3
+    row: 2
+    sources: [vc-experienceleague-adobe-com-60f367]
+  projects:
+    label: Projects, tasks, issues
+    sub: Documents shared by object
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Audit export
-    sub: Change Tracking logs
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Change evidence
-    sub: User and access changes
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workforce assignment
-    sub: Profile and access level
+    zone: Work and documents
+    col: 4
+    row: 1
+    sources: [arch-wf-access-levels, arch-wf-doc-integrations]
+  api:
+    label: Workfront API
+    sub: /attask/api, apiKey
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: App identity
-    sub: Developer Console app
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Admin change
-    sub: User or access edit
-    kind: entry
-    zone: Control boundary
+    zone: Workfront API
+    col: 4
+    row: 3
+    sources: [arch-wf-api-basics, arch-wf-api-keys]
+  siem:
+    label: Your SIEM
+    sub: Audit Log CSV exports
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 0
+    sources: [vc-experienceleague-adobe-com-6c465c]
+  fusion:
+    label: Fusion connections
+    sub: Team-owned app access
+    kind: service
+    zone: Workfront Fusion
+    col: 5
+    row: 3
+    sources: [arch-wf-fusion-connections, arch-wf-fusion-modules]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, opens]
-  cross-2: [actor, entry-2, calls API]
-  reach-2: [boundary-2, asset-2, acts with]
-  cross-3: [actor, entry-3, changes access]
-  reach-3: [boundary-3, asset-3, records]
-  apply-1: [entry-1, boundary-1, scoped by]
-  apply-2: [entry-2, boundary-2, scoped by]
-  apply-3: [entry-3, boundary-3, logged by]
+  users-idp:
+    from: users
+    to: idp
+    label: signs in
+    points: [[400, 190], [400, 276]]
+    label_at: [394, 215, end]
+  idp-ims:
+    from: idp
+    to: ims
+    label: SAML
+  ims-accesslevels:
+    from: ims
+    to: accesslevels
+    label: session
+    points: [[670, 312], [756, 312]]
+    label_at: [713, 334, middle]
+  users-adminconsole:
+    from: users
+    to: adminconsole
+    label: assigns admins
+    label_at: [462, 130, middle]
+  adminconsole-accesslevels:
+    from: adminconsole
+    to: accesslevels
+    label: sets System Admin
+    points: [[670, 165], [706, 165], [706, 290], [756, 290]]
+    label_at: [698, 256, end]
+  accesslevels-projects:
+    from: accesslevels
+    to: projects
+    label: scopes
+  accesslevels-auditlogs:
+    from: accesslevels
+    to: auditlogs
+    label: Access Level log
+  auditlogs-siem:
+    from: auditlogs
+    to: siem
+    label: CSV export
+    points: [[880, 140], [880, 124], [1337, 124], [1337, 140]]
+    label_at: [1100, 118, middle]
+  devconsole-techacct:
+    from: devconsole
+    to: techacct
+    label: creates
+  devconsole-workload:
+    from: devconsole
+    to: workload
+    label: S2S credential
+    points: [[502, 421], [390, 421], [390, 516]]
+    label_at: [446, 414, middle]
+  workload-api:
+    from: workload
+    to: api
+    label: IMS bearer token
+    label_at: [590, 534, middle]
+  api-techacct:
+    from: api
+    to: techacct
+    label: acts as
+    points: [[1100, 516], [1100, 433], [924, 433]]
+    label_at: [1012, 450, middle]
+  techacct-projects:
+    from: techacct
+    to: projects
+    label: access level
+    points: [[924, 409], [1030, 409], [1030, 326]]
+    label_at: [1036, 372, start]
+  ims-devconsole:
+    from: ims
+    to: devconsole
+    label: IMS org admins
+  api-fusion:
+    from: api
+    to: fusion
+    label: event webhook
+    points: [[1170, 530], [1262, 530]]
+    label_at: [1216, 522, middle]
+  fusion-api:
+    from: fusion
+    to: api
+    label: module calls
+    points: [[1262, 552], [1170, 552]]
+    label_at: [1216, 574, middle]
+  attacker-workload:
+    from: attacker
+    to: workload
+    label: steals secret
+    drawn: false
 threats:
   t1:
     title: Unapproved Workfront authority
     impact: A user with a valid cloud account can retain excess instance or project access.
     description: A user keeps a System Administrator assignment, a broad access level or object shares after their role changes,
       and uses them to read or change projects and settings.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: projects
+    marker: accesslevels
+    path: [users-idp, idp-ims, ims-accesslevels, accesslevels-projects]
+    steps: [Sign in after a role change, IdP vouches for the user, Old access level still applies, Read or change work]
+    outcome:
+      label: Work exposed or changed
+      sub: Projects and instance settings
+      cell: [5, 1]
+      points: [[1170, 301], [1262, 301]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
@@ -119,9 +357,15 @@ threats:
     impact: A technical account can carry broader access than its workload needs.
     description: A technical account for one integration holds broad access or admin rights, and its stolen credential is
       used to read or change data across the instance.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: projects
+    marker: techacct
+    path: [attacker-workload, workload-api, api-techacct, techacct-projects]
+    steps: [Steal the S2S client secret, 'Mint a token, call the API', Request runs as techacct, Broad access level reaches all]
+    outcome:
+      label: Instance-wide access
+      sub: Data read or changed across it
+      cell: [5, 1]
+      points: [[1170, 301], [1262, 301]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1528
@@ -141,9 +385,15 @@ threats:
     impact: An eligible system or access change can be absent from the review window.
     description: A user or access-level change is never matched to approved work before its audit record ages out after 90
       days.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: auditlogs
+    marker: auditlogs
+    path: [users-idp, idp-ims, ims-accesslevels, accesslevels-auditlogs]
+    steps: [Sign in as a Workfront admin, IdP vouches for the admin, Raise an account's access, Record ages out after 90 days]
+    outcome:
+      label: Change unexplained
+      sub: Privilege change not traceable
+      cell: [4, 0]
+      points: [[924, 165], [1000, 165]]
     stride: [Repudiation]
     attack:
     - id: T1098
@@ -158,7 +408,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [adminconsole]
     coverage:
       t1: limits
     coverage_notes:
@@ -180,7 +430,7 @@ controls:
       status: pack
       technique: monitor-adobe-workfront-1-1-profile-administrators
   '1.2':
-    at: [boundary-1]
+    at: [accesslevels, projects]
     coverage:
       t1: limits
     coverage_notes:
@@ -204,7 +454,7 @@ controls:
       status: pack
       technique: monitor-adobe-workfront-1-2-user-access-level
   '1.3':
-    at: [boundary-2]
+    at: [devconsole, techacct]
     coverage:
       t2: limits
     coverage_notes:
@@ -228,7 +478,7 @@ controls:
       status: pack
       technique: monitor-adobe-workfront-1-3-technical-admin
   '1.4':
-    at: [boundary-3]
+    at: [auditlogs]
     coverage:
       t3: detects
     coverage_notes:

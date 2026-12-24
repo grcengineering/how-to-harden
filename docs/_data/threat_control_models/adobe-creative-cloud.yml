@@ -10,6 +10,36 @@ sources:
     date: Undated, read Dec 2026
     by: Adobe
     url: https://developer.adobe.com/events/docs/guides/using/contentlogs/contentlogs-setup
+  arch-packages:
+    title: Customize using managed packages - Adobe Creative Cloud docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/ca/business/enterprise/deploy-apps-updates/customize-end-user-experience/customize-using-managed-packages.html
+  arch-uxp-dist:
+    title: Distribute in an enterprise - Adobe UXP docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/uxp/guides/how-to/distribution/enterprise-distribution/
+  arch-content-logs:
+    title: Content Logs - Adobe Admin Console docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/reports-logs/content-logs.html
+  arch-storage:
+    title: Adobe storage for business - Adobe Admin Console docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/manage-storage-assets/manage-storage/storage-for-business.html
+  arch-identity-types:
+    title: Identity types in Adobe Admin Console - Adobe Admin Console docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/identity-sso/set-up-identity/identity-types.html
+  arch-audit-log:
+    title: Track user assignments and events with the audit log - Adobe Admin Console docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/reports-logs/audit-logs.html
 scope: Organization-owned Creative Cloud assets, managed desktop packages and Content Log registrations.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -20,72 +50,240 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Adobe organization and the Creative Cloud parts it manages
+diagram_description: Your organization holds your people, your managed workstations, your Adobe organization (hosted by Adobe)
+  and security operations. Members with Federated or Enterprise IDs save and share files in business storage, which the organization
+  owns; the sharing restrictions set in Asset Settings decide whether public links and outside invitations open those files.
+  Admins use the Admin Console, whose audit log records their changes, and build managed packages that set the Creative Cloud
+  desktop app's self-service install options on each workstation, where Marketplace plugins can also arrive. Content Logs
+  record actions on stored files and stream them as Content Log Events through a Developer Console registration to your SIEM.
+  Selecting a threat numbers each step of its attack path and ends at what the attacker gains.
+zones: [Outside your org, Third-party plugins, Your organization, Your people, Managed workstations, Your Adobe organization,
+  Business storage, Developer Console, Admin Console, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Third-party plugins: external
+  Your organization: tenant
+  Your people: boundary
+  Managed workstations: boundary
+  Your Adobe organization: vendor
+  Business storage: vendor
+  Developer Console: vendor
+  Admin Console: vendor
+  Security operations: operations
+layout:
+  columns: [[40, 156], [262, 160], [496, 164], [724, 164], [952, 164], [1192, 150]]
+  rows: [136, 230, 356, 482, 576]
+  node_height: 50
+  size: [1376, 668]
+  zones:
+    Outside your org: [20, 20, 200, 628, 32, 40]
+    Third-party plugins: [30, 430, 180, 114, 40, 448]
+    Your organization: [236, 20, 1124, 628, 248, 40]
+    Your people: [248, 178, 184, 240, 258, 196]
+    Managed workstations: [248, 430, 184, 208, 258, 448]
+    Your Adobe organization: [480, 52, 652, 504, 492, 70]
+    Business storage: [488, 84, 408, 208, 498, 102]
+    Developer Console: [944, 84, 180, 208, 954, 102]
+    Admin Console: [488, 304, 408, 240, 498, 322]
+    Security operations: [1176, 52, 176, 586, 1186, 70]
 nodes:
-  actor:
-    label: Outside user
-    sub: Collaborator or user
+  recipients:
+    label: Outside recipients
+    sub: Public links, invited guests
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Sharing policy
-    sub: Links, trusted domains
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Creative assets
-    sub: Org files, libraries
-    kind: asset
-    zone: Product
+    zone: Outside your org
+    col: 0
+    row: 0
+    sources: [vc-helpx-adobe-com-05c12c]
+  attacker:
+    label: Attacker
+    sub: Publishes a rogue plugin
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 1
+  marketplace:
+    label: Marketplace plugins
+    sub: Third-party UXP plugins
+    kind: service
+    zone: Third-party plugins
+    col: 0
+    row: 3
+    sources: [arch-uxp-dist, arch-packages]
+  members:
+    label: Org members
+    sub: Federated or Enterprise IDs
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [arch-identity-types, arch-storage]
+  admins:
+    label: Org admins
+    sub: Admin Console roles
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 2
+    sources: [arch-audit-log, arch-packages]
   boundary-2:
-    label: Install options
-    sub: Self-service settings
+    label: CC desktop app
+    sub: Self-service install options
     kind: boundary
-    zone: Control boundary
+    zone: Managed workstations
+    col: 1
+    row: 3
+    sources: [arch-packages]
   asset-2:
     label: Managed workstation
-    sub: Apps and plug-ins
+    sub: CC apps, installed plugins
     kind: asset
-    zone: Product
+    zone: Managed workstations
+    col: 1
+    row: 4
+    sources: [arch-packages, arch-uxp-dist]
+  boundary-1:
+    label: Sharing restrictions
+    sub: Public links, domains
+    kind: boundary
+    zone: Business storage
+    col: 2
+    row: 0
+    sources: [vc-helpx-adobe-com-05c12c]
+  asset-1:
+    label: Business storage
+    sub: Org-owned CC, DC files
+    kind: asset
+    zone: Business storage
+    col: 2
+    row: 1
+    sources: [arch-storage, arch-content-logs]
+  contentlogs:
+    label: Content Logs
+    sub: Invites, links, deletes
+    kind: service
+    zone: Business storage
+    col: 3
+    row: 1
+    sources: [arch-content-logs]
   boundary-3:
-    label: Content Log events
+    label: Content Log Events
     sub: I/O Events registration
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Activity evidence
-    sub: Asset event records
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Asset collaboration
-    sub: Invite or public link
+    zone: Developer Console
+    col: 4
+    row: 1
+    sources: [vc-developer-adobe-com-a04213, arch-content-logs]
+  adminconsole:
+    label: Admin Console
+    sub: Product profiles, settings
     kind: entry
-    zone: Control boundary
+    zone: Admin Console
+    col: 2
+    row: 2
+    sources: [arch-audit-log, arch-storage]
+  auditlog:
+    label: Audit log
+    sub: Admin changes, 90 days
+    kind: service
+    zone: Admin Console
+    col: 3
+    row: 2
+    sources: [arch-audit-log]
   entry-2:
-    label: Desktop package
-    sub: Managed CC package
+    label: Managed packages
+    sub: Apps, plugins, options
     kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Asset activity
-    sub: Share, edit, delete
-    kind: entry
-    zone: Control boundary
+    zone: Admin Console
+    col: 2
+    row: 3
+    sources: [arch-packages, arch-uxp-dist]
+  asset-3:
+    label: Your SIEM
+    sub: Splunk, Sentinel
+    kind: asset
+    zone: Security operations
+    col: 5
+    row: 1
+    sources: [arch-content-logs, vc-developer-adobe-com-a04213]
 edges:
-  cross-1: [actor, entry-1, shares]
-  reach-1: [boundary-1, asset-1, exposes]
-  cross-2: [actor, entry-2, installs]
-  reach-2: [boundary-2, asset-2, runs on]
-  cross-3: [actor, entry-3, acts on asset]
-  reach-3: [boundary-3, asset-3, records]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, limited by]
-  apply-3: [entry-3, boundary-3, logged by]
+  recipients-sharing:
+    from: recipients
+    to: boundary-1
+    label: opens links
+    points: [[196, 161], [496, 161]]
+    label_at: [340, 155, middle]
+  sharing-storage:
+    from: boundary-1
+    to: asset-1
+    label: grants access
+    points: [[578, 186], [578, 230]]
+    label_at: [584, 212, start]
+  members-storage:
+    from: members
+    to: asset-1
+    label: saves, shares
+    points: [[422, 255], [496, 255]]
+  storage-contentlogs:
+    from: asset-1
+    to: contentlogs
+    label: recorded
+    points: [[660, 262], [724, 262]]
+  contentlogs-events:
+    from: contentlogs
+    to: boundary-3
+    label: streams
+    points: [[888, 255], [952, 255]]
+  events-siem:
+    from: boundary-3
+    to: asset-3
+    label: Journaling
+    points: [[1116, 255], [1192, 255]]
+  admins-console:
+    from: admins
+    to: adminconsole
+    label: administers
+    points: [[422, 381], [496, 381]]
+  console-audit:
+    from: adminconsole
+    to: auditlog
+    label: records
+    points: [[660, 381], [724, 381]]
+  audit-siem:
+    from: auditlog
+    to: asset-3
+    label: OCSF events
+    points: [[888, 381], [1267, 381], [1267, 280]]
+    label_at: [1034, 375, middle]
+  console-packages:
+    from: adminconsole
+    to: entry-2
+    label: builds
+    points: [[578, 406], [578, 482]]
+    label_at: [584, 450, start]
+  packages-desktop:
+    from: entry-2
+    to: boundary-2
+    label: deploys
+    points: [[496, 507], [422, 507]]
+  marketplace-desktop:
+    from: marketplace
+    to: boundary-2
+    label: plugins
+    points: [[196, 507], [262, 507]]
+  desktop-workstation:
+    from: boundary-2
+    to: asset-2
+    label: installs
+    points: [[342, 532], [342, 576]]
+    label_at: [348, 558, start]
+  attacker-marketplace:
+    from: attacker
+    to: marketplace
+    label: lists a plugin
+    drawn: false
+    points: [[184, 280], [184, 482]]
 threats:
   t1:
     title: Audience extends beyond the approved boundary
@@ -94,7 +292,13 @@ threats:
       designs or brand files reach people outside the company.
     target: asset-1
     marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    path: [recipients-sharing, sharing-storage]
+    steps: [Open a forwarded public link, No restriction; files open]
+    outcome:
+      label: Designs leaked early
+      sub: Campaigns or products
+      cell: [3, 0]
+      points: [[660, 240], [692, 240], [692, 161], [724, 161]]
     stride: [Information disclosure]
     attack:
     - id: T1530
@@ -114,7 +318,13 @@ threats:
       never approved.
     target: asset-2
     marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    path: [attacker-marketplace, marketplace-desktop, desktop-workstation]
+    steps: [List a malicious plugin, Self-service install is on, Plugin runs in a host app]
+    outcome:
+      label: Code on workstations
+      sub: And access to local files
+      cell: [2, 4]
+      points: [[422, 601], [496, 601]]
     stride: [Tampering, Elevation of privilege]
     attack:
     - id: T1195.002
@@ -136,7 +346,13 @@ threats:
       so the change cannot be reviewed.
     target: asset-3
     marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    path: [members-storage, storage-contentlogs, contentlogs-events, events-siem]
+    steps: [Share out or delete files, Content Logs record it, Type not in registration, SIEM never receives it]
+    outcome:
+      label: Unseen data loss
+      sub: No evidence to investigate
+      cell: [5, 0]
+      points: [[1267, 230], [1267, 186]]
     stride: [Repudiation]
     attack:
     - id: T1530

@@ -107,13 +107,35 @@ sources:
     date: Aug 2026
     by: Anthropic
     url: https://claude.com/blog/self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions
-parts_label: Claude Tag and what it reaches
-diagram_description: An attacker plants text in content Claude reads. Members and guests post in channels and shared channels,
-  which the Claude Slack app reads. Inside Anthropic's hosting, each thread runs in a session sandbox with memory, routines
-  and skills; the Agent Proxy injects credentials and filters egress, and a GitHub proxy grants repositories per channel.
-  These reach personal connectors, connected tools, GitHub repos and cloud accounts. An attacker can also run, or take over,
-  an MCP server a plugin names. Audit logs feed your SIEM. Thirteen numbered threat markers sit on the parts they attack.
-  Selecting a threat draws its attack path from the attacker to what it reaches.
+  arch-tag-security:
+    title: Security and data handling - Claude Tag docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://claude.com/docs/claude-tag/concepts/security-and-data
+  arch-tag-customize:
+    title: Customize Claude Tag - Claude Tag docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://claude.com/docs/claude-tag/admins/customize
+  arch-tag-audit:
+    title: Review what Claude Tag has done - Claude Tag docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://claude.com/docs/claude-tag/admins/audit
+  arch-tag-token:
+    title: Identity token reference - Claude Tag docs
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://claude.com/docs/claude-tag/admins/federated-access/token-reference
+parts_label: Claude Tag in your Slack workspace and what it reaches
+diagram_description: Your organization holds your Slack workspace, your Claude Tag deployment (hosted by Anthropic), your
+  connected systems and security operations. Members tag Claude in channels, and other companies' people post in Slack Connect
+  channels; the Claude app starts one session sandbox per thread. The sandbox holds no credentials; Agent Proxy injects them
+  for connected tools and cloud accounts and lets uncredentialed requests out only to allowed hosts, and a GitHub proxy reaches
+  only the repositories granted to the channel. Sessions read channel memory, run routines, plugins and skills, and use a
+  member's personal connectors for that member's own tasks. Audit trails feed your SIEM. Attackers plant text in content Claude
+  reads, join as guests or run a server Claude can reach. Selecting a threat numbers each step of its attack path and ends
+  at what the attacker gains.
 scope: 'Claude Tag in your Slack workspace: who can invoke it, the Anthropic-hosted sandbox each thread runs in, the credentials
   and egress its proxy allows, and the systems those reach.'
 caveats:
@@ -121,28 +143,31 @@ caveats:
   against Claude Tag or Slack agents yet, so no campaign badge shows.
 - PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - Tego AI's report is shown as its claims; Anthropic closed it as not a vulnerability.
-zones:
-- Outside your org
-- Your Slack workspace
-- Anthropic-hosted Claude Tag
-- Your systems
-- Security operations
+zones: [Outside your org, Your organization, Your Slack workspace, Claude Tag (Anthropic-hosted), Channel sessions, Admin
+    settings, Your systems, Security operations]
 zone_styles:
   Outside your org: external
-  Your Slack workspace: tenant
-  Anthropic-hosted Claude Tag: vendor
+  Your organization: tenant
+  Your Slack workspace: boundary
+  Claude Tag (Anthropic-hosted): vendor
+  Channel sessions: vendor
+  Admin settings: vendor
   Your systems: boundary
   Security operations: operations
 layout:
-  columns:
-  - [36, 164]
-  - [262, 156]
-  - [480, 170]
-  - [712, 160]
-  - [928, 128]
-  rows: [64, 152, 240, 328, 416, 504]
+  columns: [[44, 156], [262, 156], [496, 176], [740, 160], [966, 140]]
+  rows: [114, 202, 290, 378, 466, 600]
   node_height: 50
-  size: [1080, 620]
+  size: [1130, 690]
+  zones:
+    Outside your org: [16, 20, 200, 656, 28, 40]
+    Your organization: [238, 20, 880, 656, 250, 40]
+    Your Slack workspace: [248, 52, 180, 614, 258, 70]
+    Claude Tag (Anthropic-hosted): [446, 52, 246, 614, 456, 70]
+    Channel sessions: [456, 82, 226, 446, 466, 100]
+    Admin settings: [456, 562, 226, 96, 466, 580]
+    Your systems: [726, 52, 186, 614, 736, 70]
+    Security operations: [950, 52, 162, 614, 960, 70]
 nodes:
   attacker:
     label: Attacker
@@ -152,19 +177,21 @@ nodes:
     col: 0
     row: 0
   poison:
-    label: Poisoned content
-    sub: Web, tickets, docs, bots
+    label: Outside content
+    sub: Web, tickets, docs, bot posts
     kind: entry
     zone: Outside your org
     col: 0
     row: 1
+    sources: [tagdocs]
   guests:
     label: Guests, partners
-    sub: Other companies' users
+    sub: Other companies' people
     kind: actor
     zone: Outside your org
     col: 0
     row: 3
+    sources: [arch-tag-security]
   server:
     label: Attacker's server
     sub: Egress hosts, MCP servers
@@ -173,26 +200,29 @@ nodes:
     col: 0
     row: 5
   members:
-    label: Members
-    sub: Anyone in the workspace
+    label: Workspace members
+    sub: Tag @Claude, seat or not
     kind: actor
     zone: Your Slack workspace
     col: 1
     row: 0
+    sources: [vc-claude-com-9352e1]
   channels:
     label: Channels, threads
-    sub: '@mentions, bot posts'
+    sub: Messages, bot posts
     kind: entry
     zone: Your Slack workspace
     col: 1
     row: 1
+    sources: [tagdocs]
   app:
-    label: Claude Slack app
-    sub: Reads, posts, joins
+    label: Claude app
+    sub: Reads, posts, searches
     kind: service
     zone: Your Slack workspace
     col: 1
     row: 2
+    sources: [arch-tag-security]
   shared:
     label: Shared channels
     sub: Slack Connect, guests
@@ -200,83 +230,95 @@ nodes:
     zone: Your Slack workspace
     col: 1
     row: 3
+    sources: [arch-tag-security]
   routines:
-    label: Routines and skills
-    sub: Plugins, schedules
+    label: Routines, plugins, skills
+    sub: Schedules, skills repo
     kind: service
-    zone: Anthropic-hosted Claude Tag
+    zone: Channel sessions
     col: 2
     row: 0
+    sources: [arch-tag-customize, arch-tag-audit]
   memory:
     label: Memory, transcripts
-    sub: Workspace notes, history
+    sub: Channel and workspace notes
     kind: asset
-    zone: Anthropic-hosted Claude Tag
+    zone: Channel sessions
     col: 2
     row: 1
+    sources: [vc-claude-com-32e5d4, arch-tag-security]
   sandbox:
     label: Session sandbox
     sub: One per thread, no secrets
     kind: service
-    zone: Anthropic-hosted Claude Tag
+    zone: Channel sessions
     col: 2
     row: 2
-  proxy:
-    label: Agent Proxy
-    sub: Injects creds, filters egress
-    kind: service
-    zone: Anthropic-hosted Claude Tag
-    col: 2
-    row: 3
+    sources: [arch-tag-security]
   ghproxy:
     label: GitHub proxy
     sub: Repos granted per channel
-    kind: service
-    zone: Anthropic-hosted Claude Tag
+    kind: boundary
+    zone: Channel sessions
+    col: 2
+    row: 3
+    sources: [arch-tag-security]
+  proxy:
+    label: Agent Proxy
+    sub: Injects creds, default-deny
+    kind: boundary
+    zone: Channel sessions
     col: 2
     row: 4
+    sources: [arch-tag-security]
   admin:
-    label: Claude Tag admin
-    sub: Access, bundles, spend
+    label: Claude's access
+    sub: Bundles, scopes, spend limit
     kind: service
-    zone: Anthropic-hosted Claude Tag
+    zone: Admin settings
     col: 2
     row: 5
+    sources: [arch-tag-customize, vc-claude-com-9352e1]
   personal:
     label: Personal connectors
-    sub: A member's own accounts
+    sub: A member's own claude.ai
     kind: service
     zone: Your systems
     col: 3
     row: 1
-  tools:
-    label: Connected tools
-    sub: Shared service accounts
+    sources: [arch-tag-security]
+  repos:
+    label: GitHub repos
+    sub: Claude GitHub App
     kind: asset
     zone: Your systems
     col: 3
     row: 3
-  repos:
-    label: GitHub repos
-    sub: Code, Actions, secrets
+    sources: [arch-tag-security]
+  tools:
+    label: Connected tools
+    sub: Connector service accounts
     kind: asset
     zone: Your systems
     col: 3
     row: 4
+    sources: [arch-tag-security]
   cloud:
     label: Cloud accounts
-    sub: Federated, short-lived
+    sub: Federated agent access
     kind: asset
     zone: Your systems
     col: 3
     row: 5
+    sources: [arch-tag-token]
   logs:
-    label: Audit logs
-    sub: Tag and upstream
+    label: Audit trails
+    sub: Network events, tool logs
     kind: service
     zone: Security operations
     col: 4
     row: 2
+    sources: [arch-tag-audit]
   siem:
     label: SIEM and alerts
     sub: Your SOC
@@ -284,6 +326,7 @@ nodes:
     zone: Security operations
     col: 4
     row: 3
+    sources: [arch-tag-audit]
 edges:
   att-poison:
     from: attacker
@@ -293,113 +336,69 @@ edges:
     from: attacker
     to: server
     label: runs or hijacks
-    points:
-    - [36, 89]
-    - [27, 89]
-    - [27, 529]
-    - [36, 529]
-    label_at: [34, 445, start]
-  mem-ch:
-    from: members
-    to: channels
-    label: '@mention'
-  poison-ch:
-    from: poison
-    to: channels
-    label: posts
-  guests-shared:
-    from: guests
-    to: shared
-    label: posts
-  ch-app:
-    from: channels
-    to: app
-    label: events
+    points: [[44, 147], [28, 147], [28, 625], [44, 625]]
+    label_at: [34, 560, start]
+  mem-ch: [members, channels, '@mention']
+  poison-ch: [poison, channels, posts]
+  guests-shared: [guests, shared, posts]
+  ch-app: [channels, app, events]
   shared-app:
     from: shared
     to: app
     label: events
+    label_at: [334, 364, end]
   app-sb:
     from: app
     to: sandbox
     label: session
-  sb-memory:
-    from: sandbox
-    to: memory
-    label: reads, saves
+    points: [[418, 307], [496, 307]]
+    label_at: [437, 300, middle]
+  sb-memory: [sandbox, memory, 'reads, saves']
   rt-sb:
     from: routines
     to: sandbox
-    label: starts runs
-    points:
-    - [650, 82]
-    - [681, 82]
-    - [681, 252]
-    - [650, 252]
-    label_at: [687, 136, start]
+    label: runs
+    points: [[496, 139], [470, 139], [470, 297], [496, 297]]
+    label_at: [466, 236, end]
   sb-personal:
     from: sandbox
     to: personal
-    label: a member's login
-    label_at: [721, 258, middle]
+    label: a member's own
+    points: [[672, 309], [706, 309], [706, 227], [740, 227]]
+    label_at: [712, 270, start]
   sb-logs:
     from: sandbox
     to: logs
     label: activity events
-    points:
-    - [650, 280]
-    - [928, 280]
-    label_at: [800, 297, middle]
-  logs-siem:
-    from: logs
-    to: siem
-    label: exports
+    points: [[672, 329], [966, 329]]
+    label_at: [820, 322, middle]
+  logs-siem: [logs, siem, exports]
   sb-proxy:
     from: sandbox
     to: proxy
     label: API calls
+    points: [[496, 331], [480, 331], [480, 491], [496, 491]]
+    label_at: [486, 442, start]
+  sb-gh: [sandbox, ghproxy, git]
+  gh-repos: [ghproxy, repos, 'clones, PRs']
   proxy-tools:
     from: proxy
     to: tools
-    label: injects
-  proxy-server:
-    from: proxy
-    to: server
-    label: egress, uncredentialed
-    points:
-    - [505, 378]
-    - [505, 397]
-    - [118, 397]
-    - [118, 504]
-    label_at: [300, 391, middle]
+    label: injects creds
+    points: [[672, 483], [740, 483]]
   proxy-cloud:
     from: proxy
     to: cloud
     label: identity token
-    points:
-    - [650, 366]
-    - [681, 366]
-    - [681, 529]
-    - [712, 529]
-    label_at: [687, 489, start]
-  sb-gh:
-    from: sandbox
-    to: ghproxy
-    label: git
-    points:
-    - [480, 280]
-    - [449, 280]
-    - [449, 441]
-    - [480, 441]
-    label_at: [443, 330, end]
-  gh-repos:
-    from: ghproxy
-    to: repos
-    label: clones, PRs
-  admin-gh:
-    from: admin
-    to: ghproxy
-    label: grants
+    points: [[672, 507], [712, 507], [712, 625], [740, 625]]
+    label_at: [718, 570, start]
+  proxy-server:
+    from: proxy
+    to: server
+    label: allowed host
+    points: [[496, 507], [466, 507], [466, 550], [122, 550], [122, 600]]
+    label_at: [170, 543, middle]
+  admin-proxy: [admin, proxy, sets connectors]
   att-members:
     from: attacker
     to: members
@@ -410,6 +409,7 @@ edges:
     to: guests
     label: joins as a guest
     drawn: false
+    points: [[44, 131], [36, 131], [36, 395], [44, 395]]
   mem-rt:
     from: memory
     to: routines
@@ -445,6 +445,12 @@ threats:
     target: sandbox
     marker: channels
     path: [att-poison, poison-ch, ch-app, app-sb]
+    steps: [Plant instructions in content, Content lands in a channel, App passes it to a session, Session acts on it]
+    outcome:
+      label: Agent works for the attacker
+      sub: With the channel's service accounts
+      cell: [1, 4]
+      points: [[496, 339], [440, 339], [440, 491], [418, 491]]
     stride: [Tampering, Elevation of privilege]
     attack:
     - id: T1659
@@ -490,6 +496,13 @@ threats:
     target: server
     marker: proxy
     path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-server]
+    steps: [Plant instructions in content, Content lands in a channel, App passes it to a session, Session follows them, Call
+        an allowed host, 'Data leaves, no creds needed']
+    outcome:
+      label: Data exfiltrated
+      sub: Anything the session could read
+      cell: [1, 5]
+      points: [[200, 625], [262, 625]]
     stride: [Information disclosure]
     attack:
     - id: T1567
@@ -532,6 +545,13 @@ threats:
     target: tools
     marker: tools
     path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-tools]
+    steps: [Plant instructions in content, Content lands in a channel, App passes it to a session, Session follows them, Session
+        calls a tool, Proxy adds shared creds]
+    outcome:
+      label: Over-broad reads, writes
+      sub: Beyond what the asker needed
+      cell: [4, 4]
+      points: [[900, 491], [966, 491]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -567,6 +587,12 @@ threats:
     target: sandbox
     marker: members
     path: [att-members, mem-ch, ch-app, app-sb]
+    steps: [Use any member's account, '@mention Claude', App opens a session, Runs with channel access]
+    outcome:
+      label: Unapproved agent use
+      sub: Channel authority for anyone
+      cell: [1, 4]
+      points: [[496, 339], [440, 339], [440, 491], [418, 491]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078
@@ -600,6 +626,13 @@ threats:
     target: tools
     marker: shared
     path: [att-guests, guests-shared, shared-app, app-sb, sb-proxy, proxy-tools]
+    steps: [Join as a guest, Ask in a shared channel, App opens a session, Bundle credentials apply, Proxy adds them, Tool data
+        posted back]
+    outcome:
+      label: Disclosed to outsiders
+      sub: Another company reads it
+      cell: [4, 4]
+      points: [[900, 491], [966, 491]]
     stride: [Information disclosure]
     attack:
     - id: T1199
@@ -633,6 +666,12 @@ threats:
     target: memory
     marker: memory
     path: [att-members, mem-ch, ch-app, app-sb, sb-memory]
+    steps: [Use any member's account, Ask in any channel, App opens a session, Session starts, Read others' notes]
+    outcome:
+      label: Cross-channel leak
+      sub: Public notes reach private ones
+      cell: [3, 0]
+      points: [[672, 211], [700, 211], [700, 139], [740, 139]]
     stride: [Information disclosure]
     attack:
     - id: T1213.005
@@ -665,6 +704,12 @@ threats:
     target: personal
     marker: personal
     path: [att-members, mem-ch, ch-app, app-sb, sb-personal]
+    steps: [Member asks for own task, '@mention Claude', App opens a session, Session starts, Use the member's connector]
+    outcome:
+      label: Private results posted
+      sub: The whole channel can read them
+      cell: [4, 1]
+      points: [[900, 227], [966, 227]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -693,6 +738,13 @@ threats:
     target: routines
     marker: routines
     path: [att-poison, poison-ch, ch-app, app-sb, sb-memory, mem-rt]
+    steps: [Plant instructions in content, Content lands in a channel, App passes it to a session, Session follows them, Save
+        them to memory, Memory feeds a routine]
+    outcome:
+      label: Recurring rogue actions
+      sub: Long after the first thread
+      cell: [3, 0]
+      points: [[672, 131], [740, 131]]
     stride: [Tampering, Repudiation]
     attack:
     - id: T1053
@@ -730,6 +782,13 @@ threats:
     target: repos
     marker: repos
     path: [att-poison, poison-ch, ch-app, app-sb, sb-gh, gh-repos]
+    steps: [Plant instructions in content, Content lands in a channel, App passes it to a session, Session follows them, Session
+        runs git, Push to a granted repo]
+    outcome:
+      label: CI and releases abused
+      sub: Secrets, poisoned code, lost logs
+      cell: [4, 4]
+      points: [[900, 411], [936, 411], [936, 491], [966, 491]]
     stride: [Tampering, Elevation of privilege]
     attack:
     - id: T1698
@@ -769,6 +828,13 @@ threats:
     target: cloud
     marker: cloud
     path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-cloud]
+    steps: [Plant instructions in content, Content lands in a channel, App passes it to a session, Session follows them, Session
+        calls the cloud, Token traded for creds]
+    outcome:
+      label: Cloud access escalated
+      sub: Outlives the connection
+      cell: [4, 5]
+      points: [[900, 625], [966, 625]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
@@ -800,6 +866,12 @@ threats:
     target: memory
     marker: memory
     path: [att-members, mem-ch, ch-app, app-sb, sb-memory]
+    steps: [Use any member's account, Ask about old work, App opens a session, Session starts, Read kept transcripts]
+    outcome:
+      label: Everything ever discussed
+      sub: Kept until someone deletes it
+      cell: [3, 0]
+      points: [[672, 211], [700, 211], [700, 139], [740, 139]]
     stride: [Information disclosure]
     attack:
     - id: T1530
@@ -825,6 +897,13 @@ threats:
     target: logs
     marker: logs
     path: [att-poison, poison-ch, ch-app, app-sb, sb-logs]
+    steps: [Plant instructions in content, Content lands in a channel, App passes it to a session, Session follows them, Git and
+        MCP go unlogged]
+    outcome:
+      label: Abuse found late
+      sub: And an unbounded invoice
+      cell: [4, 1]
+      points: [[1036, 290], [1036, 252]]
     stride: [Repudiation, Denial of service]
     attack:
     - id: T1496
@@ -863,6 +942,12 @@ threats:
     target: routines
     marker: server
     path: [att-server, server-proxy, proxy-sb, sb-rt]
+    steps: [Run or take over a server, Tool results come back, Results reach the session, Its skills load]
+    outcome:
+      label: Every channel runs it
+      sub: With that channel's credentials
+      cell: [3, 0]
+      points: [[672, 131], [740, 131]]
     stride: [Tampering, Elevation of privilege]
     attack:
     - id: T1195.002

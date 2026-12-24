@@ -5,6 +5,61 @@ sources:
     date: Undated, read Dec 2026
     by: Adobe
     url: https://developer.adobe.com/acrobat-sign/docs/overview/releasenotes/acrobatsignreleasenotes
+  arch-sign-apiusage:
+    title: API Usage - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/apiusage
+  arch-sign-bestpractices:
+    title: Acrobat Sign API Best Practices - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/bestpractices
+  arch-sign-gstarted:
+    title: Create an Application Quickstart - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/gstarted
+  arch-sign-oauth:
+    title: Managing Oauth Tokens - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/oauth
+  arch-sign-webhooks:
+    title: Webhooks in Acrobat Sign - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events/
+  arch-sign-webhook-payload:
+    title: Webhook Event Payload Overview - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events/webhookpayloadoverview
+  arch-sign-samples:
+    title: REST API Samples - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/samples
+  arch-sign-admin-console:
+    title: Administer Adobe Acrobat Sign via Adobe Admin Console - Adobe docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/ca/enterprise/using/dce-feature-administration.html
+  arch-sign-auth-methods:
+    title: Adobe Acrobat Sign Identity Authentication Methods - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/sign/config/send-settings/auth-methods/overview.html
+  arch-sign-content-protection:
+    title: Configure Content Protection - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/sign/web/settings-configuration/send-settings/content-protection.html
+  arch-sign-settings-audit:
+    title: Settings Activity Audit report - Acrobat Sign docs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/sign/using/reports/settings-activity-audit.html
 scope: Commercial Acrobat Sign account and group policy, recipient verification and agreement evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -12,99 +67,280 @@ caveats:
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - The readback pack is scoped to NA1. Receiver provenance and account/shard ownership must be established by the evidence
   custodian. Government deployments are outside this model.
-zones: [Caller, Control boundary, Product]
+parts_label: your Acrobat Sign account and what reaches it
+diagram_description: Your organization holds your Sign admins, your Acrobat Sign account (hosted by Adobe) and your own integration.
+  The Adobe Admin Console product profile gives admins the Sign Account Admin role; account settings set Send Settings defaults
+  and groups override them, including signer identification and Content Protection. Recipients get signing and completed-agreement
+  emails in their inbox, open the e-sign page and pass signer identification before the signature is recorded on the agreement.
+  Your integration calls REST API v6 with an OAuth bearer token to read the Audit Report and keep it as case evidence, and
+  webhooks post agreement events to it. Selecting a threat numbers each step of its attack path and ends at what the attacker
+  gains.
+zones: [Outside your org, Your organization, Your people, Adobe Admin Console, Your Acrobat Sign account, Account and groups,
+  Signing and agreements, REST API and webhooks, Your systems]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people: boundary
+  Adobe Admin Console: vendor
+  Your Acrobat Sign account: vendor
+  Account and groups: vendor
+  Signing and agreements: vendor
+  REST API and webhooks: vendor
+  Your systems: boundary
+layout:
+  columns: [[40, 150], [270, 150], [500, 164], [760, 164], [1020, 164], [1280, 150]]
+  rows: [110, 280, 408, 496, 640, 780]
+  node_height: 50
+  size: [1480, 894]
+  zones:
+    Outside your org: [24, 20, 186, 856, 36, 40]
+    Your organization: [236, 20, 1224, 856, 248, 40]
+    Your people: [254, 52, 182, 124, 264, 70]
+    Adobe Admin Console: [748, 52, 188, 124, 758, 70]
+    Your Acrobat Sign account: [476, 196, 970, 518, 488, 214]
+    Account and groups: [484, 228, 954, 116, 494, 246]
+    Signing and agreements: [484, 356, 954, 220, 494, 374]
+    REST API and webhooks: [484, 588, 954, 114, 494, 606]
+    Your systems: [476, 728, 970, 134, 488, 746]
 nodes:
-  actor:
-    label: Outside person
-    sub: Admin, signer or viewer
+  attacker:
+    label: Attacker
+    sub: Takes inboxes, links
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Group authority
-    sub: Account and group admins
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Signing policy
-    sub: Send and signer settings
+    zone: Outside your org
+    col: 0
+    row: 1
+  inbox:
+    label: Recipient inbox
+    sub: Signing, completed emails
+    kind: service
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources: [arch-sign-auth-methods, arch-sign-webhook-payload]
+  admins:
+    label: Sign admins
+    sub: Account, group admins
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 0
+    sources: [arch-sign-admin-console, arch-sign-gstarted]
+  profile:
+    label: Sign product profile
+    sub: Sign Account Admin role
+    kind: identity
+    zone: Adobe Admin Console
+    col: 3
+    row: 0
+    sources: [arch-sign-admin-console]
+  settingsaudit:
+    label: Settings Activity Audit
+    sub: Settings change history
+    kind: service
+    zone: Account and groups
+    col: 2
+    row: 1
+    sources: [arch-sign-settings-audit]
+  accountset:
+    label: Account settings
+    sub: Send Settings defaults
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Recipient check
-    sub: Signer identification
-    kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Agreement signature
-    sub: Who signed, and how
+    zone: Account and groups
+    col: 3
+    row: 1
+    sources: [arch-sign-admin-console, arch-sign-gstarted]
+  groupset:
+    label: Group settings
+    sub: Overrides, group admins
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Completed-view auth
-    sub: Content Protection
+    zone: Account and groups
+    col: 4
+    row: 1
+    sources: [arch-sign-admin-console, arch-sign-gstarted, arch-sign-webhooks]
+  contentprot:
+    label: Content Protection
+    sub: Auth to view signed copy
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Signed content
-    sub: Completed agreement PDF
+    zone: Signing and agreements
+    col: 2
+    row: 2
+    sources: [arch-sign-content-protection]
+  agreement:
+    label: Agreement
+    sub: Participant sets, signed PDF
     kind: asset
-    zone: Product
-  boundary-4:
-    label: Audit record binding
-    sub: Exact agreement ID
+    zone: Signing and agreements
+    col: 3
+    row: 2
+    sources: [arch-sign-apiusage, arch-sign-webhook-payload]
+  esign:
+    label: E-sign page
+    sub: Opened from signing URL
+    kind: entry
+    zone: Signing and agreements
+    col: 3
+    row: 3
+    sources: [arch-sign-samples, arch-sign-apiusage]
+  signerid:
+    label: Signer identification
+    sub: Email OTP, phone, KBA, ID
     kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Case record
-    sub: Status, Audit Report
+    zone: Signing and agreements
+    col: 4
+    row: 3
+    sources: [arch-sign-auth-methods, arch-sign-webhook-payload]
+  auditreport:
+    label: Audit Report
+    sub: Per-agreement history
     kind: asset
-    zone: Product
-  entry-1:
-    label: Delegated admin
-    sub: Account or group role
+    zone: REST API and webhooks
+    col: 3
+    row: 4
+    sources: [arch-sign-samples, arch-sign-apiusage]
+  restapi:
+    label: REST API v6
+    sub: api_access_point per shard
     kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Signing link
-    sub: Emailed to recipient
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Completed link
-    sub: Link to signed copy
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Evidence lookup
-    sub: Status or report read
-    kind: entry
-    zone: Control boundary
+    zone: REST API and webhooks
+    col: 4
+    row: 4
+    sources: [arch-sign-apiusage, arch-sign-bestpractices, arch-sign-oauth]
+  webhooks:
+    label: Webhooks
+    sub: Account, group, user
+    kind: service
+    zone: REST API and webhooks
+    col: 5
+    row: 4
+    sources: [arch-sign-webhooks, arch-sign-webhook-payload]
+  casestore:
+    label: Case evidence
+    sub: Status, report by ID
+    kind: asset
+    zone: Your systems
+    col: 3
+    row: 5
+    sources: [arch-sign-samples]
+  apiapp:
+    label: Your Sign integration
+    sub: OAuth app, webhook URL
+    kind: identity
+    zone: Your systems
+    col: 4
+    row: 5
+    sources: [arch-sign-gstarted, arch-sign-oauth, arch-sign-webhooks]
+  reviewers:
+    label: Case reviewers
+    sub: Check case evidence
+    kind: actor
+    zone: Your systems
+    col: 5
+    row: 5
+    sources: [arch-sign-gstarted, arch-sign-apiusage]
 edges:
-  cross-1: [actor, entry-1, administers]
-  reach-1: [boundary-1, asset-1, changes]
-  cross-2: [actor, entry-2, opens link]
-  reach-2: [boundary-2, asset-2, signs]
-  cross-3: [actor, entry-3, opens link]
-  reach-3: [boundary-3, asset-3, reads]
-  cross-4: [actor, entry-4, looks up]
-  reach-4: [boundary-4, asset-4, records]
-  apply-1: [entry-1, boundary-1, scoped by]
-  apply-2: [entry-2, boundary-2, verified by]
-  apply-3: [entry-3, boundary-3, checked by]
-  apply-4: [entry-4, boundary-4, bound by]
+  admins-profile:
+    from: admins
+    to: profile
+    label: holds Sign role
+  profile-accountset:
+    from: profile
+    to: accountset
+    label: Sign Account Admin
+    label_at: [850, 262, start]
+  accountset-settingsaudit:
+    from: accountset
+    to: settingsaudit
+    label: changes logged
+  accountset-groupset:
+    from: accountset
+    to: groupset
+    label: group overrides
+  groupset-signerid:
+    from: groupset
+    to: signerid
+    label: sets methods
+    points: [[1184, 300], [1232, 300], [1232, 516], [1184, 516]]
+  accountset-contentprot:
+    from: accountset
+    to: contentprot
+    label: sets protection
+    points: [[760, 318], [712, 318], [712, 420], [664, 420]]
+  inbox-contentprot:
+    from: inbox
+    to: contentprot
+    label: opens signed copy
+    points: [[190, 445], [500, 445]]
+  contentprot-agreement:
+    from: contentprot
+    to: agreement
+    label: unlocks view
+    points: [[664, 445], [760, 445]]
+  inbox-esign:
+    from: inbox
+    to: esign
+    label: opens signing link
+    points: [[115, 458], [115, 521], [760, 521]]
+  esign-signerid:
+    from: esign
+    to: signerid
+    label: challenge
+  signerid-agreement:
+    from: signerid
+    to: agreement
+    label: signature recorded
+    points: [[1035, 496], [1035, 477], [842, 477], [842, 458]]
+  restapi-auditreport:
+    from: restapi
+    to: auditreport
+    label: GET audit report
+  restapi-esign:
+    from: restapi
+    to: esign
+    label: issues signing URLs
+    points: [[1035, 640], [1035, 618], [842, 618], [842, 546]]
+  restapi-webhooks:
+    from: restapi
+    to: webhooks
+    label: POST /webhooks
+  auditreport-casestore:
+    from: auditreport
+    to: casestore
+    label: kept as evidence
+  apiapp-restapi:
+    from: apiapp
+    to: restapi
+    label: bearer token
+  reviewers-apiapp:
+    from: reviewers
+    to: apiapp
+    label: runs readback
+  webhooks-apiapp:
+    from: webhooks
+    to: apiapp
+    label: POSTs events
+    label_at: [1302, 754, start]
+    points: [[1295, 690], [1295, 758], [1142, 758], [1142, 780]]
+  attacker-inbox:
+    from: attacker
+    to: inbox
+    label: forwards, takes over
+    drawn: false
 threats:
   t1:
     title: An admin can change unrelated group policy
     impact: Excess authority can change signing requirements for another group.
     description: An account-level or over-scoped group administrator changes signer identification or sending settings for
       a business unit they do not own.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: signerid
+    marker: groupset
+    path: [admins-profile, profile-accountset, accountset-groupset, groupset-signerid]
+    steps: [Hold Sign Account Admin, Reach every group's settings, Override another group, Relax signer identification]
+    outcome:
+      label: Checks relaxed
+      sub: Weaker ID in that group
+      cell: [5, 3]
+      points: [[1184, 531], [1280, 531]]
     stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
@@ -122,9 +358,15 @@ threats:
     impact: An insufficient check can attribute a signature to the wrong individual.
     description: A signing link is forwarded, or the recipient mailbox is compromised, and someone other than the named signer
       completes the agreement.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: agreement
+    marker: signerid
+    path: [attacker-inbox, inbox-esign, esign-signerid, signerid-agreement]
+    steps: [Get the signing email, Open the signing link, Pass a weak challenge, Sign in their name]
+    outcome:
+      label: Wrong signer
+      sub: Disputed or fraudulent
+      cell: [4, 2]
+      points: [[924, 433], [1020, 433]]
     stride: [Spoofing, Repudiation]
     attack:
     - id: T1684.001
@@ -144,9 +386,15 @@ threats:
     impact: An unintended viewer can read sensitive agreement content.
     description: A completed agreement link reaches someone outside the parties, who opens it and reads salary, contract or
       personal data in the signed document.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: agreement
+    marker: contentprot
+    path: [attacker-inbox, inbox-contentprot, contentprot-agreement]
+    steps: [Get a forwarded copy link, Open the signed copy, No sign-in is asked]
+    outcome:
+      label: Agreement read
+      sub: Its content disclosed
+      cell: [4, 2]
+      points: [[924, 433], [1020, 433]]
     stride: [Information disclosure]
     attack:
     - id: T1530
@@ -164,9 +412,15 @@ threats:
     impact: Misattributed evidence can conceal the agreement’s actual state.
     description: A status or Audit Report read for one agreement is filed against another case, hiding that the real agreement
       was never signed or was changed.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, apply-4, reach-4]
+    target: casestore
+    marker: apiapp
+    path: [reviewers-apiapp, apiapp-restapi, restapi-auditreport, auditreport-casestore]
+    steps: ['Look up by name, not ID', 'Broad token, many matches', Read another agreement, File it on the case]
+    outcome:
+      label: Wrong evidence
+      sub: Decisions on wrong state
+      cell: [2, 5]
+      points: [[760, 805], [664, 805]]
     stride: [Repudiation, Tampering]
     attack:
     - id: T1565.001
@@ -181,7 +435,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [groupset]
     coverage:
       t1: limits
     coverage_notes:
@@ -204,7 +458,7 @@ controls:
       status: pack
       technique: monitor-adobe-acrobat-sign-1-1-group-authority
   '1.2':
-    at: [boundary-2]
+    at: [signerid]
     coverage:
       t2: limits
     coverage_notes:
@@ -226,7 +480,7 @@ controls:
       status: pack
       technique: monitor-adobe-acrobat-sign-1-2-recipient-method
   '1.3':
-    at: [boundary-3]
+    at: [contentprot]
     coverage:
       t3: limits
     coverage_notes:
@@ -248,7 +502,7 @@ controls:
         was not verified.
       status: gap
   '1.4':
-    at: [boundary-4]
+    at: [apiapp]
     coverage:
       t4: detects
     coverage_notes:

@@ -67,11 +67,38 @@ sources:
     date: Sep 2025
     by: Salesforce
     url: https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions
-parts_label: your Salesforce org
-diagram_description: Users, an attacker and an integration vendor on the internet reach the Salesforce org through UI login,
-  OAuth consent and the REST and Bulk API. Inside the org, users and profiles, Connected Apps, CRM records and encrypted sensitive
-  fields; event logs export to your SIEM. Nine numbered threat markers sit on the parts they attack. Selecting a threat draws
-  its attack path from the attacker to what it reaches.
+  sf-login-restrict:
+    title: Restrict Where and When Users Can Log In to Salesforce - Salesforce Security Guide
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://developer.salesforce.com/docs/atlas.en-us.230.0.securityImplGuide.meta/securityImplGuide/admin_loginrestrict.htm
+  sf-eca:
+    title: Secure Your Connected Apps and External Client Apps - ISVforce Guide
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://developer.salesforce.com/docs/platform/isvforce/guide/secure-code-ac-eca.html
+  sf-event-monitoring:
+    title: An Architect's Guide to Event Monitoring
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://www.salesforce.com/blog/architect-guide-event-monitoring/
+  sf-shield:
+    title: Get to Know Shield Platform Encryption - Trailhead
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://trailhead.salesforce.com/content/learn/modules/shield-platform-encryption-quick-look2/get-to-know-shield-platform-encryption2
+  sf-bulk-api:
+    title: Introduction to Bulk API 2.0 and Bulk API - Salesforce Developers
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://developer.salesforce.com/docs/atlas.en-us.api_asynch.meta/api_asynch/asynch_api_intro.htm
+parts_label: your Salesforce org and what reaches it
+diagram_description: Your organization holds your users and admins, your Salesforce org (hosted by Salesforce) and security
+  operations. Users sign in through My Domain login, where login hours and IP ranges apply, and approve apps at OAuth authorization,
+  which grants connected apps and External Client Apps their scopes and refresh tokens. Integration vendors hold OAuth tokens
+  and call the REST and Bulk APIs, which query CRM records; sensitive fields are encrypted at rest with Shield Platform Encryption.
+  Event Monitoring records API, login and export events and sends them to your SIEM. Selecting a threat numbers each step
+  of its attack path and ends at what the attacker gains.
 scope: Your Salesforce org (Sales and Service Cloud), the people who sign in to it, and the third-party integrations that
   call its API.
 campaign:
@@ -82,306 +109,242 @@ caveats:
   ATT&CK itself records for campaign C0059; everything else is our mapping.
 - ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Coverage depends on the permissions, integration policies and monitoring configured in the org.
-zones:
-- Internet
-- Third-party vendor
-- Your Salesforce org
-- Encrypted at rest (Shield)
-- Security operations
+zones: [Outside your org, Integration vendors, Your organization, Your people, Your Salesforce org, Login and identity, Connected
+    apps, Data and APIs, Shield encryption, Event Monitoring, Security operations]
 zone_styles:
-  Internet: external
-  Third-party vendor: vendor
-  Your Salesforce org: tenant
-  Encrypted at rest (Shield): boundary
+  Outside your org: external
+  Integration vendors: external
+  Your organization: tenant
+  Your people: boundary
+  Your Salesforce org: vendor
+  Login and identity: vendor
+  Connected apps: vendor
+  Data and APIs: vendor
+  Shield encryption: boundary
+  Event Monitoring: vendor
   Security operations: operations
 layout:
-  columns:
-  - [40, 172]
-  - [300, 140]
-  - [500, 160]
-  - [700, 125]
-  - [862, 116]
-  rows: [64, 152, 240, 328, 416]
+  columns: [[44, 170], [276, 150], [500, 156], [718, 170], [950, 156], [1172, 130]]
+  rows: [116, 222, 300, 394, 500]
   node_height: 50
-  size: [1000, 532]
+  size: [1340, 616]
   zones:
-    Internet: [20, 20, 212, 500, 32, 40]
-    Third-party vendor: [28, 304, 196, 208, 38, 502]
-    Your Salesforce org: [280, 20, 555, 500, 292, 40]
-    Encrypted at rest (Shield): [490, 398, 180, 112, 500, 502]
-    Security operations: [848, 20, 140, 500, 858, 40]
+    Outside your org: [30, 20, 200, 576, 42, 40]
+    Integration vendors: [38, 362, 184, 208, 48, 380]
+    Your organization: [252, 20, 1074, 576, 264, 40]
+    Your people: [262, 52, 174, 124, 272, 70]
+    Your Salesforce org: [482, 52, 646, 532, 494, 70]
+    Login and identity: [490, 84, 408, 94, 500, 102]
+    Connected apps: [490, 190, 408, 94, 500, 208]
+    Data and APIs: [490, 362, 408, 210, 500, 380]
+    Shield encryption: [600, 464, 298, 96, 610, 482]
+    Event Monitoring: [940, 362, 176, 94, 950, 380]
+    Security operations: [1158, 52, 158, 532, 1168, 70]
 nodes:
-  users:
-    label: Users and admins
-    sub: Sign in through the browser
-    kind: actor
-    zone: Internet
-    col: 0
-    row: 0
   attacker:
     label: Attacker
     sub: Phishes, vishes, steals tokens
     kind: actor
-    zone: Internet
+    zone: Outside your org
     col: 0
-    row: 2
+    row: 0
   vendor:
     label: Vendor platform
-    sub: Gainsight, Drift, HubSpot
+    sub: Drift, Gainsight, HubSpot
     kind: actor
-    zone: Third-party vendor
+    zone: Integration vendors
     col: 0
     row: 3
+    sources: [drift, gainsight]
   tokens:
     label: Stored OAuth tokens
-    sub: Held by the vendor
+    sub: Refresh tokens the vendor holds
     kind: asset
-    zone: Third-party vendor
+    zone: Integration vendors
     col: 0
     row: 4
-  login:
-    label: UI login
-    sub: Entry point
-    kind: entry
-    zone: Your Salesforce org
+    sources: [sf-eca, drift]
+  users:
+    label: Users and admins
+    sub: Sign in from browsers
+    kind: actor
+    zone: Your people
     col: 1
     row: 0
+    sources: [sf-login-restrict]
+  login:
+    label: My Domain login
+    sub: Login hours, IP ranges
+    kind: entry
+    zone: Login and identity
+    col: 2
+    row: 0
+    sources: [sf-login-restrict]
+  identity:
+    label: Users, profiles
+    sub: Permission sets, MFA
+    kind: service
+    zone: Login and identity
+    col: 3
+    row: 0
+    sources: [sf-login-restrict]
   consent:
-    label: OAuth consent
+    label: OAuth authorization
     sub: Users approve apps
     kind: entry
-    zone: Your Salesforce org
-    col: 1
-    row: 1
-  api:
-    label: REST and Bulk API
-    sub: Entry point
-    kind: entry
-    zone: Your Salesforce org
-    col: 1
-    row: 3
-  identity:
-    label: Users and profiles
-    sub: Permissions, login policy
-    kind: service
-    zone: Your Salesforce org
+    zone: Connected apps
     col: 2
-    row: 0
+    row: 1
+    sources: [salesforce-car, sf-eca]
   apps:
-    label: Connected Apps
-    sub: and External Client Apps
+    label: Connected apps, ECAs
+    sub: Scopes, refresh token policy
     kind: service
-    zone: Your Salesforce org
-    col: 2
+    zone: Connected apps
+    col: 3
     row: 1
+    sources: [sf-eca, salesforce-car]
+  api:
+    label: REST, Bulk API 2.0
+    sub: SOQL queries, bulk jobs
+    kind: entry
+    zone: Data and APIs
+    col: 2
+    row: 3
+    sources: [sf-bulk-api, sf-event-monitoring]
   crm:
     label: CRM records
     sub: Accounts, contacts, cases
     kind: asset
-    zone: Your Salesforce org
-    col: 2
-    row: 3
-  sensitive:
-    label: Sensitive fields
-    sub: PII, card, health data
-    kind: asset
-    zone: Encrypted at rest (Shield)
-    col: 2
-    row: 4
-  logs:
-    label: Event logs
-    sub: API, login, export
-    kind: service
-    zone: Your Salesforce org
+    zone: Data and APIs
     col: 3
     row: 3
-  siem:
-    label: SIEM and alerts
-    sub: Your SOC
+    sources: [sf-bulk-api]
+  sensitive:
+    label: Encrypted fields
+    sub: Tenant secret, derived keys
+    kind: asset
+    zone: Shield encryption
+    col: 3
+    row: 4
+    sources: [sf-shield]
+  logs:
+    label: Event Monitoring
+    sub: Event Log Files, real-time
     kind: service
-    zone: Security operations
+    zone: Event Monitoring
     col: 4
     row: 3
+    sources: [sf-event-monitoring]
+  siem:
+    label: SIEM and alerts
+    sub: Pub/Sub API, connectors
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 3
+    sources: [sf-event-monitoring]
 edges:
-  users-login:
-    from: users
-    to: login
-    label: signs in
-    points:
-    - [212, 89]
-    - [300, 89]
-    label_at: [256, 82, middle]
-  users-consent:
-    from: users
-    to: consent
-    label: approves apps
-    points:
-    - [170, 114]
-    - [170, 177]
-    - [300, 177]
-    label_at: [255, 170, middle]
   attacker-users:
     from: attacker
     to: users
     label: vishing
-    points:
-    - [95, 240]
-    - [95, 114]
-    label_at: [89, 181, end]
   attacker-vendor:
     from: attacker
     to: vendor
     label: breaches
-    points:
-    - [126, 290]
-    - [126, 328]
-    label_at: [132, 311, start]
+  users-login:
+    from: users
+    to: login
+    label: signs in
+    points: [[426, 141], [500, 141]]
+  users-consent:
+    from: users
+    to: consent
+    label: approves apps
+    points: [[426, 153], [460, 153], [460, 247], [500, 247]]
+    label_at: [454, 198, end]
   vendor-api:
     from: vendor
     to: api
     label: OAuth token
-    points:
-    - [212, 353]
-    - [300, 353]
-    label_at: [256, 369, middle]
+    points: [[214, 432], [500, 432]]
+    label_at: [440, 425, middle]
   vendor-tokens:
     from: vendor
     to: tokens
     label: stores
-    points:
-    - [126, 378]
-    - [126, 416]
-    label_at: [132, 401, start]
   login-identity:
     from: login
     to: identity
     label: session
-    points:
-    - [440, 89]
-    - [500, 89]
-    label_at: [470, 82, middle]
   consent-apps:
     from: consent
     to: apps
     label: grants
-    points:
-    - [440, 177]
-    - [500, 177]
-    label_at: [470, 170, middle]
   apps-api:
     from: apps
     to: api
     label: authorizes client
-    points:
-    - [540, 202]
-    - [540, 300]
-    - [370, 300]
-    - [370, 328]
-    label_at: [455, 293, middle]
+    points: [[803, 272], [803, 325], [578, 325], [578, 394]]
+    label_at: [584, 357, start]
   api-crm:
     from: api
     to: crm
     label: queries
-    points:
-    - [440, 353]
-    - [500, 353]
-    label_at: [470, 346, middle]
   crm-sensitive:
     from: crm
     to: sensitive
     label: contains
-    points:
-    - [580, 378]
-    - [580, 416]
-    label_at: [586, 401, start]
+    label_at: [797, 478, end]
   crm-logs:
     from: crm
     to: logs
     label: events
-    points:
-    - [660, 353]
-    - [700, 353]
-    label_at: [680, 346, middle]
   logs-siem:
     from: logs
     to: siem
     label: exports
-    points:
-    - [825, 353]
-    - [862, 353]
-    label_at: [843.5, 346, middle]
-  attacker-users-path:
-    from: attacker
-    to: users
-    drawn: false
-    points:
-    - [126, 240]
-    - [126, 114]
   identity-apps:
     from: identity
     to: apps
+    label: installs, approves
     drawn: false
-    points:
-    - [580, 114]
-    - [580, 152]
   attacker-login:
     from: attacker
     to: login
+    label: signs in off-hours
     drawn: false
-    points:
-    - [212, 265]
-    - [256, 265]
-    - [256, 89]
-    - [300, 89]
-  users-consent-path:
-    from: users
-    to: consent
-    drawn: false
-    points:
-    - [126, 114]
-    - [126, 177]
-    - [300, 177]
+    points: [[190, 166], [190, 184], [470, 184], [470, 155], [500, 155]]
   tokens-api:
     from: tokens
     to: api
+    label: refreshes
     drawn: false
-    points:
-    - [212, 441]
-    - [370, 441]
-    - [370, 378]
+    points: [[214, 517], [560, 517], [560, 444]]
   api-apps:
     from: api
     to: apps
+    label: uses app grant
     drawn: false
-    points:
-    - [440, 353]
-    - [470, 353]
-    - [470, 177]
-    - [500, 177]
   apps-crm:
     from: apps
     to: crm
+    label: reads
     drawn: false
-    points:
-    - [580, 202]
-    - [580, 328]
+    points: [[830, 272], [830, 394]]
   attacker-api:
     from: attacker
     to: api
+    label: rogue client
     drawn: false
-    points:
-    - [212, 265]
-    - [370, 265]
-    - [370, 328]
+    points: [[214, 153], [240, 153], [240, 406], [500, 406]]
   attacker-sensitive:
     from: attacker
     to: sensitive
+    label: raw storage
     drawn: false
-    points:
-    - [212, 265]
-    - [256, 265]
-    - [256, 441]
-    - [500, 441]
+    points: [[214, 159], [240, 159], [240, 537], [718, 537]]
 threats:
   t1:
     title: Credential attacks on login
@@ -390,7 +353,13 @@ threats:
       against the UI login.
     target: identity
     marker: login
-    path: [attacker-users-path, users-login, login-identity]
+    path: [attacker-users, users-login, login-identity]
+    steps: [Phish or replay a password, Sign in at My Domain, Get the user's session]
+    outcome:
+      label: Account taken over
+      sub: Everything that user can see
+      cell: [4, 0]
+      points: [[888, 141], [950, 141]]
     stride: [Spoofing]
     attack:
     - id: T1110.003
@@ -422,7 +391,13 @@ threats:
       controls in this guide.
     target: apps
     marker: identity
-    path: [attacker-users-path, users-login, login-identity, identity-apps]
+    path: [attacker-users, users-login, login-identity, identity-apps]
+    steps: [Phish an admin, Sign in at My Domain, Get an admin session, Approve new apps]
+    outcome:
+      label: Whole org exported
+      sub: Controls switched off
+      cell: [4, 1]
+      points: [[888, 247], [950, 247]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -446,6 +421,12 @@ threats:
     target: identity
     marker: login
     path: [attacker-login, login-identity]
+    steps: [Sign in off-hours, Session outside hours]
+    outcome:
+      label: Longer dwell time
+      sub: Before anyone notices
+      cell: [4, 0]
+      points: [[888, 141], [950, 141]]
     stride: [Spoofing]
     attack:
     - id: T1078.004
@@ -466,7 +447,13 @@ threats:
     description: A user is talked into authorizing an attacker-controlled app, which then inherits that user's data reach.
     target: apps
     marker: consent
-    path: [attacker-users-path, users-consent-path, consent-apps]
+    path: [attacker-users, users-consent, consent-apps]
+    steps: [Vish a user, User approves the app, App gets the user's reach]
+    outcome:
+      label: Bulk export, extortion
+      sub: As ShinyHunters did in 2025
+      cell: [4, 1]
+      points: [[888, 247], [950, 247]]
     stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1598.004
@@ -498,6 +485,12 @@ threats:
     target: crm
     marker: vendor-api
     path: [attacker-vendor, vendor-api, api-crm]
+    steps: [Breach the vendor, Replay its OAuth token, Query CRM records]
+    outcome:
+      label: Data stolen at scale
+      sub: Across many orgs at once
+      cell: [4, 2]
+      points: [[888, 402], [920, 402], [920, 325], [950, 325]]
     stride: [Spoofing]
     attack:
     - id: T1199
@@ -528,6 +521,12 @@ threats:
     target: crm
     marker: tokens
     path: [attacker-vendor, vendor-tokens, tokens-api, api-crm]
+    steps: [Breach the vendor, Take refresh tokens, 'Refresh, then call API', Query CRM records]
+    outcome:
+      label: Access persists
+      sub: Tokens that never expire
+      cell: [4, 2]
+      points: [[888, 402], [920, 402], [920, 325], [950, 325]]
     stride: [Spoofing]
     attack:
     - id: T1550.001
@@ -551,6 +550,12 @@ threats:
     target: crm
     marker: apps
     path: [attacker-vendor, vendor-api, api-apps, apps-crm]
+    steps: [Breach the vendor, Replay its OAuth token, Token carries full scope, Read nearly every object]
+    outcome:
+      label: Near-total exposure
+      sub: From one integration
+      cell: [4, 2]
+      points: [[888, 402], [920, 402], [920, 325], [950, 325]]
     stride: [Elevation of privilege]
     attack:
     - id: T1550.001
@@ -574,6 +579,12 @@ threats:
     target: sensitive
     marker: crm
     path: [attacker-api, api-crm, crm-sensitive]
+    steps: [Use a rogue API client, Bulk-export whole objects, Sensitive fields included]
+    outcome:
+      label: Customer data breach
+      sub: Notices and extortion
+      cell: [4, 4]
+      points: [[888, 525], [950, 525]]
     stride: [Information disclosure]
     attack:
     - id: T1213.004
@@ -608,6 +619,12 @@ threats:
     target: sensitive
     marker: sensitive
     path: [attacker-sensitive]
+    steps: [Read raw storage or backups]
+    outcome:
+      label: Regulated data exposed
+      sub: PII, card, health data
+      cell: [4, 4]
+      points: [[888, 525], [950, 525]]
     stride: [Information disclosure]
     attack:
     - id: T1530
