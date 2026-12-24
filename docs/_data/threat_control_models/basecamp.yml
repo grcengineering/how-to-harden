@@ -15,62 +15,334 @@ sources:
     date: Undated, read Dec 2026
     by: Basecamp (37signals)
     url: https://5.basecamp-help.com/article/1140-admin-pro-pack
+  arch-user-types:
+    title: Changing user types - Basecamp docs
+    date: '2026-12-01'
+    by: Basecamp
+    url: https://5.basecamp-help.com/article/1180-changing-user-types
+  arch-clients:
+    title: What Clients can see and do - Basecamp docs
+    date: '2026-12-01'
+    by: Basecamp
+    url: https://5.basecamp-help.com/article/1082-what-clients-can-see-and-do
+  arch-working-clients:
+    title: Working with Clients - Basecamp docs
+    date: '2026-07-10'
+    by: Basecamp
+    url: https://5.basecamp-help.com/article/1081-working-with-clients
+  arch-public-links:
+    title: Sharing items with Public Links - Basecamp docs
+    date: '2026-07-15'
+    by: Basecamp
+    url: https://5.basecamp-help.com/article/1098-public-links
+  arch-2fa:
+    title: Password & Two-Factor Authentication - Basecamp docs
+    date: '2026-11-17'
+    by: Basecamp
+    url: https://5.basecamp-help.com/article/1156-password-two-factor-authentication
+  arch-login:
+    title: Logging In and Out - Basecamp docs
+    date: '2026-11-17'
+    by: Basecamp
+    url: https://5.basecamp-help.com/article/1158-logging-in-and-out
+  arch-bc-api:
+    title: API documentation for Basecamp (bc-api) - Basecamp docs
+    date: Undated, read Dec 2026
+    by: Basecamp
+    url: https://github.com/basecamp/bc-api
+  arch-bc-auth:
+    title: Authentication - Basecamp docs
+    date: Undated, read Dec 2026
+    by: Basecamp
+    url: https://github.com/basecamp/bc-api/blob/master/sections/authentication.md
+  arch-bc-webhooks:
+    title: Webhooks - Basecamp docs
+    date: Undated, read Dec 2026
+    by: Basecamp
+    url: https://github.com/basecamp/bc-api/blob/master/sections/webhooks.md
+  arch-cli:
+    title: Basecamp CLI and Agent Skills - Basecamp docs
+    date: Undated, read Dec 2026
+    by: Basecamp
+    url: https://github.com/basecamp/basecamp-cli
 scope: Basecamp 5 account members, named outside collaborators and account-level public links.
 caveats:
 - The account owner's 2FA requirement excludes clients. Members who have not enrolled are prompted at next login.
 - The People API reflects the caller's visibility. An individual's account role does not enumerate their project or item access.
-zones: [Audience, Access boundary, Basecamp]
+parts_label: your Basecamp account and what reaches it
+diagram_description: Your organization holds your team, your basecamp CLI and webhook receiver, and your Basecamp account
+  (hosted by 37signals). Your team and client users sign in at the Basecamp login on basecamp.com with a password or Google
+  login, then pass two-factor authentication where it is set up; the session takes the person's user type, which opens their
+  projects and, for admins and owners, Adminland. Owners manage public items and the Admin Pro Pack can restrict who makes
+  public links, which show one project item to anyone with the URL. The CLI gets a Launchpad OAuth token for the Basecamp
+  API, and project webhooks post events to your receiver. Selecting a threat numbers each step of its attack path and ends
+  at what the attacker gains.
+zones: [Outside your org, Client companies, Your organization, Your people, Your apps and agents, Your Basecamp account, Sign-in,
+  Adminland, Projects, API]
 zone_styles:
-  Audience: external
-  Access boundary: boundary
-  Basecamp: tenant
+  Outside your org: external
+  Client companies: external
+  Your organization: tenant
+  Your people: boundary
+  Your apps and agents: boundary
+  Your Basecamp account: vendor
+  Sign-in: vendor
+  Adminland: vendor
+  Projects: vendor
+  API: vendor
+layout:
+  columns: [[44, 150], [276, 150], [500, 156], [736, 160], [960, 156]]
+  rows: [148, 254, 360, 466, 592, 698]
+  node_height: 50
+  size: [1214, 836]
+  zones:
+    Outside your org: [30, 20, 180, 796, 42, 40]
+    Client companies: [38, 116, 164, 92, 48, 134]
+    Your organization: [242, 20, 956, 796, 254, 40]
+    Your people: [262, 222, 178, 94, 272, 240]
+    Your apps and agents: [262, 560, 178, 200, 272, 578]
+    Your Basecamp account: [482, 52, 698, 612, 494, 70]
+    Sign-in: [488, 222, 180, 200, 498, 240]
+    Adminland: [724, 116, 404, 306, 734, 134]
+    Projects: [724, 434, 404, 94, 734, 452]
+    API: [488, 560, 640, 94, 498, 578]
 nodes:
-  actor:
-    label: Unapproved viewer
-    sub: Outsider or link holder
+  attacker:
+    label: Attacker
+    sub: Leaked passwords, links
     kind: actor
-    zone: Audience
+    zone: Outside your org
+    col: 0
+    row: 2
+  clients:
+    label: Client users
+    sub: Client company people
+    kind: actor
+    zone: Client companies
+    col: 0
+    row: 0
+    sources: [arch-user-types, arch-working-clients]
+  staff:
+    label: Your team
+    sub: Admins, owners, staff
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [vc-5-basecamp-help-com-f11e09, vc-5-basecamp-help-com-015db9]
+  cli:
+    label: basecamp CLI
+    sub: OAuth, basecamp mcp
+    kind: service
+    zone: Your apps and agents
+    col: 1
+    row: 4
+    sources: [arch-cli]
+  receiver:
+    label: Webhook receiver
+    sub: Your HTTPS payload URL
+    kind: service
+    zone: Your apps and agents
+    col: 1
+    row: 5
+    sources: [arch-bc-webhooks]
   login:
-    label: Member login
-    sub: Password, optional 2FA
+    label: Basecamp login
+    sub: basecamp.com or Google
     kind: entry
-    zone: Access boundary
-  person:
-    label: Account role
-    sub: Admin and client flags
+    zone: Sign-in
+    col: 2
+    row: 1
+    sources: [arch-login]
+  twofa:
+    label: Two-factor auth
+    sub: App code, security key
+    kind: boundary
+    zone: Sign-in
+    col: 2
+    row: 2
+    sources: [arch-2fa, vc-5-basecamp-help-com-f11e09]
+  adminland:
+    label: Adminland
+    sub: Owner and admin actions
+    kind: asset
+    zone: Adminland
+    col: 3
+    row: 1
+    sources: [vc-5-basecamp-help-com-f11e09]
+  publicitems:
+    label: Manage public items
+    sub: Owner-only, unpublish all
+    kind: boundary
+    zone: Adminland
+    col: 4
+    row: 0
+    sources: [vc-5-basecamp-help-com-f11e09, arch-public-links]
+  adminpro:
+    label: Admin Pro Pack
+    sub: Restrict public links
+    kind: boundary
+    zone: Adminland
+    col: 4
+    row: 1
+    sources: [vc-5-basecamp-help-com-e10373]
+  usertype:
+    label: People, user types
+    sub: Owner, admin, client
     kind: identity
-    zone: Basecamp
-  settings:
-    label: Account settings
-    sub: People, policy, billing
+    zone: Adminland
+    col: 3
+    row: 2
+    sources: [vc-5-basecamp-help-com-015db9, arch-user-types]
+  projects:
+    label: Projects
+    sub: Message Board, Docs & Files
     kind: asset
-    zone: Basecamp
-  project:
-    label: Project content
-    sub: Docs, files, messages
-    kind: asset
-    zone: Basecamp
-  link:
-    label: Public item link
-    sub: Shared outside Basecamp
+    zone: Projects
+    col: 3
+    row: 3
+    sources: [arch-bc-api, arch-working-clients, arch-clients]
+  publiclink:
+    label: Public links
+    sub: Get a public link
     kind: entry
-    zone: Access boundary
+    zone: Projects
+    col: 4
+    row: 3
+    sources: [arch-public-links]
+  oauth:
+    label: Launchpad OAuth
+    sub: 2-week tokens, refresh
+    kind: entry
+    zone: API
+    col: 2
+    row: 4
+    sources: [arch-bc-auth, arch-cli]
+  api:
+    label: Basecamp API
+    sub: 3.basecampapi.com/{id}
+    kind: entry
+    zone: API
+    col: 3
+    row: 4
+    sources: [arch-bc-api]
+  webhooks:
+    label: Project webhooks
+    sub: Unsigned HTTPS POSTs
+    kind: service
+    zone: API
+    col: 4
+    row: 4
+    sources: [arch-bc-webhooks]
 edges:
-  signin: [actor, login, signs in]
-  member: [login, person, assumes role]
-  view: [person, project, reads projects]
-  manage: [person, settings, manages account]
-  audience: [actor, link, opens link]
-  publish: [link, project, exposes item]
+  staff-login:
+    from: staff
+    to: login
+    label: password
+  staff-cli:
+    from: staff
+    to: cli
+    label: runs
+    label_at: [357, 491, start]
+  clients-login:
+    from: clients
+    to: login
+    label: signs in
+    points: [[194, 173], [578, 173], [578, 254]]
+    label_at: [463, 166, middle]
+  login-twofa:
+    from: login
+    to: twofa
+    label: second step
+  twofa-usertype:
+    from: twofa
+    to: usertype
+    label: session
+  usertype-adminland:
+    from: usertype
+    to: adminland
+    label: admin, owner
+    label_at: [822, 332, start]
+  usertype-projects:
+    from: usertype
+    to: projects
+    label: project access
+  adminland-publicitems:
+    from: adminland
+    to: publicitems
+    label: owner-only
+    points: [[896, 267], [928, 267], [928, 173], [960, 173]]
+    label_at: [922, 216, end]
+  adminland-adminpro:
+    from: adminland
+    to: adminpro
+    label: sets
+    points: [[896, 287], [960, 287]]
+    label_at: [928, 301, middle]
+  adminpro-publiclink:
+    from: adminpro
+    to: publiclink
+    label: limits who shares
+    label_at: [1044, 385, start]
+  publicitems-publiclink:
+    from: publicitems
+    to: publiclink
+    label: unpublishes
+    points: [[1116, 173], [1144, 173], [1144, 481], [1116, 481]]
+    label_at: [1138, 240, end]
+  publiclink-projects:
+    from: publiclink
+    to: projects
+    label: one item
+  cli-oauth:
+    from: cli
+    to: oauth
+    label: device flow
+  oauth-api:
+    from: oauth
+    to: api
+    label: Bearer token
+  api-projects:
+    from: api
+    to: projects
+    label: reads, writes
+  api-webhooks:
+    from: api
+    to: webhooks
+    label: registers
+  webhooks-receiver:
+    from: webhooks
+    to: receiver
+    label: POSTs events
+    points: [[1038, 642], [1038, 723], [426, 723]]
+    label_at: [732, 716, middle]
+  attacker-login:
+    from: attacker
+    to: login
+    label: replays password
+    drawn: false
+    points: [[194, 385], [463, 385], [463, 293], [500, 293]]
+  attacker-publiclink:
+    from: attacker
+    to: publiclink
+    label: opens the URL
+    drawn: false
+    points: [[119, 410], [119, 776], [1162, 776], [1162, 501], [1116, 501]]
 threats:
   t1:
     title: Password-only member session
     impact: Loss of a member's password can expose that member's project content.
     description: A stolen, guessed or reused password is enough to sign in as a member who has no second factor, and the session
       sees every project that member can.
-    target: project
+    target: projects
     marker: login
-    path: [signin, member, view]
+    path: [attacker-login, login-twofa, twofa-usertype, usertype-projects]
+    steps: [Replay a leaked password, 'No 2FA enrolled, none asked', Session as the member, Open the member's projects]
+    outcome:
+      label: Projects exposed
+      sub: Changed as the member
+      cell: [2, 3]
+      points: [[736, 491], [656, 491]]
     stride: [Spoofing]
     attack:
     - id: T1110.004
@@ -91,9 +363,15 @@ threats:
     impact: An outside collaborator with elevated account privileges can manage settings beyond their assignment.
     description: A client or other outsider holds admin, owner or employee flags it was never approved for, and can change
       people and account settings.
-    target: settings
-    marker: person
-    path: [signin, member, manage]
+    target: adminland
+    marker: usertype
+    path: [clients-login, login-twofa, twofa-usertype, usertype-adminland]
+    steps: [Sign in as a client user, Pass the sign-in checks, Account kept admin flags, Manage people and settings]
+    outcome:
+      label: Outsider runs account
+      sub: Changes who can reach it
+      cell: [3, 0]
+      points: [[816, 254], [816, 198]]
     stride: [Elevation of privilege]
     attack:
     - id: T1078.004
@@ -113,9 +391,15 @@ threats:
     impact: An active public link can disclose an item after the intended external sharing period.
     description: A public link to a file, document or message stays live after the sharing need ends, so anyone who holds
       or finds the URL can read the item.
-    target: project
-    marker: link
-    path: [audience, publish]
+    target: projects
+    marker: publiclink
+    path: [attacker-publiclink, publiclink-projects]
+    steps: [Get a forwarded public link, 'Read the item, no sign-in']
+    outcome:
+      label: Item disclosed
+      sub: Read outside the account
+      cell: [2, 3]
+      points: [[736, 491], [656, 491]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -130,7 +414,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [login]
+    at: [twofa]
     coverage:
       t1: limits
     coverage_notes:
@@ -150,7 +434,7 @@ controls:
       unknown: A client login or a session predating the change cannot demonstrate member enforcement.
       status: gap
   '1.2':
-    at: [person]
+    at: [usertype]
     coverage:
       t2: detects
     coverage_notes:
@@ -173,7 +457,7 @@ controls:
       status: pack
       technique: monitor-basecamp-1-2-outsider-role
   '2.1':
-    at: [link]
+    at: [publicitems]
     coverage:
       t3: limits
     coverage_notes:

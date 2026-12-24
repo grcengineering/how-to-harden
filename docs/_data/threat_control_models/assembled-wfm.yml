@@ -10,6 +10,46 @@ sources:
     date: Undated, read Dec 2026
     by: Assembled
     url: https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions
+  arch-restricted-sites:
+    title: Restricted sites - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/17167908394125-Restricted-sites
+  arch-sheets-exports:
+    title: Google Sheets exports - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/27204929306381-Google-Sheets-exports
+  arch-chrome-tracking:
+    title: Website tracking with the Assembled Chrome extension - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/42088963628045-Website-tracking-with-the-Assembled-Chrome-extension
+  arch-scheduling-history:
+    title: Scheduling history - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/46702243244941-Scheduling-history
+  arch-integrations:
+    title: Third-party integrations - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations
+  arch-bpo-planning:
+    title: BPO planning - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/17523422632717
+  arch-api-reference:
+    title: API Reference - Assembled docs
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://docs.assembled.com/
+  arch-bpo-wfm-integrations:
+    title: BPO WFM integrations; sync outsourced schedules into one plan - Assembled blog
+    date: '2026-11-16'
+    by: Assembled
+    url: https://assembled.com/blog/introducing-bpo-wfm-integrations
 scope: Assembled Workforce Management roles, scheduling, BPO sites, report exports and optional Chrome tracking. Report access,
   workforce restrictions and a destination spreadsheet each have their own controls.
 caveats:
@@ -18,81 +58,307 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+parts_label: your Assembled WFM company and what feeds it
+diagram_description: Your organization holds your WFM admins and schedulers, your Zendesk, your agents' desktops with the
+  Assembled Chrome extension, your Google Drive, security operations and your Assembled company (hosted by Assembled). BPO
+  managers sign in through Restricted sites, which scope reports and BPO planning to their own sites, and BPO WFM tools sync
+  schedules into the staffing timeline. Schedulers edit and publish schedules as their roles allow; Scheduling history logs
+  each change and the API's event feed goes to your SIEM. Reports feed recurring Google Sheets exports, and Zendesk and the
+  Chrome extension report agent states for adherence. Selecting a threat numbers each step of its path and ends at what it
+  causes.
+zones: [Outside your org, Your BPO partners, Your organization, Your people, Your contact platform, Agent desktops, Your Assembled
+    company, Manage team, Reports and exports, Forecast, Schedule, Assembled API, Agent states, Your Google Drive, Security
+    operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your BPO partners: external
+  Your organization: tenant
+  Your people: boundary
+  Your contact platform: boundary
+  Agent desktops: boundary
+  Your Assembled company: vendor
+  Manage team: vendor
+  Reports and exports: vendor
+  Forecast: vendor
+  Schedule: vendor
+  Assembled API: vendor
+  Agent states: vendor
+  Your Google Drive: boundary
+  Security operations: operations
+layout:
+  columns: [[56, 150], [306, 150], [530, 156], [740, 156], [950, 156], [1190, 150]]
+  rows: [116, 216, 316, 416, 516, 616, 716]
+  node_height: 50
+  size: [1400, 810]
+  zones:
+    Outside your org: [16, 20, 204, 766, 28, 40]
+    Your BPO partners: [24, 72, 188, 302, 34, 90]
+    Your organization: [234, 20, 1152, 766, 246, 40]
+    Your people: [292, 172, 178, 100, 302, 190]
+    Your contact platform: [292, 476, 178, 100, 302, 494]
+    Agent desktops: [292, 580, 178, 198, 302, 598]
+    Your Assembled company: [516, 52, 604, 532, 528, 70]
+    Manage team: [522, 84, 172, 192, 532, 102]
+    Reports and exports: [732, 84, 382, 92, 742, 102]
+    Forecast: [732, 180, 172, 96, 742, 198]
+    Schedule: [522, 282, 382, 194, 532, 300]
+    Assembled API: [942, 282, 172, 94, 952, 300]
+    Agent states: [522, 482, 382, 94, 532, 500]
+    Your Google Drive: [1176, 72, 178, 104, 1186, 90]
+    Security operations: [1176, 272, 178, 104, 1186, 290]
 nodes:
-  actor:
-    label: Out-of-scope user
-    sub: User or external service
+  bpo-users:
+    label: BPO managers
+    sub: Upload commitments
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Site and report access
-    sub: Sites, reports, exports
+    zone: Your BPO partners
+    col: 0
+    row: 0
+    sources: [arch-restricted-sites, arch-bpo-planning]
+  bpo-wfm:
+    label: BPO WFM tool
+    sub: NiCE IEX, Verint, injixo
+    kind: service
+    zone: Your BPO partners
+    col: 0
+    row: 2
+    sources: [arch-bpo-wfm-integrations]
+  schedulers:
+    label: WFM admins, schedulers
+    sub: Manager, Team Lead roles
+    kind: actor
+    zone: Your people
+    col: 1
+    row: 1
+    sources: [vc-support-assembled-com-33cac0]
+  zendesk:
+    label: Zendesk
+    sub: Tickets, agent states sync
+    kind: service
+    zone: Your contact platform
+    col: 1
+    row: 4
+    sources: [arch-integrations]
+  agents:
+    label: Support agents
+    sub: Work in Chrome tabs
+    kind: actor
+    zone: Agent desktops
+    col: 1
+    row: 5
+    sources: [arch-chrome-tracking]
+  extension:
+    label: Assembled Chrome extension
+    sub: Reports the active tab
+    kind: entry
+    zone: Agent desktops
+    col: 1
+    row: 6
+    sources: [arch-chrome-tracking]
+  restricted:
+    label: Restricted sites
+    sub: Per-person site scope
     kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Workforce data
-    sub: Schedules, team metrics
+    zone: Manage team
+    col: 2
+    row: 0
+    sources: [arch-restricted-sites]
+  roles:
+    label: Roles and permissions
+    sub: Report filters, Publish
+    kind: identity
+    zone: Manage team
+    col: 2
+    row: 1
+    sources: [vc-support-assembled-com-33cac0]
+  reports:
+    label: Reports
+    sub: Team performance, scorecard
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Schedule controls
-    sub: Edit, publish, history
-    kind: boundary
-    zone: Control boundary
-  asset-2:
+    zone: Reports and exports
+    col: 3
+    row: 0
+    sources: [arch-restricted-sites, vc-support-assembled-com-33cac0]
+  exports:
+    label: Recurring Sheets exports
+    sub: Hourly, daily or weekly
+    kind: service
+    zone: Reports and exports
+    col: 4
+    row: 0
+    sources: [arch-sheets-exports]
+  bpo-planning:
+    label: BPO planning
+    sub: Required vs committed hours
+    kind: service
+    zone: Forecast
+    col: 3
+    row: 1
+    sources: [arch-bpo-planning]
+  timeline:
+    label: Staffing timeline
+    sub: Edit, upload, restore
+    kind: entry
+    zone: Schedule
+    col: 2
+    row: 2
+    sources: [vc-support-assembled-com-33cac0, arch-scheduling-history]
+  history:
+    label: Scheduling history
+    sub: Who changed what
+    kind: service
+    zone: Schedule
+    col: 3
+    row: 2
+    sources: [arch-scheduling-history]
+  schedule:
     label: Published schedule
-    sub: Staffing for each queue
+    sub: Every agent sees it
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Website tracking
-    sub: Approved sites only
-    kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Adherence records
-    sub: Active site per agent
+    zone: Schedule
+    col: 2
+    row: 3
+    sources: [vc-support-assembled-com-33cac0, arch-scheduling-history]
+  api:
+    label: Assembled API
+    sub: sk_live_ keys, Basic auth
+    kind: entry
+    zone: Assembled API
+    col: 4
+    row: 2
+    sources: [arch-api-reference]
+  adherence:
+    label: Agent states, adherence
+    sub: Real-time overview
     kind: asset
-    zone: Product
-  entry-1:
-    label: BPO user or recipient
-    sub: Reports, Sheets exports
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Schedule change
-    sub: Edits, restores, uploads
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Active Chrome tab
-    sub: Extension reports site
-    kind: entry
-    zone: Control boundary
+    zone: Agent states
+    col: 2
+    row: 4
+    sources: [arch-integrations, arch-chrome-tracking]
+  tracking:
+    label: Track approved websites
+    sub: One state per domain
+    kind: service
+    zone: Agent states
+    col: 3
+    row: 4
+    sources: [arch-chrome-tracking]
+  sheet:
+    label: Export spreadsheet
+    sub: cal@assembledhq.com Editor
+    kind: asset
+    zone: Your Google Drive
+    col: 5
+    row: 0
+    sources: [arch-sheets-exports]
+  siem:
+    label: SIEM
+    sub: event_changes NDJSON
+    kind: service
+    zone: Security operations
+    col: 5
+    row: 2
+    sources: [arch-api-reference]
 edges:
-  cross-1: [actor, entry-1, requests data]
-  reach-1: [boundary-1, asset-1, returns records]
-  cross-2: [actor, entry-2, edits schedule]
-  reach-2: [boundary-2, asset-2, publishes]
-  cross-3: [actor, entry-3, browses]
-  reach-3: [boundary-3, asset-3, records activity]
-  apply-1: [entry-1, boundary-1, checks access]
-  apply-2: [entry-2, boundary-2, checks rights]
-  apply-3: [entry-3, boundary-3, filters sites]
+  bpo-users-restricted:
+    from: bpo-users
+    to: restricted
+    label: signs in
+  restricted-reports:
+    from: restricted
+    to: reports
+    label: scopes
+  reports-exports:
+    from: reports
+    to: exports
+    label: exports
+  exports-sheet:
+    from: exports
+    to: sheet
+    label: writes rows
+  restricted-bpo-planning:
+    from: restricted
+    to: bpo-planning
+    label: own sites only
+    points: [[686, 155], [713, 155], [713, 241], [740, 241]]
+    label_at: [708, 196, end]
+  schedulers-roles:
+    from: schedulers
+    to: roles
+    label: signs in as
+  roles-timeline:
+    from: roles
+    to: timeline
+    label: allows edits
+    label_at: [616, 299, start]
+  bpo-wfm-timeline:
+    from: bpo-wfm
+    to: timeline
+    label: syncs schedules
+  timeline-history:
+    from: timeline
+    to: history
+    label: logs
+  timeline-schedule:
+    from: timeline
+    to: schedule
+    label: publishes
+  history-api:
+    from: history
+    to: api
+    label: event feed
+  api-siem:
+    from: api
+    to: siem
+    label: collector pulls
+  schedule-adherence:
+    from: schedule
+    to: adherence
+    label: measured against
+    label_at: [616, 499, start]
+  zendesk-adherence:
+    from: zendesk
+    to: adherence
+    label: agent states
+  agents-extension:
+    from: agents
+    to: extension
+    label: browse
+  agents-zendesk:
+    from: agents
+    to: zendesk
+    label: work tickets
+    points: [[456, 632], [488, 632], [488, 552], [456, 552]]
+    label_at: [494, 604, start]
+  bpo-users-bpo-wfm:
+    from: bpo-users
+    to: bpo-wfm
+    label: set up export
+  extension-tracking:
+    from: extension
+    to: tracking
+    label: active site
+    points: [[456, 741], [818, 741], [818, 566]]
+    label_at: [640, 734, middle]
+  tracking-adherence:
+    from: tracking
+    to: adherence
+    label: maps
 threats:
   t1:
     title: Workforce data reaches another team or external audience
     impact: Site or report access and recurring exports can carry workforce information beyond approved recipients.
     description: A BPO user sees records from another site or team, or a recurring Google Sheets export keeps sending workforce
       data to a spreadsheet outside the approved audience.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
+    target: sheet
+    marker: restricted
+    path: [bpo-users-restricted, restricted-reports, reports-exports, exports-sheet]
+    steps: [Sign in as a BPO manager, Read other sites' reports, Recurring export keeps running, Rows land in a shared sheet]
+    outcome:
+      label: Workforce data exposed
+      sub: Beyond the approved audience
+      cell: [5, 1]
+      points: [[1265, 166], [1265, 216]]
     stride: [Information disclosure]
     attack:
     - id: T1213
@@ -112,9 +378,15 @@ threats:
     impact: Edit and publish grants or incomplete change evidence can leave unapproved revisions undetected.
     description: Someone with broad edit or publish rights changes, restores or bulk uploads a schedule without approval,
       and the change reaches agents before anyone reviews it.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
+    target: schedule
+    marker: timeline
+    path: [schedulers-roles, roles-timeline, timeline-schedule]
+    steps: [Hold edit and publish rights, 'Edit, restore or upload', Publish to every agent]
+    outcome:
+      label: Queues understaffed
+      sub: Disputed hours, unclear who
+      cell: [3, 3]
+      points: [[686, 441], [740, 441]]
     stride: [Tampering, Repudiation]
     attack:
     - id: T1565.001
@@ -134,9 +406,15 @@ threats:
     impact: An excessive tracking configuration can collect more workplace activity metadata than intended.
     description: Chrome website tracking is turned on for more people or more sites than approved, so the extension records
       more of each agent's browsing activity than the workforce purpose needs.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
+    target: adherence
+    marker: tracking
+    path: [agents-extension, extension-tracking, tracking-adherence]
+    steps: [Agent works in Chrome, Extension reports each site, Wide list records more sites]
+    outcome:
+      label: Excess activity data
+      sub: And misleading adherence
+      cell: [2, 5]
+      points: [[608, 566], [608, 616]]
     stride: [Information disclosure]
     attack:
     - id: T1217
@@ -152,7 +430,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [restricted]
     coverage:
       t1: limits
     coverage_notes:
@@ -175,7 +453,7 @@ controls:
       status: pack
       technique: monitor-assembled-wfm-1-1-restricted-sites
   '1.2':
-    at: [boundary-1]
+    at: [roles, reports]
     coverage:
       t1: limits
     coverage_notes:
@@ -197,7 +475,7 @@ controls:
       status: pack
       technique: monitor-assembled-wfm-1-2-restrict-reports-queue-filter-team-filter
   '1.3':
-    at: [boundary-2]
+    at: [roles, timeline]
     coverage:
       t2: limits
     coverage_notes:
@@ -218,7 +496,7 @@ controls:
       status: pack
       technique: monitor-assembled-wfm-1-3-can-publish
   '2.1':
-    at: [boundary-1]
+    at: [exports]
     coverage:
       t1: limits
     coverage_notes:
@@ -242,7 +520,7 @@ controls:
       status: pack
       technique: monitor-assembled-wfm-2-1-export-state
   '2.2':
-    at: [boundary-3]
+    at: [tracking, extension]
     coverage:
       t3: limits
     coverage_notes:
@@ -266,7 +544,7 @@ controls:
       status: pack
       technique: monitor-assembled-wfm-2-2-tracking-enabled-approved-sites
   '3.1':
-    at: [boundary-2]
+    at: [history, api]
     coverage:
       t2: detects
     coverage_notes:

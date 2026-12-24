@@ -15,6 +15,56 @@ sources:
     date: May 2024
     by: Mandiant, Google Cloud
     url: https://cloud.google.com/blog/topics/threat-intelligence/bitbucket-pipeline-leaking-secrets/
+  arch-bb-repo:
+    title: Grant repository access to users and groups - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/grant-repository-access-to-users-and-groups/
+  arch-bb-proj:
+    title: Configure project permissions for users and groups - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/configure-project-permissions-for-users-and-groups/
+  arch-bb-apps:
+    title: Bitbucket Cloud apps overview - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/bitbucket-cloud-apps-overview/
+  arch-bb-fork:
+    title: Set repository privacy and forking options - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/set-repository-privacy-and-forking-options/
+  arch-bb-br:
+    title: Use branch permissions - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/use-branch-permissions/
+  arch-bb-var:
+    title: Variables and secrets - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/variables-and-secrets/
+  arch-bb-dep:
+    title: Set custom deployment permissions for your environments - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/set-custom-deployment-permissions-for-your-environments/
+  arch-bb-tok:
+    title: Access tokens - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/docs/access-tokens/
+  arch-bb-aud:
+    title: Bitbucket Cloud audit log events - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/kb/bitbucket-cloud-audit-log-events/
+  arch-bb-sec:
+    title: Scan latest commits with git-secrets-scan pipe - Bitbucket Cloud docs
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/bitbucket-cloud/kb/how-to-scan-only-the-latest-commits-for-secrets-using-the-git-secrets-scan-pipe/
 scope: Bitbucket Cloud workspace, private repositories, pull requests, deployment environments and Pipelines.
 caveats:
 - Cloud Premium features and advisory merge checks require explicit entitlement and enforcement evidence. Workspace logs and
@@ -22,99 +72,306 @@ caveats:
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones: [Caller, Control boundary, Product]
+parts_label: your Bitbucket Cloud workspace and what reaches it
+diagram_description: Your organization holds your members and admins, production cloud, Atlassian Account identity, your Bitbucket
+  Cloud workspace (workspace and access, repositories and branches, Bitbucket Pipelines, and audit and review) and your SIEM.
+  Marketplace apps stay outside the organization. Members sign in through Atlassian Account to User groups and Projects that
+  govern Private repositories. Installed apps and access tokens also reach repositories through the API. Pushes and pull requests
+  pass Branch permissions and Signed commits before reaching the Protected branch. Builds trigger Bitbucket Pipelines with
+  the git-secrets-scan pipe, Secured variables and Deployment envs deploying to Production cloud. The Workspace audit log
+  records grant and rule changes for review in your SIEM. Selecting a threat numbers each step of its attack path and ends
+  at what the attacker gains.
+zones: [Outside your org, Third-party apps, Your organization, Your people & cloud, Atlassian identity, Your Bitbucket Cloud
+    workspace, Workspace & access, Repositories & branches, Bitbucket Pipelines, Audit & review, Security operations]
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Third-party apps: external
+  Your organization: tenant
+  Your people & cloud: boundary
+  Atlassian identity: boundary
+  Your Bitbucket Cloud workspace: vendor
+  Workspace & access: vendor
+  Repositories & branches: vendor
+  Bitbucket Pipelines: vendor
+  Audit & review: vendor
+  Security operations: operations
+layout:
+  columns: [[44, 150], [240, 156], [454, 156], [684, 170], [920, 170], [1150, 170], [1386, 150]]
+  rows: [120, 235, 370, 480, 595]
+  node_height: 50
+  size: [1606, 700]
+  zones:
+    Outside your org: [30, 20, 178, 660, 40, 38]
+    Third-party apps: [38, 340, 162, 108, 48, 358]
+    Your organization: [222, 20, 1360, 660, 232, 38]
+    Your people & cloud: [230, 60, 178, 604, 240, 78]
+    Atlassian identity: [442, 60, 180, 128, 452, 78]
+    Your Bitbucket Cloud workspace: [662, 52, 694, 620, 672, 70]
+    Workspace & access: [672, 86, 434, 212, 682, 104]
+    Repositories & branches: [672, 314, 662, 120, 682, 332]
+    Bitbucket Pipelines: [672, 448, 434, 212, 682, 466]
+    Audit & review: [1136, 560, 198, 100, 1146, 578]
+    Security operations: [1372, 560, 174, 100, 1382, 578]
 nodes:
   actor:
-    label: Out-of-duty principal
-    sub: Member, app or fork
+    label: Attacker
+    sub: Stolen login, key or fork
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Repository grants
-    sub: Project, repo, app
-    kind: boundary
-    zone: Control boundary
-  asset-1:
-    label: Private repository
-    sub: Source code
+    zone: Outside your org
+    col: 0
+    row: 1
+  extapps:
+    label: Marketplace apps
+    sub: Connect & Forge apps
+    kind: actor
+    zone: Third-party apps
+    col: 0
+    row: 2
+    sources: [arch-bb-apps, vc-developer-atlassian-com-5adceb]
+  devs:
+    label: Members & admins
+    sub: Git push, PRs, UI edits
+    kind: actor
+    zone: Your people & cloud
+    col: 1
+    row: 0
+    sources: [arch-bb-repo]
+  prodcloud:
+    label: Production cloud
+    sub: Target accounts & deploys
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Branch restrictions
-    sub: Approvals, signing
+    zone: Your people & cloud
+    col: 1
+    row: 4
+    sources: [arch-bb-dep]
+  atlid:
+    label: Atlassian Account
+    sub: Guard SSO, 2SV, org link
+    kind: identity
+    zone: Atlassian identity
+    col: 2
+    row: 0
+    sources: [arch-bb-aud]
+  groups:
+    label: User groups
+    sub: Workspace access, invites
     kind: boundary
-    zone: Control boundary
-  asset-2:
+    zone: Workspace & access
+    col: 3
+    row: 0
+    sources: [arch-bb-repo]
+  projects:
+    label: Projects
+    sub: Group perms across repos
+    kind: boundary
+    zone: Workspace & access
+    col: 4
+    row: 0
+    sources: [arch-bb-proj]
+  apps:
+    label: Apps & access tokens
+    sub: Installed apps, repo/ws tokens
+    kind: identity
+    zone: Workspace & access
+    col: 3
+    row: 1
+    sources: [arch-bb-apps, arch-bb-tok]
+  repos:
+    label: Private repositories
+    sub: fork_policy, privacy
+    kind: asset
+    zone: Repositories & branches
+    col: 4
+    row: 1
+    sources: [arch-bb-fork, arch-bb-repo]
+  branchperm:
+    label: Branch permissions
+    sub: Push rules, min approvals
+    kind: boundary
+    zone: Repositories & branches
+    col: 3
+    row: 2
+    sources: [arch-bb-br, vc-developer-atlassian-com-5adceb]
+  signing:
+    label: Signed commits
+    sub: GPG/SSH check on git push
+    kind: boundary
+    zone: Repositories & branches
+    col: 4
+    row: 2
+    sources: [vc-support-atlassian-com-e55cee]
+  mainbranch:
     label: Protected branch
-    sub: Release source
+    sub: Release source code
     kind: asset
-    zone: Product
-  boundary-3:
-    label: Variable and env rules
-    sub: Secured vars, deploys
+    zone: Repositories & branches
+    col: 5
+    row: 2
+    sources: [arch-bb-br, vc-support-atlassian-com-e55cee]
+  pipelines:
+    label: Pipelines & pipe
+    sub: git-secrets-scan pipe
+    kind: service
+    zone: Bitbucket Pipelines
+    col: 3
+    row: 3
+    sources: [arch-bb-var, arch-bb-sec]
+  vars:
+    label: Secured variables
+    sub: Masked build secrets
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Deployment workload
-    sub: Pipelines and secrets
-    kind: asset
-    zone: Product
-  boundary-4:
-    label: Audit and review
-    sub: Audit log, access review
+    zone: Bitbucket Pipelines
+    col: 4
+    row: 3
+    sources: [arch-bb-var]
+  deploys:
+    label: Deployment envs
+    sub: Custom deploy permissions
     kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: Investigation record
-    sub: Who changed what
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Workspace identity
-    sub: User or app
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Submitted revision
-    sub: Push or pull request
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Build input
-    sub: Pipeline config, vars
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Workspace change
-    sub: Settings or grants
-    kind: entry
-    zone: Control boundary
+    zone: Bitbucket Pipelines
+    col: 4
+    row: 4
+    sources: [arch-bb-dep, vc-developer-atlassian-com-5adceb]
+  auditlog:
+    label: Workspace audit log
+    sub: Admin, grant, branch events
+    kind: service
+    zone: Audit & review
+    col: 5
+    row: 4
+    sources: [arch-bb-aud]
+  siem:
+    label: Your SIEM
+    sub: Atlassian Guard / review
+    kind: service
+    zone: Security operations
+    col: 6
+    row: 4
+    sources: [arch-bb-aud]
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, grants access]
-  cross-2: [actor, entry-2, pushes]
-  reach-2: [boundary-2, asset-2, guards]
-  cross-3: [actor, entry-3, runs pipeline]
-  reach-3: [boundary-3, asset-3, releases secrets]
-  cross-4: [actor, entry-4, changes]
-  reach-4: [boundary-4, asset-4, records]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, checked by]
-  apply-3: [entry-3, boundary-3, checked by]
-  apply-4: [entry-4, boundary-4, reviewed by]
+  devs-atlid:
+    from: devs
+    to: atlid
+    label: signs in
+  atlid-groups:
+    from: atlid
+    to: groups
+    label: authenticates
+  groups-projects:
+    from: groups
+    to: projects
+    label: grants
+  projects-repos:
+    from: projects
+    to: repos
+    label: inherits
+  extapps-apps:
+    from: extapps
+    to: apps
+    label: OAuth / Forge
+    points: [[194, 385], [220, 385], [220, 260], [684, 260]]
+    label_at: [450, 253, middle]
+  apps-repos:
+    from: apps
+    to: repos
+    label: API access
+    points: [[854, 260], [920, 260]]
+    label_at: [887, 250, middle]
+  repos-branchperm:
+    from: repos
+    to: branchperm
+    label: targets branch
+    points: [[920, 280], [886, 280], [886, 360], [769, 360], [769, 380]]
+    label_at: [866, 353, end]
+  devs-branchperm:
+    from: devs
+    to: branchperm
+    label: git push / PR
+    points: [[318, 170], [318, 395], [684, 395]]
+    label_at: [460, 388, middle]
+  branchperm-signing:
+    from: branchperm
+    to: signing
+    label: checks sig
+  signing-mainbranch:
+    from: signing
+    to: mainbranch
+    label: merges
+  mainbranch-pipelines:
+    from: mainbranch
+    to: pipelines
+    label: triggers build
+    points: [[1235, 420], [1235, 456], [769, 456], [769, 480]]
+    label_at: [1005, 449, middle]
+  pipelines-vars:
+    from: pipelines
+    to: vars
+    label: reads env
+  vars-deploys:
+    from: vars
+    to: deploys
+    label: releases to
+  deploys-prodcloud:
+    from: deploys
+    to: prodcloud
+    label: deploys
+    points: [[920, 620], [396, 620]]
+    label_at: [660, 613, middle]
+  groups-auditlog:
+    from: groups
+    to: auditlog
+    label: grant events
+    points: [[769, 120], [769, 102], [1345, 102], [1345, 620], [1320, 620]]
+    label_at: [1340, 200, end]
+  branchperm-auditlog:
+    from: branchperm
+    to: auditlog
+    label: rule edits
+    points: [[769, 430], [769, 442], [1328, 442], [1328, 608], [1320, 608]]
+    label_at: [1278, 436, end]
+  auditlog-siem:
+    from: auditlog
+    to: siem
+    label: Guard export
+  actor-apps:
+    from: actor
+    to: apps
+    label: abuses grant
+    drawn: false
+    points: [[194, 244], [684, 244]]
+  actor-branchperm:
+    from: actor
+    to: branchperm
+    label: pushes unreviewed
+    drawn: false
+    points: [[194, 260], [212, 260], [212, 412], [684, 412]]
+  actor-vars:
+    from: actor
+    to: vars
+    label: reads artifact
+    drawn: false
+    points: [[194, 276], [204, 276], [204, 520], [920, 520]]
+  actor-groups:
+    from: actor
+    to: groups
+    label: adds grant
+    drawn: false
+    points: [[194, 228], [212, 228], [212, 92], [769, 92], [769, 120]]
 threats:
   t1:
     title: A cloud identity receives unauthorized repository access
     impact: Source or administration rights can reach an unapproved principal.
     description: A former member, an over-broad project grant, an installed app or a fork gives someone read or admin access
       to private source outside their duties.
-    target: asset-1
-    marker: entry-1
-    path: [cross-1, apply-1, reach-1]
+    target: repos
+    marker: apps
+    path: [actor-apps, apps-repos]
+    steps: [Abuse stale app or grant, Clone or copy private repo]
+    outcome:
+      label: Source exposed
+      sub: Private code and secrets out
+      cell: [5, 1]
+      points: [[1090, 260], [1150, 260]]
     stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
@@ -136,9 +393,15 @@ threats:
     impact: Release source may lack expected authorization.
     description: A push or merge reaches the release branch without the required reviews or with commits that cannot be tied
       to a known key.
-    target: asset-2
-    marker: entry-2
-    path: [cross-2, apply-2, reach-2]
+    target: mainbranch
+    marker: branchperm
+    path: [actor-branchperm, branchperm-signing, signing-mainbranch]
+    steps: [Push without PR approval, Skip commit signing check, Land code on release branch]
+    outcome:
+      label: Release tampered
+      sub: Unreviewed code in builds
+      cell: [6, 2]
+      points: [[1320, 395], [1386, 395]]
     stride: [Tampering, Repudiation]
     attack:
     - id: T1195.002
@@ -158,9 +421,15 @@ threats:
     impact: Sensitive configuration or release privileges may reach the wrong job.
     description: Pipeline secrets end up in plaintext through artifacts, logs or commits, or a branch that should not deploy
       reaches production credentials.
-    target: asset-3
-    marker: entry-3
-    path: [cross-3, apply-3, reach-3]
+    target: prodcloud
+    marker: vars
+    path: [actor-vars, vars-deploys, deploys-prodcloud]
+    steps: [Extract secret from artifact, Use unguarded deploy access, Reach production cloud]
+    outcome:
+      label: Cloud creds stolen
+      sub: Prod deployment compromised
+      cell: [1, 3]
+      points: [[318, 595], [318, 530]]
     stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1552.001
@@ -183,9 +452,15 @@ threats:
     impact: Repository access drift may remain unnoticed.
     description: New grants, app installs or setting changes in the workspace are never reviewed, so unwanted access lasts
       unnoticed.
-    target: asset-4
-    marker: entry-4
-    path: [cross-4, apply-4, reach-4]
+    target: siem
+    marker: auditlog
+    path: [actor-groups, groups-auditlog, auditlog-siem]
+    steps: [Add quiet grant or app, Audit log left unreviewed, Drift missed by SIEM]
+    outcome:
+      label: Access drift missed
+      sub: Unwanted access persists
+      cell: [6, 3]
+      points: [[1536, 620], [1564, 620], [1564, 505], [1536, 505]]
     stride: [Repudiation]
     attack:
     - id: T1098.003
@@ -202,7 +477,7 @@ threats:
     incidents: []
 controls:
   '1.1':
-    at: [boundary-1]
+    at: [groups]
     coverage:
       t1: limits
     coverage_notes:
@@ -221,7 +496,7 @@ controls:
       unknown: A repository roster omits workspace and project inheritance.
       status: gap
   '2.1':
-    at: [boundary-1]
+    at: [projects]
     coverage:
       t1: limits
     coverage_notes:
@@ -239,7 +514,7 @@ controls:
       unknown: A project grant alone cannot identify broader direct grants.
       status: gap
   '2.2':
-    at: [boundary-1]
+    at: [apps]
     coverage:
       t1: limits
     coverage_notes:
@@ -257,7 +532,7 @@ controls:
       unknown: A personal authorization list omits workspace installations.
       status: gap
   '2.3':
-    at: [boundary-1]
+    at: [repos]
     coverage:
       t1: limits
     coverage_notes:
@@ -286,7 +561,7 @@ controls:
       date: Sep 2026
       sources:
       - vc-developer-atlassian-com-5adceb
-    at: [boundary-2]
+    at: [branchperm]
     coverage:
       t2: limits
     coverage_notes:
@@ -307,7 +582,7 @@ controls:
       status: pack
       technique: monitor-bitbucket-3-1-push-pattern
   '3.2':
-    at: [boundary-2]
+    at: [branchperm]
     coverage:
       t2: limits
     coverage_notes:
@@ -328,7 +603,7 @@ controls:
       status: pack
       technique: monitor-bitbucket-3-2-approval-threshold
   '3.3':
-    at: [boundary-2]
+    at: [signing]
     coverage:
       t2: limits
     coverage_notes:
@@ -350,7 +625,7 @@ controls:
       status: pack
       technique: monitor-bitbucket-3-3-signed-commits
   '4.1':
-    at: [boundary-3]
+    at: [vars]
     coverage:
       t3: limits
     coverage_notes:
@@ -379,7 +654,7 @@ controls:
       date: Oct 2026
       sources:
       - vc-developer-atlassian-com-5adceb
-    at: [boundary-3]
+    at: [deploys]
     coverage:
       t3: limits
     coverage_notes:
@@ -397,7 +672,7 @@ controls:
       unknown: Deployment history without source and initiator cannot establish authorization.
       status: gap
   '4.3':
-    at: [boundary-3]
+    at: [pipelines]
     coverage:
       t3: detects
     coverage_notes:
@@ -416,7 +691,7 @@ controls:
       unknown: A latest-commits scan cannot establish a clean full history.
       status: gap
   '5.1':
-    at: [boundary-4]
+    at: [auditlog]
     coverage:
       t4: detects
     coverage_notes:
@@ -436,7 +711,7 @@ controls:
       unknown: A workspace event cannot establish Atlassian organization-wide identity coverage.
       status: gap
   '5.2':
-    at: [boundary-4]
+    at: [groups]
     coverage:
       t4: detects
     coverage_notes:
