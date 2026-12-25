@@ -1,6 +1,6 @@
 # chatgpt-dots code packs
 
-One current Compliance exporter (CODEX_LOG family) plus four native TOML emitters (including a local-only denied-read baseline). Filter Dots records after collection using the current documented client identity; the exporter does not invent a family or normalized event schema.
+One current Compliance exporter (`CODEX_LOG` default; supports `HTH_EVENT_TYPES="CODEX_LOG,AGENT_TRACES"` when the Admin API key holds **Agent traces > Read** or **Compliance logging platform > Read**) plus four native TOML emitters (including a local-only denied-read baseline and `allowed_approvals_reviewers` in 4.02). Filter `CODEX_LOG` Dots records after collection using `client_id = DOTS`; `AGENT_TRACES` covers cloud-computer steps in Dots, ChatGPT Work and Codex cloud (not local computer commands; Auto-review decisions remain on the roadmap). The exporter does not invent a family or normalized event schema.
 
 Set HTH_PROFILE_LEVEL to the selected level (1–4); the default is1 and a higher-level pack refuses to run until explicitly selected. Emitters print native snippets for review; they neither deploy policy nor verify enforcement. Merge snippets into the documented requirements delivery plane, inspect /debug-config and test each supported runtime. Do not concatenate independent TOML documents without merging their tables.
 
@@ -12,4 +12,4 @@ Offline tests: bun test scripts/test-openai-workspace-refresh.test.ts from repos
 
 ## Wallet scope
 
-These workspace export/config packs do not administer personal ChatGPT Wallet. Guide control 4.5 is an owner-operated procedure, not an executable pack. A manual checklist cannot meet the Code Pack interface/executable-content gate. The [Wallet source census](../../docs/research/chatgpt-wallet-source-coverage.md) records unverified interfaces; no fake setting, API or payment token is provided.
+These workspace export/config packs do not administer personal ChatGPT Wallet or the Enterprise **Admin Console > Permissions > Workspace capabilities > Use Wallet** toggle (off by default; per-payment biometric approval required). Guide control 4.5 covers both the Enterprise toggle and the owner-operated procedure, not an executable pack. A manual checklist cannot meet the Code Pack interface/executable-content gate. The [Wallet source census](../../docs/research/chatgpt-wallet-source-coverage.md) records unverified interfaces; no fake setting, API or payment token is provided.

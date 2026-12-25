@@ -1,16 +1,50 @@
 ai_components: true
 sources:
-  vc-help-openai-com-3f5977:
-    title: 'ChatGPT Enterprise and Edu release notes: Dots for Enterprise, Edu, and Healthcare'
-    date: Nov 2026
-    by: OpenAI
-    url: https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes
   zombieagent:
     title: 'ZombieAgent: New ChatGPT Vulnerabilities Let Data Theft Continue (and Spread)'
     date: Jan 2026
     by: Radware
     url: https://www.radware.com/blog/threat-intelligence/zombieagent/
-scope: ChatGPT workspace dots permissions, dot owner identity, delegated execution, evidence and lifecycle.
+  arch-dots-security:
+    title: Safety and security in dots - OpenAI docs
+    date: Undated, read Dec 2026
+    by: OpenAI
+    url: https://learn.chatgpt.com/docs/enterprise/dots-security
+  arch-dots-pdf:
+    title: How dots work securely (PDF) - OpenAI
+    date: Dec 2026
+    by: OpenAI
+    url: https://cdn.openai.com/pdf/how-dots-work-securely.pdf
+  arch-dots-admin:
+    title: Manage dots permissions and capabilities - OpenAI docs
+    date: Undated, read Dec 2026
+    by: OpenAI
+    url: https://learn.chatgpt.com/docs/enterprise/dots-admin-guide
+  arch-agent-security:
+    title: Agent Security - OpenAI docs
+    date: Undated, read Dec 2026
+    by: OpenAI
+    url: https://learn.chatgpt.com/docs/enterprise/agent-security
+  arch-compliance-api:
+    title: Compliance API and audit events - OpenAI docs
+    date: Undated, read Dec 2026
+    by: OpenAI
+    url: https://learn.chatgpt.com/docs/enterprise/compliance-api
+  arch-auto-review:
+    title: Auto-review - OpenAI docs
+    date: Undated, read Dec 2026
+    by: OpenAI
+    url: https://learn.chatgpt.com/docs/sandboxing/auto-review
+parts_label: your ChatGPT workspace, personal dot, and connected systems
+diagram_description: Your organization contains your people and devices (workspace admins, dot owner, and connected computer),
+  your ChatGPT workspace (split into the control plane with Admin Console Dots, Agent Security, workspace permissions, and
+  plugin controls, and the dot runtime with the personal dot, dot memory and notes, execution harness, Auto-review agent,
+  sandboxed cloud computer VM, and delegated Work or Codex environments), your connected apps (the dot email and Slack identity
+  plus Slack, Gmail, and SharePoint), and security operations (Compliance API with CODEX_LOG and AGENT_TRACES feeding your
+  SIEM). Attackers and external web or email sit outside your organization. Selecting a threat numbers each step along its
+  path and ends in an outcome box.
+scope: ChatGPT workspace dots permissions, dot owner identity, Use dot's email and Slack channels, cloud computer VM, connected
+  devices, delegated Work/Codex execution, Compliance API (CODEX_LOG and AGENT_TRACES) and lifecycle.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
   against ChatGPT dots, so no campaign badge shows.
@@ -18,139 +52,677 @@ caveats:
   say so instead.
 - The Use dots heading retains its historical Beta label. Workspace defaults, additive role grants, owner connections, executor
   policy and merchant or messaging decisions are separate.
+- Environment parts reflect OpenAI's December 2026 dots security docs and 'How dots work securely' PDF. OpenAI notes three
+  unresolved doc tensions (Nov 18 default enablement, automatic vs manual ChatGPT Memory cleanup on dot deletion, and Global
+  Agent Security cloud rollout timing).
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
-zones: [Caller, Control boundary, Product]
+zones:
+- Outside your org
+- Your organization
+- Your people & devices
+- Your ChatGPT workspace
+- Control plane
+- Dot runtime & harness
+- Your connected apps
+- Security operations
 zone_styles:
-  Caller: external
-  Control boundary: boundary
-  Product: tenant
+  Outside your org: external
+  Your organization: tenant
+  Your people & devices: boundary
+  Your ChatGPT workspace: vendor
+  Control plane: vendor
+  Dot runtime & harness: vendor
+  Your connected apps: boundary
+  Security operations: operations
+layout:
+  columns:
+  - - 36
+    - 158
+  - - 264
+    - 158
+  - - 492
+    - 166
+  - - 726
+    - 166
+  - - 966
+    - 178
+  rows:
+  - 124
+  - 206
+  - 360
+  - 448
+  - 536
+  - 636
+  node_height: 50
+  size:
+  - 1182
+  - 754
+  zones:
+    Outside your org:
+    - 18
+    - 22
+    - 194
+    - 708
+    - 30
+    - 42
+    Your organization:
+    - 242
+    - 22
+    - 922
+    - 708
+    - 254
+    - 42
+    Your people & devices:
+    - 254
+    - 58
+    - 178
+    - 658
+    - 266
+    - 76
+    Your ChatGPT workspace:
+    - 468
+    - 58
+    - 446
+    - 658
+    - 480
+    - 76
+    Control plane:
+    - 480
+    - 88
+    - 422
+    - 180
+    - 492
+    - 106
+    Dot runtime & harness:
+    - 480
+    - 310
+    - 422
+    - 392
+    - 492
+    - 328
+    Your connected apps:
+    - 952
+    - 168
+    - 204
+    - 256
+    - 962
+    - 186
+    Security operations:
+    - 952
+    - 486
+    - 204
+    - 216
+    - 962
+    - 504
 nodes:
-  actor:
-    label: Owner or dot task
-    sub: Member, delegated work
+  attacker:
+    label: Attacker
+    sub: Prompt lure, stolen access
     kind: actor
-    zone: Caller
-  boundary-1:
-    label: Use dots grant
-    sub: Default, role, owner MFA
+    zone: Outside your org
+    col: 0
+    row: 0
+  ext-web:
+    label: External web & mail
+    sub: Public sites, inbound email
+    kind: service
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  admins:
+    label: Workspace admins
+    sub: Owners, custom roles, IdP
+    kind: actor
+    zone: Your people & devices
+    col: 1
+    row: 0
+    sources:
+    - arch-dots-admin
+    - arch-dots-pdf
+  owner:
+    label: Dot owner
+    sub: ChatGPT web, desktop, mobile
+    kind: actor
+    zone: Your people & devices
+    col: 1
+    row: 1
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  local-pc:
+    label: Connected computer
+    sub: Local OS, files, desktop apps
+    kind: asset
+    zone: Your people & devices
+    col: 1
+    row: 4
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  dots-admin:
+    label: Admin Console > Dots
+    sub: Inventory, pause, delete
+    kind: service
+    zone: Control plane
+    col: 2
+    row: 0
+    sources:
+    - arch-dots-admin
+    - arch-dots-pdf
+  agent-sec:
+    label: Agent Security
+    sub: Global policy, site rules
     kind: boundary
-    zone: Control boundary
-  asset-1:
+    zone: Control plane
+    col: 3
+    row: 0
+    sources:
+    - arch-agent-security
+    - arch-dots-security
+  ws-perms:
+    label: Workspace permissions
+    sub: Use dots, cloud, Wallet
+    kind: boundary
+    zone: Control plane
+    col: 2
+    row: 1
+    sources:
+    - arch-dots-admin
+    - arch-dots-pdf
+  plugin-ctrl:
+    label: Plugin controls
+    sub: Apps, actions, Purview labels
+    kind: boundary
+    zone: Control plane
+    col: 3
+    row: 1
+    sources:
+    - arch-dots-admin
+    - arch-dots-pdf
+  dot:
     label: Personal dot
-    sub: Owner's agent, schedules
+    sub: GPT-6, schedules, Activity
+    kind: service
+    zone: Dot runtime & harness
+    col: 2
+    row: 2
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  dot-mem:
+    label: Dot memory & notes
+    sub: Residency, EKM, 30d delete
     kind: asset
-    zone: Product
-  boundary-2:
-    label: Apps and channels
-    sub: Apps, Slack, Codex
+    zone: Dot runtime & harness
+    col: 3
+    row: 2
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  harness:
+    label: Execution harness
+    sub: Outside VM, enforces rules
     kind: boundary
-    zone: Control boundary
-  asset-2:
-    label: Connected services
-    sub: Owner's linked accounts
-    kind: asset
-    zone: Product
-  boundary-3:
-    label: Executor capabilities
-    sub: Browser, network, device
+    zone: Dot runtime & harness
+    col: 2
+    row: 3
+    sources:
+    - arch-dots-pdf
+    - arch-dots-security
+  autoreview:
+    label: Auto-review agent
+    sub: Independent write reviewer
     kind: boundary
-    zone: Control boundary
-  asset-3:
-    label: Web and local reach
-    sub: Sites, files, sign-ins
+    zone: Dot runtime & harness
+    col: 3
+    row: 3
+    sources:
+    - arch-dots-pdf
+    - arch-auto-review
+    - arch-dots-security
+  cloud-vm:
+    label: Dot's cloud computer
+    sub: Sandboxed VM, browser, net
+    kind: service
+    zone: Dot runtime & harness
+    col: 2
+    row: 4
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  delegated:
+    label: Delegated Work/Codex
+    sub: Cloud env, repos, own policy
+    kind: service
+    zone: Dot runtime & harness
+    col: 2
+    row: 5
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  dot-email:
+    label: Dot email & Slack ID
+    sub: Use dot's email, bot identity
+    kind: entry
+    zone: Your connected apps
+    col: 4
+    row: 1
+    sources:
+    - arch-dots-security
+    - arch-dots-admin
+  conn-apps:
+    label: Connected apps
+    sub: Slack, Gmail, SharePoint
     kind: asset
-    zone: Product
-  boundary-4:
-    label: Approval and rules
-    sub: Custom rules, hooks
-    kind: boundary
-    zone: Control boundary
-  asset-4:
-    label: External action
-    sub: Sends, posts, purchases
-    kind: asset
-    zone: Product
-  boundary-5:
-    label: Retention scope
-    sub: Eligibility, deletion
-    kind: boundary
-    zone: Control boundary
-  asset-5:
-    label: Dot context and copies
-    sub: Tasks, memory, files
-    kind: asset
-    zone: Product
-  boundary-6:
-    label: Audit and containment
-    sub: Compliance export, stop
-    kind: boundary
-    zone: Control boundary
-  asset-6:
-    label: Governance evidence
-    sub: Events, role changes
-    kind: asset
-    zone: Product
-  entry-1:
-    label: Member identity
-    sub: Workspace sign-in
-    kind: entry
-    zone: Control boundary
-  entry-2:
-    label: Delegated request
-    sub: Task, app or channel ask
-    kind: entry
-    zone: Control boundary
-  entry-3:
-    label: Agent execution
-    sub: Cloud or local run
-    kind: entry
-    zone: Control boundary
-  entry-4:
-    label: Consequential action
-    sub: Send, buy or change
-    kind: entry
-    zone: Control boundary
-  entry-5:
-    label: Persistent work
-    sub: Saved context, outputs
-    kind: entry
-    zone: Control boundary
-  entry-6:
-    label: Task activity
-    sub: Runs and schedules
-    kind: entry
-    zone: Control boundary
+    zone: Your connected apps
+    col: 4
+    row: 2
+    sources:
+    - arch-dots-security
+    - arch-dots-pdf
+  comp-api:
+    label: Compliance API
+    sub: CODEX_LOG, AGENT_TRACES
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 4
+    sources:
+    - arch-compliance-api
+    - arch-dots-pdf
+  siem:
+    label: Your SIEM
+    sub: 30-day export, alerts, holds
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 5
+    sources:
+    - arch-compliance-api
+    - arch-dots-security
 edges:
-  cross-1: [actor, entry-1, signs in]
-  reach-1: [boundary-1, asset-1, owns]
-  cross-2: [actor, entry-2, delegates]
-  reach-2: [boundary-2, asset-2, acts in]
-  cross-3: [actor, entry-3, runs a task]
-  reach-3: [boundary-3, asset-3, reaches]
-  cross-4: [actor, entry-4, requests action]
-  reach-4: [boundary-4, asset-4, performs]
-  cross-5: [actor, entry-5, saves work]
-  reach-5: [boundary-5, asset-5, stores]
-  cross-6: [actor, entry-6, runs work]
-  reach-6: [boundary-6, asset-6, records]
-  apply-1: [entry-1, boundary-1, checked by]
-  apply-2: [entry-2, boundary-2, scoped by]
-  apply-3: [entry-3, boundary-3, limited by]
-  apply-4: [entry-4, boundary-4, reviewed by]
-  apply-5: [entry-5, boundary-5, kept per]
-  apply-6: [entry-6, boundary-6, observed by]
+  admin-dots:
+    from: admins
+    to: dots-admin
+    label: manages
+    label_at:
+    - 457
+    - 141
+    - middle
+  admin-sec:
+    from: admins
+    to: agent-sec
+    label: sets policy
+    points:
+    - - 343
+      - 124
+    - - 343
+      - 98
+    - - 809
+      - 98
+    - - 809
+      - 124
+    label_at:
+    - 700
+    - 93
+    - middle
+  dots-perms:
+    from: dots-admin
+    to: ws-perms
+    label: governs
+    label_at:
+    - 583
+    - 195
+    - start
+  sec-harness:
+    from: agent-sec
+    to: plugin-ctrl
+    label: policy rules
+    label_at:
+    - 817
+    - 195
+    - start
+  owner-perms:
+    from: owner
+    to: ws-perms
+    label: role grants
+    label_at:
+    - 457
+    - 223
+    - middle
+  perms-dot:
+    from: ws-perms
+    to: dot
+    label: enables
+    points:
+    - - 575
+      - 256
+    - - 575
+      - 360
+    label_at:
+    - 583
+    - 344
+    - start
+  ext-email:
+    from: ext-web
+    to: dot-email
+    label: inbound email
+    points:
+    - - 194
+      - 366
+    - - 228
+      - 366
+    - - 228
+      - 282
+    - - 1055
+      - 282
+    - - 1055
+      - 256
+    label_at:
+    - 356
+    - 277
+    - middle
+  email-dot:
+    from: dot-email
+    to: dot
+    label: delivers task
+    points:
+    - - 966
+      - 231
+    - - 932
+      - 231
+    - - 932
+      - 296
+    - - 630
+      - 296
+    - - 630
+      - 360
+    label_at:
+    - 800
+    - 291
+    - middle
+  dot-mem-rw:
+    from: dot
+    to: dot-mem
+    label: reads, saves
+    label_at:
+    - 692
+    - 377
+    - middle
+  dot-harness:
+    from: dot
+    to: harness
+    label: tool call
+    label_at:
+    - 583
+    - 424
+    - start
+  harness-review:
+    from: harness
+    to: autoreview
+    label: checks write
+    label_at:
+    - 692
+    - 465
+    - middle
+  harness-plugin:
+    from: harness
+    to: plugin-ctrl
+    label: checks app
+    points:
+    - - 658
+      - 456
+    - - 692
+      - 456
+    - - 692
+      - 240
+    - - 726
+      - 240
+    label_at:
+    - 698
+    - 272
+    - start
+  plugin-conn:
+    from: plugin-ctrl
+    to: conn-apps
+    label: scopes apps
+    points:
+    - - 892
+      - 236
+    - - 918
+      - 236
+    - - 918
+      - 374
+    - - 966
+      - 374
+    label_at:
+    - 924
+    - 342
+    - start
+  harness-vm:
+    from: harness
+    to: cloud-vm
+    label: runs in VM
+    label_at:
+    - 583
+    - 526
+    - start
+  harness-local:
+    from: harness
+    to: local-pc
+    label: local task
+    points:
+    - - 492
+      - 473
+    - - 446
+      - 473
+    - - 446
+      - 561
+    - - 422
+      - 561
+    label_at:
+    - 440
+    - 524
+    - end
+  harness-delegated:
+    from: harness
+    to: delegated
+    label: delegates
+    points:
+    - - 492
+      - 484
+    - - 474
+      - 484
+    - - 474
+      - 661
+    - - 492
+      - 661
+    label_at:
+    - 468
+    - 608
+    - end
+  vm-ext:
+    from: cloud-vm
+    to: ext-web
+    label: browser, shell
+    points:
+    - - 492
+      - 574
+    - - 448
+      - 574
+    - - 448
+      - 604
+    - - 228
+      - 604
+    - - 228
+      - 386
+    - - 194
+      - 386
+    label_at:
+    - 343
+    - 617
+    - middle
+  delegated-comp:
+    from: delegated
+    to: comp-api
+    label: traces, logs
+    points:
+    - - 658
+      - 661
+    - - 928
+      - 661
+    - - 928
+      - 561
+    - - 966
+      - 561
+    label_at:
+    - 796
+    - 677
+    - middle
+  comp-siem:
+    from: comp-api
+    to: siem
+    label: exports
+    label_at:
+    - 1062
+    - 614
+    - start
+  att-owner:
+    from: attacker
+    to: owner
+    label: reuses stale or stolen access
+    drawn: false
+    points:
+    - - 194
+      - 149
+    - - 234
+      - 149
+    - - 234
+      - 235
+    - - 264
+      - 235
+  att-ext:
+    from: attacker
+    to: ext-web
+    label: plants malicious content
+    drawn: false
+    points:
+    - - 115
+      - 174
+    - - 115
+      - 360
+  ext-dot:
+    from: ext-web
+    to: dot
+    label: hidden instructions read
+    drawn: false
+    points:
+    - - 194
+      - 376
+    - - 492
+      - 376
+  att-dot:
+    from: attacker
+    to: dot
+    label: steers consequential task
+    drawn: false
+    points:
+    - - 194
+      - 134
+    - - 218
+      - 134
+    - - 218
+      - 368
+    - - 492
+      - 368
+  owner-dot:
+    from: owner
+    to: dot
+    label: directs dot work
+    drawn: false
+    points:
+    - - 422
+      - 248
+    - - 456
+      - 248
+    - - 456
+      - 368
+    - - 492
+      - 368
+  dot-review:
+    from: dot
+    to: autoreview
+    label: proposes write call
+    drawn: false
+    points:
+    - - 658
+      - 398
+    - - 809
+      - 398
+    - - 809
+      - 448
+  review-harness:
+    from: autoreview
+    to: harness
+    label: allows write
+    drawn: false
+    points:
+    - - 726
+      - 480
+    - - 658
+      - 480
+  harness-conn:
+    from: harness
+    to: conn-apps
+    label: sends via app
+    drawn: false
+    points:
+    - - 658
+      - 452
+    - - 708
+      - 452
+    - - 708
+      - 424
+    - - 1055
+      - 424
+    - - 1055
+      - 410
+  conn-ext:
+    from: conn-apps
+    to: ext-web
+    label: delivers externally
+    drawn: false
+    points:
+    - - 1144
+      - 385
+    - - 1166
+      - 385
+    - - 1166
+      - 718
+    - - 115
+      - 718
+    - - 115
+      - 410
 threats:
   t1:
     title: An unapproved member controls persistent work
     impact: An active account or additive role retains access after a change in duty.
     description: A member keeps the Use dots grant through a workspace default or an extra role after their duties change,
       or signs in without MFA. Their dot keeps acting through their connected accounts.
-    target: asset-1
-    marker: boundary-1
-    path: [cross-1, apply-1, reach-1]
-    stride: [Spoofing, Elevation of privilege]
+    target: dot
+    marker: ws-perms
+    path:
+    - att-owner
+    - owner-perms
+    - perms-dot
+    stride:
+    - Spoofing
+    - Elevation of privilege
     attack:
     - id: T1078.004
       tactic: Persistence
@@ -163,15 +735,42 @@ threats:
       attack_path: Keep or gain the grant, then run dot work through the owner's connections.
       impact: Persistent agent work under someone no longer approved for it.
     incidents: []
+    steps:
+    - Keep grant or steal owner login
+    - Use additive Use dots grant
+    - Drive dot with owner authority
+    outcome:
+      label: Unauthorized dot runs
+      sub: Persistent work under stale owner
+      cell:
+      - 0
+      - 3
+      points:
+      - - 492
+        - 398
+      - - 218
+        - 398
+      - - 218
+        - 473
+      - - 194
+        - 473
   t2:
     title: A dot delegates beyond its approved audience
     impact: The owner’s connection or delegated workspace permits actions outside the intended scope.
     description: A dot uses the owner's app connections, a Slack or Teams channel or a Codex environment to act for people
       the owner never meant to serve. Instructions hidden in connected content can also steer it.
-    target: asset-2
-    marker: boundary-2
-    path: [cross-2, apply-2, reach-2]
-    stride: [Elevation of privilege, Information disclosure]
+    target: conn-apps
+    marker: plugin-ctrl
+    path:
+    - att-ext
+    - ext-email
+    - email-dot
+    - dot-harness
+    - harness-plugin
+    - plugin-conn
+    stride:
+    - Elevation of privilege
+    - Information disclosure
     attack:
     - id: T1698
       tactic: Execution
@@ -198,15 +797,43 @@ threats:
     - source: zombieagent
       summary: Instructions hidden in an email or shared file made ChatGPT read connected Gmail data and send it out through
         links it opened.
+    steps:
+    - Plant instructions or email
+    - Enter via email or Slack
+    - Reach the owner's dot
+    - Propose connected-app action
+    - Cross broad plugin policy
+    - Act in connected services
+    outcome:
+      label: Owner data exposed
+      sub: Actions sent to wrong audience
+      cell:
+      - 4
+      - 0
+      points:
+      - - 1144
+        - 385
+      - - 1154
+        - 385
+      - - 1154
+        - 149
+      - - 1144
+        - 149
   t3:
     title: An executor has excess reach
     impact: A browser session, cloud network or linked computer can widen the resources available to a task.
     description: A task's cloud browser, code network access, password manager or paired computer gives it more reach than
       the work needs. A steered task can then use existing sign-ins or reach hosts it should not.
-    target: asset-3
-    marker: boundary-3
-    path: [cross-3, apply-3, reach-3]
-    stride: [Elevation of privilege, Information disclosure]
+    target: cloud-vm
+    marker: cloud-vm
+    path:
+    - att-ext
+    - ext-dot
+    - dot-harness
+    - harness-vm
+    stride:
+    - Elevation of privilege
+    - Information disclosure
     attack:
     - id: T1550.004
       tactic: Lateral Movement
@@ -228,15 +855,44 @@ threats:
       attack_path: Steer a task to use an existing sign-in, the network or a paired device.
       impact: Access to web accounts and local files beyond the task.
     incidents: []
+    steps:
+    - Host poisoned web content
+    - Steer the dot's task
+    - Request browser or shell tool
+    - Use VM sign-ins and network
+    outcome:
+      label: Excess executor reach
+      sub: Web accounts and files reached
+      cell:
+      - 0
+      - 4
+      points:
+      - - 492
+        - 561
+      - - 448
+        - 561
+      - - 448
+        - 604
+      - - 115
+        - 604
+      - - 115
+        - 586
   t4:
     title: A consequential action proceeds without required approval
     impact: A rule, hook or payment authorization can leave a separate delivery decision unchecked.
     description: A dot sends a message, changes a record or makes a purchase without the approval the owner expected, because
       a rule or hook isn't enforced or a wallet approval is mistaken for order review.
-    target: asset-4
-    marker: boundary-4
-    path: [cross-4, apply-4, reach-4]
-    stride: [Tampering, Repudiation]
+    target: ext-web
+    marker: autoreview
+    path:
+    - att-dot
+    - dot-review
+    - review-harness
+    - harness-conn
+    - conn-ext
+    stride:
+    - Tampering
+    - Repudiation
     attack:
     - id: T1565
       tactic: Impact
@@ -257,15 +913,40 @@ threats:
       attack_path: Get the dot to act while the expected review never fires.
       impact: Unwanted messages, changes or purchases in the owner's name.
     incidents: []
+    steps:
+    - Trigger unreviewed write
+    - Weak rule misses write risk
+    - Harness clears action
+    - Call sending app connector
+    - Deliver message or change
+    outcome:
+      label: Unapproved action sent
+      sub: Sends, edits or buys unchecked
+      cell:
+      - 0
+      - 1
+      points:
+      - - 36
+        - 386
+      - - 26
+        - 386
+      - - 26
+        - 231
+      - - 36
+        - 231
   t5:
     title: Data persists beyond the authorized purpose
     impact: Dot context and separately retained outputs can have different deletion outcomes.
     description: Dot context, saved files and account memory have different retention and deletion rules, so a copy outlives
       its purpose, or the work runs where the workspace's residency or key terms don't apply.
-    target: asset-5
-    marker: boundary-5
-    path: [cross-5, apply-5, reach-5]
-    stride: [Information disclosure]
+    target: dot-mem
+    marker: dot-mem
+    path:
+    - att-owner
+    - owner-dot
+    - dot-mem-rw
+    stride:
+    - Information disclosure
     attack:
     - id: T1530
       tactic: Collection
@@ -281,15 +962,43 @@ threats:
       attack_path: Read retained dot context, files or memory after the purpose has ended.
       impact: Data kept longer, or in more places, than approved.
     incidents: []
+    steps:
+    - Read after purpose ended
+    - Query retained dot context
+    - Retrieve unpurged notes/copies
+    outcome:
+      label: Data outlives purpose
+      sub: Copies kept past approved term
+      cell:
+      - 3
+      - 4
+      points:
+      - - 809
+        - 410
+      - - 809
+        - 422
+      - - 906
+        - 422
+      - - 906
+        - 561
+      - - 892
+        - 561
   t6:
     title: Unobserved work continues
     impact: A missing event or still-running task obscures the scope of a policy change.
     description: Role grants change or a task keeps running, and no compliance event or alert shows it. Removing Use dots
       alone doesn't stop schedules or delegated work already in flight.
-    target: asset-6
-    marker: boundary-6
-    path: [cross-6, apply-6, reach-6]
-    stride: [Repudiation]
+    target: siem
+    marker: comp-api
+    path:
+    - att-owner
+    - owner-dot
+    - dot-harness
+    - harness-delegated
+    - delegated-comp
+    - comp-siem
+    stride:
+    - Repudiation
     attack:
     - id: T1078.004
       tactic: Stealth
@@ -302,16 +1011,32 @@ threats:
       attack_path: Let scheduled or delegated tasks run on after a role change while logs stay silent.
       impact: Actions without a record, and work that outlives its approval.
     incidents: []
+    steps:
+    - Act after role or duty change
+    - Keep scheduled work running
+    - Emit task via harness
+    - Delegate to Work/Codex
+    - Gap in Compliance export
+    - Alert misses SOC
+    outcome:
+      label: Unobserved work runs
+      sub: Actions lack record or stop
+      cell:
+      - 3
+      - 4
+      points:
+      - - 966
+        - 661
+      - - 940
+        - 661
+      - - 940
+        - 561
+      - - 892
+        - 561
 controls:
   '1.1':
-    changed_since_guide:
-    - note: OpenAI's release notes say dots became generally available for Enterprise, Edu and Healthcare with an admin preview
-        that ended on November 18, 2026, after which dots are available to members by default unless the workspace opted out.
-        The guide still treats Use dots as off by default, so admins who did nothing may already have it on.
-      date: Nov 2026
-      sources:
-      - vc-help-openai-com-3f5977
-    at: [boundary-1]
+    at:
+    - ws-perms
     coverage:
       t1: limits
     coverage_notes:
@@ -333,7 +1058,9 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-1-1-dots-default
   '1.2':
-    at: [boundary-1]
+    at:
+    - owner
+    - ws-perms
     coverage:
       t1: limits
     coverage_notes:
@@ -352,7 +1079,8 @@ controls:
       unknown: A workspace entitlement cannot establish personal MFA or the identity acting at a connected service.
       status: gap
   '2.1':
-    at: [boundary-2]
+    at:
+    - plugin-ctrl
     coverage:
       t2: limits
     coverage_notes:
@@ -375,7 +1103,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-2-1-app-actions
   '2.2':
-    at: [boundary-2]
+    at:
+    - dot-email
     coverage:
       t2: limits
     coverage_notes:
@@ -398,7 +1127,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-2-2-channel-install
   '2.3':
-    at: [boundary-2]
+    at:
+    - delegated
     coverage:
       t2: limits
     coverage_notes:
@@ -420,8 +1150,33 @@ controls:
         UNKNOWN.
       status: pack
       technique: monitor-chatgpt-dots-2-3-delegated-repos
+  '2.4':
+    at:
+    - dot-email
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Controlling Use dot's email and its To/Cc reply boundary prevents bypassed Gmail/Outlook restrictions and unintended
+        external replies.
+    basis: Use dot's email operates independently of Gmail/Outlook plugins, checks owner sender auth in code, restricts replies
+      to owner To/Cc recipients (including external), and is unavailable with EKM during preview.
+    d3fend:
+    - id: D3-APA
+    public_use: []
+    monitoring:
+      source: https://learn.chatgpt.com/docs/enterprise/dots-security
+      configuration: Admin Console Use dot's email toggle state and EKM eligibility check
+      functional: Verify non-owner/unauthenticated rejection, forward-only reply scope, and Auto-review on external Cc replies
+        using Compliance API email tool calls and mail-service logs.
+      trigger: On messaging/email policy change and weekly.
+      failure: Fail when Use dot's email is enabled in an EKM workspace or contrary to approved external-reply policy.
+      unknown: Disabling Gmail/Outlook plugins does not establish Use dot's email is disabled; a send record alone does not
+        confirm delivery.
+      status: gap
   '3.1':
-    at: [boundary-3]
+    at:
+    - cloud-vm
+    - agent-sec
     coverage:
       t3: limits
     coverage_notes:
@@ -443,7 +1198,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-3-1-cloud-interaction
   '3.2':
-    at: [boundary-3]
+    at:
+    - cloud-vm
     coverage:
       t3: limits
     coverage_notes:
@@ -465,7 +1221,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-3-2-cloud-network
   '3.3':
-    at: [boundary-3]
+    at:
+    - cloud-vm
     coverage:
       t3: limits
     coverage_notes:
@@ -487,7 +1244,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-3-3-password-manager
   '3.4':
-    at: [boundary-3]
+    at:
+    - local-pc
     coverage:
       t3: limits
     coverage_notes:
@@ -510,7 +1268,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-3-4-dots-local
   '4.1':
-    at: [boundary-4]
+    at:
+    - dots-admin
     coverage:
       t4: limits
     coverage_notes:
@@ -532,7 +1291,9 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-4-1-custom-rules
   '4.2':
-    at: [boundary-4]
+    at:
+    - agent-sec
+    - autoreview
     coverage:
       t4: limits
     coverage_notes:
@@ -555,7 +1316,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-4-2-search-modes
   '4.3':
-    at: [boundary-4]
+    at:
+    - agent-sec
     coverage:
       t4: detects
     coverage_notes:
@@ -577,7 +1339,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-4-3-hook-events
   '4.4':
-    at: [boundary-4]
+    at:
+    - autoreview
     coverage:
       t4: limits
     coverage_notes:
@@ -596,7 +1359,9 @@ controls:
       unknown: Natural-language rules are insufficient evidence of enforcement.
       status: gap
   '4.5':
-    at: [boundary-4]
+    at:
+    - ws-perms
+    - autoreview
     coverage:
       t4: limits
     coverage_notes:
@@ -615,7 +1380,8 @@ controls:
       unknown: An authorized payment or pending charge cannot establish completed purchase.
       status: gap
   '5.1':
-    at: [boundary-5]
+    at:
+    - dot-mem
     coverage:
       t5: limits
     coverage_notes:
@@ -634,7 +1400,8 @@ controls:
       unknown: Residency, EKM or deletion requirements cannot be inferred from an Enterprise subscription.
       status: gap
   '5.2':
-    at: [boundary-5]
+    at:
+    - dot-mem
     coverage:
       t5: limits
     coverage_notes:
@@ -654,7 +1421,8 @@ controls:
       unknown: Deletion from one memory surface leaves other copies unresolved.
       status: gap
   '6.1':
-    at: [boundary-6]
+    at:
+    - comp-api
     coverage:
       t6: detects
     coverage_notes:
@@ -677,7 +1445,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-6-1-audit-window-count
   '6.2':
-    at: [boundary-6]
+    at:
+    - siem
     coverage:
       t6: detects
     coverage_notes:
@@ -701,7 +1470,8 @@ controls:
       status: pack
       technique: monitor-chatgpt-dots-6-2-dot-role-grants
   '7.1':
-    at: [boundary-6]
+    at:
+    - dots-admin
     coverage:
       t6: limits
     coverage_notes:
@@ -721,7 +1491,9 @@ controls:
       unknown: Removing the Use dots permission alone cannot establish work has stopped.
       status: gap
   '7.2':
-    at: [boundary-5]
+    at:
+    - dots-admin
+    - dot-mem
     coverage:
       t5: limits
     coverage_notes:
@@ -745,8 +1517,13 @@ guide_gaps:
 - There is no separate administrator switch for proactive research. The numbered role controls do not independently govern
   that behavior. https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces
 vendor_check:
-  checked_on: '2026-12-07'
-  baseline: '2026-11-14'
-  result: changes
+  checked_on: '2026-12-20'
+  baseline: '2026-12-20'
+  result: none
   sources:
-  - vc-help-openai-com-3f5977
+  - arch-dots-security
+  - arch-dots-pdf
+  - arch-dots-admin
+  - arch-agent-security
+  - arch-compliance-api
+  - arch-auto-review
