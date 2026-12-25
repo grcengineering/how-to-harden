@@ -737,28 +737,34 @@
     $('#tm-mx').innerHTML = h;
   }
 
-  /* ---------- zoom (small screens only; desktop keeps the fitted diagram) ---------- */
+  /* ---------- zoom (level 1 is Fit; the stylesheet decides what Fit means at each width) ---------- */
   const canvas = $('#tm-canvas');
   const ZL = [1, 1.5, 2, 2.5, 3];
   let zi = 0;
   function applyZoom() {
-    if (!mq.matches) { svg.style.width = ''; $('#tm-zm-out').disabled = $('#tm-zm-in').disabled = false; return; }
-    svg.style.width = (ZL[zi] * 100) + '%';
-    $('#tm-zm-out').disabled = zi === 0;
-    $('#tm-zm-in').disabled = zi === ZL.length - 1;
-    $('#tm-zm-fit').setAttribute('aria-pressed', String(zi === 0));
+    const out = $('#tm-zm-out'), into = $('#tm-zm-in'), fit = $('#tm-zm-fit');
+    const atMin = zi === 0, atMax = zi === ZL.length - 1;
+    svg.style.setProperty('--tm-zoom', ZL[zi]);
+    // A disabled button drops keyboard focus, so hand it to Fit first.
+    if ((atMin && document.activeElement === out) || (atMax && document.activeElement === into)) fit.focus({preventScroll: true});
+    out.disabled = atMin;
+    into.disabled = atMax;
+    fit.setAttribute('aria-pressed', String(atMin));
+    // Zoomed in on desktop, the canvas takes focus so the arrow keys can scroll it.
+    if (mq.matches || atMin) canvas.removeAttribute('tabindex'); else canvas.tabIndex = 0;
   }
   function setZoom(i) {
     const cx = (canvas.scrollLeft + canvas.clientWidth / 2) / canvas.scrollWidth;
     const cy = (canvas.scrollTop + canvas.clientHeight / 2) / canvas.scrollHeight;
     zi = Math.max(0, Math.min(ZL.length - 1, i));
     applyZoom();
+    $('#tm-zm-level').textContent = zi === 0 ? 'Whole diagram shown' : 'Zoom ' + ZL[zi] * 100 + '%';
     canvas.scrollLeft = cx * canvas.scrollWidth - canvas.clientWidth / 2;
     canvas.scrollTop = cy * canvas.scrollHeight - canvas.clientHeight / 2;
   }
-  // On small screens, bring the lit part of the diagram into view.
+  // When zoomed in, bring the lit part of the diagram into view.
   function focusView() {
-    if (!mq.matches || !dialog.open || mview !== 'd' || zi === 0) return;
+    if (!dialog.open || mview !== 'd' || zi === 0) return;
     const els = [...svg.querySelectorAll('.tm-mk.tm-on, .tm-n.tm-enforced')];
     if (!els.length) return;
     const cr = canvas.getBoundingClientRect();
@@ -781,7 +787,7 @@
   mq.addEventListener('change', () => {
     syncLegend();
     if (!mq.matches && mview === 'p') setTab(lastStage);
-    if (dialog.open) { if (mq.matches) zi = 0; applyZoom(); }
+    if (dialog.open) { zi = 0; applyZoom(); }
   });
 
   /* ---------- routes ---------- */
@@ -811,7 +817,10 @@
         dialog.close();
         opener?.focus({preventScroll: true});
       }
-      const pack = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      let target = '';
+      // A link with a broken % code names nothing on the page.
+      try { target = decodeURIComponent(location.hash.slice(1)); } catch { /* malformed */ }
+      const pack = target ? document.getElementById(target) : null;
       if (pack?.matches('details[id^="monitor-"]')) {
         window.setGuideView?.('full');
         pack.open = true;

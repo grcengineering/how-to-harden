@@ -60,7 +60,7 @@
 
 /* ---------- modal ---------- */
 .tm-modal {
-  width: min(1180px, calc(100vw - 48px)); height: min(780px, calc(100vh - 48px)); height: min(780px, calc(100dvh - 48px));
+  width: 95vw; height: 92vh; height: 92dvh;
   max-width: none; max-height: none; margin: auto; padding: 0;
   grid-template-rows: auto auto minmax(0, 1fr);
   background: var(--tm-surface-card); color: var(--tm-text-strong);
@@ -113,8 +113,12 @@ html:has(.tm-modal[open]) { overflow: hidden; }
 .tm-view { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .tm-cwrap { flex: 1; min-height: 0; position: relative; }
 .tm-canvas { position: absolute; inset: 0; overflow: auto; padding: 14px; background: var(--tm-surface-sunken); overscroll-behavior: contain; }
-.tm-canvas svg { display: block; width: 100%; height: auto; min-width: 700px; max-height: 100%; overflow: visible; }
-.tm-zoom, .tm-peek, .tm-tab-p, .tm-t-sm, .tm-only-sm { display: none; }
+.tm-canvas svg { display: block; width: calc(100% * var(--tm-zoom, 1)); height: auto; overflow: visible; }
+.tm-zoom { display: flex; background: var(--tm-surface-card); border: 1px solid var(--tm-border); border-radius: 10px; overflow: hidden; }
+.tm-zoom button { width: 40px; height: 40px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--tm-text-body); font-family: var(--tm-font-ui); font-size: .75rem; font-weight: 600; padding: 0; }
+.tm-zoom button + button { border-left: 1px solid var(--tm-border-subtle); }
+.tm-zoom button:disabled { opacity: .35; cursor: default; }
+.tm-peek, .tm-tab-p, .tm-t-sm, .tm-only-sm { display: none; }
 .tm-legend-d > summary { display: none; }
 .tm-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-top: 1px solid var(--tm-border-subtle); font-family: var(--tm-font-ui); font-size: .75rem; color: var(--tm-text-muted); }
 .tm-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -284,6 +288,26 @@ svg.tm-focus .tm-el.tm-on .tm-arrowhead { fill: var(--tm-text-strong); }
 .tm-oc-t { font-family: var(--tm-font-ui); font-size: 13px; font-weight: 700; fill: var(--tm-text-strong); }
 .tm-oc-s { font-family: var(--tm-font-ui); font-size: 10.5px; fill: var(--tm-text-muted); }
 
+/* ---------- desktop: Fit draws the whole diagram as large as the canvas allows, and the zoom buttons
+   sit in the legend row so they never cover it ---------- */
+@media (min-width: 860.02px) {
+  /* A description on fewer lines leaves more height for the diagram. */
+  .tm-head p { max-width: none; }
+  #tm-view-d { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+  #tm-view-d .tm-cwrap { display: contents; }
+  .tm-canvas { position: relative; inset: auto; grid-area: 1 / 1 / 2 / 3; container-type: size; border-bottom: 1px solid var(--tm-border-subtle); }
+  .tm-canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--tm-eng); border-radius: 0; }
+  /* The canvas is a size container, so this follows the window without any script. */
+  .tm-canvas svg { flex: none; margin: auto; width: calc(min(100cqw, 100cqh / var(--tm-aspect, .55)) * var(--tm-zoom, 1)); }
+  #tm-svg-host { display: flex; width: max-content; min-width: 100%; min-height: 100%; }
+  .tm-legend-d { grid-area: 2 / 1; }
+  .tm-legend { border-top: 0; }
+  .tm-zoom { grid-area: 2 / 2; align-self: center; margin: 6px 14px 6px 0; }
+  .tm-zoom button { height: 34px; }
+  .tm-zoom button:focus-visible { box-shadow: inset 0 0 0 3px var(--tm-eng); }
+  .tm-zoom #tm-zm-fit[aria-pressed="true"] { color: var(--tm-eng-link); background: var(--tm-surface-inset); }
+}
+
 /* ---------- small screens: full-screen sheet, one view at a time, controls at the thumb ---------- */
 @media (max-width: 860px) {
   .tm-modal, .tm-modal[open] { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; max-height: none; margin: 0; border-radius: 0; border: 0; display: flex; flex-direction: column; animation: none; }
@@ -313,12 +337,8 @@ svg.tm-focus .tm-el.tm-on .tm-arrowhead { fill: var(--tm-text-strong); }
   .tm-step-btn { height: 44px; min-width: 44px; flex: none; }
   .tm-sel { flex: 1; width: auto; min-width: 0; max-width: none; height: 44px; font-size: 16px; background-position: calc(100% - 17px) 19px, calc(100% - 12px) 19px; }
   .tm-canvas { padding: 10px; }
-  .tm-canvas svg { min-width: 0; max-height: none; }
   #tm-svg-host { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
-  .tm-zoom { display: flex; position: absolute; right: 10px; bottom: 10px; z-index: 2; background: var(--tm-surface-card); border: 1px solid var(--tm-border); border-radius: 10px; box-shadow: 0 2px 8px rgba(12,17,23,.12); overflow: hidden; }
-  .tm-zoom button { width: 40px; height: 40px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--tm-text-body); font-family: var(--tm-font-ui); font-size: .75rem; font-weight: 600; padding: 0; }
-  .tm-zoom button + button { border-left: 1px solid var(--tm-border-subtle); }
-  .tm-zoom button:disabled { opacity: .35; cursor: default; }
+  .tm-zoom { position: absolute; right: 10px; bottom: 10px; z-index: 2; box-shadow: 0 2px 8px rgba(12,17,23,.12); }
   .tm-peek { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-top: 1px solid var(--tm-border-subtle); background: var(--tm-surface-card); font-family: var(--tm-font-ui); }
   .tm-peek .tm-pk-t { flex: 1; min-width: 0; }
   .tm-peek b { display: block; font-size: .875rem; font-weight: 600; color: var(--tm-text-strong); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
