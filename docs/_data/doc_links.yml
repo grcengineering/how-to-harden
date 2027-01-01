@@ -1042,6 +1042,12 @@ shopify:
   api_docs: "https://shopify.dev/docs/api"
   hardening_docs: "https://help.shopify.com/en/manual/privacy-and-security/account-security/account-security-best-practices"
 
+sift:
+  product_docs: "https://developers.sift.com/docs"
+  api_docs: "https://developers.sift.com/docs/curl/events-api/overview"
+  hardening_docs: "https://developers.sift.com/docs/curl/javascript-api/overview"
+  code_pack: "https://github.com/grcengineering/how-to-harden/tree/main/packs/sift"
+
 slack:
   product_docs: "https://slack.com/help"
   api_docs: "https://docs.slack.dev/apis/"

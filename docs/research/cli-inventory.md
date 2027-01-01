@@ -267,6 +267,7 @@
 | 260 | Basecamp | GA-Official | `basecamp` | Official Basecamp CLI | Yes — account people inventory. 2FA and publishing policies remain in the console. | https://github.com/basecamp/basecamp-cli |
 | 261 | Lokalise | GA-Official | `lokalise2` | Vendor CLI release | Yes — documented team user and role operations. | https://github.com/lokalise/lokalise-cli-2-go/blob/main/docs/lokalise2_team-user.md |
 | 262 | Google Gemini Enterprise | GA-Official | `gcloud` | Approved Google Cloud CLI release | Yes — project IAM and Cloud Logging; read app and datastore IAM using Discovery Engine. Direct reads are not effective IAM or connector-document ACL results. | https://docs.cloud.google.com/sdk/gcloud/reference/projects/get-iam-policy ; https://docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps-and-data-stores |
+| 263 | Sift | No CLI | — | — | No first-party CLI found on 2027-01-01. Sift documents REST APIs, client libraries, and an MCP server. | https://developers.sift.com/docs |
 
 ### Inspect (Ramp) — 2026-11-17 addition
 

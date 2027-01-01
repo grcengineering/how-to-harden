@@ -1,0 +1,479 @@
+{
+  "monitor-sift-1-1-unnamed-pages": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "pages_without_sift": [
+        "/",
+        "/chat"
+      ]
+    },
+    "capture": {
+      "pages": [
+        {
+          "path": "/",
+          "har": {
+            "log": {
+              "entries": [
+                {
+                  "startedDateTime": "2027-01-01T11:55:00.000Z",
+                  "request": {
+                    "method": "GET",
+                    "url": "https://shop.example/",
+                    "headers": []
+                  },
+                  "response": {
+                    "status": 200,
+                    "content": {
+                      "text": "ok"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "/chat",
+          "har": {
+            "log": {
+              "entries": [
+                {
+                  "startedDateTime": "2027-01-01T11:55:00.000Z",
+                  "request": {
+                    "method": "GET",
+                    "url": "https://shop.example/chat",
+                    "headers": []
+                  },
+                  "response": {
+                    "status": 200,
+                    "content": {
+                      "text": "ok"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "monitor-sift-1-2-page-text": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "titles": [
+        "Sign up"
+      ],
+      "paths": [
+        "/signup"
+      ]
+    },
+    "capture": {
+      "log": {
+        "entries": [
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://shop.example/signup",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {
+                "text": "<title>Sign up</title>"
+              }
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://cdn.sift.com/js/s-122.js",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {}
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://hexagon-analytics.com/images/a1.gif?bk=k&tm=1&r=0.1&v=122&S=s&ui=u&uu=v&z=z&t=Sign%20up&u=https%3A%2F%2Fshop.example%2Fsignup%3Fq%3D&rf=https%3A%2F%2Fshop.example%2F",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {}
+            }
+          }
+        ]
+      }
+    }
+  },
+  "monitor-sift-1-3-unnamed-fields": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "fields": [
+        "bk",
+        "tm",
+        "r",
+        "v",
+        "z",
+        "S",
+        "ui",
+        "uu"
+      ]
+    },
+    "capture": {
+      "log": {
+        "entries": [
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://shop.example/signup",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {
+                "text": "<title>Sign up</title>"
+              }
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://cdn.sift.com/js/s-122.js",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {}
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://hexagon-analytics.com/images/a1.gif?bk=k&tm=1&r=0.1&v=122&S=s&ui=u&uu=v&z=z",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {}
+            }
+          }
+        ]
+      }
+    }
+  },
+  "monitor-sift-1-4-mobile-location": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "screens": [
+        "signup",
+        "other"
+      ]
+    },
+    "capture": {
+      "data": [
+        {
+          "time": 1798804500000,
+          "mobile_event_type": "ios_app_state",
+          "user_id": "u1",
+          "ios_app_state": {
+            "sdk_version": "2.2.8",
+            "window_root_view_controller_titles": [
+              "signup"
+            ],
+            "network_addresses": [
+              "192.0.2.1"
+            ]
+          }
+        },
+        {
+          "time": 1798804500000,
+          "mobile_event_type": "android_app_state",
+          "user_id": "u1",
+          "android_app_state": {
+            "sdk_version": "1.4.0",
+            "activity_class_name": "other"
+          }
+        }
+      ]
+    }
+  },
+  "monitor-sift-1-5-mobile-unnamed-fields": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "fields": [
+        "time",
+        "mobile_event_type",
+        "user_id",
+        "ios_app_state.sdk_version",
+        "ios_app_state.window_root_view_controller_titles"
+      ]
+    },
+    "capture": {
+      "data": [
+        {
+          "time": 1798804500000,
+          "mobile_event_type": "ios_app_state",
+          "user_id": "u1",
+          "ios_app_state": {
+            "sdk_version": "2.2.8",
+            "window_root_view_controller_titles": [
+              "signup"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "monitor-sift-1-6-event-fields": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "events": {
+        "$login": [
+          "$user_id",
+          "$session_id"
+        ],
+        "$create_order": [
+          "$user_id",
+          "$items.$item_id"
+        ]
+      }
+    },
+    "capture": {
+      "captured_at": "2027-01-01T11:55:00.000Z",
+      "bodies": [
+        {
+          "$type": "$login",
+          "$api_key": "removed",
+          "$user_id": "u1",
+          "$session_id": "s1"
+        },
+        {
+          "$type": "$create_order",
+          "$api_key": "removed",
+          "$user_id": "u1",
+          "$items": [
+            {
+              "$item_id": "i1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "monitor-sift-2-3-key-scope": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "keys": [
+        "events-service",
+        "privacy-job"
+      ],
+      "privacy_keys": [
+        "privacy-job"
+      ]
+    },
+    "capture": {
+      "captured_at": "2027-01-01T11:55:00.000Z",
+      "probes": [
+        {
+          "key": "events-service",
+          "http_status": 403
+        },
+        {
+          "key": "privacy-job",
+          "http_status": 404
+        }
+      ]
+    }
+  },
+  "monitor-sift-3-1-script-version": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "script": "https://cdn.sift.com/js/s-122.js",
+      "integrity": "sha256-DTCkAndDOusMwaGn+QAtBWyv+a1UYDIQb525ZLNlB3I="
+    },
+    "capture": {
+      "log": {
+        "entries": [
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://shop.example/signup",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {
+                "text": "<title>Sign up</title>"
+              }
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://cdn.sift.com/js/s-122.js",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {
+                "text": "// stand-in script for tests\n"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "monitor-sift-3-2-webhook-rejection": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24
+    },
+    "capture": {
+      "captured_at": "2027-01-01T11:55:00.000Z",
+      "probes": [
+        {
+          "probe": "unsigned",
+          "http_status": 401
+        },
+        {
+          "probe": "wrong-key",
+          "http_status": 401
+        }
+      ]
+    }
+  },
+  "monitor-sift-4-1-deletion-status": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "request_ids": [
+        "id-1",
+        "id-2"
+      ]
+    },
+    "capture": {
+      "captured_at": "2027-01-01T11:55:00.000Z",
+      "response": {
+        "requests": [
+          {
+            "request_id": "id-1",
+            "request_status": "ACCEPT",
+            "received_ts": 1798804500000
+          },
+          {
+            "request_id": "id-2",
+            "request_status": "ACCEPT",
+            "received_ts": 1798804500000
+          }
+        ]
+      }
+    }
+  },
+  "monitor-sift-4-2-planted-text-held": {
+    "approval": {
+      "user_id": "hth-test-user-1",
+      "planted": [
+        "hth-title-7f3a",
+        "hth-query-91bc"
+      ]
+    },
+    "capture": {
+      "events.json": "{\"$user_id\": \"hth-test-user-1\", \"page\": \"Sign up\"}"
+    }
+  },
+  "monitor-sift-5-1-planted-text-sent": {
+    "approval": {
+      "review_at": "2027-01-01T12:00:00Z",
+      "max_age_hours": 24,
+      "planted": [
+        "hth-title-7f3a",
+        "hth-query-91bc"
+      ]
+    },
+    "capture": {
+      "log": {
+        "entries": [
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://shop.example/chat?q=hth-query-91bc",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {
+                "text": "<title>hth-title-7f3a</title>"
+              }
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://shop.example/signup",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {
+                "text": "<title>Sign up</title>"
+              }
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://cdn.sift.com/js/s-122.js",
+              "headers": []
+            },
+            "response": {
+              "status": 200,
+              "content": {}
+            }
+          },
+          {
+            "startedDateTime": "2027-01-01T11:55:00.000Z",
+            "request": {
+              "method": "GET",
+              "url": "https://hexagon-analytics.com/images/a1.gif?bk=k&tm=1&r=0.1&v=122&S=s&ui=u&uu=v&z=z",
+              "headers": [
+                {
+                  "name": "Accept",
+                  "value": "*/*"
+                }
+              ]
+            },
+            "response": {
+              "status": 200,
+              "content": {}
+            }
+          }
+        ]
+      }
+    }
+  }
+}
