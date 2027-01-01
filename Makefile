@@ -9,7 +9,7 @@
 #   - Ruby + Bundler (Jekyll build — CI only unless installed locally)
 
 .PHONY: help test test-all lint lint-content test-build \
-        test-build-jekyll test-build-sync validate-packs test-vercel-packs test-cognition-packs test-factory-packs test-tailscale-packs test-tailscale-sdk test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs
+        test-build-jekyll test-build-sync validate-packs test-vercel-packs test-cognition-packs test-factory-packs test-sift-packs test-tailscale-packs test-tailscale-sdk test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs
 
 .PHONY: test-threat-control-models
 
@@ -53,6 +53,9 @@ test-tailscale-packs: ## Exercise Tailscale REST/CLI boundaries and candidate ge
 
 test-tailscale-sdk: ## Test the official Go SDK pack with fake HTTP (requires pinned dependencies)
 	@cd packs/tailscale/sdk && go mod download all && go test ./...
+
+test-sift-packs: ## Exercise Sift field filters, key checks and webhook verification offline
+	@python3 -m unittest discover -s tests -p 'test_sift_packs.py'
 
 test-factory-packs: ## Exercise Factory config inputs and mock REST/CLI/SDK boundaries offline
 	@python3 scripts/test-factory-packs.py

@@ -1,0 +1,1019 @@
+ai_components: true
+parts_label: your Sift setup
+diagram_description: Your web pages, mobile app and servers send data to Sift's script host, beacon, mobile endpoint and Events API,
+  where it joins your user records. Your fraud team, single sign-on and AI assistant reach those records through the Sift Console
+  and Sift MCP. Eight paths show private data leaving by accident or an attacker reaching it.
+sources:
+  anthropic-notice:
+    title: Chat titles and location data erroneously shared with our fraud prevention provider
+    date: December 2026
+    by: Anthropic
+    url: https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider
+  sift-docs:
+    title: Developer documentation (sending data, authentication, MCP, script pinning, webhooks, changelog)
+    date: Read 2027-01-01
+    by: Sift
+    url: https://developers.sift.com/docs
+  sift-snippet:
+    title: JavaScript Snippet
+    date: Read 2027-01-01
+    by: Sift
+    url: https://developers.sift.com/docs/curl/javascript-api/overview
+  sift-script:
+    title: Published web script, version 122
+    date: Read 2027-01-01
+    by: Sift
+    url: https://cdn.sift.com/js/s-122.js
+  sift-events:
+    title: Events API
+    date: Read 2027-01-01
+    by: Sift
+    url: https://developers.sift.com/docs/curl/events-api/overview
+  sift-privacy-api:
+    title: Privacy Rights API
+    date: Added December 2026, read 2027-01-01
+    by: Sift
+    url: https://developers.sift.com/docs/curl/privacy-rights-api/overview
+  sift-ios:
+    title: Sift iOS SDK 2.2.8
+    date: December 2026
+    by: Sift
+    url: https://github.com/SiftScience/sift-ios
+  sift-android:
+    title: Sift Android SDK 1.4.0
+    date: Read 2027-01-01
+    by: Sift
+    url: https://github.com/SiftScience/sift-android
+  sift-react-native:
+    title: Sift React Native SDK 2.0.0
+    date: Read 2027-01-01
+    by: Sift
+    url: https://github.com/SiftScience/sift-react-native
+  sift-trust:
+    title: Trust and Safety Security
+    date: Read 2027-01-01
+    by: Sift
+    url: https://sift.com/legal-and-compliance/trust-and-safety-security/
+  sift-service-privacy:
+    title: Service Privacy Notice
+    date: December 2026
+    by: Sift
+    url: https://sift.com/legal-and-compliance/service-privacy-notice/
+scope: The Sift JavaScript snippet, iOS, Android and React Native SDKs, Events API, Privacy Rights API, decision webhooks, Sift
+  MCP, API keys and console access, as deployed by one customer.
+caveats:
+- The web filter and the mobile relay are parts that you build. They stand open in the diagram until you do, and Sift does not
+  document either one. Agree on them with Sift first.
+- Host names and field names come from script version 122 and SDK source read on 2027-01-01. Sift does not document most of them
+  and can change them.
+- The Anthropic notice says what was shared and gives no technical cause. Placing it on the paths that carry titles, addresses
+  and location is this model's reading.
+- Sift's articles on single sign-on and roles need a customer login, so those parts are drawn only from public release notes and
+  the trust page.
+- ATT&CK describes attackers. On the three accidental paths its techniques name the nearest effect, not an intruder.
+- ATT&CK, ATLAS and D3FEND ids are checked against the committed taxonomy. A match is no evidence that a setting works.
+zones:
+- Outside your org
+- Your organization
+- Your site, apps and servers
+- Security operations
+- Your teams
+- Sift
+- Sift services
+- Your Sift account
+zone_styles:
+  Outside your org: external
+  Your organization: tenant
+  Your site, apps and servers: boundary
+  Security operations: operations
+  Your teams: boundary
+  Sift: vendor
+  Sift services: vendor
+  Your Sift account: vendor
+layout:
+  columns:
+  - [36, 150]
+  - [270, 160]
+  - [520, 160]
+  - [790, 170]
+  - [1090, 150]
+  rows: [114, 206, 306, 406, 498, 590, 696, 788]
+  node_height: 50
+  size: [1272, 870]
+  zones:
+    Outside your org: [20, 20, 182, 830, 32, 40]
+    Your organization: [246, 20, 460, 830, 258, 40]
+    Your site, apps and servers: [256, 52, 440, 602, 268, 70]
+    Security operations: [510, 272, 180, 94, 522, 290]
+    Your teams: [256, 662, 440, 180, 268, 680]
+    Sift: [766, 20, 492, 830, 778, 40]
+    Sift services: [776, 52, 198, 790, 788, 70]
+    Your Sift account: [1076, 52, 174, 790, 1088, 70]
+nodes:
+  attacker:
+    label: Attacker
+    sub: Fraudster or intruder
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 0
+  user:
+    label: Your user
+    sub: Types private content
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 2
+    sources: [sift-docs]
+  csp:
+    label: Page policy header
+    sub: CSP and referrer policy
+    kind: boundary
+    zone: Your site, apps and servers
+    col: 1
+    row: 0
+    sources: [sift-snippet]
+  pages:
+    label: Your web pages
+    sub: Run the _sift snippet
+    kind: entry
+    zone: Your site, apps and servers
+    col: 1
+    row: 1
+    sources: [sift-snippet, sift-script]
+  filter:
+    label: Web field filter
+    sub: Open until you build it
+    kind: boundary
+    zone: Your site, apps and servers
+    col: 2
+    row: 1
+    sources: [sift-script]
+  release:
+    label: Release traffic test
+    sub: Proxy and planted text
+    kind: service
+    zone: Security operations
+    col: 2
+    row: 2
+    sources: [sift-script]
+  app:
+    label: Your mobile app
+    sub: Sift iOS or Android SDK
+    kind: entry
+    zone: Your site, apps and servers
+    col: 1
+    row: 3
+    sources: [sift-ios, sift-android, sift-react-native]
+  relay:
+    label: Mobile relay
+    sub: Open until you build it
+    kind: boundary
+    zone: Your site, apps and servers
+    col: 2
+    row: 3
+    sources: [sift-ios, sift-react-native]
+  servers:
+    label: Your servers
+    sub: Orders, logins, accounts
+    kind: asset
+    zone: Your site, apps and servers
+    col: 1
+    row: 4
+    sources: [sift-events]
+  allowlist:
+    label: Event field allowlist
+    sub: Wraps client.track
+    kind: boundary
+    zone: Your site, apps and servers
+    col: 2
+    row: 4
+    sources: [sift-events]
+  receiver:
+    label: Webhook receiver
+    sub: Acts on decisions
+    kind: entry
+    zone: Your site, apps and servers
+    col: 1
+    row: 5
+    sources: [sift-docs]
+  team:
+    label: Fraud team
+    sub: Reviews cases
+    kind: actor
+    zone: Your teams
+    col: 1
+    row: 6
+    sources: [sift-docs]
+  idp:
+    label: SAML identity provider
+    sub: Okta, Auth0 or other
+    kind: identity
+    zone: Your teams
+    col: 2
+    row: 6
+    sources: [sift-trust]
+  assistant:
+    label: AI assistant
+    sub: Calls Sift MCP tools
+    kind: service
+    zone: Your teams
+    col: 1
+    row: 7
+    sources: [sift-docs]
+  cdn:
+    label: cdn.sift.com
+    sub: s.js or s-122.js
+    kind: service
+    zone: Sift services
+    col: 3
+    row: 0
+    sources: [sift-snippet, sift-docs]
+  beacon:
+    label: Web beacon
+    sub: hexagon-analytics.com
+    kind: entry
+    zone: Sift services
+    col: 3
+    row: 1
+    sources: [sift-script]
+  mobile:
+    label: mobile_events
+    sub: api3.siftscience.com
+    kind: entry
+    zone: Sift services
+    col: 3
+    row: 3
+    sources: [sift-ios, sift-android]
+  events:
+    label: Events API v205
+    sub: Any field you send
+    kind: entry
+    zone: Sift services
+    col: 3
+    row: 4
+    sources: [sift-events]
+  webhooks:
+    label: Decision webhooks
+    sub: One signature key
+    kind: service
+    zone: Sift services
+    col: 3
+    row: 5
+    sources: [sift-docs]
+  console:
+    label: Sift Console
+    sub: Default and custom roles
+    kind: entry
+    zone: Sift services
+    col: 3
+    row: 6
+    sources: [sift-docs, sift-trust]
+  mcp:
+    label: Sift MCP
+    sub: Seven read-only tools
+    kind: entry
+    zone: Sift services
+    col: 3
+    row: 7
+    sources: [sift-docs]
+  privacy:
+    label: Privacy Rights API
+    sub: ACCESS and FORGET
+    kind: entry
+    zone: Your Sift account
+    col: 4
+    row: 1
+    sources: [sift-privacy-api]
+  records:
+    label: User records
+    sub: Activity, devices, scores
+    kind: asset
+    zone: Your Sift account
+    col: 4
+    row: 2
+    sources: [sift-docs, sift-service-privacy]
+  keys:
+    label: API keys
+    sub: Full, restricted, sandbox
+    kind: identity
+    zone: Your Sift account
+    col: 4
+    row: 0
+    sources: [sift-docs]
+edges:
+  visit:
+    from: user
+    to: pages
+    label: opens a page
+    points: [[186, 322], [228, 322], [228, 231], [270, 231]]
+  use-app:
+    from: user
+    to: app
+    label: uses the app
+    points: [[186, 340], [228, 340], [228, 431], [270, 431]]
+  act:
+    from: user
+    to: servers
+    label: signs up, orders
+    points: [[186, 348], [216, 348], [216, 515], [270, 515]]
+    label_at: [210, 478, end]
+  policy: [pages, csp, sent with]
+  serve:
+    from: cdn
+    to: pages
+    label: serves the script
+    points: [[790, 139], [456, 139], [456, 219], [430, 219]]
+  view: [pages, filter, page view]
+  send: [filter, beacon, title and address]
+  record-test:
+    from: filter
+    to: release
+    label: recorded
+    points: [[664, 256], [664, 306]]
+    label_at: [656, 268, end]
+  collect: [app, relay, app state]
+  upload: [relay, mobile, upload]
+  track: [servers, allowlist, event]
+  post: [allowlist, events, named fields]
+  store-web:
+    from: beacon
+    to: records
+    label: page views
+    points: [[960, 231], [1000, 231], [1000, 314], [1090, 314]]
+  store-mobile:
+    from: mobile
+    to: records
+    label: app activity
+    points: [[960, 431], [1000, 431], [1000, 323], [1090, 323]]
+    label_at: [994, 385, end]
+  store-events:
+    from: events
+    to: records
+    label: events
+    points: [[960, 523], [1016, 523], [1016, 332], [1090, 332]]
+    label_at: [1010, 482, end]
+  show:
+    from: console
+    to: records
+    label: opens
+    points: [[960, 721], [1034, 721], [1034, 341], [1090, 341]]
+    label_at: [1028, 640, end]
+  read:
+    from: records
+    to: mcp
+    label: returns records
+    points: [[1090, 350], [1052, 350], [1052, 813], [960, 813]]
+    label_at: [1004, 832, middle]
+  decide: [console, webhooks, decision]
+  notify: [webhooks, receiver, block or clear]
+  apply:
+    from: receiver
+    to: servers
+    label: changes account
+    label_at: [342, 573, end]
+  signin: [team, idp, signs in]
+  federate: [idp, console, SAML]
+  ask:
+    from: assistant
+    to: mcp
+    label: asks
+    points: [[430, 797], [790, 797]]
+  answer:
+    from: mcp
+    to: assistant
+    label: answers
+    points: [[790, 831], [430, 831]]
+  authorize: [keys, privacy, allows]
+  erase: [privacy, records, copies or deletes]
+  stolen-login:
+    from: attacker
+    to: console
+    drawn: false
+    points: [[36, 139], [28, 139], [28, 862], [740, 862], [740, 733], [790, 733]]
+  leaked-key:
+    from: attacker
+    to: keys
+    drawn: false
+    points: [[150, 114], [150, 96], [1165, 96], [1165, 114]]
+  plant:
+    from: attacker
+    to: servers
+    drawn: false
+    points: [[36, 139], [28, 139], [28, 539], [270, 539]]
+  forge:
+    from: attacker
+    to: receiver
+    drawn: false
+    points: [[36, 139], [28, 139], [28, 615], [270, 615]]
+  tamper:
+    from: attacker
+    to: cdn
+    drawn: false
+    points: [[111, 114], [111, 104], [875, 104], [875, 114]]
+threats:
+  t1:
+    title: Private page text leaves with each page view
+    impact: Titles, addresses and referrers that hold private text are stored by your fraud vendor.
+    description: The snippet sits in a shared layout, so every page view goes to Sift. Script version 122 always adds the page
+      title, address and referrer, and the title has no off switch. A page whose title is a chat, a case or a search sends it.
+    target: records
+    marker: pages
+    path: [visit, view, send, store-web]
+    steps: [Opens a private page, Script reads title and address, Nothing trims the request, Sift stores the page view]
+    outcome:
+      label: Private text at Sift
+      sub: Titles and addresses kept
+      cell: [4, 3]
+      points: [[1165, 356], [1165, 406]]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1119
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    ai_note: This path is a web page and a script. Any private text leaks the same way, whether or not an AI product made it.
+    pasta:
+      threat_analysis: The snippet collects by default, and page text changes without anyone touching the Sift code.
+      weakness: The script loads on content pages, and no rule names the fields it may send.
+      attack_path: No attacker is needed. A user opens a page and the script reports it.
+      impact: Private text held by a vendor with no fixed retention period, and possible notice duties.
+    incidents:
+    - source: anthropic-notice
+      summary: Anthropic said it unintentionally sent chat, project and artifact titles to Sift, and that page addresses may have
+        included pre-filled prompts. The notice gives no technical cause.
+  t2:
+    title: The app shares a phone's location
+    impact: Precise location of people who granted it for another feature is stored by your fraud vendor.
+    description: The mobile SDKs collect location by default once the app has the permission. On iOS the setting that turns it off
+      is not saved, so a launch that skips it collects again.
+    target: records
+    marker: app
+    path: [use-app, collect, upload, store-mobile]
+    steps: [Grants location for a feature, SDK reads location too, Nothing trims the upload, Sift stores the location]
+    outcome:
+      label: Location at Sift
+      sub: Kept with the user ID
+      cell: [4, 3]
+      points: [[1165, 356], [1165, 406]]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1005
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    ai_note: This path is a mobile SDK setting, which has no AI or LLM part.
+    pasta:
+      threat_analysis: A permission granted for one feature is open to every SDK in the app.
+      weakness: The location option is left at its default, or copied from a sample that allows it.
+      attack_path: No attacker is needed. The user opens the app and the SDK uploads.
+      impact: Precise location held by a vendor that does not need it.
+    incidents:
+    - source: anthropic-notice
+      summary: Anthropic said that Sift may have collected device location from app releases between September 2025 and July 2026
+        when a user had given the app location access.
+  t3:
+    title: Server events carry fields nobody approved
+    impact: Names, messages or regulated data reach Sift inside ordinary order and login events.
+    description: The integration passes a whole user or order object. When someone adds a column, it starts going to Sift, which
+      accepts reserved and custom fields alike.
+    target: records
+    marker: servers
+    path: [act, track, post, store-events]
+    steps: [Enters personal details, Event copies a whole record, No list removes the extras, Sift stores every field]
+    outcome:
+      label: Extra fields at Sift
+      sub: Contract limits may break
+      cell: [4, 3]
+      points: [[1165, 356], [1165, 406]]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    ai_note: This path is a server-side API call, which has no AI or LLM part.
+    pasta:
+      threat_analysis: Events are built by many teams, and the API does not refuse a new field.
+      weakness: No approved list of fields between your data and the call.
+      attack_path: No attacker is needed. A normal order sends one field too many.
+      impact: Personal or regulated data disclosed outside its purpose.
+    incidents: []
+  t4:
+    title: A stolen console login opens user records
+    impact: An intruder reads the activity, devices and orders of your customers.
+    description: A phished or reused password, or the login of someone who has left, opens the Sift Console outside your identity
+      provider.
+    target: records
+    marker: console
+    path: [stolen-login, show]
+    steps: [Sign in with stolen password, Browse users with a wide role]
+    outcome:
+      label: Customer data read
+      sub: No public audit log found
+      cell: [4, 3]
+      points: [[1165, 356], [1165, 406]]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    ai_note: This path is a person signing in to the console, which has no AI or LLM part.
+    pasta:
+      threat_analysis: The console joins what the web, mobile and server streams collected about each person.
+      weakness: Password login beside single sign-on, and roles wider than the job.
+      attack_path: Use a stolen password, then search for users.
+      impact: Disclosure of customer profiles, and decisions changed in your name.
+    incidents: []
+  t5:
+    title: A leaked API key copies or deletes user data
+    impact: Whoever holds a broad key can request copies of users' data or ask for its deletion.
+    description: A full-access key sits in a build log or a script. If it carries the Privacy Rights permission, it can create
+      access and deletion requests for any user ID.
+    target: records
+    marker: keys
+    path: [leaked-key, authorize, erase]
+    steps: [Find a key in a build log, Key allows privacy requests, Request copies or deletion]
+    outcome:
+      label: Records copied or gone
+      sub: For any user ID guessed
+      cell: [4, 3]
+      points: [[1165, 356], [1165, 406]]
+    stride: [Information disclosure, Tampering, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    ai_note: This path is an API key and a REST call, which has no AI or LLM part.
+    pasta:
+      threat_analysis: One key type opens both event sending and, where granted, privacy requests.
+      weakness: Broad keys shared by several jobs and stored outside a secrets manager.
+      attack_path: Use the leaked key to create privacy requests.
+      impact: Copies of personal data, or lost fraud history. Sift reviews requests, which slows this down but is not your control.
+    incidents: []
+  t6:
+    title: A fraudster's text steers the assistant that reads it
+    impact: An AI assistant with Sift access passes user records on through another tool.
+    description: A fraudster puts an instruction in a name or message. It reaches Sift with a normal event and comes back to an
+      AI assistant through Sift MCP, which treats it as a request.
+    target: assistant
+    marker: mcp
+    path: [plant, track, post, store-events, read, answer]
+    steps: [Write an order in a profile, Event copies the text, Nothing removes the text, Sift stores it, MCP returns it in a record, Assistant obeys the text]
+    outcome:
+      label: Records passed on
+      sub: By another tool it has
+      cell: [0, 7]
+      points: [[270, 813], [186, 813]]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0085.001
+      tactic: Collection
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text written by the person under review comes back inside a tool result.
+    - letter: O
+      why: A reviewer who lets the assistant act without reading the record removes the last check.
+    - letter: M
+      why: Joining Sift with mail or web tools in one session gives the text a way out.
+    pasta:
+      threat_analysis: The people in Sift's records include the ones trying to beat it, and they write some of the text.
+      weakness: An assistant that reads records and can also send data elsewhere.
+      attack_path: Plant text in a profile and wait for someone to ask the assistant about that user.
+      impact: Disclosure of records beyond the one under review.
+    incidents: []
+  t7:
+    title: A forged decision clears a fraudster
+    impact: Your systems block or release an account or order that Sift never decided on.
+    description: Someone finds the webhook address and posts a decision to it. A receiver that skips the signature check acts on
+      it.
+    target: servers
+    marker: receiver
+    path: [forge, apply]
+    steps: [Post a made-up decision, Receiver changes the account]
+    outcome:
+      label: Account wrongly changed
+      sub: Cleared or locked out
+      cell: [0, 4]
+      points: [[270, 531], [186, 531]]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1565.002
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    ai_note: This path is an unsigned web request, which has no AI or LLM part.
+    pasta:
+      threat_analysis: The receiver is open to the internet, and its message changes accounts.
+      weakness: The signature is not checked, or is checked after the body is used.
+      attack_path: Send a decision for a chosen user to the receiver.
+      impact: Fraud released, or a real customer locked out.
+    incidents: []
+  t8:
+    title: An altered script runs on your pages
+    impact: Changed script content runs on sign-up and checkout pages and can read what people type.
+    description: The sample snippet loads s.js, whose content can change at any time. A compromise at the script host, or a new
+      version that collects more, reaches your pages with no release of yours.
+    target: pages
+    marker: cdn
+    path: [tamper, serve]
+    steps: [Alter what the host serves, Pages run the new content]
+    outcome:
+      label: Pages run their code
+      sub: Forms and cards exposed
+      cell: [1, 2]
+      points: [[350, 256], [350, 306]]
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1059.007
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    ai_note: This path is a third-party script tag, which has no AI or LLM part.
+    pasta:
+      threat_analysis: A vendor script has the same reach on a page as your own code.
+      weakness: An address without a version or hash, loaded on pages that take payment details.
+      attack_path: Change the served file and wait for visitors.
+      impact: Stolen form data, or new collection that nobody reviewed.
+    incidents: []
+controls:
+  '1.1':
+    at: [csp, pages]
+    coverage:
+      t1: limits
+      t8: limits
+    coverage_notes:
+      t1: Pages that show private content never load the script, so their titles and addresses are never read.
+      t8: An altered script reaches only the few named pages.
+    basis: The loader checks an exact path before it adds the script, and a policy header without the Sift hosts makes the
+      browser refuse it elsewhere.
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: the policy header is an allowlist of scripts that a page may run.'
+    - id: D3-OTF
+      fit: 'Closest fit: the header also limits where the page may send requests.'
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/javascript-api/overview
+      configuration: Record one fresh visit to each page that must not load Sift, and read its policy header with the audit
+        script.
+      functional: The recording shows the page itself and no request to any Sift host.
+      trigger: Every release that adds or changes a page template, and monthly.
+      failure: A page outside the list contacts a Sift host.
+      unknown: A page was not visited, the visit is not in the recording, or the recording is too old.
+      status: pack
+      technique: monitor-sift-1-1-unnamed-pages
+  '1.2':
+    at: [pages, csp]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Fixed titles, blank query values and an origin-only referrer leave no private text in the three text fields. Other
+        fields still go.
+    basis: Sift documents query redaction for the address and referrer. The title and path have no setting, so the page code
+      withholds the page view when they are not as approved.
+    d3fend:
+    - id: D3-CV
+      fit: 'Closest fit: the page text is checked against approved values before it is sent.'
+    - id: D3-CNE
+      fit: 'Closest fit: query values are removed from the address.'
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/javascript-api/overview
+      configuration: Keep a list of approved titles and paths, and compare it with the title, address and referrer in recorded
+        page views.
+      functional: Visits that carry a search, a fragment and a private referrer show that none of them is sent.
+      trigger: Every release that touches named pages.
+      failure: A title, path, query value, fragment or referrer outside the list was sent.
+      unknown: No page view was recorded, or the recording is too old.
+      status: pack
+      technique: monitor-sift-1-2-page-text
+  '1.3':
+    at: [filter]
+    coverage:
+      t1: blocks
+      t8: limits
+    coverage_notes:
+      t1: Only the named fields leave the browser. The title, address, referrer and fingerprint are not among them.
+      t8: A new version that adds fields to the known request has them removed. A hostile script could use other hosts, which
+        the policy header has to stop.
+    basis: A service worker sees every request from pages it controls and can replace it. The loader waits until the worker
+      controls the page, so an unfiltered start does not happen.
+    d3fend:
+    - id: D3-OTF
+    - id: D3-CNE
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/javascript-api/overview
+      configuration: Keep the list of named fields, and compare it with the field names in requests recorded at a proxy.
+      functional: The recording shows requests arriving at the beacon host with the named fields only.
+      trigger: Every release, and every change of the Sift script version.
+      failure: An unnamed field, another request type or another Sift address appears.
+      unknown: No page view was recorded, or the recording is too old.
+      status: pack
+      technique: monitor-sift-1-3-unnamed-fields
+  '1.4':
+    at: [app]
+    coverage:
+      t2: blocks
+    coverage_notes:
+      t2: With the option set on every launch, the SDK does not start collecting location. Fixed screen names keep private
+        text out of the same upload.
+    basis: SDK source on all platforms checks the option before it starts location updates. On iOS it must be set at each
+      launch.
+    d3fend:
+    - id: D3-ACH
+    public_use: []
+    monitoring:
+      source: https://github.com/SiftScience/sift-ios
+      configuration: Check in the build that each app turns location off, and keep a list of screen names.
+      functional: Capture an upload from a test phone that has granted location, and look for any location field.
+      trigger: Every app release and every SDK update.
+      failure: Any location field, or a screen name outside the list, is in the upload.
+      unknown: The upload holds no app activity, or is too old. Source text alone does not prove that the line runs.
+      status: pack
+      technique: monitor-sift-1-4-mobile-location
+  '1.5':
+    at: [relay]
+    coverage:
+      t2: blocks
+    coverage_notes:
+      t2: The relay drops location and every other unnamed field, also from app versions that are already installed and point
+        at it.
+    basis: The SDKs send JSON to a configurable address, so a service that you run can remove fields before it forwards them.
+    d3fend:
+    - id: D3-OTF
+    - id: D3-CNE
+    public_use: []
+    monitoring:
+      source: https://github.com/SiftScience/sift-ios
+      configuration: Keep the list of named fields and compare it with what the relay forwards.
+      functional: Send an upload with extra fields and capture what comes out on the far side.
+      trigger: Every relay change and every SDK update.
+      failure: A forwarded upload holds a field outside the list.
+      unknown: Nothing was forwarded, or the capture is too old.
+      status: pack
+      technique: monitor-sift-1-5-mobile-unnamed-fields
+  '1.6':
+    at: [allowlist]
+    coverage:
+      t3: blocks
+      t6: limits
+    coverage_notes:
+      t3: Fields outside the list are removed, and events outside it are never sent.
+      t6: Names, messages and other free text stay out of Sift, unless you put them on the list.
+    basis: All server events pass one function that copies approved fields into a new object and leaves the rest.
+    d3fend:
+    - id: D3-CV
+    - id: D3-CNE
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/events-api/overview
+      configuration: Keep the approved events and fields, and compare them with request bodies recorded in staging.
+      functional: Send each approved event with an extra field and confirm that it does not arrive.
+      trigger: Every release that touches event code, and quarterly.
+      failure: An unapproved event or field is in a recorded body.
+      unknown: An approved event was never seen, or the recording is too old.
+      status: pack
+      technique: monitor-sift-1-6-event-fields
+  '2.1':
+    at: [idp, console]
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: A stolen Sift password is of no use to an intruder once sign-in runs through the identity provider and password
+        login is closed.
+    basis: Sift states that it supports single sign-on through an identity provider. Whether password login closes at the
+      same time is not confirmed.
+    d3fend:
+    - id: D3-MFA
+    - id: D3-APA
+      fit: 'Closest fit: the identity provider becomes the one place where sign-in policy is set.'
+    public_use: []
+    monitoring:
+      source: https://sift.com/legal-and-compliance/trust-and-safety-security/
+      configuration: Review the sign-on setting in the console and the assignment of the Sift application in the identity
+        provider.
+      functional: Match a past console visit with a sign-in event in the identity provider, and try a password login with
+        a test account.
+      trigger: After sign-on changes, and quarterly.
+      failure: A password login works for a person covered by single sign-on.
+      unknown: Sift documents no public export of sign-in settings or events, and its help article needs a customer login,
+        so no check could be written.
+      status: gap
+  '2.2':
+    at: [console]
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: A narrow role limits which records and settings one stolen login reaches.
+    basis: Sift announced default roles and custom roles with control over individual features in 2019.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs
+      configuration: Compare the console user list and roles with the identity provider and job duties.
+      functional: Sign in as a case reviewer and confirm that developer pages are closed.
+      trigger: After staff changes, and quarterly.
+      failure: A person who left still has access, or a reviewer can open the API keys page.
+      unknown: No public API or export for users, roles or admin activity was found, so the list has to be read by hand.
+      status: gap
+  '2.3':
+    at: [keys]
+    coverage:
+      t5: limits
+    coverage_notes:
+      t5: A leaked key without the Privacy Rights permission cannot copy or delete user records through that API.
+    basis: Sift documents restricted keys by area, and a 403 answer for a key that lacks the Privacy Rights permission.
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: each key is limited to one application and purpose.'
+    - id: D3-CRO
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/privacy-rights-api/overview
+      configuration: Keep a list of key names and mark the ones allowed to make privacy requests.
+      functional: Ask with each key for a request that does not exist, and compare the answer with the list.
+      trigger: After any key change, and quarterly.
+      failure: A key outside the list gets an answer other than a refusal.
+      unknown: A key was not tested, another status came back, or the account does not have the API at all.
+      status: pack
+      technique: monitor-sift-2-3-key-scope
+  '2.4':
+    at: [mcp, assistant]
+    coverage:
+      t6: limits
+    coverage_notes:
+      t6: A personal sign-in with a narrow role limits what the assistant can read. Keeping sending tools out of the session
+        removes the way out.
+    basis: Sift documents OAuth sign-in and separate MCP keys that can be disabled or deleted. Its seven tools read and do
+      not change data.
+    d3fend:
+    - id: D3-AA
+    - id: D3-CTS
+      fit: 'Closest fit: one key or sign-in for each assistant and purpose.'
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs
+      configuration: Review the MCP keys in the console for production and sandbox, with an owner for each.
+      functional: Ask a test assistant for a user and confirm that a person is asked to approve the tool call.
+      trigger: After an assistant is added, and quarterly.
+      failure: A key has no owner, or an assistant with Sift access also has sending tools.
+      unknown: No public list or log of MCP keys and calls was found, so use cannot be checked from outside the console.
+      status: gap
+  '3.1':
+    at: [cdn, pages]
+    coverage:
+      t8: blocks
+      t1: limits
+    coverage_notes:
+      t8: The browser refuses a script whose content differs from the pinned hash.
+      t1: The set of fields cannot grow until you move to a new version.
+    basis: Sift publishes numbered script addresses with SHA-256 hashes for subresource integrity. Browsers enforce the hash.
+    d3fend:
+    - id: D3-SBV
+      fit: 'Closest fit: the browser checks the hash before it runs the script.'
+    - id: D3-TL
+      fit: 'Closest fit: only the reviewed library version loads.'
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs
+      configuration: Keep the approved address and hash, and compare them with the script that browsers received.
+      functional: A recording with response bodies shows the same content as the hash.
+      trigger: Every release, and monthly, because Sift withdraws old versions.
+      failure: Another script address loaded, or the content does not match.
+      unknown: No script or no body was recorded, or the recording is too old.
+      status: pack
+      technique: monitor-sift-3-1-script-version
+  '3.2':
+    at: [receiver]
+    coverage:
+      t7: blocks
+    coverage_notes:
+      t7: Without the signature key nobody can make a delivery that the receiver accepts.
+    basis: Sift signs each delivery with a key that only you and Sift hold, and recommends SHA-256.
+    d3fend:
+    - id: D3-MAN
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs
+      configuration: Confirm that the receiver has the production signature key and uses SHA-256.
+      functional: Send an unsigned and a wrongly signed delivery to staging, and confirm that both are refused.
+      trigger: Every receiver release, and after the key changes.
+      failure: A forged delivery gets a success answer.
+      unknown: A test is missing, another status came back, or the test is too old. Genuine deliveries need their own check.
+      status: pack
+      technique: monitor-sift-3-2-webhook-rejection
+  '4.1':
+    at: [privacy]
+    coverage:
+      t1: limits
+      t2: limits
+      t3: limits
+    coverage_notes:
+      t1: Deleting the affected users shortens how long private text stays at Sift.
+      t2: Deleting the affected users also removes their stored location, if Sift accepts the request.
+      t3: Deleting the affected users removes the extra fields along with everything else.
+    basis: The Privacy Rights API takes deletion requests for whole users. Sift reviews them and can refuse.
+    d3fend:
+    - id: D3-OE
+      fit: 'Closest fit: stored records are removed, on request and by the vendor.'
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/privacy-rights-api/overview
+      configuration: Keep the request IDs and ask for their status until none is open.
+      functional: Control 4.2 shows whether the data is gone for a test user.
+      trigger: After each batch, then weekly until settled.
+      failure: A request was rejected, or Sift cannot place the user.
+      unknown: A request is still in review, or is missing from the answer. Acceptance is not proof of deletion.
+      status: pack
+      technique: monitor-sift-4-1-deletion-status
+  '4.2':
+    at: [privacy, records]
+    coverage:
+      t1: detects
+      t2: detects
+      t3: detects
+    coverage_notes:
+      t1: Planted titles or addresses in the copy show that page text arrived.
+      t2: The copy may show a location for a test phone. Read it by hand, because its format is not documented.
+      t3: Planted profile text in the copy shows that an extra field arrived.
+    basis: An access request returns a copy of what Sift holds for one user.
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: it lists what the vendor holds about one user.'
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/privacy-rights-api/overview
+      configuration: Plant unique text as a test user, then request a copy.
+      functional: Search the returned copy for the planted text.
+      trigger: After each fix, and twice a year.
+      failure: The copy holds any planted text.
+      unknown: The file cannot be read, or the test user is not in it. Sift does not document how complete the copy is.
+      status: pack
+      technique: monitor-sift-4-2-planted-text-held
+  '5.1':
+    at: [release]
+    coverage:
+      t1: detects
+      t8: detects
+    coverage_notes:
+      t1: Planted text found in any request to Sift stops the release, whatever the field is called.
+      t8: A new script version that starts to send page text is caught in staging.
+    basis: A proxy outside the browser sees what really leaves, after the filter.
+    d3fend:
+    - id: D3-NTA
+    - id: D3-DEM
+      fit: 'Closest fit: the test shows which data goes from your site to the vendor.'
+    public_use: []
+    monitoring:
+      source: https://developers.sift.com/docs/curl/javascript-api/overview
+      configuration: Keep the planted texts and the pages that carry them.
+      functional: The recording shows the text on your own pages and not in any request to Sift.
+      trigger: Every release, and each new script or SDK version.
+      failure: Planted text is in an address, header or body sent to Sift.
+      unknown: Sift was not contacted, or the planted text never appeared. Hashed or otherwise encoded text is not found.
+      status: pack
+      technique: monitor-sift-5-1-planted-text-sent
+guide_gaps:
+- Console audit logs are not covered. No public documentation of a customer-visible log or export was found, so the guide tells
+  you to ask Sift.
+- How long Sift keeps data is not covered by a control. Its privacy notice gives no fixed period and no setting was found.
+- Opting out of training shared models is not covered. Sift says customer data trains models used across its network, and no
+  setting was found.
+vendor_check:
+  checked_on: '2027-01-01'
+  baseline: '2027-01-01'
+  result: none
+  sources: [sift-docs, sift-snippet, sift-script, sift-events, sift-privacy-api, sift-ios, sift-android, sift-react-native, sift-trust,
+    sift-service-privacy]
