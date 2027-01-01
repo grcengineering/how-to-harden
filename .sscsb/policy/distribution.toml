@@ -1,0 +1,62 @@
+# sscsb distribution & publishing policy (phase 6).
+#
+# Everything here is OPTIONAL and everything here is a SELF-DECLARED CLAIM.
+# sscsb reports claims as claims and evaluates their expiry; a claim never
+# upgrades a verdict, and an EXPIRED claim FAILS — a stale assertion about a
+# publishing account is exactly as actionable as an expired signing key.
+#
+# Publish targets are detected from the filesystem (Cargo.toml with [package],
+# a non-private package.json, pyproject.toml with [project], Formula/*.rb, a
+# *.nuspec, a winget *.installer.yaml). You only need [targets] to correct it.
+
+# [targets]
+# crates-io  = "auto"   # auto (believe the filesystem) | on | off
+# npm        = "auto"
+
+# How to Harden's root package.json only holds dev tooling (Playwright,
+# jsdom, resvg) for tests and the site build. It has no name and is not a
+# published package, so npm is not a publish target.
+[targets]
+npm = "off"
+# pypi       = "auto"
+# homebrew   = "auto"   # "on" if your tap's formulae live in another repo
+# chocolatey = "auto"
+# winget     = "auto"
+
+# ── Publishing accounts ─────────────────────────────────────────────────────
+# The far-left link: whoever can log in to the registry can publish under your
+# name. No registry API reports whether a second factor is phishing-resistant,
+# so `mfa` is a human claim with a date on it. `sscsb verify maintainer-mfa`
+# reads what the APIs DO expose (GitHub's two_factor_authentication, npm's
+# tfa.mode) and uses this block only for the part they cannot answer.
+#
+# [[account]]
+# target   = "npm"
+# identity = "your-npm-username"
+# mfa      = "webauthn-only"     # webauthn-only | webauthn | totp | none
+# attested = "2026-01-15"        # the day a human last confirmed the above
+# # attestation_file = ".sscsb/policy/attestations/npm-mfa.png"
+
+# ── Publishing credentials you have deliberately kept ───────────────────────
+# Trusted Publishing (OIDC) removes the credential entirely and is the right
+# answer for crates.io, npm and PyPI. Declare a token here only where no OIDC
+# path exists (Chocolatey's push key) or where you have decided to keep one
+# anyway — and then say what makes it defensible.
+#
+# [[token]]
+# target         = "chocolatey"
+# purpose        = "push key — Chocolatey has no OIDC path"
+# scoped         = true          # scoped to specific packages, not the account
+# cidr_allowlist = false         # restricted to known source addresses
+# issued         = "2026-01-01"
+# expires        = "2026-04-01"  # npm caps granular WRITE tokens at 90 days
+# stored_in      = "1Password / GitHub environment `release`"
+
+# ── Windows code signing ────────────────────────────────────────────────────
+# Authenticode is WinGet's and Chocolatey's real trust anchor, and it cannot be
+# verified from macOS or Linux. Recorded, with its expiry evaluated.
+#
+# [signing]
+# authenticode = true
+# subject      = "CN=Your Org, O=Your Org, C=US"
+# expires      = "2027-06-30"
