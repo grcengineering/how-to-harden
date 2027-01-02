@@ -1,3 +1,4 @@
+# hth-covers: packs/featureos/api packs/front/api packs/grammarly/config packs/textexpander/config
 """Offline contract checks for four scoped SSPM evidence packs."""
 import json
 import os

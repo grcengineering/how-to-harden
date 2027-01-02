@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/amazon-ecr/cli packs/amazon-ecr/monitoring
 """Offline ECR CLI contract checks with an exact allowlisted AWS stub."""
 
 import json

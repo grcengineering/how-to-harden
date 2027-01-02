@@ -1,3 +1,5 @@
+# hth-covers: packs/atlassian/monitoring packs/contentful/monitoring packs/gitlab/monitoring packs/jira-cloud/monitoring
+# hth-covers: packs/launchdarkly/monitoring packs/postman/monitoring packs/replit/monitoring packs/snyk/monitoring
 """Verify each published batch 22 observation against minimized local fixtures."""
 import json
 import subprocess

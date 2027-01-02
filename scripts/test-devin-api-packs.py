@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/devin/api
 """Offline contract tests for Devin GET-only packs; never contacts a tenant.
 
 Run: python3 scripts/test-devin-api-packs.py

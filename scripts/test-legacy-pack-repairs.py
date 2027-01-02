@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# hth-covers: packs/azure-devops/api packs/azure-devops/cli packs/bitbucket/config packs/dockerhub/cli
+# hth-covers: packs/hashicorp-vault/cli packs/hashicorp-vault/config packs/tableau/api packs/tableau/sdk
+# hth-covers: packs/wiz/api
 """Offline regressions for legacy Code Pack replacements. No network, SDK login or host installation."""
 import contextlib
 import io

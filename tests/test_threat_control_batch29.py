@@ -1,3 +1,5 @@
+# hth-covers: packs/copilot-studio/monitoring packs/google-gemini-enterprise/monitoring packs/google-vertex-ai/monitoring packs/microsoft-365-copilot/monitoring
+# hth-covers: packs/microsoft-365/monitoring packs/microsoft-defender-for-office-365/monitoring packs/microsoft-foundry/monitoring packs/microsoft-power-platform/monitoring
 """Verify offline observations across tenant, agent, resource and policy boundaries."""
 import json
 import subprocess

@@ -1,3 +1,5 @@
+# hth-covers: packs/auth0/monitoring packs/beyondtrust/monitoring packs/cyberark/monitoring packs/duo/monitoring
+# hth-covers: packs/hypr/monitoring packs/jumpcloud/monitoring packs/onelogin/monitoring packs/ping-identity/monitoring
 """Exercise each batch-ten monitoring CLI with scoped synthetic evidence."""
 import copy
 import json

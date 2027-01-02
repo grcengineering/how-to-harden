@@ -1,3 +1,4 @@
+# hth-covers: packs/druva/api packs/idrive/config packs/nintex-ce-platform/config packs/uipath-automation-cloud/api
 """Test backup and workflow hardening packs with local evidence only."""
 
 import json

@@ -1,3 +1,5 @@
+# hth-covers: packs/adp/monitoring packs/bamboohr/monitoring packs/greenhouse/monitoring packs/gusto/monitoring
+# hth-covers: packs/paylocity/monitoring packs/rippling/monitoring packs/sap-successfactors/monitoring packs/workday/monitoring
 """Run every batch-eight monitoring pack against minimized synthetic observations."""
 import copy
 import json

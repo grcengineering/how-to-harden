@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/ziphq/api
 """Offline executable contract tests. Mock curl only; never use a real tenant."""
 import json
 import os

@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// hth-covers: packs/grok-build/config packs/grok-build/cli
 /** Offline boundary tests: real Bun TOML parsing, synthetic grok only, no product calls. */
 import { afterAll, test, expect } from "bun:test";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, readdirSync, statSync, rmSync } from "node:fs";

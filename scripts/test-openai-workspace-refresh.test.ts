@@ -1,3 +1,5 @@
+// hth-covers: packs/chatgpt-dots/api packs/chatgpt-dots/config packs/chatgpt-enterprise/api packs/chatgpt-work-codex/cli
+// hth-covers: packs/chatgpt-work-codex/config
 import {test,expect,afterAll} from 'bun:test';
 import {mkdtemp,mkdir,writeFile,chmod,readFile,stat,rm,readdir,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';

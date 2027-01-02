@@ -1,3 +1,4 @@
+# hth-covers: packs/arcgis-online/api packs/bird-email/api packs/blueshift/config
 """Offline request, evidence scope, and failure checks for SSPM packs."""
 import json
 import os

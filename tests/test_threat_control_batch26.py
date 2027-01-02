@@ -1,3 +1,5 @@
+# hth-covers: packs/alertmedia/monitoring packs/articulate-360/monitoring packs/envoy/monitoring packs/genesys-cloud-cx/monitoring
+# hth-covers: packs/kustomer/monitoring packs/servicenow/monitoring packs/textexpander/monitoring packs/ukg/monitoring
 """Cross-check batch 26's offline observations, scopes and generated excerpts."""
 import json
 import subprocess

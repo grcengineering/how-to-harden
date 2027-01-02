@@ -1,3 +1,5 @@
+// hth-covers: packs/tailscale/sdk
+
 package main
 
 import (

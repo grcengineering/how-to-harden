@@ -1,3 +1,5 @@
+# hth-covers: packs/alteryx-designer-cloud/monitoring packs/domo/monitoring packs/fullstory/monitoring packs/google-analytics-360/monitoring
+# hth-covers: packs/heap/monitoring packs/mixpanel/monitoring packs/pendo/monitoring packs/statsig/monitoring
 """Exercise the eight analytics guides against synthetic local evidence."""
 import json
 from pathlib import Path

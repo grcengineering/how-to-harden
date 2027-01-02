@@ -1,3 +1,4 @@
+# hth-covers: packs/arcgis-online/monitoring packs/aws/monitoring packs/claude-tag/monitoring packs/salesforce/monitoring
 """Offline pack checks and corpus/linkage regression fixtures."""
 import json
 import shutil

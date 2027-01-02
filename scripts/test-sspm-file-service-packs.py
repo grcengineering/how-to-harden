@@ -1,3 +1,5 @@
+# hth-covers: packs/egnyte/api packs/egnyte/cli packs/files-com/api packs/files-com/cli
+# hth-covers: packs/sharefile/api packs/tresorit/cli
 """Offline behavior for Egnyte, Files.com, ShareFile and Tresorit packs."""
 import json
 import os

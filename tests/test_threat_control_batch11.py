@@ -1,3 +1,5 @@
+# hth-covers: packs/azure-devops/monitoring packs/bitbucket/monitoring packs/buildkite/monitoring packs/circleci/monitoring
+# hth-covers: packs/dockerhub/monitoring packs/harness/monitoring packs/jenkins/monitoring packs/jfrog/monitoring
 """Exercise each batch-eleven monitoring CLI with scoped synthetic evidence."""
 import copy
 import json

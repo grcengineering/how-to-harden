@@ -1,3 +1,5 @@
+# hth-covers: packs/aqua-security/monitoring packs/armis-centrix/monitoring packs/black-kite/monitoring packs/bright-security/monitoring
+# hth-covers: packs/cisco-umbrella/monitoring packs/netskope/monitoring packs/qualys/monitoring packs/rapid7/monitoring
 """Evaluate batch 19 monitoring excerpts with synthetic local evidence."""
 import json
 from pathlib import Path

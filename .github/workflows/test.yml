@@ -53,35 +53,11 @@ jobs:
       - name: Require complete guide coverage
         if: github.event_name == 'pull_request' || github.event_name == 'push' || inputs.full_model_coverage
         run: python3 scripts/validate_threat_control_models.py --full
-      - name: AWS ECR and Credential Broker pack safety tests (offline)
-        run: |
-          python3 scripts/test-amazon-ecr-packs.py
-          python3 scripts/test-aws-credential-broker-packs.py
-      - name: Source-discovery fixture integrity (offline)
-        run: make test-source-discovery-fixtures
-      - name: GitHub signature policy pack tests (offline)
-        run: python3 -m unittest discover -s tests -p 'test_github_signature_policy.py'
-      - name: Coding-agent hardening pack safety tests (offline)
-        run: make test-agent-hardening-packs
-      - name: Factory pack safety tests (offline)
-        run: make test-factory-packs
-      - name: Tailscale pack safety tests (offline)
-        run: make test-tailscale-packs
-      - name: Pluto reconciliation pack safety tests (offline)
-        run: |
-          python3 scripts/test-pluto-anthropic.py
-          python3 scripts/test-pluto-crosscut-packs.py
-          python3 scripts/test-pluto-browser-inventory.py
-          python3 scripts/test-pluto-n8n.py
-          python3 -m unittest discover -s tests -p 'test_copilot_studio_packs.py'
-      - name: Slack and Snowflake policy pack safety tests (offline)
-        run: |
-          python3 scripts/test-slack-token-rotation.py
-          python3 scripts/test-snowflake-weekly.py
-      - name: GitHub deletion policy pack safety tests (offline)
-        run: python3 scripts/test-github-deletion-policy.py
-      - name: Claude self-hosted runner pack safety tests (offline)
-        run: make test-claude-runner-packs
+      # One runner finds the offline test files by name, so a new test file
+      # needs no wiring here. A file that needs special setup stays in its own
+      # workflow and is listed under run_elsewhere in tests/test-wiring.yml.
+      - name: Offline pack and tool tests (every test file found by name)
+        run: make test-offline
 
   # ─── Pack Validation (validate-packs.sh — 17 checks) ───────────────────────
   # This job exists because the repo already owned the detectors and never ran
@@ -114,6 +90,12 @@ jobs:
       # that goes green when it could not look is worse than no gate.
       - name: Touched packs (blocking)
         run: bash scripts/validate-packs.sh --touched
+      # Fails when a test file runs in no pull-request workflow, when a pack
+      # folder with scripts has no test, or when this PR adds or changes a
+      # pack script in a folder no test covers (known debt included).
+      # Exceptions and known debt: tests/test-wiring.yml.
+      - name: Every test file runs on GitHub, and touched pack scripts have a test (blocking)
+        run: make check-test-wiring
       - name: Whole corpus (advisory — coverage + debt visibility)
         run: bash scripts/validate-packs.sh --all
         continue-on-error: true

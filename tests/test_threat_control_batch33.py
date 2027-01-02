@@ -1,3 +1,5 @@
+# hth-covers: packs/anodot/monitoring packs/assembled-ai/monitoring packs/assembled-wfm/monitoring packs/assembled/monitoring
+# hth-covers: packs/automox/monitoring packs/blueshift/monitoring packs/businessmap/monitoring packs/celonis/monitoring
 """Offline monitoring of company, product, integration and tenant boundaries."""
 import json
 import subprocess

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/claude-tag/api packs/claude-tag/cli packs/claude-tag/sdk
 """Offline API fixtures only; never uses real credentials or tenant APIs."""
 import json, os, pathlib, subprocess, tempfile, unittest, importlib.util
 from types import SimpleNamespace as NS

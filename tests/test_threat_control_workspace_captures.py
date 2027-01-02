@@ -1,3 +1,5 @@
+# hth-covers: packs/airtable/monitoring packs/asana/monitoring packs/clickup/monitoring packs/linear/monitoring
+# hth-covers: packs/miro/monitoring packs/monday/monitoring packs/notion/monitoring packs/smartsheet/monitoring
 """Offline CLI contracts for the eight batch-four workspace models."""
 import copy
 import json

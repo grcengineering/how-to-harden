@@ -1,3 +1,4 @@
+# hth-covers: packs/snowflake/cli
 """Offline argument/guard checks; never connects to Snowflake."""
 import os
 import pathlib

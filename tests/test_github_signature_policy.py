@@ -1,3 +1,4 @@
+# hth-covers: packs/github/api
 """Offline transport contract for GitHub's signed-commit policy audit."""
 
 import json

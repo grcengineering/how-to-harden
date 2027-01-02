@@ -1,3 +1,5 @@
+// hth-covers: packs/claude-enterprise/lib packs/claude-enterprise/sdk packs/claude-enterprise/api packs/claude-enterprise/config
+// hth-covers: packs/claude-enterprise/cli packs/anthropic-claude/api packs/anthropic-claude/config packs/anthropic-claude/sdk
 import {test,expect,describe} from 'bun:test';
 import {mkdtempSync,writeFileSync,readFileSync,readdirSync,statSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';

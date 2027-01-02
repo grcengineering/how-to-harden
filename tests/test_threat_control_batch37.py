@@ -1,3 +1,5 @@
+# hth-covers: packs/n8n/monitoring packs/nintex-ce-platform/monitoring packs/niteshift/monitoring packs/notta/monitoring
+# hth-covers: packs/ona/monitoring packs/poke/monitoring packs/qualtrics-xm/monitoring packs/shopify/monitoring
 """Exercise each batch 37 observation against an independent local baseline."""
 import json
 import subprocess

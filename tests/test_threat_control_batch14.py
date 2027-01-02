@@ -1,3 +1,5 @@
+# hth-covers: packs/docuware/monitoring packs/egnyte/monitoring packs/files-com/monitoring packs/imanage-work/monitoring
+# hth-covers: packs/sharefile/monitoring packs/syncplicity/monitoring packs/tresorit/monitoring packs/zoho-workdrive/monitoring
 """Exercise each batch-fourteen monitoring CLI with scoped synthetic evidence."""
 import copy
 import json

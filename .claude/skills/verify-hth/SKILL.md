@@ -102,6 +102,18 @@ bash scripts/validate-packs.sh {vendor}      # then read the coverage lines for 
 
 > Until now this battery ran `validate-guides.sh` and `sync-packs-to-data.sh` and **never ran the pack validator at all** — so every authoring skill terminated in a check that could not see pack quality or coverage. That is how nine packs shipped for one vendor with three of them containing no code, all of it structurally valid and fully "verified."
 
+## Check 6a — Every test file runs on GitHub (always)
+
+```bash
+make check-test-wiring
+make test-offline
+```
+
+**Pass:** `check-test-wiring` ends `test wiring: OK` and `test-offline` reports `0 failed`. The check fails when a test file (`tests/test_*.py`, `scripts/test-*.py`, `scripts/test-*.ts`, or a Go `packs/**/*_test.go` or Terraform `packs/**/*.tftest.hcl` test, which need their own `go test` or `terraform test` step) runs in no pull-request workflow, when a pack folder `packs/{vendor}/{type}/` with scripts (`.sh`, `.py`, `.ps1`, `.js`, `.ts`, `.go`, …) has no test that runs on GitHub and names it in an `hth-covers:` line, or when this branch adds or changes a script in such a folder, even one listed as known debt. CI runs it in the Pack Validation job and runs `make test-offline` in Content Lint.
+**On fail:** add or extend a test named `tests/test_{vendor}_packs.py` or `scripts/test-{vendor}-packs.py` (or `scripts/test-{vendor}-*.test.ts` for Bun) with `# hth-covers: packs/{vendor}/{type}` for each folder it runs; `make test-offline` picks it up with no wiring. A test that needs setup Content Lint lacks goes in its own workflow and under `run_elsewhere` in `tests/test-wiring.yml` with a reason. Never add a folder to `folders_without_tests`: that list is debt from 2027-01-02 and only shrinks.
+
+> Sift's tests, and sixteen others, passed locally and never ran on GitHub, because `test.yml` named each pack's tests by hand and nothing noticed a file it missed.
+
 ## Check 6b — Threat & Control Model diagram (when a model, its guide's controls, or the renderer changed)
 
 ```bash

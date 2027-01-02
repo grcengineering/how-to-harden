@@ -1,3 +1,4 @@
+# hth-covers: packs/alteryx-designer-cloud/api packs/aptible/cli packs/couchbase-capella/api packs/redis-cloud/api
 """Exercise HTH pack entry points without calls to real vendor services."""
 
 import json

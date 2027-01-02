@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// hth-covers: packs/grok-api/api packs/grok-api/config packs/cursor-cloud-agents/api packs/cursor-origin/api
+// hth-covers: packs/grok-bot/api
 // Synthetic transport and shell-boundary regression tests. Never calls vendor APIs.
 import {test,expect,afterEach,afterAll} from 'bun:test';
 import {mkdtempSync,writeFileSync,rmSync,readdirSync,readFileSync} from 'node:fs';

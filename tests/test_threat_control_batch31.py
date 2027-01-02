@@ -1,3 +1,5 @@
+# hth-covers: packs/grok-api/monitoring packs/grok-bot/monitoring packs/grok-build/monitoring packs/grok/monitoring
+# hth-covers: packs/hugging-face/monitoring packs/openai-ads/monitoring packs/perplexity/monitoring packs/weights-biases/monitoring
 """Exercise the eight guides' local projections and product boundaries."""
 import json
 import subprocess
