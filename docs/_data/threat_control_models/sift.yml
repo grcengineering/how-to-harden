@@ -6,7 +6,7 @@ diagram_description: Your web pages, mobile app and servers send data to Sift's 
 sources:
   anthropic-notice:
     title: Chat titles and location data erroneously shared with our fraud prevention provider
-    date: December 2026
+    date: Undated page, data shared to December 2026
     by: Anthropic
     url: https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider
   sift-docs:
@@ -56,17 +56,17 @@ sources:
     url: https://sift.com/legal-and-compliance/trust-and-safety-security/
   sift-sso:
     title: Configuring Single Sign-On (help article, public)
-    date: No date on page (2022 copyright), read 2027-01-02
+    date: Last updated 2020-11-10, read 2027-01-02
     by: Sift
     url: https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On
   sift-roles:
     title: Setting User Roles & Permissions (help article, public)
-    date: No date on page, read 2027-01-02
+    date: Last updated 2023-08-23, read 2027-01-02
     by: Sift
     url: https://siftscience.zendesk.com/hc/en-us/articles/360019939274-Setting-User-Roles-Permissions
   sift-2fa:
     title: How do I enable two-factor authentication? (help article, public)
-    date: No date on page, read 2027-01-02
+    date: Last updated 2024-04-02, read 2027-01-02
     by: Sift
     url: https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication
   sift-service-privacy:
@@ -84,7 +84,8 @@ caveats:
 - The Anthropic notice says what was shared and gives no technical cause. Placing it on the paths that carry titles, addresses
   and location is this model's reading.
 - Sift's help articles on single sign-on, roles and two-factor authentication are readable without a customer login and were
-  read on 2027-01-02. They show no date, and the console paths they give have not been checked in a live console.
+  read on 2027-01-02. The help center records them as last updated on 2020-11-10, 2023-08-23 and 2024-04-02, so the console
+  may have changed, and the console paths they give have not been checked in a live console.
 - ATT&CK describes attackers. On the three accidental paths its techniques name the nearest effect, not an intruder.
 - ATT&CK, ATLAS and D3FEND ids are checked against the committed taxonomy. A match is no evidence that a setting works.
 zones:
