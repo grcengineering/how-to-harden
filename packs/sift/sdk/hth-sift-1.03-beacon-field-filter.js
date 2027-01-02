@@ -37,7 +37,12 @@ const SIFT_SCRIPT_URL = 'https://cdn.sift.com/js/s-122.js';
 // Every request to these hosts and their subdomains passes through this filter.
 const SIFT_HOSTS = ['sift.com', 'siftscience.com', 'hexagon-analytics.com'];
 
-const isSiftHost = (hostname) => SIFT_HOSTS.some((h) => hostname === h || hostname.endsWith(`.${h}`));
+// A trailing dot ("hexagon-analytics.com.") names the same host, so drop one before
+// matching. The exact beacon and script checks below stay strict, so such a request is dropped.
+const isSiftHost = (hostname) => {
+  const host = hostname.endsWith('.') ? hostname.slice(0, -1) : hostname;
+  return SIFT_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+};
 
 // Returns the trimmed address, or null when the request has an unknown shape.
 // The file name must look random (letters and digits), so it cannot carry page text.

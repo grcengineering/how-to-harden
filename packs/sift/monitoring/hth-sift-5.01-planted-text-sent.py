@@ -71,7 +71,8 @@ def sift_requests(har):
     """Entries in a HAR file that went to any Sift host."""
     found = []
     for entry in har["log"]["entries"]:
-        host = urlsplit(entry["request"]["url"]).hostname or ""
+        # A trailing dot names the same host; exact beacon and script checks stay strict.
+        host = (urlsplit(entry["request"]["url"]).hostname or "").removesuffix(".")
         if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
             found.append(entry)
     return found

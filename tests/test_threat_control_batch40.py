@@ -75,6 +75,11 @@ class SiftObservations(unittest.TestCase):
         capture["pages"][1]["har"]["log"]["entries"].append(
             {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": "https://cdn.sift.com/s.js"}})
         self.verdict(key, "FAIL", capture, notes=["/chat"])
+        # COD-410: a trailing dot names the same Sift host.
+        key, capture = self.case("1-1")
+        capture["pages"][1]["har"]["log"]["entries"].append(
+            {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": "https://hexagon-analytics.com./images/a1.gif?bk=1"}})
+        self.verdict(key, "FAIL", capture, notes=["/chat"])
         key, capture = self.case("1-1")
         self.verdict(key, "UNKNOWN", {"pages": capture["pages"][:1]})
         capture["pages"][1]["har"]["log"]["entries"][0]["request"]["url"] = "https://shop.example/login"
@@ -111,6 +116,12 @@ class SiftObservations(unittest.TestCase):
         key, capture = self.case("1-2")
         capture["log"]["entries"].pop()
         self.verdict(key, "UNKNOWN", capture)
+        # COD-410: a beacon to the same host written with a trailing dot is read too.
+        key, capture = self.case("1-2")
+        entry = copy.deepcopy(capture["log"]["entries"][-1])
+        entry["request"]["url"] = "https://hexagon-analytics.com./images/a2.gif?t=Chat%3A%20divorce"
+        capture["log"]["entries"].append(entry)
+        self.verdict(key, "FAIL", capture, notes=["t (page title)"])
 
     def test_web_fields(self):
         key, capture = self.case("1-3")
@@ -140,6 +151,15 @@ class SiftObservations(unittest.TestCase):
             entry["request"].update(method=method, url=url)
             capture["log"]["entries"].insert(-1, entry)
             with self.subTest(method=method, url=url):
+                self.verdict(key, "FAIL", capture)
+        # COD-410: trailing-dot Sift hosts are Sift requests, and not the approved beacon or script.
+        for url in ("https://hexagon-analytics.com./images/a2.gif?bk=1&secret=x",
+                    "https://cdn.sift.com./js/s-122.js", "https://api3.siftscience.com./v3/x"):
+            key, capture = self.case("1-3")
+            entry = copy.deepcopy(capture["log"]["entries"][-1])
+            entry["request"]["url"] = url
+            capture["log"]["entries"].insert(-1, entry)
+            with self.subTest(url=url):
                 self.verdict(key, "FAIL", capture)
         key, capture = self.case("1-3")
         capture["log"]["entries"][-1]["request"]["url"] = "https://nothexagon-analytics.com/images/a.gif?t=1"
@@ -230,6 +250,12 @@ class SiftObservations(unittest.TestCase):
         key, capture = self.case("3-1")
         capture["log"]["entries"][1]["request"]["url"] = "https://cdn.sift.com/s.js"
         self.verdict(key, "UNKNOWN", capture, {**FIXTURES[key]["approval"], "script": "https://cdn.sift.com/s.js"})
+        # COD-410: a second script load from the same host written with a trailing dot.
+        key, capture = self.case("3-1")
+        entry = copy.deepcopy(capture["log"]["entries"][1])
+        entry["request"]["url"] = "https://cdn.sift.com./js/s.js"
+        capture["log"]["entries"].insert(2, entry)
+        self.verdict(key, "FAIL", capture)
 
     def test_webhook_rejection(self):
         key, capture = self.case("3-2")
@@ -335,6 +361,12 @@ class SiftObservations(unittest.TestCase):
                 self.verdict(key, "PASS", capture)
             else:
                 self.verdict(key, "FAIL", capture, notes=["planted text in a Sift request " + note])
+        # COD-410: planted text sent to the same Sift host written with a trailing dot.
+        key, capture = self.case("5-1")
+        entry = copy.deepcopy(capture["log"]["entries"][-1])
+        entry["request"]["url"] = "https://hexagon-analytics.com./images/a2.gif?bk=1&t=hth-title-7f3a"
+        capture["log"]["entries"].append(entry)
+        self.verdict(key, "FAIL", capture, notes=["planted text in a Sift request address"])
         key, capture = self.case("5-1")
         self.verdict(key, "UNKNOWN", {"log": {"entries": capture["log"]["entries"][1:]}})
         self.verdict(key, "UNKNOWN", {"log": {"entries": capture["log"]["entries"][:2]}})

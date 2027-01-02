@@ -104,6 +104,9 @@ for (const [u, m] of [['https://cdn.sift.com/collect?t=Secret'], ['https://b.sif
   ['https://api3.siftscience.com/v3/x?t=Secret'], ['https://cdn.sift.com/x', 'POST'], ['https://cdn.sift.com/js/s-122.js', 'POST'],
   ['https://cdn.sift.com/js/s-122.js?t=Secret'], ['https://cdn.sift.com/js/s.js'], ['https://eu.hexagon-analytics.com/images/ab.gif?bk=k'],
   ['https://hexagon-analytics.com/images/sam%40example.com.gif?bk=k']]) assert.equal(ask(u, m), 'blocked', u);
+// COD-410: a trailing dot names the same host, so it is filtered too, and dropped.
+for (const u of ['https://hexagon-analytics.com./images/ab.gif?bk=k&t=Secret', 'https://cdn.sift.com./js/s-122.js',
+  'https://cdn.sift.com./js/s.js', 'https://api3.siftscience.com./v3/x?t=Secret']) assert.equal(ask(u), 'blocked', u);
 for (const u of ['https://cdn.sift.com/js/s-122.js', 'https://nothexagon-analytics.com/images/a.gif?t=1', 'https://shop.example/x']) assert.equal(ask(u), 'untouched');
 assert.equal(calls.length, 1);
 // Page half.
