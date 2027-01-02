@@ -1,3 +1,4 @@
+# hth-covers: packs/cloudflare/monitoring packs/couchbase-capella/monitoring packs/fastly/monitoring packs/grafana-cloud/monitoring
 """Offline vendor-shaped captures. No credentials or network access."""
 import json
 import subprocess

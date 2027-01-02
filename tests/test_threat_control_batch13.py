@@ -1,3 +1,5 @@
+# hth-covers: packs/abnormal/monitoring packs/bird-email/monitoring packs/gmail/monitoring packs/google-chat/monitoring
+# hth-covers: packs/mimecast/monitoring packs/proofpoint/monitoring packs/sendgrid/monitoring packs/twilio/monitoring
 """Exercise each batch-thirteen monitoring CLI with scoped synthetic evidence."""
 import copy
 import json

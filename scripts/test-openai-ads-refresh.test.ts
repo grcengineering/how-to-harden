@@ -1,3 +1,4 @@
+// hth-covers: packs/openai-ads/sdk packs/openai-ads/api packs/openai-ads/config
 // Public-contract fixtures only; no account, key creation or OpenAI request.
 // Requires actual openai@7.51.0. Sources and limitations in Ads coverage ledger.
 import { afterAll, describe, expect, test } from "bun:test";

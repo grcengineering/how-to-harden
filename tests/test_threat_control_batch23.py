@@ -1,3 +1,5 @@
+# hth-covers: packs/adobe-admin-console/monitoring packs/adobe-commerce/monitoring packs/adobe-creative-cloud/monitoring packs/adobe-workfront/monitoring
+# hth-covers: packs/guidewire-cloud/monitoring packs/oracle-fusion-cloud-erp/monitoring packs/oracle-hcm/monitoring packs/veeva-vault/monitoring
 """Verify the eight batch 23 models and their offline evidence boundaries."""
 import json
 import subprocess

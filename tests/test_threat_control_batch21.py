@@ -1,3 +1,5 @@
+# hth-covers: packs/cisco-meraki/monitoring packs/cisco-secure-access/monitoring packs/cyera/monitoring packs/microsoft-azure/monitoring
+# hth-covers: packs/orca/monitoring packs/tenable/monitoring packs/wiz/monitoring packs/zscaler/monitoring
 """Exercise scoped network and cloud policy observations with local fixtures."""
 import json
 import subprocess

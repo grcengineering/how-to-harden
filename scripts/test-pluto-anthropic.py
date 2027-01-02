@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/anthropic-claude/cli packs/anthropic-claude/config
 """Offline regression tests; never access a tenant or run third-party plugins."""
 import json, os, re, subprocess, tempfile, unittest
 from pathlib import Path

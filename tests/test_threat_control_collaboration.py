@@ -1,3 +1,4 @@
+# hth-covers: packs/15five/monitoring packs/aha-roadmaps/monitoring packs/basecamp/monitoring packs/trello/monitoring
 """Exercise published monitoring packs with synthetic, minimized vendor responses."""
 import json
 import subprocess

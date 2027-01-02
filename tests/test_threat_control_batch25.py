@@ -1,3 +1,5 @@
+# hth-covers: packs/coda/monitoring packs/dochub/monitoring packs/document360/monitoring packs/front/monitoring
+# hth-covers: packs/gong/monitoring packs/goto-meeting/monitoring packs/ringcentral-ringex/monitoring packs/webex/monitoring
 """Check batch 25's linked monitoring sources against synthetic observations."""
 import json
 import subprocess

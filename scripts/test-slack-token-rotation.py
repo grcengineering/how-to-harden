@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/slack/api packs/slack/cli packs/slack/config
 """Offline subprocess fixtures only; no Slack requests or credentials."""
 import json, os, pathlib, subprocess, tempfile, unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]

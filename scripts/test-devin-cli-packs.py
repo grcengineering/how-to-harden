@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/devin-cli/cli packs/devin-cli/config packs/devin-cli/monitoring
 """Offline fixtures for Devin CLI packs. No Devin installation/account required."""
 import json
 import os

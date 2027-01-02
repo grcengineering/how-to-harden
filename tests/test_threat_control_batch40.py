@@ -1,3 +1,4 @@
+# hth-covers: packs/sift/monitoring
 """Sift monitoring checks, exercised offline with synthetic captures."""
 import copy
 import importlib.util

@@ -1,3 +1,5 @@
+# hth-covers: packs/box/monitoring packs/docusign/monitoring packs/figma/monitoring packs/intercom/monitoring
+# hth-covers: packs/mural/monitoring packs/slack/monitoring packs/zendesk/monitoring packs/zoom/monitoring
 """Exercise batch 5 monitoring packs through their published offline entry points."""
 import copy
 import json

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/n8n/cli
 """Offline native n8n environment serialization and CLI boundaries."""
 import os
 from pathlib import Path

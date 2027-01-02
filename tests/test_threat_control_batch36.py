@@ -1,3 +1,5 @@
+# hth-covers: packs/knowbe4/monitoring packs/krisp/monitoring packs/langchain/monitoring packs/lokalise/monitoring
+# hth-covers: packs/lovable/monitoring packs/make/monitoring packs/mentlio/monitoring packs/mulesoft-anypoint/monitoring
 """Exercise local evidence for all eight batch 36 guides."""
 import json
 import subprocess

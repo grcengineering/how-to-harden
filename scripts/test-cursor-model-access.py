@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/cursor/api
 """Offline contract/safety tests; fake HTTP transport, not a live tenant validation."""
 import copy
 import json

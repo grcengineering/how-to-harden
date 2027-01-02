@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/factory/api packs/factory/cli packs/factory/config packs/factory/sdk
 """Offline safety/contract tests; fake curl, Droid and SDK never contact Factory.
 
 Run: python3 scripts/test-factory-packs.py

@@ -1,3 +1,5 @@
+# hth-covers: packs/anaplan/monitoring packs/braze/monitoring packs/captivateiq/monitoring packs/customer-io/monitoring
+# hth-covers: packs/gainsight-px/monitoring packs/google-ads/monitoring packs/klaviyo/monitoring packs/mailchimp/monitoring
 """Exercise batch 24's local observations and their evidence boundaries."""
 import json
 import subprocess

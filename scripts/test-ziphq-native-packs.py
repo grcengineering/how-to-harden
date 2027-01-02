@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/ziphq/api
 """Offline Zip native API contracts; mock curl, no credentials or live calls."""
 import json
 import os

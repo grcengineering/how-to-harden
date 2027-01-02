@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/google-gemini-enterprise/api packs/google-gemini-enterprise/cli
 """Offline contract checks. Neither gcloud nor curl can reach real services."""
 from pathlib import Path
 import os,json,subprocess as sp,tempfile

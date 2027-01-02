@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/calendly/api packs/canva/api packs/clickup/api packs/trello/api
 """Offline contract checks. No tenant, credentials, or real network I/O."""
 import json
 import os

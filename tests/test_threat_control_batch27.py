@@ -1,3 +1,5 @@
+# hth-covers: packs/anthropic-api/monitoring packs/anthropic-claude/monitoring packs/chatgpt-dots/monitoring packs/chatgpt-enterprise/monitoring
+# hth-covers: packs/chatgpt-work-codex/monitoring packs/claude-code/monitoring packs/claude-enterprise/monitoring packs/openai-api/monitoring
 """Verify the batch 27 projections against independent synthetic baselines."""
 import json
 import subprocess

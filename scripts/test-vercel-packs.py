@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/vercel/api packs/vercel/cli packs/vercel/config
 """Offline regression tests. Only stubbed vendor commands, never tenant access."""
 import json
 import os

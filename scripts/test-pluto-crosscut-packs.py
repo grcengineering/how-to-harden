@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/circleci/cli packs/github/cli packs/github/config
 """Offline command-contract tests; no tenant, network, or actual credentials."""
 import os, pathlib, subprocess, tempfile, unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]

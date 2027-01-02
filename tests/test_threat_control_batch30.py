@@ -1,3 +1,5 @@
+# hth-covers: packs/amazon-bedrock/monitoring packs/cisco-ai-defense/monitoring packs/coveo/monitoring packs/glean/monitoring
+# hth-covers: packs/google-drive/monitoring packs/google-workspace/monitoring packs/microsoft-dynamics-365/monitoring packs/salesforce-agentforce/monitoring
 """Check the local observation contract and batch 30 product boundaries."""
 import json
 import subprocess

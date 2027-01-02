@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/inspect/api
 """Offline contract/safety tests. No network or Inspect credentials used."""
 import json
 import os

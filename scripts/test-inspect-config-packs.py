@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/inspect/config
 """Offline contract tests. No Inspect/AWS credentials or network requests."""
 import json
 from pathlib import Path

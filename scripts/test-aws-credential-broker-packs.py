@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/aws-iam-credential-broker/cli packs/aws-iam-credential-broker/sdk
 """Exercise scoped AWS IAM Credential Broker packs with offline fixtures."""
 
 import contextlib

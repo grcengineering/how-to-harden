@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/businessmap/api packs/kanban-tool/api packs/lucidchart/api packs/youtrack-cloud/api
 """Exercise each HTH pack's entry point against local command stubs."""
 import json
 import os

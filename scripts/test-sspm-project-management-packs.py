@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/basecamp/cli packs/coda/api packs/mural/api packs/wrike/api
 """Exercise each HTH pack's entry point against local command stubs."""
 import json
 import os

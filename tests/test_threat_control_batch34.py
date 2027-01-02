@@ -1,3 +1,5 @@
+# hth-covers: packs/convo/monitoring packs/crowdin-enterprise/monitoring packs/deepwiki/monitoring packs/drata/monitoring
+# hth-covers: packs/expiration-reminder/monitoring packs/featureos/monitoring packs/fenic/monitoring packs/grammarly/monitoring
 """Check offline observations across the eight batch 34 product boundaries."""
 import json
 import subprocess

@@ -11,7 +11,7 @@
 .PHONY: help test test-all lint lint-content test-build \
         test-build-jekyll test-build-sync validate-packs test-vercel-packs test-cognition-packs test-factory-packs test-sift-packs test-tailscale-packs test-tailscale-sdk test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs
 
-.PHONY: test-threat-control-models
+.PHONY: test-threat-control-models test-offline check-test-wiring
 
 # ─── Default ──────────────────────────────────────────────────────────────────
 
@@ -21,11 +21,17 @@ help: ## Show available targets
 
 # ─── Top-level ────────────────────────────────────────────────────────────────
 
-test: lint test-build-sync test-vercel-packs test-cognition-packs test-factory-packs test-sift-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run local-safe tests (no live tenants or Jekyll required)
+test: lint check-test-wiring test-build-sync test-offline ## Run local-safe tests (no live tenants or Jekyll required)
 
-test-all: lint test-build test-vercel-packs test-cognition-packs test-factory-packs test-sift-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run all tests including Jekyll build (requires Ruby)
+test-all: lint check-test-wiring test-build test-offline ## Run all tests including Jekyll build (requires Ruby)
 
 test test-all: test-threat-control-models
+
+test-offline: ## Run every offline test file found by name (tests/test_*.py, scripts/test-*.py, scripts/test-*.ts); no wiring needed
+	@python3 scripts/offline-tests.py run
+
+check-test-wiring: ## Fail if a test file runs in no PR workflow, a pack folder has no test, or this branch changes an untested pack script (see tests/test-wiring.yml)
+	@python3 scripts/offline-tests.py check --touched
 
 test-threat-control-models: ## Validate authored models, require one per guide (as CI does on PRs), run offline monitoring fixtures
 	@python3 scripts/validate_threat_control_models.py --incremental

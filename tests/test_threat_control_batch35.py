@@ -1,3 +1,5 @@
+# hth-covers: packs/hackerone/monitoring packs/humanlayer/monitoring packs/idrive/monitoring packs/informatica-address-verification/monitoring
+# hth-covers: packs/inspect/monitoring packs/jupiterone/monitoring packs/kanban-tool/monitoring packs/kernel/monitoring
 """Exercise batch 35's captured observations without connecting to any product."""
 import json
 import subprocess

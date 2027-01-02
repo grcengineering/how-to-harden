@@ -1,3 +1,5 @@
+# hth-covers: packs/bito/monitoring packs/hermes/monitoring packs/oh-my-pi/monitoring packs/opencode/monitoring
+# hth-covers: packs/pi/monitoring packs/qodo/monitoring packs/sourcegraph-cody/monitoring packs/tabnine/monitoring
 """Check synthetic observations across distinct agent and enterprise surfaces."""
 import json
 import subprocess

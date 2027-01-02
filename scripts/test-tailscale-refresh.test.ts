@@ -1,3 +1,4 @@
+// hth-covers: packs/tailscale/config packs/tailscale/api packs/tailscale/cli
 // Offline process-boundary tests: every vendor executable is a temporary fake.
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, writeFileSync, chmodSync, existsSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs';

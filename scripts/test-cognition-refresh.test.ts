@@ -1,3 +1,5 @@
+// hth-covers: packs/devin/api packs/devin/config packs/devin/cli packs/devin-federal/api
+// hth-covers: packs/devin-federal/config packs/devin-federal/cli packs/poke/api packs/poke/cli
 import {afterEach,beforeEach,describe,expect,test} from 'bun:test';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,statSync,symlinkSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';

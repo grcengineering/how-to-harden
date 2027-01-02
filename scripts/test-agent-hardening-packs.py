@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# hth-covers: packs/hermes/cli packs/hermes/config packs/oh-my-pi/cli packs/oh-my-pi/config
+# hth-covers: packs/opencode/cli packs/opencode/config packs/pi/cli packs/pi/config
 """Hostile offline fixtures and fake first-party CLIs; no agent, network or tenant.
 
 The two retained official schemas independently check candidate shape. Negative

@@ -1,3 +1,5 @@
+# hth-covers: packs/cursor-cloud-agents/monitoring packs/cursor-origin/monitoring packs/cursor/monitoring packs/devin-cli/monitoring
+# hth-covers: packs/devin-desktop/monitoring packs/devin-federal/monitoring packs/devin/monitoring packs/factory/monitoring
 """Exercise organization, client and deployment boundaries with redacted fixtures."""
 import json
 import subprocess

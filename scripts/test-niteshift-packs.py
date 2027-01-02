@@ -1,3 +1,4 @@
+# hth-covers: packs/niteshift/cli packs/niteshift/config
 """Offline contract tests; never contacts Niteshift or starts a task."""
 import os
 from pathlib import Path
