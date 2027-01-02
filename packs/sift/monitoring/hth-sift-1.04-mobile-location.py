@@ -18,10 +18,12 @@ FAIL: says which. UNKNOWN: no app activity in the upload, or it is out of date.
 """
 import json
 import sys
-from datetime import datetime
 from datetime import datetime, timezone
 
-LOCATION = {"location", "latitude", "longitude"}
+# Key names that hold a position. The SDK source read on 2027-01-01 uses "location",
+# "latitude" and "longitude"; the rest catch a renamed or added field.
+LOCATION = {"lat", "lng", "lon", "long", "alt", "altitude", "gps", "geo", "coords", "coordinates"}
+LOCATION_PARTS = ("location", "latitude", "longitude", "coordinate", "geolocation")
 
 
 def instant(value):
@@ -31,13 +33,25 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
+
+
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
 
 
 def names(value):
@@ -53,13 +67,18 @@ def event_times(events):
     return [datetime.fromtimestamp(e["time"] / 1000, timezone.utc).isoformat() for e in events]
 
 
+def is_location(key):
+    key = key.lower()
+    return key in LOCATION or any(part in key for part in LOCATION_PARTS)
+
+
 def has_location(value):
     if isinstance(value, dict):
-        return any(k.lower() in LOCATION or has_location(v) for k, v in value.items())
+        return any(is_location(k) or has_location(v) for k, v in value.items())
     return isinstance(value, list) and any(map(has_location, value))
 
 
-def assess(approval, upload):
+def assess(approval, upload, now):
     screens = names(approval["screens"])
     events = upload["data"]
     states = [e[k] for e in events for k in ("ios_app_state", "android_app_state") if e.get(k)]
@@ -71,16 +90,15 @@ def assess(approval, upload):
             bad.append("unapproved screen name")
     if bad:
         return "FAIL", bad
-    return ("PASS" if states and fresh(approval, *event_times(events)) else "UNKNOWN"), []
+    return ("PASS" if states and fresh(approval, now, *event_times(events)) else "UNKNOWN"), []
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)

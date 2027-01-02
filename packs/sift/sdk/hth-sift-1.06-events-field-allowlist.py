@@ -18,11 +18,16 @@
 
 # HTH Guide Excerpt: begin events-field-allowlist
 import logging
+import re
 
 log = logging.getLogger("sift.allowlist")
+# A removed name is logged only if it looks like a field name. Anything else can
+# hold personal data or a line break that forges a log line.
+LOGGABLE = re.compile(r"[$A-Za-z0-9_]{1,64}")
 
 # Event -> the only fields it may carry. Use dots for nested fields; a list such
 # as $items is checked item by item. An event that is not listed is never sent.
+# Names are compared key by key: a key that holds a dot, or is empty, never matches.
 NAMED_FIELDS = {
     "$login": {"$user_id", "$session_id", "$login_status"},
     "$create_account": {"$user_id", "$session_id"},
@@ -33,15 +38,15 @@ NAMED_FIELDS = {
 }
 
 
-def split_fields(value, named, path=""):
-    """Return (what may be sent, names of what was removed)."""
+def split_fields(value, named, path=()):
+    """Return (what may be sent, paths of what was removed). Paths are tuples of keys."""
     if isinstance(value, list):
         parts = [split_fields(item, named, path) for item in value]
         return [kept for kept, _ in parts if kept not in (None, {}, [])], set().union(*(d for _, d in parts))
     if isinstance(value, dict):
         kept, dropped = {}, set()
         for name, item in value.items():
-            keep, drop = split_fields(item, named, f"{path}.{name}" if path else name)
+            keep, drop = split_fields(item, named, path + (name,))
             dropped |= drop
             if keep not in (None, {}, []):
                 kept[name] = keep
@@ -53,10 +58,14 @@ def track_named(client, event, properties, **options):
     """Use in place of client.track everywhere in your code."""
     if event not in NAMED_FIELDS:
         raise ValueError(f"event {event!r} is not approved for Sift")
-    kept, dropped = split_fields(dict(properties), NAMED_FIELDS[event])
+    named = {tuple(name.split(".")) for name in NAMED_FIELDS[event]}
+    kept, dropped = split_fields(dict(properties), named)
     if dropped:
         # Names only. The removed values must not reach your logs either.
-        log.warning("removed unnamed Sift fields from %s: %s", event, ", ".join(sorted(dropped)))
+        safe = [p for p in dropped if all(isinstance(k, str) and LOGGABLE.fullmatch(k) for k in p)]
+        shown, other = sorted({".".join(p) for p in safe}), len(dropped) - len(safe)
+        log.warning("removed unnamed Sift fields from %s: %s", event,
+                    ", ".join(shown + ([f"<other> x{other}"] if other else [])))
     return client.track(event, kept, **options)
 # HTH Guide Excerpt: end events-field-allowlist
 

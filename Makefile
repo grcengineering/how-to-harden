@@ -21,9 +21,9 @@ help: ## Show available targets
 
 # ─── Top-level ────────────────────────────────────────────────────────────────
 
-test: lint test-build-sync test-vercel-packs test-cognition-packs test-factory-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run local-safe tests (no live tenants or Jekyll required)
+test: lint test-build-sync test-vercel-packs test-cognition-packs test-factory-packs test-sift-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run local-safe tests (no live tenants or Jekyll required)
 
-test-all: lint test-build test-vercel-packs test-cognition-packs test-factory-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run all tests including Jekyll build (requires Ruby)
+test-all: lint test-build test-vercel-packs test-cognition-packs test-factory-packs test-sift-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run all tests including Jekyll build (requires Ruby)
 
 test test-all: test-threat-control-models
 

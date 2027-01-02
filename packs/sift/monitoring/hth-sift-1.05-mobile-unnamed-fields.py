@@ -17,7 +17,6 @@ UNKNOWN: nothing was forwarded, or the capture is out of date.
 """
 import json
 import sys
-from datetime import datetime
 from datetime import datetime, timezone
 
 
@@ -28,13 +27,25 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
+
+
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
 
 
 def names(value):
@@ -50,30 +61,62 @@ def event_times(events):
     return [datetime.fromtimestamp(e["time"] / 1000, timezone.utc).isoformat() for e in events]
 
 
-def paths(value, prefix=""):
-    """Dotted names of every value that is present, without the values."""
+EMPTY = None  # marks an empty object or list at the end of a path
+
+
+def paths(value, prefix=()):
+    """The name path of every value present, as a tuple of keys, without the values.
+
+    Keys stay separate, so a key that contains a dot or is empty never matches a
+    nested name. An empty object or list is reported too, marked with EMPTY.
+    """
+    if isinstance(value, (dict, list)) and not value:
+        return {prefix + (EMPTY,)}
     if isinstance(value, dict):
-        return set().union(*(paths(v, f"{prefix}.{k}" if prefix else k) for k, v in value.items()))
+        return set().union(*(paths(v, prefix + (k,)) for k, v in value.items()))
     if isinstance(value, list):
         return set().union(*(paths(v, prefix) for v in value))
     return {prefix}
 
 
-def assess(approval, upload):
-    allowed, events = names(approval["fields"]), upload["data"]
-    extra = paths(events) - allowed
+def split_names(dotted):
+    """Approved dotted names as tuples of keys."""
+    return {tuple(name.split(".")) for name in dotted}
+
+
+def unnamed(found, allowed):
+    """Paths nobody named. An empty object or list passes only on the way to a named field."""
+    extra = set()
+    for path in found - allowed:
+        if path and path[-1] is EMPTY:
+            where = path[:-1]
+            if any(name[:len(where)] == where for name in allowed):
+                continue
+        extra.add(path)
+    return extra
+
+
+def shown(path):
+    """A path for the report. A key that is empty or holds a dot is quoted."""
+    return ".".join("(empty)" if k is EMPTY else json.dumps(k) if not k or "." in k else k for k in path)
+
+
+def assess(approval, upload, now):
+    allowed, events = split_names(names(approval["fields"])), upload["data"]
+    if type(events) is not list:
+        raise TypeError("data is not a list")
+    extra = unnamed(paths(events), allowed)
     if extra:
-        return "FAIL", ["unnamed field: " + name for name in extra]
-    return ("PASS" if events and fresh(approval, *event_times(events)) else "UNKNOWN"), []
+        return "FAIL", ["unnamed field: " + shown(path) for path in extra]
+    return ("PASS" if events and fresh(approval, now, *event_times(events)) else "UNKNOWN"), []
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)

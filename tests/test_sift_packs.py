@@ -1,10 +1,12 @@
 """Run the Sift code packs against local stand-ins. Nothing here contacts Sift."""
 import base64
+import contextlib
 import gzip
 import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -14,8 +16,10 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import urllib.error
 import urllib.request
+import zipfile
 
 PACKS = Path(__file__).resolve().parents[1] / "packs/sift"
 
@@ -40,7 +44,8 @@ class Server:
                 seen.append((self.command, self.path, dict(self.headers), body))
                 status, headers, data = answer(self.command, self.path, self.headers, body)
                 self.send_response(status)
-                for name, value in headers.items():
+                # A list of pairs can repeat a header; a dict cannot.
+                for name, value in (headers.items() if isinstance(headers, dict) else headers):
                     self.send_header(name, value)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
@@ -66,6 +71,15 @@ def bash(path, *args, **env):
                           env={"PATH": os.environ["PATH"], "NO_PROXY": "127.0.0.1", **env})
 
 
+def recording_curl(folder):
+    """A curl on PATH that writes its own arguments to a file, then runs the real one (T3)."""
+    real, log = shutil.which("curl"), Path(folder, "curl-args")
+    wrapper = Path(folder, "curl")
+    wrapper.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" >> "{log}"\nexec "{real}" "$@"\n')
+    wrapper.chmod(0o700)
+    return log
+
+
 class BrowserPacks(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_beacon_filter_and_page_checks(self):
@@ -85,23 +99,76 @@ assert.equal(calls[0][0], beacon + '?bk=k&ui=a%40b&uu=v&z=z');
 assert.equal(calls[0][1].referrerPolicy, 'no-referrer');
 assert.equal(calls[0][1].credentials, 'omit');
 for (const [u, m] of [[beacon, 'POST'], ['https://hexagon-analytics.com/v2/collect?t=x'], ['https://eu.hexagon-analytics.com/x']]) assert.equal(ask(u, m), 'blocked');
-for (const u of ['https://cdn.sift.com/js/s-122.js', 'https://nothexagon-analytics.com/images/a.gif?t=1']) assert.equal(ask(u), 'untouched');
+// P2: every other Sift host is filtered too, and the beacon name must look random.
+for (const [u, m] of [['https://cdn.sift.com/collect?t=Secret'], ['https://b.sift.com/images/a.gif?t=Secret'],
+  ['https://api3.siftscience.com/v3/x?t=Secret'], ['https://cdn.sift.com/x', 'POST'], ['https://cdn.sift.com/js/s-122.js', 'POST'],
+  ['https://cdn.sift.com/js/s-122.js?t=Secret'], ['https://cdn.sift.com/js/s.js'], ['https://eu.hexagon-analytics.com/images/ab.gif?bk=k'],
+  ['https://hexagon-analytics.com/images/sam%40example.com.gif?bk=k']]) assert.equal(ask(u, m), 'blocked', u);
+for (const u of ['https://cdn.sift.com/js/s-122.js', 'https://nothexagon-analytics.com/images/a.gif?t=1', 'https://shop.example/x']) assert.equal(ask(u), 'untouched');
 assert.equal(calls.length, 1);
 // Page half.
-function page({path = '/signup', search = '', hash = '', title = 'Sign up', referrer = '', framed = false}) {
+function page({path = '/signup', search = '', hash = '', title = 'Sign up', referrer = '', framed = false, names = []}) {
   const added = [], w = {location: {pathname: path, search, hash}};
   w.window = w; w.top = framed ? {} : w;
   Object.assign(w, {URL, URLSearchParams, Map, Set, console: {warn() {}}, document: {title, referrer, createElement: () => ({}), body: {appendChild: (s) => added.push(s)}}});
   vm.runInNewContext(read('hth-sift-1.01-named-pages-loader.js') + read('hth-sift-1.02-clean-pageview.js') +
-    "\nthis.loaded = loadSift({beaconKey: 'b', sessionId: 's'}); this.sent = this.loaded && sendCleanPageview(SIFT_PAGES.get(window.location.pathname));", w);
+    "\nthis.loaded = loadSift({beaconKey: 'b', sessionId: 's'}); this.sent = this.loaded && sendCleanPageview(SIFT_PAGES.get(window.location.pathname), " + JSON.stringify(names) + ");", w);
   return {loaded: w.loaded, sent: w.sent, added, queue: JSON.parse(JSON.stringify(w._sift || []))};
 }
-let r = page({search: '?q=secret&x=1&q=2', referrer: 'https://shop.example/'});
+let r = page({search: '?q=secret&x=1&q=2', referrer: 'https://shop.example/', names: ['q', 'x']});
 assert.ok(r.loaded && r.sent && r.added[0].integrity.startsWith('sha256-'));
 assert.deepEqual(r.queue.slice(-2), [['_setRedactedQueryParams', ['q', 'x']], ['_trackPageview']]);
+// P4: a query name nobody approved withholds the page view.
+for (const search of ['?reset-token-SECRET123', '?q=1&x=2', '?x=']) {
+  r = page({search, names: ['q']}); assert.equal(r.sent, false, search); assert.ok(!r.queue.some((c) => c[0] === '_trackPageview'));
+}
+r = page({search: '?q=secret'}); assert.equal(r.sent, false);
 r = page({path: '/chat'}); assert.deepEqual([r.loaded, r.added.length, r.queue.length], [false, 0, 0]);
 for (const bad of [{title: 'Chat about a diagnosis'}, {hash: '#q=secret'}, {referrer: 'https://shop.example/chat/42'}, {referrer: 'https://shop.example/?q=1'}, {framed: true}]) {
   r = page(bad); assert.equal(r.sent, false); assert.ok(!r.queue.some((c) => c[0] === '_trackPageview'));
+}
+// Page half of 1.3 (P3, T1): ready only when the filter itself controls the page.
+async function ready({controller = null, change = null, supported = true, timeoutMs = 20} = {}) {
+  const listeners = new Set();
+  const container = {controller, register: async () => {
+      if (change) setTimeout(() => { container.controller = {scriptURL: change}; listeners.forEach((l) => l()); }, 1);
+    },
+    addEventListener: (_, l) => listeners.add(l), removeEventListener: (_, l) => listeners.delete(l)};
+  const ctx = {URL, setTimeout, clearTimeout, window: {location: {href: 'https://shop.example/signup'}},
+    navigator: supported ? {serviceWorker: container} : {}};
+  vm.runInNewContext(read('hth-sift-1.03-beacon-field-filter.js') + '\nthis.ready = siftFilterReady;', ctx);
+  return ctx.ready({timeoutMs});
+}
+const FILTER = 'https://shop.example/sift-filter.js';
+(async () => {
+  assert.equal(await ready({controller: {scriptURL: FILTER}}), true);
+  assert.equal(await ready({controller: {scriptURL: 'https://shop.example/pwa-sw.js'}}), false);
+  assert.equal(await ready({controller: {scriptURL: 'https://shop.example/pwa-sw.js'}, change: FILTER}), true);
+  assert.equal(await ready({change: 'https://shop.example/pwa-sw.js'}), false);
+  assert.equal(await ready(), false);  // no controller before the time-out
+  assert.equal(await ready({supported: false}), false);
+})().catch((e) => { console.error(e); process.exit(1); });
+"""
+        result = subprocess.run(["node", "-e", code, str(PACKS)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_react_native_setup(self):
+        """T2: location stays off, and only approved screen names are sent."""
+        code = r"""
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const source = fs.readFileSync(process.argv[1] + '/sdk/hth-sift-1.04-mobile-location-off.js', 'utf8')
+  .replace(/^import .*$/gm, '').replace(/^export /gm, '');
+for (const os of ['ios', 'android']) {
+  const calls = [];
+  const Sift = {setSiftConfig: (...a) => calls.push(['config', ...a]), setPageName: (n) => calls.push(['page', n])};
+  const ctx = {Sift, Platform: {OS: os}};
+  vm.runInNewContext(source + '\nthis.start = startSift; this.screen = reportScreen;', ctx);
+  ctx.start('acct', 'beacon');
+  ctx.screen('signup'); ctx.screen('chat/42: Sam'); ctx.screen('');
+  assert.deepEqual(calls[0].slice(0, 4), ['config', 'acct', 'beacon', true]);
+  assert.ok(calls[0][4].endsWith(os === 'ios' ? '/%@/mobile_events' : '/%s/mobile_events'));
+  assert.deepEqual(calls.slice(1), [['page', 'signup'], ['page', 'other'], ['page', 'other']]);
 }
 """
         result = subprocess.run(["node", "-e", code, str(PACKS)], capture_output=True, text=True, timeout=30)
@@ -110,11 +177,26 @@ for (const bad of [{title: 'Chat about a diagnosis'}, {hash: '#q=secret'}, {refe
     def test_csp_audit(self):
         both = "default-src 'self'; script-src 'self' https://cdn.sift.com; img-src 'self' https://hexagon-analytics.com"
         policies = {"/signup": both, "/": "default-src 'self'", "/none": None, "/wide": "script-src 'self'; img-src *",
-                    "/wild": "default-src 'self' https://*.sift.com", "/two": "default-src 'none'"}
+                    "/wild": "default-src 'self' https://*.sift.com", "/two": "default-src 'none'",
+                    # P8: each of these can load Sift.
+                    "/dynamic": "script-src 'nonce-abc' 'strict-dynamic'; img-src 'none'",
+                    "/http": "default-src http://cdn.sift.com", "/port": "default-src https://cdn.sift.com:443",
+                    "/upper": "default-src https://CDN.SIFT.COM", "/deep": "default-src *.com",
+                    "/elem": "script-src 'self'; script-src-elem https://cdn.sift.com; img-src 'none'",
+                    "/beacon": "script-src 'none'; img-src HTTP://hexagon-analytics.com:443",
+                    # Two policies: Sift loads only if both allow it.
+                    "/pair": [both, "default-src 'self'"], "/pair-open": [both, both],
+                    "/comma": both + ", default-src 'self'",
+                    "/empty": "script-src; img-src 'none'"}
 
         def answer(_, path, *__):
+            if path == "/moved":
+                return 302, {"Location": "/"}, b""
             policy = policies.get(path)
-            return (404, {}, b"") if path not in policies else (200, {"Content-Security-Policy": policy} if policy else {}, b"ok")
+            if path not in policies:
+                return 404, {}, b""
+            listed = policy if isinstance(policy, list) else [policy] if policy else []
+            return 200, [("Content-Security-Policy", p) for p in listed], b"ok"
         with Server(answer) as site:
             run = lambda named, others: bash("config/hth-sift-1.01-csp-by-page.sh", site.url, named, others).returncode
             self.assertEqual(run("/signup", "/ /two"), 0)
@@ -122,6 +204,13 @@ for (const bad of [{title: 'Chat about a diagnosis'}, {hash: '#q=secret'}, {refe
                 self.assertEqual(run("/signup", page), 1, page)
             self.assertEqual(run("/two", "/"), 1)
             self.assertEqual(run("/signup", "/missing"), 2)
+            for page in ("/dynamic", "/http", "/port", "/upper", "/deep", "/elem", "/beacon", "/pair-open"):
+                self.assertEqual(run("/signup", page), 1, page)
+            self.assertEqual(run("/signup", "/pair /comma /empty"), 0)
+            for page in ("/pair", "/comma"):
+                self.assertEqual(run(page, "/"), 1, page)
+            self.assertEqual(run("/signup /pair-open", "/"), 0)
+            self.assertEqual(run("/signup", "/moved"), 2)
 
     def test_script_pin(self):
         with Server(lambda *_: (200, {}, b"code")) as cdn:
@@ -141,6 +230,14 @@ class MobilePacks(unittest.TestCase):
         bad = {"A.m": "sift.beaconKey = @\"k\";\n// sift.disallowCollectingLocationData = YES;",
                "B.kt": "Sift.Config.Builder().withAccountId(a)",
                "c.ts": "SiftReactNative.setSiftConfig(\n 'a',\n 'b',\n false, // Allow location collection\n url)"}
+        # P11, T4: a block comment, a second builder that turns location on, "true" only
+        # inside a string, and an explicit false.
+        also_bad = [{"A.m": "sift.beaconKey = @\"k\";\n/* sift.disallowCollectingLocationData = YES; */"},
+                    {"A.m": "sift.beaconKey = @\"k\";\nsift.disallowCollectingLocationData = YES;\nsift.disallowCollectingLocationData = NO;"},
+                    {"B.kt": "Sift.Config.Builder().withDisallowLocationCollection(true)\nSift.Config.Builder().withDisallowLocationCollection(false)"},
+                    {"B.kt": "Sift.Config.Builder()\n .withDisallowLocationCollection( false )"},
+                    {"c.ts": "const note = 'setSiftConfig(a, b, true, u)';\nSift.setSiftConfig(a, b, false, u)"},
+                    {"d.js": "const DISALLOW_LOCATION = false;\nSift.setSiftConfig(a, b, DISALLOW_LOCATION, url)"}]
 
         def check(files):
             with tempfile.TemporaryDirectory() as temp:
@@ -151,6 +248,10 @@ class MobilePacks(unittest.TestCase):
         self.assertEqual(check({"x.swift": "let a = 1"}), 2)
         for name, text in bad.items():
             self.assertEqual(check({**good, name: text}), 1, name)
+        for files in also_bad:
+            self.assertEqual(check({**good, **files}), 1, files)
+        # A URL in a string is not a comment, and a comment's apostrophe is not a string.
+        self.assertEqual(check({**good, "e.kt": "val u = \"https://x\" // don't\nSift.Config.Builder().withDisallowLocationCollection(true)"}), 0)
 
     def test_relay(self):
         account = "acct1"
@@ -191,6 +292,35 @@ class MobilePacks(unittest.TestCase):
             self.assertEqual(len(upstream.seen), 1)
             # An object hidden under a named field does not pass.
             self.assertIsNone(relay.keep_named({"user_id": {"email": "a@example.com"}}))
+            # P1: a key that spells a nested name, or an empty key, is not that name.
+            self.assertEqual(relay.keep_named({"ios_app_state.sdk_version": "Sam's secret", "time": 1}), {"time": 1})
+            self.assertIsNone(relay.keep_named({"": {"user_id": "x"}}))
+            self.assertIsNone(relay.keep_named({"ios_app_state": {"": {"sdk_version": "x"}}}))
+            # P15: only text, numbers and true/false under a named field; no NaN or Infinity.
+            self.assertIsNone(relay.keep_named({"user_id": None}))
+            self.assertIsNone(relay.keep_named({"ios_app_state": {"window_root_view_controller_titles": ["a", None]}}))
+            # The whole upload is refused, even when NaN sits in a field that would be dropped.
+            with self.assertRaises(ValueError):
+                relay.filter_upload(b'{"data": [{"note": NaN, "time": 1}]}')
+            self.assertEqual(relay.keep_named({"time": 5, "user_id": True}), {"time": 5, "user_id": True})
+            for raw in (b'{"data": [{"time": NaN}]}', b'{"data": [{"time": Infinity}]}', b'{"data": [{"time": 1e999}]}',
+                        b'{"data": {"time": 1}}'):
+                self.assertEqual(put(gzip.compress(raw)), 400, raw)
+            # T5: a body whose first 2 MB are valid JSON is still refused when it unpacks larger.
+            self.assertEqual(put(gzip.compress(b'{"data": [{"time": 1}]}' + b" " * 3_000_000)), 400)
+            self.assertEqual(len(upstream.seen), 1)
+            # T5: the relay writes no access log, so device data and account IDs stay out of logs.
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(put(gzip.compress(json.dumps({"data": [event]}).encode())), 200)
+                self.assertEqual(put(b"not gzip"), 400)
+            self.assertEqual(stderr.getvalue(), "")
+            # P18: the upstream must be HTTPS, except a loopback address for tests.
+            for bad in ("http://api3.siftscience.com", "ftp://x", "https://", "https://u:p@x", "https://x/path", "x"):
+                with self.assertRaises(ValueError, msg=bad):
+                    relay.checked_upstream(bad)
+            self.assertEqual(relay.checked_upstream("https://api3.siftscience.com/"), "https://api3.siftscience.com")
+            self.assertEqual(relay.checked_upstream("http://127.0.0.1:8"), "http://127.0.0.1:8")
 
 
 class ServerPacks(unittest.TestCase):
@@ -215,6 +345,20 @@ class ServerPacks(unittest.TestCase):
         with self.assertRaises(ValueError):
             pack.track_named(Client(), "$send_message", {"$user_id": "u"})
         self.assertEqual(len(sent), 1)
+        # P1: dotted or empty keys do not match nested names.
+        sent.clear()
+        with self.assertLogs("sift.allowlist", "WARNING") as logs:
+            pack.track_named(Client(), "$create_order", {"$user_id": "u", "$billing_address.$country": "Sam Smith, 1 Main St",
+                                                          "": {"$user_id": "sam@example.com"}})
+        self.assertEqual(sent[0][1], {"$user_id": "u"})
+        # P13: a removed name that could hold personal data or a line break is not logged.
+        with self.assertLogs("sift.allowlist", "WARNING") as logs:
+            pack.track_named(Client(), "$login", {"$user_id": "u", "sam@example.com": 1, "x\nINFO forged line": 2, "note": 3})
+        self.assertEqual(len(logs.output), 1)
+        self.assertNotIn("sam@", logs.output[0])
+        self.assertNotIn("forged", logs.output[0])
+        self.assertIn("note", logs.output[0])
+        self.assertIn("<other> x2", logs.output[0])
 
     def test_webhook_signature_and_probe(self):
         pack = load("sdk/hth-sift-3.02-verify-webhook.py")
@@ -225,6 +369,10 @@ class ServerPacks(unittest.TestCase):
             self.assertFalse(pack.is_from_sift(body, header, key), header)
         self.assertFalse(pack.is_from_sift(body + b" ", sign("sha256"), key))
         self.assertFalse(pack.is_from_sift(body, sign("sha256", ""), ""))
+        # T6: the comparison is constant time.
+        with mock.patch.object(pack.hmac, "compare_digest", wraps=hmac.compare_digest) as compare:
+            self.assertTrue(pack.is_from_sift(body, sign("sha256"), key))
+        compare.assert_called_once()
 
         def strict(_, __, headers, raw):
             return (200 if pack.is_from_sift(raw, headers.get("X-Sift-Science-Signature"), key) else 401), {}, b""
@@ -240,11 +388,26 @@ class ApiPacks(unittest.TestCase):
     auth = "Basic " + base64.b64encode(b"test-key:").decode()
 
     def test_key_scope_probe(self):
-        with Server(lambda *_: (403, {}, b"{}")) as api:
-            result = bash("api/hth-sift-2.03-prove-key-scope.sh", "events-service", SIFT_API_BASE=api.url, **self.env)
+        with Server(lambda *_: (403, {}, b"{}")) as api, tempfile.TemporaryDirectory() as temp:
+            args = recording_curl(temp)
+            result = bash("api/hth-sift-2.03-prove-key-scope.sh", "events-service", SIFT_API_BASE=api.url, **self.env,
+                          PATH=f"{temp}:{os.environ['PATH']}")
             self.assertEqual(json.loads(result.stdout)["probes"], [{"key": "events-service", "http_status": 403}])
             self.assertEqual(api.seen[0][2]["Authorization"], self.auth)
             self.assertNotIn("test-key", result.stdout + result.stderr)
+            # T3: the key never appears on curl's command line.
+            self.assertIn("-K", args.read_text().split("\n"))
+            self.assertNotIn("test-key", args.read_text())
+
+    def test_https_only(self):
+        """P18: a plain-http or odd API base is refused before the key is used."""
+        for base in ("http://api.sift.com", "https://api.sift.com/x", "https://u:p@api.sift.com", "ftp://x"):
+            for script, args in (("api/hth-sift-2.03-prove-key-scope.sh", ["k"]),
+                                 ("api/hth-sift-4.02-request-user-copy.sh", ["status", "abc-1"]),
+                                 ("api/hth-sift-4.01-forget-users.sh", ["--status", "/dev/null"])):
+                result = bash(script, *args, **self.env, SIFT_API_BASE=base)
+                self.assertEqual(result.returncode, 2, (script, base))
+                self.assertIn("https", result.stderr)
 
     def test_forget_is_a_preview_until_confirmed(self):
         def answer(_, path, __, raw):
@@ -279,17 +442,41 @@ class ApiPacks(unittest.TestCase):
             status = json.loads(bash(script, "--status", str(requests), **env).stdout)
             self.assertEqual(len(status["response"]["requests"]), 2)
             self.assertIn("captured_at", status)
-            # More than 100 users go out in documented batch sizes.
+            # More than 100 users go out in documented batch sizes, with the rate-limit pause (T7).
             api.seen.clear()
+            Path(temp, "sleep").write_text(f'#!/bin/sh\necho "$@" >> "{temp}/slept"\n')
             users.write_text("\n".join(f"user{i}" for i in range(250)))
             self.assertEqual(bash(script, str(users), **fast).returncode, 0)
             self.assertEqual([len(json.loads(s[3])["users"]) for s in api.seen], [100, 100, 50])
+            self.assertEqual(Path(temp, "slept").read_text().split(), ["19", "19", "19"])
+            # P9: Windows line endings and spaces around an ID are removed.
+            api.seen.clear()
+            users.write_bytes(b"user-1\r\n  user-2 \r\n\r\nuser-1\n")
+            self.assertEqual(bash(script, str(users), **fast).returncode, 0)
+            self.assertEqual([u["user_id"] for u in json.loads(api.seen[0][3])["users"]], ["user-1", "user-2"])
+            # P9: a control character inside an ID stops the run before anything is sent.
+            api.seen.clear()
+            users.write_bytes(b"user-1\nuser\x07-2\n")
+            result = bash(script, str(users), **fast)
+            self.assertEqual((result.returncode, api.seen), (2, []))
+            # P9: the preview needs no key, because it sends nothing.
+            users.write_text("u1\n")
+            result = bash(script, str(users), SIFT_ACCOUNT_ID="acct1", SIFT_API_BASE=api.url)
+            self.assertEqual((result.returncode, api.seen), (0, []))
+            self.assertIn("1 users", result.stderr)
+            # T3: the key never appears on curl's command line.
+            args = recording_curl(temp)
+            self.assertEqual(bash(script, str(users), **fast).returncode, 0)
+            self.assertEqual(bash(script, "--status", str(requests), **{**env, "PATH": fast["PATH"]}).returncode, 0)
+            self.assertIn("-K", args.read_text().split("\n"))
+            self.assertNotIn("test-key", args.read_text())
 
     def test_access_copy(self):
         script = "api/hth-sift-4.02-request-user-copy.sh"
         with Server(lambda method, path, *_: (200, {}, b"PK" if path.endswith("accessdata") else b"{}")) as api, \
                 tempfile.TemporaryDirectory() as temp:
-            env = {**self.env, "SIFT_API_BASE": api.url}
+            args = recording_curl(temp)
+            env = {**self.env, "SIFT_API_BASE": api.url, "PATH": f"{temp}:{os.environ['PATH']}"}
             self.assertEqual(bash(script, "request", "hth-test-user-1", **env).returncode, 0)
             self.assertEqual(json.loads(api.seen[0][3]), {"users": [{"user_id": "hth-test-user-1", "request_type": "ACCESS"}]})
             out = Path(temp, "copy.zip")
@@ -299,6 +486,9 @@ class ApiPacks(unittest.TestCase):
             self.assertNotEqual(bash(script, "status", "../../users", **env).returncode, 0)
             self.assertEqual(bash(script, "delete", "x", **env).returncode, 2)
             self.assertEqual(len(api.seen), 2)
+            # T3: the key never appears on curl's command line.
+            self.assertIn("-K", args.read_text().split("\n"))
+            self.assertNotIn("test-key", args.read_text())
 
 
 if __name__ == "__main__":

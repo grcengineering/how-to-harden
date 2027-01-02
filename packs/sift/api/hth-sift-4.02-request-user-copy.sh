@@ -20,7 +20,12 @@ set -euo pipefail
 
 # HTH Guide Excerpt: begin request-user-copy
 : "${SIFT_ACCOUNT_ID:?}" "${SIFT_API_KEY:?}"
-API="${SIFT_API_BASE:-https://api.sift.com}/v3/accounts/${SIFT_ACCOUNT_ID}/privacyrights/requests"
+BASE="${SIFT_API_BASE:-https://api.sift.com}"
+# HTTPS only, so the key never crosses the network in clear text. Plain http is
+# accepted for 127.0.0.1 and localhost, for local tests.
+[[ "$BASE" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ || "$BASE" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?$ ]] ||
+  { echo "SIFT_API_BASE must be https://host" >&2; exit 2; }
+API="${BASE}/v3/accounts/${SIFT_ACCOUNT_ID}/privacyrights/requests"
 sift() { curl -fsS --max-time 60 -K <(printf 'user = "%s:"\n' "$SIFT_API_KEY") "$@"; }
 need_id() { [[ "${1:-}" =~ ^[A-Za-z0-9-]+$ ]] || { echo "not a request ID" >&2; exit 2; }; }
 

@@ -10,15 +10,18 @@
 """Check that the title, address and referrer sent to Sift hold only approved text.
 
 Usage: check.py approval.json < capture.har
-approval: {"review_at", "max_age_hours", "titles": [...], "paths": [...]}
+approval: {"review_at", "max_age_hours", "titles": [...], "paths": [...],
+           "query_names": [...]}   (query_names is optional; none are allowed without it)
 Record the HAR at a proxy, as control 5.1 explains. Reads the three text fields of
-Sift's page-view request: t (title), u (page address) and rf (referrer).
+Sift's page-view request: t (title), u (page address) and rf (referrer), every copy
+of each. An address passes only with an approved path, approved query names, blank
+query values, no #fragment and no user name or password.
 PASS: each is absent or approved. FAIL: names the field, never its value.
 UNKNOWN: no page view was captured, or the capture is out of date.
 """
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
@@ -31,13 +34,25 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
+
+
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
 
 
 def names(value):
@@ -59,38 +74,50 @@ def sift_requests(har):
     return found
 
 
-def clean_address(value, paths):
-    """An approved path, every query value blank, and no #fragment."""
+def clean_address(value, paths, query_names):
+    """An approved path, approved query names with blank values, no #fragment, no login."""
     url = urlsplit(value)
-    blank = all(v == "" for _, v in parse_qsl(url.query, keep_blank_values=True))
-    return url.path in paths and blank and not url.fragment
+    query = parse_qsl(url.query, keep_blank_values=True)
+    blank = all(v == "" and n in query_names for n, v in query)
+    # A bare "?name" has no "=", so parse_qsl reads it as a name: it is checked above.
+    return url.path in paths and blank and not url.fragment and not (url.username or url.password)
 
 
-def assess(approval, har):
+def optional_names(value):
+    """An optional list of distinct strings, as a set."""
+    if value is None:
+        return set()
+    if type(value) is not list or not all(isinstance(v, str) and v for v in value) or len(set(value)) != len(value):
+        raise ValueError("expected a list of names")
+    return set(value)
+
+
+def assess(approval, har, now):
     titles, paths = names(approval["titles"]), names(approval["paths"])
+    query_names = optional_names(approval.get("query_names"))
     views = [e for e in sift_requests(har) if urlsplit(e["request"]["url"]).path.endswith(".gif")]
-    if not views or not fresh(approval, *[e["startedDateTime"] for e in views]):
+    if not views or not fresh(approval, now, *[e["startedDateTime"] for e in views]):
         return "UNKNOWN", []
     bad = []
     for entry in views:
-        sent = dict(parse_qsl(urlsplit(entry["request"]["url"]).query, keep_blank_values=True))
-        if sent.get("t", "") and sent["t"] not in titles:
-            bad.append("t (page title)")
-        if sent.get("u", "") and not clean_address(sent["u"], paths):
-            bad.append("u (page address)")
-        # Sift records the referrer too: only a bare origin is clean.
-        if sent.get("rf", "") and not clean_address(sent["rf"], {"", "/"}):
-            bad.append("rf (referrer)")
+        # Every copy of a field counts: a repeated field must not hide an earlier one.
+        for name, value in parse_qsl(urlsplit(entry["request"]["url"]).query, keep_blank_values=True):
+            if name == "t" and value and value not in titles:
+                bad.append("t (page title)")
+            if name == "u" and value and not clean_address(value, paths, query_names):
+                bad.append("u (page address)")
+            # Sift records the referrer too: only a bare origin is clean.
+            if name == "rf" and value and not clean_address(value, {"", "/"}, set()):
+                bad.append("rf (referrer)")
     return ("FAIL", bad) if bad else ("PASS", [])
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)

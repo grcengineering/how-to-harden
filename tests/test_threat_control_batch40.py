@@ -1,5 +1,6 @@
 """Sift monitoring checks, exercised offline with synthetic captures."""
 import copy
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXIT = {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}
 FIXTURES = json.loads((ROOT / "tests/fixtures/threat-control-sift.json").read_text())
 BEACON = "https://hexagon-analytics.com/images/a1.gif?"
+NOW = "2027-01-01T13:00:00Z"  # the fixtures' review_at is 2027-01-01T12:00:00Z
 
 
 def script(key):
@@ -23,11 +25,12 @@ def script(key):
 
 
 class SiftObservations(unittest.TestCase):
-    def verdict(self, key, expected, capture, approval=None, notes=None):
+    def verdict(self, key, expected, capture, approval=None, notes=None, now=NOW):
         with tempfile.TemporaryDirectory() as temp:
             baseline = Path(temp) / "approval.json"
             baseline.write_text(json.dumps(approval or FIXTURES[key]["approval"]))
-            result = subprocess.run([sys.executable, str(script(key)), str(baseline)],
+            clock = ["--now", now] if now else []
+            result = subprocess.run([sys.executable, str(script(key)), str(baseline), *clock],
                                     input=json.dumps(capture), capture_output=True, text=True, timeout=10)
         lines = result.stdout.splitlines()
         self.assertEqual((result.returncode, lines[0], result.stderr), (EXIT[expected], expected, ""))
@@ -53,6 +56,19 @@ class SiftObservations(unittest.TestCase):
                     self.verdict(key, "UNKNOWN", fixture["capture"], {**fixture["approval"], **change})
                 for broken in ({}, [], None, {"log": {"entries": []}}, {"data": []}):
                     self.verdict(key, "UNKNOWN", broken)
+                # P6: the approval itself goes stale by the clock, not only against the capture.
+                self.verdict(key, "UNKNOWN", fixture["capture"], now="2027-01-02T12:00:01Z")
+                self.verdict(key, "UNKNOWN", fixture["capture"], now="2027-01-01T11:59:59Z")
+                self.verdict(key, "UNKNOWN", fixture["capture"], now=None)  # the real clock is later
+                self.verdict(key, "UNKNOWN", fixture["capture"], now="not a time")
+
+    def test_old_approval_and_old_capture(self):
+        """P6: a 2020 capture paired with a 2020 approval file must not pass."""
+        key, capture = self.case("3-2")
+        capture["captured_at"] = "2020-01-01T11:55:00Z"
+        old = {**FIXTURES[key]["approval"], "review_at": "2020-01-01T12:00:00Z"}
+        self.verdict(key, "PASS", capture, old, now="2020-01-01T13:00:00Z")
+        self.verdict(key, "UNKNOWN", capture, old, now=None)
 
     def test_pages(self):
         key, capture = self.case("1-1")
@@ -75,6 +91,23 @@ class SiftObservations(unittest.TestCase):
             shown = self.verdict(key, "FAIL", capture, notes=[note])
             self.assertNotIn("secret", shown)
             self.assertNotIn("divorce", shown)
+        # P4: a query name, a login in the address, and a repeated field that hides an earlier one.
+        for query, note in (("u=https%3A%2F%2Fshop.example%2Fsignup%3Freset-token-SECRET123", "u (page address)"),
+                            ("u=https%3A%2F%2Fshop.example%2Fsignup%3Fsecret%3D", "u (page address)"),
+                            ("u=https%3A%2F%2Fsam%3Ahunter2%40shop.example%2Fsignup", "u (page address)"),
+                            ("t=Chat%3A%20divorce&t=Sign%20up", "t (page title)"),
+                            ("u=https%3A%2F%2Fshop.example%2Fchat&u=https%3A%2F%2Fshop.example%2Fsignup", "u (page address)")):
+            key, capture = self.case("1-2")
+            capture["log"]["entries"][-1]["request"]["url"] = BEACON + "bk=k&" + query
+            shown = self.verdict(key, "FAIL", capture, notes=[note])
+            for word in ("SECRET", "secret", "hunter2", "divorce"):
+                self.assertNotIn(word, shown)
+        # An approved query name with a blank value passes.
+        key, capture = self.case("1-2")
+        capture["log"]["entries"][-1]["request"]["url"] = BEACON + "t=Sign%20up&u=https%3A%2F%2Fshop.example%2Fsignup%3Fplan%3D"
+        self.verdict(key, "FAIL", capture, notes=["u (page address)"])
+        self.verdict(key, "PASS", capture, {**FIXTURES[key]["approval"], "query_names": ["plan"]}, notes=[])
+        self.verdict(key, "UNKNOWN", capture, {**FIXTURES[key]["approval"], "query_names": "plan"})
         key, capture = self.case("1-2")
         capture["log"]["entries"].pop()
         self.verdict(key, "UNKNOWN", capture)
@@ -84,7 +117,13 @@ class SiftObservations(unittest.TestCase):
         capture["log"]["entries"][-1]["request"]["url"] += "&t=secret&cf=1"
         shown = self.verdict(key, "FAIL", capture, notes=["unnamed field: cf", "unnamed field: t"])
         self.assertNotIn("secret", shown)
-        for method, url in (("POST", BEACON), ("GET", "https://api3.siftscience.com/v3/x"), ("GET", "https://x.hexagon-analytics.com/new")):
+        for method, url in (("POST", BEACON), ("GET", "https://api3.siftscience.com/v3/x"), ("GET", "https://x.hexagon-analytics.com/new"),
+                            ("GET", "https://api3.siftscience.com/images/a1.gif?bk=k"),
+                            ("GET", "https://x.hexagon-analytics.com/images/a1.gif?bk=k"),
+                            ("GET", "https://hexagon-analytics.com/a1.gif?bk=k"),
+                            ("GET", "https://hexagon-analytics.com/images/x/a1.gif?bk=k"),
+                            ("GET", "https://evil.sift.com/x.gif?bk=k"),
+                            ("GET", "https://hexagon-analytics.com/images/sam%40example.com.gif?bk=k")):
             key, capture = self.case("1-3")
             capture["log"]["entries"][-1]["request"].update(method=method, url=url)
             self.verdict(key, "FAIL", capture)
@@ -98,11 +137,29 @@ class SiftObservations(unittest.TestCase):
         capture["data"][1]["android_app_state"]["activity_class_name"] = "ChatWithDoctor"
         shown = self.verdict(key, "FAIL", capture, notes=["location data", "unapproved screen name"])
         self.assertNotIn("Doctor", shown)
+        # P12: other names for a position.
+        for name in ("lat", "lng", "gps", "coordinates", "geolocation", "lastKnownLocation"):
+            key, capture = self.case("1-4")
+            capture["data"][0]["ios_app_state"][name] = 1.5
+            self.verdict(key, "FAIL", capture, notes=["location data"])
         key, capture = self.case("1-4")
         self.verdict(key, "UNKNOWN", {"data": [{"time": 1798804500000, "user_id": "u1"}]})
         key, capture = self.case("1-5")
         capture["data"][0]["ios_device_properties"] = {"device_name": "Sam's phone"}
         self.verdict(key, "FAIL", capture, notes=["unnamed field: ios_device_properties.device_name"])
+        # P1: a key holding a dot, an empty key, and an unnamed key holding an empty value.
+        for planted, note in (({"ios_app_state.sdk_version": "Sam's secret"}, 'unnamed field: "ios_app_state.sdk_version"'),
+                              ({"": {"user_id": "secret"}}, 'unnamed field: "".user_id'),
+                              ({"device_name": {}}, "unnamed field: device_name.(empty)"),
+                              ({"contacts": []}, "unnamed field: contacts.(empty)")):
+            key, capture = self.case("1-5")
+            capture["data"][0].update(planted)
+            shown = self.verdict(key, "FAIL", capture, notes=[note])
+            self.assertNotIn("secret", shown)
+        key, capture = self.case("1-5")
+        capture["data"][0]["ios_app_state"]["window_root_view_controller_titles"] = []
+        self.verdict(key, "PASS", capture, notes=[])
+        self.verdict(key, "UNKNOWN", {"data": {"time": 1}})
 
     def test_events(self):
         key, capture = self.case("1-6")
@@ -113,6 +170,21 @@ class SiftObservations(unittest.TestCase):
         self.verdict(key, "FAIL", capture, notes=["unapproved event: $send_message"])
         key, capture = self.case("1-6")
         self.verdict(key, "UNKNOWN", {**capture, "bodies": capture["bodies"][:1]})
+        # P1: a top-level key that spells a nested name, or an empty key, is not that name.
+        for planted, note in (({"$items.$item_id": "Sam Smith, 1 Main St"}, 'unnamed field: $create_order "$items.$item_id"'),
+                              ({"": {"$user_id": "sam@example.com"}}, 'unnamed field: $create_order "".$user_id')):
+            key, capture = self.case("1-6")
+            capture["bodies"][1].update(planted)
+            shown = self.verdict(key, "FAIL", capture, notes=[note])
+            self.assertNotIn("Sam", shown)
+        key, capture = self.case("1-6")
+        capture["bodies"][1]["$items"].append({})
+        self.verdict(key, "PASS", capture, notes=[])
+        # P14: a capture that still holds the key is not evidence to keep.
+        key, capture = self.case("1-6")
+        capture["bodies"][0]["$api_key"] = "FAKE-live-key-0000"
+        shown = self.verdict(key, "UNKNOWN", capture)
+        self.assertNotIn("FAKE", shown)
 
     def test_key_scope(self):
         key, capture = self.case("2-3")
@@ -122,6 +194,12 @@ class SiftObservations(unittest.TestCase):
         capture["probes"] = [{"key": "events-service", "http_status": 403}, {"key": "privacy-job", "http_status": 403}]
         self.verdict(key, "UNKNOWN", capture)
         self.verdict(key, "UNKNOWN", {**capture, "probes": capture["probes"][:1]})
+        # P7: a later row cannot hide an earlier failure; a repeat alone proves nothing.
+        key, capture = self.case("2-3")
+        capture["probes"][:1] = [{"key": "events-service", "http_status": 200}, {"key": "events-service", "http_status": 403}]
+        self.verdict(key, "FAIL", capture, notes=["can reach user records: events-service"])
+        capture["probes"][0]["http_status"] = 403
+        self.verdict(key, "UNKNOWN", capture)
 
     def test_script_version(self):
         key, capture = self.case("3-1")
@@ -134,6 +212,10 @@ class SiftObservations(unittest.TestCase):
         del capture["log"]["entries"][1]["response"]["content"]["text"]
         self.verdict(key, "UNKNOWN", capture)
         self.verdict(key, "UNKNOWN", self.case("3-1")[1], {**FIXTURES[key]["approval"], "integrity": "sha256-AAAA"})
+        # P16: an approval that names the unversioned s.js cannot be a pin.
+        key, capture = self.case("3-1")
+        capture["log"]["entries"][1]["request"]["url"] = "https://cdn.sift.com/s.js"
+        self.verdict(key, "UNKNOWN", capture, {**FIXTURES[key]["approval"], "script": "https://cdn.sift.com/s.js"})
 
     def test_webhook_rejection(self):
         key, capture = self.case("3-2")
@@ -141,6 +223,12 @@ class SiftObservations(unittest.TestCase):
             capture["probes"][1]["http_status"] = status
             self.verdict(key, expected, capture)
         self.verdict(key, "UNKNOWN", {**capture, "probes": capture["probes"][:1]})
+        # P7: a forged delivery accepted once is a failure, even if refused later.
+        key, capture = self.case("3-2")
+        capture["probes"][1:] = [{"probe": "wrong-key", "http_status": 200}, {"probe": "wrong-key", "http_status": 401}]
+        self.verdict(key, "FAIL", capture, notes=["accepted: wrong-key"])
+        capture["probes"][1]["http_status"] = 401
+        self.verdict(key, "UNKNOWN", capture)
 
     def test_deletion_status(self):
         key, capture = self.case("4-1")
@@ -151,6 +239,13 @@ class SiftObservations(unittest.TestCase):
             self.verdict(key, expected, capture, notes=sorted(["ACCEPT: 1", f"{status}: 1"]))
         capture["response"]["requests"] = rows[:1]
         self.verdict(key, "UNKNOWN", capture, notes=["ACCEPT: 1", "MISSING: 1"])
+        # P7: a failed row is a failure even when a later row for the same request says ACCEPT.
+        key, capture = self.case("4-1")
+        rows = capture["response"]["requests"]
+        rows.insert(0, {**rows[0], "request_status": "FAILED"})
+        self.verdict(key, "FAIL", capture, notes=["ACCEPT: 1", "CONFLICTING: 1", "rejected in a conflicting row: 1"])
+        rows[0]["request_status"] = "REVIEWING"
+        self.verdict(key, "UNKNOWN", capture, notes=["ACCEPT: 1", "CONFLICTING: 1"])
 
     def test_copy_held_by_sift(self):
         key, files = self.case("4-2")
@@ -178,6 +273,35 @@ class SiftObservations(unittest.TestCase):
         check("UNKNOWN", {})
         check("UNKNOWN", None)
         check("UNKNOWN", files, {**FIXTURES[key]["approval"], "planted": ["short"]})
+        # P10: archives found by content, UTF-16 text, and JSON escapes.
+        import gzip, io, tarfile
+        tar = io.BytesIO()
+        with tarfile.open(fileobj=tar, mode="w") as out:
+            data = b"hth-title-7f3a"
+            info = tarfile.TarInfo("pages.csv")
+            info.size = len(data)
+            out.addfile(info, io.BytesIO(data))
+        for name, member in (("nested.tgz", gzip.compress(tar.getvalue())), ("data.json", gzip.compress(b"hth-title-7f3a")),
+                             ("data.bin", b"7z\xbc\xaf\x27\x1c" + b"hth-title-7f3a"), ("data.dat", tar.getvalue())):
+            with self.subTest(name):
+                check("UNKNOWN", {**files, name: member})
+        check("FAIL", {**files, "pages.json": "Chat: hth-title-7f3a".encode("utf-16")})
+        check("FAIL", {**files, "pages.json": '{"t": "hth\\u002dtitle\\u002d7f3a"}'})
+        check("FAIL", {**files, "pages.json": '{"t": "https:\\/\\/x\\/?q=hth-query-91bc"}'})
+
+    def test_copy_size_cap(self):
+        """T7: the size cap answers UNKNOWN before anything is read."""
+        key, files = self.case("4-2")
+        spec = importlib.util.spec_from_file_location("held", script(key))
+        module = importlib.util.module_from_spec(spec)
+        sys.dont_write_bytecode = True  # keep packs/ free of __pycache__
+        spec.loader.exec_module(module)
+        module.MAX_BYTES = 10
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp) / "copy.zip"
+            with zipfile.ZipFile(archive, "w") as out:
+                out.writestr("events.json", "x" * 11)
+            self.assertEqual(module.assess(FIXTURES[key]["approval"], archive), ("UNKNOWN", ["archive too large"]))
 
     def test_planted_text_sent(self):
         for change, note in (
@@ -186,6 +310,10 @@ class SiftObservations(unittest.TestCase):
             ({"url": BEACON + "u=https%3A%2F%2Fx%2F%3Fq%3Dhth%252Dquery%252D91bc"}, "address"),
             ({"headers": [{"name": "Referer", "value": "https://shop.example/?q=hth-query-91bc"}]}, "header"),
             ({"postData": {"text": "{\"a\": \"hth-title-7f3a\"}"}}, "body"),
+            # P17: form parameters, and JSON escapes in a body.
+            ({"postData": {"params": [{"name": "a", "value": "hth-title-7f3a"}]}}, "body"),
+            ({"postData": {"params": [{"name": "hth-query-91bc", "value": ""}]}}, "body"),
+            ({"postData": {"text": "{\"a\": \"hth\\u002dtitle\\u002d7f3a\"}"}}, "body"),
         ):
             key, capture = self.case("5-1")
             capture["log"]["entries"][-1]["request"].update(change)

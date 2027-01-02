@@ -19,11 +19,14 @@ UNKNOWN: no script or no body was captured, or the capture is out of date.
 import base64
 import hashlib
 import json
+import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
+# Only a version-numbered address can be pinned. The unversioned s.js changes.
+PINNABLE = re.compile(r"https://cdn\.sift\.com/js/s-[0-9]+\.js")
 
 
 def instant(value):
@@ -33,13 +36,25 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
+
+
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
 
 
 def sift_requests(har):
@@ -59,10 +74,12 @@ def body_bytes(entry):
     return content["text"].encode("utf-8")
 
 
-def assess(approval, har):
+def assess(approval, har, now):
     expected, pinned = approval["script"], approval["integrity"]
     if not pinned.startswith("sha256-") or len(base64.b64decode(pinned[7:], validate=True)) != 32:
         return "UNKNOWN", []
+    if not PINNABLE.fullmatch(expected):
+        return "UNKNOWN", ["the approval must name a numbered version, such as s-122.js"]
     loads = [e for e in sift_requests(har) if urlsplit(e["request"]["url"]).path.endswith(".js")]
     bad = ["other script: " + urlsplit(e["request"]["url"]).path for e in loads if e["request"]["url"] != expected]
     if bad:
@@ -73,17 +90,16 @@ def assess(approval, har):
         digest = base64.b64encode(hashlib.sha256(body_bytes(entry)).digest()).decode()
         if digest != pinned[7:]:
             return "FAIL", ["content differs from the pinned hash"]
-    current = loads and fresh(approval, *[e["startedDateTime"] for e in loads])
+    current = loads and fresh(approval, now, *[e["startedDateTime"] for e in loads])
     return ("PASS" if current else "UNKNOWN"), []
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)

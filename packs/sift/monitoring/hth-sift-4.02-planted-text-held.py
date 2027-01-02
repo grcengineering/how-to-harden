@@ -15,17 +15,44 @@ Plant unique text in the title, address and fields of test pages before you ask
 for the copy. Nothing is unpacked to disk and nothing found is printed.
 PASS: the copy names the test user and holds none of the planted text.
 FAIL: counts how many planted texts Sift holds.
-UNKNOWN: not a readable ZIP, or the test user's ID is not in it.
+UNKNOWN: not a readable ZIP, it holds another archive (found by content, not by
+name), or the test user's ID is not in it. UTF-16 files are read, and text is
+also searched after percent-encoding and JSON escapes such as \\u002d are undone.
 Sift does not document the contents, so a pass covers only what it returned.
 """
 import json
+import re
 import sys
 import zipfile
 import zlib
-from datetime import datetime
 from urllib.parse import unquote_to_bytes
 
 MAX_BYTES = 200_000_000
+# First bytes of archive and compression formats: zip, gzip, 7z, bzip2, xz, rar, zstd.
+ARCHIVE_MAGIC = (b"PK\x03\x04", b"PK\x05\x06", b"\x1f\x8b", b"7z\xbc\xaf\x27\x1c", b"BZh",
+                 b"\xfd7zXZ\x00", b"Rar!\x1a\x07", b"\x28\xb5\x2f\xfd")
+ARCHIVE_NAMES = (".zip", ".gz", ".tgz", ".tar", ".7z", ".bz2", ".xz", ".rar", ".zst")
+JSON_ESCAPE = re.compile(rb"\\u([0-9a-fA-F]{4})|\\([^u])")
+
+
+def is_archive(name, data):
+    # A tar file says "ustar" at offset 257.
+    return name.lower().endswith(ARCHIVE_NAMES) or data.startswith(ARCHIVE_MAGIC) or data[257:262] == b"ustar"
+
+
+def as_utf8(data):
+    """UTF-16 and UTF-32 text (with a byte order mark) as UTF-8; anything else unchanged."""
+    if data.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        return data.decode("utf-32").encode("utf-8")
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16").encode("utf-8")
+    return data
+
+
+def unescape_json(data):
+    """Undo JSON string escapes such as \\u002d and \\/ without parsing the file."""
+    return JSON_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)).encode("utf-8", "surrogatepass")
+                           if m.group(1) else m.group(2), data)
 
 
 def assess(approval, path):
@@ -38,10 +65,12 @@ def assess(approval, path):
         if sum(f.file_size for f in files) > MAX_BYTES:
             return "UNKNOWN", ["archive too large"]
         for file in files:
-            if file.filename.lower().endswith((".zip", ".gz")):
+            data = archive.read(file)
+            if is_archive(file.filename, data):
                 return "UNKNOWN", ["archive holds another archive"]
-            text = (file.filename + "\n").encode() + archive.read(file)
-            # Cover percent-encoded addresses as well as plain text.
+            text = (file.filename + "\n").encode() + as_utf8(data)
+            # Cover JSON escapes and percent-encoded addresses as well as plain text.
+            text = text + b"\n" + unescape_json(text)
             text = (text + b"\n" + unquote_to_bytes(text)).lower()
             known |= approval["user_id"].lower().encode() in text
             held |= {p for p in planted if p.lower().encode() in text}
@@ -57,7 +86,7 @@ def main():
         with open(sys.argv[1], encoding="utf-8") as stream:
             verdict, notes = assess(json.load(stream), sys.argv[2])
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError, NotImplementedError,
-            zipfile.BadZipFile, zlib.error):
+            UnicodeError, zipfile.BadZipFile, zlib.error):
         verdict, notes = "UNKNOWN", []
     print(verdict)
     for note in sorted(set(notes)):

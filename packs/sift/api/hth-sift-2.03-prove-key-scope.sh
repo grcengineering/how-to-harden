@@ -24,6 +24,10 @@ ALIAS="${1:?short name for the key, never the key itself}"
 [[ "$ALIAS" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "use letters, digits, - and _ in the name" >&2; exit 2; }
 : "${SIFT_ACCOUNT_ID:?}" "${SIFT_API_KEY:?}"
 BASE="${SIFT_API_BASE:-https://api.sift.com}"
+# HTTPS only, so the key never crosses the network in clear text. Plain http is
+# accepted for 127.0.0.1 and localhost, for local tests.
+[[ "$BASE" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ || "$BASE" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]+)?$ ]] ||
+  { echo "SIFT_API_BASE must be https://host" >&2; exit 2; }
 MISSING="00000000-0000-4000-8000-000000000000"
 
 # The key goes to curl on stdin, so it never shows in the process list.

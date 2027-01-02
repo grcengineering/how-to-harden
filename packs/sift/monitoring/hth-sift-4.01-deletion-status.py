@@ -15,12 +15,14 @@ statuses: output of the 4.1 script's --status mode.
 PASS: Sift marked every request ACCEPT. Sift describes that as "approved to move
 forward" and documents no finished state, so confirm the result with control 4.2.
 FAIL: counts requests Sift rejected or cannot place.
-UNKNOWN: some are still in review, unknown to Sift, or missing from the answer.
+UNKNOWN: some are still in review, unknown to Sift, missing from the answer, or
+listed twice with different states. Every row counts: a rejected row is a FAIL
+even when another row for the same request says ACCEPT.
 """
 import json
 import sys
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 
 REJECTED = ("FRAUDULENT", "ID_FAILURE", "LOCATION_UNKNOWN", "FAILED")
 
@@ -32,13 +34,25 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
+
+
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
 
 
 def names(value):
@@ -50,25 +64,30 @@ def names(value):
     return set(value)
 
 
-def assess(approval, capture):
+def assess(approval, capture, now):
     wanted = names(approval["request_ids"])
-    status = {r["request_id"]: r["request_status"] for r in capture["response"]["requests"]}
-    counts = Counter(status.get(i, "MISSING") for i in wanted)
+    states = {}
+    for row in capture["response"]["requests"]:
+        states.setdefault(row["request_id"], set()).add(row["request_status"])
+    # One state per request. A request listed with two states is CONFLICTING.
+    counts = Counter(next(iter(states[i])) if len(states.get(i, ())) == 1 else
+                     "CONFLICTING" if i in states else "MISSING" for i in wanted)
     notes = [f"{state}: {count}" for state, count in counts.items()]
-    if any(counts[state] for state in REJECTED):
-        return "FAIL", notes
-    if set(counts) != {"ACCEPT"} or not fresh(approval, capture["captured_at"]):
+    rejected = sum(1 for i in wanted if states.get(i, set()) & set(REJECTED))
+    if rejected:
+        hidden = rejected - sum(counts[state] for state in REJECTED)
+        return "FAIL", notes + ([f"rejected in a conflicting row: {hidden}"] if hidden else [])
+    if set(counts) != {"ACCEPT"} or not fresh(approval, now, capture["captured_at"]):
         return "UNKNOWN", notes
     return "PASS", []
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)

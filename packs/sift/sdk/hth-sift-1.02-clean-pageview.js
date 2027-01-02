@@ -7,7 +7,7 @@
 // =============================================================================
 // HTH Sift Control 1.2: Keep Page Titles, Addresses and Referrers Clean
 // Profile Level: L1 (Crawl)
-// Frameworks: NIST SI-12, PT-2, SC-8
+// Frameworks: NIST SI-12, PT-2
 // _setRedactedQueryParams and _trackPageview (read 2027-01-01):
 //   https://developers.sift.com/docs/curl/javascript-api/overview
 // Sift documents that redaction keeps the parameter name, drops its value,
@@ -18,10 +18,16 @@
 
 // HTH Guide Excerpt: begin clean-pageview
 // Returns the reasons this page must not be reported. Empty means clean.
-function siftPageProblems(approvedTitle) {
+// Sift's redaction blanks values but keeps query NAMES, so a name that nobody
+// approved (such as ?reset-token-abc123) withholds the page view.
+function siftPageProblems(approvedTitle, approvedQueryNames = []) {
   const problems = [];
   if (!approvedTitle || document.title !== approvedTitle) problems.push('title');
   if (window.location.hash) problems.push('fragment');
+  const allowed = new Set(approvedQueryNames);
+  for (const name of new URLSearchParams(window.location.search).keys()) {
+    if (!allowed.has(name)) { problems.push('query name'); break; }
+  }
   // Sift reads the top window's referrer first, so never run inside a frame.
   if (window.top !== window) problems.push('framed');
   if (document.referrer) {
@@ -32,14 +38,14 @@ function siftPageProblems(approvedTitle) {
   return problems;
 }
 
-function sendCleanPageview(approvedTitle) {
-  const problems = siftPageProblems(approvedTitle);
+function sendCleanPageview(approvedTitle, approvedQueryNames = []) {
+  const problems = siftPageProblems(approvedTitle, approvedQueryNames);
   if (problems.length) {
     // Report the reason to your own logs, never the value that caused it.
     console.warn('Sift page view withheld:', problems.join(', '));
     return false;
   }
-  // Blank every query value on the page, so a new parameter is covered too.
+  // Blank every query value on the page. Every name here was approved above.
   const names = [...new Set(new URLSearchParams(window.location.search).keys())];
   if (names.length) window._sift.push(['_setRedactedQueryParams', names]);
   window._sift.push(['_trackPageview']);

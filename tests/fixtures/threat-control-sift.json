@@ -68,6 +68,9 @@
       ],
       "paths": [
         "/signup"
+      ],
+      "query_names": [
+        "q"
       ]
     },
     "capture": {
@@ -260,13 +263,13 @@
       "bodies": [
         {
           "$type": "$login",
-          "$api_key": "removed",
+          "$api_key": "",
           "$user_id": "u1",
           "$session_id": "s1"
         },
         {
           "$type": "$create_order",
-          "$api_key": "removed",
+          "$api_key": "",
           "$user_id": "u1",
           "$items": [
             {

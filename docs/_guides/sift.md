@@ -54,7 +54,7 @@ The notice does not say what caused it. **This guide's own reading**, not a stat
 ### Scope
 This guide covers the JavaScript snippet, the iOS, Android and React Native SDKs, the Events API, the Privacy Rights API, Sift MCP, API and webhook keys, and console access. It does not cover score thresholds, workflow design, chargeback handling or Sift's own infrastructure.
 
-**What was tested.** The web, server and API code in this guide ran against local stand-ins on 2027-01-01, and the web filter also ran in Chromium 158 with a stand-in for Sift's script. Nothing has run against a live Sift account or Sift's real script. Sift's help articles on [single sign-on](https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On), [roles](https://siftscience.zendesk.com/hc/en-us/articles/360019939274-Setting-User-Roles-Permissions) and [two-factor authentication](https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication) can be read without signing in, and the console steps in section 2 follow them as read on 2027-01-02. The pages show no date; the single sign-on article carries a 2022 copyright notice. None of those steps has been checked in a live console.
+**What was tested.** The web, server and API code in this guide ran against local stand-ins on 2027-01-01, and the web filter also ran in Chromium 158 with a stand-in for Sift's script. After a line-by-line review of the code, the corrected code and its tests ran again against local stand-ins on 2027-01-02, in Node.js rather than a browser. Nothing has run against a live Sift account or Sift's real script. Sift's help articles on [single sign-on](https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On), [roles](https://siftscience.zendesk.com/hc/en-us/articles/360019939274-Setting-User-Roles-Permissions) and [two-factor authentication](https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication) can be read without signing in, and the console steps in section 2 follow them as read on 2027-01-02. The help center records them as last updated on 2020-11-10 (single sign-on), 2023-08-23 (roles) and 2024-04-02 (two-factor authentication), so the console may have changed since. None of those steps has been checked in a live console.
 
 Still untested, because each needs a live Sift account or Sift's agreement:
 
@@ -105,7 +105,7 @@ Load the Sift script only on a short list of exact paths, such as sign-up, login
 **Attack Prevented:** Silent over-collection of private page content by a third-party script
 
 **Real-World Incidents:**
-- Anthropic, disclosed December 2026: titles of chats, projects and artifacts were sent to Sift by mistake (see the overview). Keeping the script off content pages would keep those titles from being read
+- Anthropic's notice (the page gives no publication date): titles of chats, projects and artifacts were sent to Sift by mistake (see the overview). Keeping the script off content pages would keep those titles from being read
 
 #### Prerequisites
 - A written list of the pages where a fraud signal is needed, agreed with the fraud and privacy teams
@@ -120,13 +120,19 @@ Load the Sift script only on a short list of exact paths, such as sign-up, login
 **Step 2: Cut the list**
 1. Keep only the pages where a fraud decision is made
 2. Remove the snippet from shared layouts and tag managers, and add the loader below to the named pages
+3. Never load it on internal tools, admin pages or support consoles where staff act as a user or view a user's account. Sift's JavaScript documentation says not to, because staff activity would be recorded as that user's. List those paths among the pages that must not load Sift, in the audit below and in the monitoring check, so a later change is caught
 
-**Step 3: Enforce it with headers**
+**Step 3: Send opaque user IDs**
+1. Pass `_setUserId` (and `$user_id` in 1.6) a random internal ID that means nothing outside your systems
+2. Never use an email address, a username or a phone number. Sift's own examples suggest usernames or email addresses, and the ID goes with every page view and event, so a readable ID makes every other field personal too
+
+**Step 4: Enforce it with headers**
 1. On named pages, allow `https://cdn.sift.com` in `script-src` and `https://hexagon-analytics.com` in `img-src`
-2. On every other page, leave both out and avoid broad sources such as `https:` or `*`
-3. Sift publishes no Content Security Policy list. These hosts come from its snippet and from script version 122, so check them again when you change versions
+2. On every other page, leave both out and avoid broad sources such as `https:`, `*` and `'strict-dynamic'`, which lets any trusted script add Sift's script
+3. The audit below reads every policy header a page sends, and treats a redirect as unknown, so run it on the final address of each page
+4. Sift publishes no Content Security Policy list. These hosts come from its snippet and from script version 122, so check them again when you change versions
 
-**Step 4: Mind single-page apps**
+**Step 5: Mind single-page apps**
 1. Once loaded, the script stays in memory until a full page load, so leave a named page with a normal navigation
 2. Send a page view only from the code in 1.2, never from a generic route-change hook
 
@@ -145,22 +151,22 @@ Load the Sift script only on a short list of exact paths, such as sign-up, login
 | Framework | Control |
 |-----------|---------|
 | CIS Controls | 3.1, 16.1 |
-| NIST 800-53 | SI-12(1), PT-2, SC-8 |
+| NIST 800-53 | SI-12(1), PT-2 |
 
 #### Description
-Give every page that loads Sift a fixed title, keep user text out of its address, send only the site origin as the referrer, and blank all query values with `_setRedactedQueryParams`. Withhold the page view when any of these is not as expected.
+Give every page that loads Sift a fixed title, keep user text out of its address, send only the site origin as the referrer, allow only query parameter names you approved, and blank all query values with `_setRedactedQueryParams`. Withhold the page view when any of these is not as expected.
 
 #### Rationale
 **Why This Matters:**
 - Script version 122 always sends the title, the address and the referrer, and offers no switch for the title
-- `_setRedactedQueryParams` keeps the parameter name and drops its value. It works on a list you maintain, it is case-sensitive, and it leaves paths and anything after `#` untouched
+- `_setRedactedQueryParams` keeps the parameter name and drops its value. It works on a list you maintain, it is case-sensitive, and it leaves paths and anything after `#` untouched. A name can hold private text too, as in `?reset-token-abc123`, so the code withholds the page view when a name is not on your list
 - The referrer matters as much as the page: a person who moves from a private page to checkout brings that page's address along
 - Search text, prompts, invite codes and reset tokens often travel in addresses
 
 **Attack Prevented:** Leakage of private text through page titles, query strings, fragments and referrers
 
 **Real-World Incidents:**
-- Anthropic, disclosed December 2026: page addresses "may have included that prompt" when someone opened a link with a pre-filled prompt. Blanking query values, or refusing to report such a page, would remove it
+- Anthropic's notice (undated page): page addresses "may have included that prompt" when someone opened a link with a pre-filled prompt. Blanking query values, or refusing to report such a page, would remove it
 
 #### Prerequisites
 - Control 1.1 in place, so that the list of pages is short
@@ -173,6 +179,7 @@ Give every page that loads Sift a fixed title, keep user text out of its address
 **Step 2: Move user text out of addresses**
 1. Send search text and pre-filled content in a request body, not in the address
 2. If a link must carry it, read it, then remove it with `history.replaceState` before Sift loads
+3. List the query parameter names each named page may have, and pass that list to the function below. Any other name withholds the page view
 
 **Step 3: Shorten the referrer**
 1. Send the header `Referrer-Policy: strict-origin` on every page of the site, not only the named ones, because the page being left sets the referrer
@@ -195,18 +202,18 @@ Give every page that loads Sift a fixed title, keep user text out of its address
 
 | Framework | Control |
 |-----------|---------|
-| CIS Controls | 3.1, 13.4 |
+| CIS Controls | 3.1 |
 | NIST 800-53 | SC-7, AC-4, SI-12(1) |
 
 #### Description
-Run a service worker on your site that rewrites each Sift request before it leaves the browser and keeps only the fields you named. Load Sift only once that worker controls the page.
+Run a service worker on your site that sees every request to a Sift host before it leaves the browser. It lets the pinned script load unchanged, rewrites the page-view beacon to keep only the fields you named, and blocks every other Sift request. Load Sift only once that worker controls the page.
 
 #### Rationale
 **Why This Matters:**
 - This is the only control here that turns Sift's web collection from "everything except" into "only these"
 - Version 122 sends dozens of fields in the address of an image request. Besides the title, address and referrer they include the user agent, language, time zone, screen size, a canvas fingerprint, and signs of private browsing, ad blocking and automation
 - A new script version can add fields. An allowlist drops them by default, where a blocklist would let them through
-- The worker refuses any request to the beacon host that does not look like the known one, so a change in Sift's format stops data instead of leaking it
+- The worker refuses any Sift request that is not the pinned script or the known beacon, on any Sift host, so a change in Sift's format stops data instead of leaking it
 
 **Attack Prevented:** Collection of unnamed data elements, including fields added by a later script version
 
@@ -224,15 +231,16 @@ Run a service worker on your site that rewrites each Sift request before it leav
 **Step 2: Deploy the worker**
 1. Serve the file from your site root as `/sift-filter.js`, without a long cache time
 2. Give that file its own header, `Content-Security-Policy: default-src 'none'; connect-src https://hexagon-analytics.com`, so the worker can reach only Sift's beacon host
-3. If you already run a service worker, merge the code into it, since one scope has only one worker
+3. If you already run a service worker, merge the code into it, since one scope has only one worker. Give the merged file a new name and pass that address to `siftFilterReady`, so an older copy of your worker without the filter is never taken for it
 
 **Step 3: Gate the loader**
-1. Call `siftFilterReady()` first and load Sift only when it answers true
+1. Call `siftFilterReady()` first and load Sift only when it answers true. It answers true only when the worker in control is the filter itself, not another service worker
 2. Expect no Sift signal on hard reloads and in browsers without service workers. That is the intended failure
 
 **Step 4: Know the limits**
 1. The connection still shows Sift the visitor's IP address and browser name
 2. The filter controls names, not values, so a user ID that is an email address still goes through
+3. The worker passes a beacon only at `hexagon-analytics.com/images/` with a file name of letters and digits. That form comes from the script read on 2027-01-01 and was not checked against live traffic. If Sift uses other characters, the worker blocks the beacon rather than pass it
 
 **Time to Complete:** ~1 day with testing
 
@@ -259,13 +267,13 @@ Set the SDK option that disallows location in every app and on every launch, and
 - All three SDKs collect location by default once your app has the permission, even if it was granted for an unrelated feature. Sift says its SDK does not ask for the permission itself
 - On iOS the setting is not saved between launches, so it has to run each time the app starts
 - The example in the React Native README passes `false` for this option, which allows location. Copying it turns location on
-- Without your own screen names, iOS sends the title or class name of the current view controller and Android sends the activity's class name. Either can hold private text
+- Without your own screen names, iOS sends the class name of the view controller, Android sends the activity's class name, React Native on iOS sends none, and React Native on Android sends the class name of the React context. A class name can still say what a screen is for
 - There is no switch for the remaining device data: model, carrier, system version, device name on iOS, device IDs, network addresses and signs of a jailbroken or rooted phone
 
 **Attack Prevented:** Unintended collection of precise location and private screen titles
 
 **Real-World Incidents:**
-- Anthropic, disclosed December 2026: "If a user had given the Claude mobile app location access, Sift may have collected your device's location on apps released between September 2025 and July 2026"
+- Anthropic's notice (undated page): "If a user had given the Claude mobile app location access, Sift may have collected your device's location on apps released between September 2025 and July 2026"
 
 #### Prerequisites
 - SDK versions that support manual screen names: iOS 2.2.7, Android 1.4.0 or React Native 2.0.0, or later
@@ -301,7 +309,7 @@ Set the SDK option that disallows location in every app and on every launch, and
 
 | Framework | Control |
 |-----------|---------|
-| CIS Controls | 3.1, 13.4 |
+| CIS Controls | 3.1 |
 | NIST 800-53 | SC-7, AC-4, SI-12(1) |
 
 #### Description
@@ -322,7 +330,7 @@ Point the SDK's `serverUrlFormat` at a small service of your own that removes ev
 #### ClickOps Implementation
 
 **Step 1: Run the relay**
-1. Deploy the service below behind your TLS front end, with your account ID set
+1. Deploy the service below behind your TLS front end, with your account ID set. It refuses to start with an upstream address that is not HTTPS, because the SDK's key travels with each upload
 2. Keep request bodies out of its logs
 
 **Step 2: Point the apps at it**
@@ -377,6 +385,7 @@ Put one function between your servers and Sift's Events API. It holds the approv
 
 **Step 3: Try it in the sandbox**
 1. Use a sandbox key first, and compare the received events in the console with your list
+2. Sift's console shows what it received: **Developer** → **Integration Health** lists recent events and their contents, and each user's **Activity** section shows what was recorded for that user. Check both against your list after each change. This comes from a Sift help article last updated on 2019-01-29 and was not checked in a live console
 
 **Time to Complete:** ~1 day
 
@@ -414,7 +423,7 @@ Sign in to the Sift Console through your identity provider, with phishing-resist
 #### Prerequisites
 - A SAML 2.0 identity provider. Sift publishes setup articles for Okta, OneLogin, Google and Auth0
 - An administrator role in the Sift Console, which is needed to turn single sign-on on
-- Sift's help article [Configuring Single Sign-On](https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On), readable without a customer login (read 2027-01-02; the page shows no date). The steps below follow it and have not been checked in a live console
+- Sift's help article [Configuring Single Sign-On](https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On), readable without a customer login (read 2027-01-02; last updated 2020-11-10, so the console may have changed). The steps below follow it and have not been checked in a live console
 
 #### ClickOps Implementation
 
@@ -433,6 +442,7 @@ Sign in to the Sift Console through your identity provider, with phishing-resist
 **Step 3: Keep exceptions few**
 1. Under **SSO exceptions**, allow password login only for guests or contractors with no identity provider account, and for at most two administrators who need access during an identity provider outage
 2. Each exception signs in with a password. Have each of those people turn on two-factor authentication under **Account** → **Your Profile** → **Set up two-factor authentication**, as described in Sift's [help article](https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication), and store emergency credentials in a vault
+3. Sift's two-factor authentication uses a code-generating app, such as Google Authenticator or Duo Mobile. Phishing can defeat those codes, which is another reason to keep exceptions few
 
 **Step 4: Offboard in both places**
 1. When someone leaves, remove them in the identity provider and also on the Sift **Team** page, because removal in the identity provider leaves their console session open for up to a week
@@ -527,9 +537,9 @@ Sift's [authentication page](https://developers.sift.com/docs/curl/apis-overview
 | **Merchant Management API** | Only the job that manages a payment provider's merchant records in Sift | **High**: it can create and change the merchant records your fraud team relies on |
 | **Privacy Rights API** | Only the job that handles privacy requests | **High**: it can copy or delete whole users |
 | Workflow List API | A tool that maintains workflow lists | Medium |
-| Global Profile API | A tool that reads a user's identity statistics across the Sift network | Medium |
+| Global Profile API | A tool that reads a user's identity statistics across the Sift network | **High**: Sift says it returns identity links, transaction history, chargebacks and decisions from across its network, including other Sift customers |
 
-Give each of the two high-sensitivity scopes its own key, with one owner and a run schedule.
+Give each of the three high-sensitivity scopes its own key, with one owner and a run schedule. The sensitivity ratings are this guide's own.
 
 **Step 3: Store and rotate**
 1. Keep keys in a secrets manager, never in front-end code or a mobile app
@@ -537,7 +547,7 @@ Give each of the two high-sensitivity scopes its own key, with one owner and a r
 
 **Time to Complete:** ~1 hour
 
-**Automation:** Keys are managed in the console only. No key-management API was found in the [developer documentation](https://developers.sift.com/docs) (2027-01-01). The script below tests one documented permission from outside.
+**Automation:** Keys are managed in the console only. No key-management API was found in the [developer documentation](https://developers.sift.com/docs) (2027-01-02). The script below tests one documented permission from outside.
 
 #### Code Implementation
 
@@ -560,7 +570,7 @@ Leave Sift's MCP server unused until someone needs it. Then connect AI assistant
 #### Rationale
 **Why This Matters:**
 - Sift's MCP server at `https://mcp.sift.com/mcp` lets an AI assistant search users, read a user's attributes, scores and decisions, and run totals across users
-- Sift describes the server as letting an agent "read your Sift data", and its seven documented tools are described as read-only. The records they return still enter the assistant's context and can leave through any other tool it has
+- Sift describes the server as letting an agent "read your Sift data". Its seven documented tools are lookups and searches, and Sift's page does not say whether any tool can change data. The records they return still enter the assistant's context and can leave through any other tool it has
 - Names, messages and other text in those records come from your users, and some of them are fraudsters. An assistant can mistake that text for an instruction
 - An MCP key works for anyone who holds it. Sift says to "treat a key like a password", and also supports OAuth with a console account, which ties access to one person
 
@@ -583,7 +593,7 @@ Leave Sift's MCP server unused until someone needs it. Then connect AI assistant
 
 **Time to Complete:** ~30 minutes
 
-**Automation:** ClickOps only. MCP keys are created, disabled and deleted in the console, per the Sift MCP section of the [developer documentation](https://developers.sift.com/docs) (2027-01-01).
+**Automation:** ClickOps only. MCP keys are created, disabled and deleted in the console, per the Sift MCP section of the [developer documentation](https://developers.sift.com/docs) (2027-01-02).
 
 ---
 
@@ -614,7 +624,7 @@ Load a numbered version of Sift's script with its published integrity hash, inst
 
 **Step 1: Take the version and hash from Sift**
 1. In the [developer documentation](https://developers.sift.com/docs), open **JavaScript Snippet** → **SRI Integration**
-2. Copy the script address and hash together. On 2027-01-01 the newest listed version was 122
+2. Copy the script address and hash together. On 2027-01-02 the newest listed version was still 122
 
 **Step 2: Put them in the loader**
 1. Update `SIFT_SCRIPT` in the loader from 1.1 and keep `crossOrigin` set to `anonymous`
@@ -637,7 +647,7 @@ Load a numbered version of Sift's script with its published integrity hash, inst
 
 | Framework | Control |
 |-----------|---------|
-| CIS Controls | 16.1, 13.4 |
+| CIS Controls | 16.1 |
 | NIST 800-53 | SI-10, IA-9, SC-8 |
 
 #### Description
@@ -648,6 +658,8 @@ Create a SHA-256 webhook signature key and refuse every Sift webhook whose signa
 - Decision webhooks tell your systems to block or clear an account or an order. Anyone who finds the address could send one
 - Sift signs each delivery in the `X-Sift-Science-Signature` header and recommends SHA-256 over SHA-1
 - There is one active key per account, created in production and also used for the sandbox, so a leak in a test system exposes production
+- Sift ended IP allowlisting for webhooks on 2020-09-01 because its sending addresses change, per its help article "Should I whitelist any of Sift's IP addresses?" (last updated 2023-05-17). The signature is the only check on the sender
+- The documented signature covers the body only, with no time stamp or delivery ID, so a captured genuine delivery can be sent again and still verify
 
 **Attack Prevented:** Forged decisions that clear a fraudster or lock out a real customer
 
@@ -659,9 +671,10 @@ Create a SHA-256 webhook signature key and refuse every Sift webhook whose signa
 3. Store it in a secrets manager
 
 **Step 2: Check it in your receiver**
-1. Compute the signature over the raw bytes, before parsing the JSON
-2. Compare in constant time and answer 401 when it fails
-3. Look up the decision through the API before an action you cannot undo
+1. Serve the receiver over HTTPS only, and do not rely on an IP allowlist for Sift's addresses
+2. Compute the signature over the raw bytes, before parsing the JSON. Sift's own Python sample signs `json.dumps(request.json)`, which re-serializes the body and can differ from what was sent, so do not copy that line
+3. Compare in constant time and answer 401 when it fails
+4. Treat a delivery as a hint, not an order: look up the decision through the API before an action you cannot undo, and make the handler safe to run twice, because a replayed delivery still verifies
 
 **Step 3: Plan the change of key**
 1. Only one key is active at a time, so changing it briefly breaks verification. Rehearse the switch in a quiet hour
@@ -716,6 +729,8 @@ Stop the unwanted collection, then ask Sift to delete what it holds, through the
 **Step 3: Delete whole users where that is right**
 1. Run the script below. It previews by default
 2. Follow the status of each request. `ACCEPT` means "approved to move forward", and the documentation describes no later status
+3. Sift's documented limits for this API, which the script follows: request type `FORGET`, at most 100 users per call (more returns 400), and 5 requests per second and 50 per 15 minutes per key for creating requests and reading their status (downloads: 10 per second, 100 per 15 minutes). Over the limit Sift answers 429, and without the permission 403
+4. End users can also ask Sift directly through its [data request form](https://sift.com/data-request/). Sift's Service Privacy Notice says such U.S. state requests should go "to the businesses or controllers" that use Sift, which means you
 
 **Time to Complete:** Hours to prepare. Sift's processing time is not documented
 
@@ -761,7 +776,7 @@ Plant unique text in a test account's pages, ask Sift for a copy of that user's 
 
 **Step 3: Search it**
 1. Run the monitoring check. A hit means that Sift received that text
-2. A clean result covers only what Sift chose to return, because the contents of the ZIP are not documented
+2. A clean result covers only what Sift chose to return. Sift documents the copy as "a ZIP file containing the user's data in JSON format", but not which fields it holds
 
 **Time to Complete:** ~1 hour of work, plus Sift's review time
 
@@ -794,7 +809,7 @@ Before each release, and after each new Sift script or SDK version, record the t
 **Attack Prevented:** Slow, unnoticed growth of what is shared with a vendor
 
 **Real-World Incidents:**
-- Anthropic, disclosed December 2026: titles of chats on the web and desktop apps were sent from June 2024 to December 2026
+- Anthropic's notice (undated page): titles of chats on the web and desktop apps were sent from June 2024 to December 2026
 
 #### Prerequisites
 - A staging site or a test account, and a proxy that saves traffic as a HAR file. mitmproxy does this with its `hardump` option
@@ -832,7 +847,7 @@ Before each release, and after each new Sift script or SDK version, record the t
 | CC6.1 | Single sign-on and scoped keys | [2.1](#21-enforce-saml-single-sign-on), [2.3](#23-scope-api-keys-and-separate-sandbox) |
 | CC6.3 | Least-privilege roles | [2.2](#22-assign-least-privilege-console-roles) |
 | CC6.7 | Limits on data sent to a vendor | [1.1](#11-load-sift-only-on-pages-you-name) to [1.6](#16-send-only-named-fields-to-the-events-api) |
-| CC7.1 | Release test with planted text | [5.1](#51-test-every-release-with-planted-text) |
+| CC8.1 | Change management: release test with planted text | [5.1](#51-test-every-release-with-planted-text) |
 | CC9.2 | Vendor risk: checking what the vendor holds | [4.2](#42-check-what-sift-holds-about-a-test-user) |
 | P3.1 | Collection limited to what is needed | [1.1](#11-load-sift-only-on-pages-you-name), [1.4](#14-turn-off-mobile-location-and-name-your-screens) |
 | P4.3 | Disposal of personal information | [4.1](#41-delete-user-data-already-sent) |
@@ -859,9 +874,9 @@ These apply when Sift loads on a payment page that your organization must protec
 
 ---
 
-## Appendix A: What the Web Script Sends
+## Appendix A: Main Fields the Web Script Sends
 
-Read from Sift's published script, version 122, on 2027-01-01. Sift does not document these names, and any version can change them.
+Read from Sift's published script, version 122, on 2027-01-01, and checked again on 2027-01-02. Sift does not document these names, and any version can change them. The table lists the main fields, not all of them.
 
 | Field | Meaning | Limit |
 |-------|---------|-------|
@@ -878,6 +893,8 @@ Read from Sift's published script, version 122, on 2027-01-01. Sift does not doc
 | `cf`, `f…` | Canvas hash and a set of fingerprint signals, such as time zone, graphics and audio support | |
 | `inc`, `ab`, `wd`, `npe` | Private browsing, ad blocker, automation and notification permission | |
 | `tl`, `tr`, `ts`, `tb` | Signs that browser values were altered | |
+
+Also in the same request, as read on 2027-01-02: `cs` (character set), `P` (partner user ID, set by the undocumented `_setPartnerUserId`), `nm` and `mh` (count and hash of MIME types), `np` and `ph` (count and hash of plugins), `p` (platform), `to` and `d` (time-zone offset and daylight saving), `ce` (cookies enabled), `dt` (Do Not Track), `tp` (touch points), `ol` (online), `pr`, `ps` and `vd` (browser product and vendor), `hc` (processor cores), `je` (Java enabled), `ss`, `ls`, `in` and `db` (which kinds of storage are available), `cp` (processor class), `pri` (priority), `sri`, `pf` (page timing), and about 25 more `f…` signals, such as graphics card, device memory, color range, contrast, HDR, touch, languages, time zone, math results and processor architecture. When you set no session ID, `S` is a hash of the visitor ID instead. The filter in 1.3 drops all of these unless you name them.
 
 Commands the script accepts: `_setAccount`, `_setUserId`, `_setSessionId`, `_setRedactedQueryParams`, `_setCookieDomain`, `_setPriority` and `_trackPageview`. Two more, `_setTrackerUrl` and `_setPartnerUserId`, appear in the code but were not found in the documentation, so this guide does not rely on them.
 
@@ -913,7 +930,7 @@ Commands the script accepts: `_setAccount`, `_setUserId`, `_setSessionId`, `_set
 - [How do I enable two-factor authentication?](https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication)
 
 **Security and Privacy Incidents:**
-- [Anthropic notice on data shared with Sift](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider), December 2026. This concerns what a customer sent, not a breach of Sift
+- [Anthropic notice on data shared with Sift](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider). The page gives no publication date; the data it describes runs to December 2026. This concerns what a customer sent, not a breach of Sift
 - No public breach of Sift's own platform was found in the sources read for this draft. That search was limited and does not establish that none happened
 
 **Baselines:** No CIS Benchmark, DISA STIG or CISA SCuBA baseline for Sift was found in this pass.
@@ -924,7 +941,7 @@ Commands the script accepts: `_setAccount`, `_setUserId`, `_setSessionId`, `_set
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
-| 2027-01-02 | 0.2.0 | ai-drafted | [SECURITY] Corrected the claim that Sift's single sign-on, roles and two-factor help articles need a customer login: all three are public, and 2.1 and 2.2 now follow them. Replaced the wrong claim that offboarding in the identity provider ends console access: Sift sessions last up to a week and there is no automatic deprovisioning, so 2.1 adds removal on the Team page. Listed all four identity-provider guides, SSO exceptions, the sandbox limit and the 2FA scope. Added the twelve restricted-key scopes to 2.3, the missing IP allowlisting and Sift's internal SIEM to section 2, Sift's vulnerability contact to Appendix C, and a list of what remains untested without a live Sift account. Still tested against local stand-ins only. | Claude Code |
+| 2027-01-02 | 0.2.0 | ai-drafted | [SECURITY] Corrected the claim that Sift's single sign-on, roles and two-factor help articles need a customer login: all three are public, and 2.1 and 2.2 now follow them, with their last-updated dates. Replaced the wrong claim that offboarding in the identity provider ends console access: Sift sessions last up to a week and there is no automatic deprovisioning, so 2.1 adds removal on the Team page. Listed all four identity-provider guides, SSO exceptions, the sandbox limit, the 2FA scope and that its codes can be phished. Added the twelve restricted-key scopes to 2.3 (Global Profile rated high), the missing IP allowlisting and Sift's internal SIEM to section 2, Sift's vulnerability contact to Appendix C, and a list of what remains untested without a live Sift account. Fixed code that let data through after a line-by-line review: nested-field filters and checks in 1.5 and 1.6 now compare key by key, so a key holding a dot or an empty key no longer passes; the 1.3 worker now covers every Sift host and waits for the filter itself; 1.2 withholds page views with unapproved query names; the CSP audit counts `'strict-dynamic'`, http and port forms, every policy header and redirects; the deletion script trims Windows line endings; the API scripts and relay refuse non-HTTPS addresses. Monitoring checks now judge freshness by the clock, count every row, and catch more encodings and location names. Added internal-tool, opaque user ID, Integration Health and webhook receiver steps, Sift's API limits in 4.1, the omitted script fields in Appendix A, and corrected the MCP, screen-name and framework mapping wording. Still tested against local stand-ins only. | Claude Code (Opus 5.5) |
 | 2027-01-01 | 0.1.0 | ai-drafted | Initial draft. Fifteen controls, led by limits on what the web snippet, mobile SDKs and Events API send. Code packs for page, field and event allowlists, mobile location, script pinning, webhook checks and the Privacy Rights API, with twelve monitoring checks. Tested against local stand-ins only. Single sign-on and role steps are unconfirmed because Sift's articles need a customer login. | Claude Code |
 
 ---

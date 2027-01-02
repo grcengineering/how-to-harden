@@ -15,11 +15,12 @@ probes:   output of the 2.3 permission probe, with one entry per key name.
 Sift documents 403 for a key without the permission and 404 for a request that
 does not exist, which only a permitted key is told.
 PASS: every key answered as approved. FAIL: names the key that can do more.
-UNKNOWN: a key was not probed, another status came back, or the probe is old.
+UNKNOWN: a key was not probed or probed twice, another status came back, or the
+probe is old. Every row counts, so a later row cannot hide an earlier failure.
 """
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def instant(value):
@@ -29,13 +30,25 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
+
+
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
 
 
 def names(value):
@@ -47,26 +60,28 @@ def names(value):
     return set(value)
 
 
-def assess(approval, capture):
+def assess(approval, capture, now):
     keys, privileged = names(approval["keys"]), names(approval["privacy_keys"])
-    status = {p["key"]: p["http_status"] for p in capture["probes"]}
-    bad = ["can reach user records: " + k for k, code in status.items()
+    rows = [(p["key"], p["http_status"]) for p in capture["probes"]]
+    bad = ["can reach user records: " + k for k, code in rows
            if code in (200, 404) and k not in privileged]
     if bad:
         return "FAIL", bad
+    status = dict(rows)
+    if len(status) != len(rows):
+        return "UNKNOWN", ["a key was probed more than once"]
     # A 403 for a privileged key too means the account lacks the API: no proof either way.
     answered = all(status.get(k) == 403 for k in keys - privileged) and \
         all(status.get(k) in (200, 404) for k in privileged)
-    return ("PASS" if answered and fresh(approval, capture["captured_at"]) else "UNKNOWN"), []
+    return ("PASS" if answered and fresh(approval, now, capture["captured_at"]) else "UNKNOWN"), []
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)

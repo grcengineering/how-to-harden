@@ -286,7 +286,7 @@ nodes:
     sources: [sift-docs, sift-roles, sift-2fa, sift-trust]
   mcp:
     label: Sift MCP
-    sub: Seven read-only tools
+    sub: Seven lookup and search tools
     kind: entry
     zone: Sift services
     col: 3
@@ -728,7 +728,7 @@ controls:
         page views.
       functional: Visits that carry a search, a fragment and a private referrer show that none of them is sent.
       trigger: Every release that touches named pages.
-      failure: A title, path, query value, fragment or referrer outside the list was sent.
+      failure: A title, path, query name, query value, fragment, login or referrer outside the list was sent, in any copy of a field.
       unknown: No page view was recorded, or the recording is too old.
       status: pack
       technique: monitor-sift-1-2-page-text
@@ -752,7 +752,7 @@ controls:
       configuration: Keep the list of named fields, and compare it with the field names in requests recorded at a proxy.
       functional: The recording shows requests arriving at the beacon host with the named fields only.
       trigger: Every release, and every change of the Sift script version.
-      failure: An unnamed field, another request type or another Sift address appears.
+      failure: An unnamed field, another request type, another Sift address, or a beacon name that is not random letters and digits appears.
       unknown: No page view was recorded, or the recording is too old.
       status: pack
       technique: monitor-sift-1-3-unnamed-fields
@@ -773,7 +773,7 @@ controls:
       configuration: Check in the build that each app turns location off, and keep a list of screen names.
       functional: Capture an upload from a test phone that has granted location, and look for any location field.
       trigger: Every app release and every SDK update.
-      failure: Any location field, or a screen name outside the list, is in the upload.
+      failure: Any location field under any of several names, or a screen name outside the list, is in the upload.
       unknown: The upload holds no app activity, or is too old. Source text alone does not prove that the line runs.
       status: pack
       technique: monitor-sift-1-4-mobile-location
@@ -794,7 +794,7 @@ controls:
       configuration: Keep the list of named fields and compare it with what the relay forwards.
       functional: Send an upload with extra fields and capture what comes out on the far side.
       trigger: Every relay change and every SDK update.
-      failure: A forwarded upload holds a field outside the list.
+      failure: A forwarded upload holds a field outside the list, compared key by key, including an empty object or list.
       unknown: Nothing was forwarded, or the capture is too old.
       status: pack
       technique: monitor-sift-1-5-mobile-unnamed-fields
@@ -816,8 +816,8 @@ controls:
       configuration: Keep the approved events and fields, and compare them with request bodies recorded in staging.
       functional: Send each approved event with an extra field and confirm that it does not arrive.
       trigger: Every release that touches event code, and quarterly.
-      failure: An unapproved event or field is in a recorded body.
-      unknown: An approved event was never seen, or the recording is too old.
+      failure: An unapproved event or field is in a recorded body, compared key by key.
+      unknown: An approved event was never seen, the recording still holds the API key, or the recording is too old.
       status: pack
       technique: monitor-sift-1-6-event-fields
   '2.1':
@@ -882,7 +882,7 @@ controls:
       functional: Ask with each key for a request that does not exist, and compare the answer with the list.
       trigger: After any key change, and quarterly.
       failure: A key outside the list gets an answer other than a refusal.
-      unknown: A key was not tested, another status came back, or the account does not have the API at all.
+      unknown: A key was not tested or was tested twice, another status came back, or the account does not have the API at all.
       status: pack
       technique: monitor-sift-2-3-key-scope
   '2.4':
@@ -893,7 +893,8 @@ controls:
       t6: A personal sign-in with a narrow role limits what the assistant can read. Keeping sending tools out of the session
         removes the way out.
     basis: Sift documents OAuth sign-in and separate MCP keys that can be disabled or deleted. It describes the server as
-      letting an agent read Sift data, and its seven tools as read-only.
+      letting an agent read Sift data. Its seven documented tools are lookups and searches, and the page does not say
+      whether any tool can change data.
     d3fend:
     - id: D3-AA
     - id: D3-CTS
@@ -928,7 +929,7 @@ controls:
       functional: A recording with response bodies shows the same content as the hash.
       trigger: Every release, and monthly, because Sift withdraws old versions.
       failure: Another script address loaded, or the content does not match.
-      unknown: No script or no body was recorded, or the recording is too old.
+      unknown: No script or no body was recorded, the approval names no numbered version, or the recording is too old.
       status: pack
       technique: monitor-sift-3-1-script-version
   '3.2':
@@ -947,7 +948,7 @@ controls:
       functional: Send an unsigned and a wrongly signed delivery to staging, and confirm that both are refused.
       trigger: Every receiver release, and after the key changes.
       failure: A forged delivery gets a success answer.
-      unknown: A test is missing, another status came back, or the test is too old. Genuine deliveries need their own check.
+      unknown: A test is missing or repeated, another status came back, or the test is too old. Genuine deliveries need their own check.
       status: pack
       technique: monitor-sift-3-2-webhook-rejection
   '4.1':
@@ -970,8 +971,8 @@ controls:
       configuration: Keep the request IDs and ask for their status until none is open.
       functional: Control 4.2 shows whether the data is gone for a test user.
       trigger: After each batch, then weekly until settled.
-      failure: A request was rejected, or Sift cannot place the user.
-      unknown: A request is still in review, or is missing from the answer. Acceptance is not proof of deletion.
+      failure: A request was rejected in any row, or Sift cannot place the user.
+      unknown: A request is still in review, is missing from the answer, or has two states. Acceptance is not proof of deletion.
       status: pack
       technique: monitor-sift-4-1-deletion-status
   '4.2':
@@ -995,7 +996,7 @@ controls:
       functional: Search the returned copy for the planted text.
       trigger: After each fix, and twice a year.
       failure: The copy holds any planted text.
-      unknown: The file cannot be read, or the test user is not in it. Sift does not document how complete the copy is.
+      unknown: The file cannot be read, holds another archive, or the test user is not in it. Sift does not document how complete the copy is.
       status: pack
       technique: monitor-sift-4-2-planted-text-held
   '5.1':
@@ -1017,7 +1018,7 @@ controls:
       configuration: Keep the planted texts and the pages that carry them.
       functional: The recording shows the text on your own pages and not in any request to Sift.
       trigger: Every release, and each new script or SDK version.
-      failure: Planted text is in an address, header or body sent to Sift.
+      failure: Planted text is in an address, header, body or form field sent to Sift, also after JSON escapes are undone.
       unknown: Sift was not contacted, or the planted text never appeared. Hashed or otherwise encoded text is not found.
       status: pack
       technique: monitor-sift-5-1-planted-text-sent

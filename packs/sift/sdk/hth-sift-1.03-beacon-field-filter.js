@@ -32,21 +32,30 @@ const NAMED_FIELDS = new Set([
   'uu', // visitor ID from the __ssid cookie
 ]);
 const BEACON_HOST = 'hexagon-analytics.com';
+// The one script address that may load, unchanged. Move it with the loader (3.1).
+const SIFT_SCRIPT_URL = 'https://cdn.sift.com/js/s-122.js';
+// Every request to these hosts and their subdomains passes through this filter.
+const SIFT_HOSTS = ['sift.com', 'siftscience.com', 'hexagon-analytics.com'];
+
+const isSiftHost = (hostname) => SIFT_HOSTS.some((h) => hostname === h || hostname.endsWith(`.${h}`));
 
 // Returns the trimmed address, or null when the request has an unknown shape.
+// The file name must look random (letters and digits), so it cannot carry page text.
 function trimBeacon(address) {
   const url = new URL(address);
-  if (!/^\/images\/[^/]+\.gif$/.test(url.pathname)) return null;
+  if (url.hostname !== BEACON_HOST || !/^\/images\/[A-Za-z0-9]{1,64}\.gif$/.test(url.pathname)) return null;
   const kept = url.search.slice(1).split('&')
     .filter((pair) => NAMED_FIELDS.has(pair.split('=', 1)[0]));
   return `${url.origin}${url.pathname}?${kept.join('&')}`;
 }
 
 function onFetch(event) {
-  const { hostname } = new URL(event.request.url);
-  if (hostname !== BEACON_HOST && !hostname.endsWith(`.${BEACON_HOST}`)) return;
+  const url = new URL(event.request.url);
+  if (!isSiftHost(url.hostname)) return;
+  // The pinned script itself goes through untouched: a plain GET of the exact address.
+  if (event.request.method === 'GET' && url.href === SIFT_SCRIPT_URL) return;
   const trimmed = event.request.method === 'GET' ? trimBeacon(event.request.url) : null;
-  // Fail closed: a POST or a new path is dropped, not passed through.
+  // Fail closed: any other Sift request, a POST or a new path is dropped, not passed through.
   event.respondWith(trimmed
     ? fetch(trimmed, {
       mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
@@ -62,18 +71,26 @@ if (typeof ServiceWorkerGlobalScope !== 'undefined') {
 // HTH Guide Excerpt: end service-worker-filter
 
 // HTH Guide Excerpt: begin wait-for-filter
-// Page side. Resolves true only once the filter controls this page, so Sift is
-// never loaded unfiltered (first visit, hard reload, private window, old browser).
-async function siftFilterReady(timeoutMs = 5000) {
+// Page side. Resolves true only once THE FILTER controls this page, so Sift is
+// never loaded unfiltered (first visit, hard reload, private window, old browser,
+// or another service worker such as an older app worker still in control).
+// If you merge the filter into your own worker, pass that worker's address and
+// give the merged file a new name, so the old version can never match.
+async function siftFilterReady({ scriptUrl = '/sift-filter.js', timeoutMs = 5000 } = {}) {
   if (!('serviceWorker' in navigator)) return false;
-  await navigator.serviceWorker.register('/sift-filter.js', { scope: '/', updateViaCache: 'none' });
-  if (navigator.serviceWorker.controller) return true;
+  const wanted = new URL(scriptUrl, window.location.href).href;
+  const isFilter = () => navigator.serviceWorker.controller?.scriptURL === wanted;
+  await navigator.serviceWorker.register(scriptUrl, { scope: '/', updateViaCache: 'none' });
+  if (isFilter()) return true;
   return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(false), timeoutMs);
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const finish = (ready) => {
       clearTimeout(timer);
-      resolve(true);
-    }, { once: true });
+      navigator.serviceWorker.removeEventListener('controllerchange', changed);
+      resolve(ready);
+    };
+    const changed = () => { if (isFilter()) finish(true); };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    navigator.serviceWorker.addEventListener('controllerchange', changed);
   });
 }
 

@@ -13,16 +13,23 @@ Usage: check.py approval.json < capture.har
 approval: {"review_at", "max_age_hours", "fields": ["bk", "tm", ...]}
 Record the HAR at a proxy. Browser developer tools also list the request the
 service worker stopped, so they show a failure that never left the browser.
-PASS: only the script download and named fields were seen.
-FAIL: lists each unnamed field, or a request of a kind nobody approved.
+PASS: only the script download and named fields were seen, and every beacon went
+to hexagon-analytics.com/images/<random>.gif.
+FAIL: lists each unnamed field, or a request of a kind nobody approved, including
+a beacon to another Sift address.
 UNKNOWN: no page view was captured, or the capture is out of date.
 """
 import json
+import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
+# The beacon as the service worker passes it: this host and /images/<random>.gif,
+# where the random name is letters and digits only, so it cannot carry page text.
+BEACON_HOST = "hexagon-analytics.com"
+BEACON_PATH = re.compile(r"/images/[A-Za-z0-9]{1,64}\.gif")
 
 
 def instant(value):
@@ -32,13 +39,25 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
+
+
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
 
 
 def names(value):
@@ -60,7 +79,7 @@ def sift_requests(har):
     return found
 
 
-def assess(approval, har):
+def assess(approval, har, now):
     allowed = names(approval["fields"])
     requests = sift_requests(har)
     bad, views = [], 0
@@ -68,7 +87,8 @@ def assess(approval, har):
         request, url = entry["request"], urlsplit(entry["request"]["url"])
         if request["method"] == "GET" and url.hostname == "cdn.sift.com" and not url.query:
             continue
-        if request["method"] != "GET" or not url.path.endswith(".gif"):
+        if (request["method"] != "GET" or url.hostname != BEACON_HOST
+                or not BEACON_PATH.fullmatch(url.path)):
             bad.append("unexpected request: " + request["method"] + " to " + url.hostname)
             continue
         views += 1
@@ -76,17 +96,16 @@ def assess(approval, har):
         bad += ["unnamed field: " + name for name in sent - allowed]
     if bad:
         return "FAIL", bad
-    current = views and fresh(approval, *[e["startedDateTime"] for e in requests])
+    current = views and fresh(approval, now, *[e["startedDateTime"] for e in requests])
     return ("PASS" if current else "UNKNOWN"), []
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)

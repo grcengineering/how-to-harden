@@ -65,6 +65,8 @@ jobs:
         run: make test-agent-hardening-packs
       - name: Factory pack safety tests (offline)
         run: make test-factory-packs
+      - name: Sift pack safety tests (offline)
+        run: make test-sift-packs
       - name: Tailscale pack safety tests (offline)
         run: make test-tailscale-packs
       - name: Pluto reconciliation pack safety tests (offline)

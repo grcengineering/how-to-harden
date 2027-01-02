@@ -14,12 +14,13 @@ approval: {"review_at", "max_age_hours"}
 probes:   output of the 3.2 rejection test against your staging receiver.
 PASS: the unsigned and the wrongly signed delivery both got 401 or 403.
 FAIL: names the forged delivery that was accepted (any 2xx status).
-UNKNOWN: a probe is missing, something else answered, or the test is old.
+UNKNOWN: a probe is missing or repeated, something else answered, or the test is
+old. Every row counts, so a later refusal cannot hide an earlier acceptance.
 A pass does not show that genuine Sift deliveries are accepted. Check that too.
 """
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def instant(value):
@@ -29,31 +30,45 @@ def instant(value):
     return stamp
 
 
-def fresh(approval, *times):
-    """Every capture time must fall inside the approved review window."""
+def fresh(approval, now, *times):
+    """The review is recent by the clock, and every capture time falls inside its window."""
     hours = approval["max_age_hours"]
     if type(hours) is not int or hours <= 0 or not times:
         raise ValueError("bad review window")
-    review = instant(approval["review_at"])
-    return all(0 <= (review - instant(t)).total_seconds() <= hours * 3600 for t in times)
+    review, window = instant(approval["review_at"]), hours * 3600
+    # An approval file that nobody updates goes stale too, not only the capture.
+    return 0 <= (now - review).total_seconds() <= window and \
+        all(0 <= (review - instant(t)).total_seconds() <= window for t in times)
 
 
-def assess(approval, capture):
-    status = {p["probe"]: p["http_status"] for p in capture["probes"]}
-    bad = ["accepted: " + name for name, code in status.items() if 200 <= code < 300]
+def arguments(count):
+    """The file arguments, then an optional "--now <time>" for offline tests."""
+    args, now = sys.argv[1:], datetime.now(timezone.utc)
+    if len(args) == count + 2 and args[count] == "--now":
+        args, now = args[:count], instant(args[count + 1])
+    if len(args) != count:
+        raise ValueError("wrong arguments")
+    return args, now
+
+
+def assess(approval, capture, now):
+    rows = [(p["probe"], p["http_status"]) for p in capture["probes"]]
+    bad = ["accepted: " + name for name, code in rows if 200 <= code < 300]
     if bad:
         return "FAIL", bad
+    status = dict(rows)
+    if len(status) != len(rows):
+        return "UNKNOWN", ["a probe appears more than once"]
     refused = all(status.get(name) in (401, 403) for name in ("unsigned", "wrong-key"))
-    return ("PASS" if refused and fresh(approval, capture["captured_at"]) else "UNKNOWN"), []
+    return ("PASS" if refused and fresh(approval, now, capture["captured_at"]) else "UNKNOWN"), []
 
 
 def main():
     try:
-        if len(sys.argv) != 2:
-            raise ValueError("expected the approval file")
-        with open(sys.argv[1], encoding="utf-8") as stream:
+        (path,), now = arguments(1)
+        with open(path, encoding="utf-8") as stream:
             approval = json.load(stream)
-        verdict, notes = assess(approval, json.load(sys.stdin))
+        verdict, notes = assess(approval, json.load(sys.stdin), now)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
         verdict, notes = "UNKNOWN", []
     print(verdict)
