@@ -50,7 +50,8 @@ admits() { # admits <sources> <host> [script]
     # Sift is reached over https on port 443: a source port admits it only as * or as the
     # number 443 (leading zeros allowed, as in CSP3). Any other port does not admit it.
     if [[ "$source" =~ :([0-9]+)$ ]]; then
-      (( 10#${BASH_REMATCH[1]} == 443 )) || continue
+      # Compared as text, so a huge number cannot wrap round to 443 in shell arithmetic.
+      [[ "${BASH_REMATCH[1]}" =~ ^0*443$ ]] || continue
       source="${source%:*}"
     fi
     source="${source%:\*}"

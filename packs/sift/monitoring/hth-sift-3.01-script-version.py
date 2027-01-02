@@ -58,28 +58,49 @@ def arguments(count):
     return args, now
 
 
-# A browser records a web address in one form only: a lower-case ASCII host name, no
-# login, nothing but printable ASCII, no backslash before the query and no #fragment
-# (fragments are never sent). A web address in any other form cannot be read with
-# certainty, so it is treated as possibly going to Sift.
+# A browser records a web address in one form only: an http(s) or ws(s) scheme in lower
+# case, a lower-case ASCII host name, no login, nothing but printable ASCII, no backslash
+# before the query and no #fragment (fragments are never sent). Any other entry (no
+# scheme, scheme-relative, or any other spelling) cannot be read with certainty, so it
+# fails on its own and is never parsed.
 RECORDED = re.compile(r"(?:https?|wss?)://(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?"
                       r"(?:/[!\"$-/0->@-\[\]-~]*)?(?:\?[!\"$-~]*)?", re.ASCII)
-WEB = re.compile(r"(?:https?|wss?):", re.IGNORECASE)
+SCHEME = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*):")
+WEB_SCHEMES = ("http", "https", "ws", "wss")
 
 
 def recorded(address):
-    """False for a web address (after dropping spaces and controls, as browsers do) in a form no browser records."""
-    return not WEB.match(re.sub(r"[\x00-\x20\x7f]", "", address)) or bool(RECORDED.fullmatch(address))
+    """True for an address a browser records: a non-web scheme such as data:, or a web
+    address in the one form above that Python also parses (port in range, valid IPv6)."""
+    squeezed = re.sub(r"[\x00-\x20\x7f]", "", address)
+    scheme = SCHEME.match(squeezed)
+    if not scheme:
+        return False
+    if scheme.group(1).lower() not in WEB_SCHEMES:
+        return True
+    if not RECORDED.fullmatch(address):
+        return False
+    try:
+        urlsplit(address).port
+    except ValueError:
+        return False
+    return True
+
+
+def unrecorded(har):
+    """Entries whose address no browser would record."""
+    return [e for e in har["log"]["entries"] if not recorded(e["request"]["url"])]
 
 
 def sift_requests(har):
-    """Entries that went to any Sift host, or whose web address no browser would record."""
+    """Recorded entries that went to any Sift host."""
     found = []
     for entry in har["log"]["entries"]:
         address = entry["request"]["url"]
-        host = urlsplit(address).hostname or ""
-        if not recorded(address) or any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
-            found.append(entry)
+        if RECORDED.fullmatch(address) and recorded(address):
+            host = urlsplit(address).hostname or ""
+            if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
+                found.append(entry)
     return found
 
 
@@ -91,12 +112,13 @@ def body_bytes(entry):
 
 
 def is_script(entry):
-    """A request that may have loaded code: anything from Sift's script host, any address no
-    browser records, a JavaScript reply, or a .js or .mjs path (decoded, any case, without ;params)."""
+    """A request that may have loaded code: anything from Sift's script host, a JavaScript
+    reply, or a .js or .mjs last path segment (decoded, any case, without ;params)."""
     address = entry["request"]["url"]
-    path = unquote(urlsplit(address).path).lower().split(";")[0]
+    # The last path segment, decoded, in lower case, without its ;params.
+    path = unquote(urlsplit(address).path).lower().rsplit("/", 1)[-1].split(";")[0]
     kind = (entry.get("response", {}).get("content", {}).get("mimeType") or "").lower()
-    return ((urlsplit(address).hostname or "") == SCRIPT_HOST or not recorded(address)
+    return ((urlsplit(address).hostname or "") == SCRIPT_HOST
             or "javascript" in kind or "ecmascript" in kind or path.endswith((".js", ".mjs")))
 
 
@@ -107,7 +129,8 @@ def assess(approval, har, now):
     if not PINNABLE.fullmatch(expected):
         return "UNKNOWN", ["the approval must name a numbered version, such as s-122.js"]
     loads = [e for e in sift_requests(har) if is_script(e)]
-    bad = ["other script: " + urlsplit(e["request"]["url"]).path for e in loads if e["request"]["url"] != expected]
+    bad = ["address a browser would not record"] if unrecorded(har) else []
+    bad += ["other script: " + urlsplit(e["request"]["url"]).path for e in loads if e["request"]["url"] != expected]
     if bad:
         return "FAIL", bad
     # Every readable copy is checked before an unreadable one can make the verdict UNKNOWN.

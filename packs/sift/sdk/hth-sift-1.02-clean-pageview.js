@@ -20,26 +20,31 @@
 // Returns the reasons this page must not be reported. Empty means clean.
 // Sift's redaction blanks values but keeps query NAMES, so a name that nobody
 // approved (such as ?reset-token-abc123) withholds the page view.
-// Query names exactly as written in the address, split on '&' and on ';' as some
-// servers do. They are not decoded, so ?%71=1 is not taken for an approved "q".
+// Query names exactly as written in the address, split on '&' as Sift's script reads
+// them. They are not decoded, so ?%71=1 is not taken for an approved "q". A ';' is
+// refused in siftPageProblems, because some servers split fields on it too.
 function siftQueryNames(search) {
-  return search.replace(/^\?/, '').split(/[&;]/).filter(Boolean).map((pair) => pair.split('=')[0]);
+  return search.replace(/^\?/, '').split('&').filter(Boolean).map((pair) => pair.split('=')[0]);
 }
 
-// True when an address is http(s) with no login, not even an empty one ("https://@host").
-function siftCleanAuthority(address) {
+// True when an address is http(s) with no login (not even an empty one, "https://@host")
+// and no fragment (not even a bare "#"). Spaces, tabs and line breaks are removed first,
+// as the browser's own parser does, so they cannot hide a login from the check.
+function siftCleanAddress(address) {
+  const squeezed = String(address).replace(/[\u0000-\u0020\u007f]/g, '');
   let url = null;
-  try { url = new URL(address); } catch { return false; }
-  return (url.protocol === 'https:' || url.protocol === 'http:')
-    && !/^[a-z][a-z0-9+.-]*:\/*[^/?#]*@/i.test(address) && !url.username && !url.password;
+  try { url = new URL(squeezed); } catch { return false; }
+  return (url.protocol === 'https:' || url.protocol === 'http:') && !squeezed.includes('#')
+    && !/^[a-z][a-z0-9+.-]*:[\/\\]*[^/\\?#]*@/i.test(squeezed) && !url.username && !url.password;
 }
 
 function siftPageProblems(approvedTitle, approvedQueryNames = []) {
   const problems = [];
   if (!approvedTitle || document.title !== approvedTitle) problems.push('title');
   if (window.location.hash) problems.push('fragment');
-  // A login in the page address would be sent as the page address.
-  if (!siftCleanAuthority(window.location.href)) problems.push('login');
+  // A login or a bare '#' in the page address would be sent as the page address.
+  if (!siftCleanAddress(window.location.href)) problems.push('page address');
+  if (window.location.search.includes(';')) problems.push('query separator');
   const allowed = new Set(approvedQueryNames);
   for (const name of siftQueryNames(window.location.search)) {
     if (!allowed.has(name)) { problems.push('query name'); break; }
@@ -51,7 +56,7 @@ function siftPageProblems(approvedTitle, approvedQueryNames = []) {
     // An address that cannot be read, or carries a login or fragment, is not clean.
     let from = null;
     try { from = new URL(document.referrer); } catch { from = null; }
-    if (!from || !siftCleanAuthority(document.referrer) || from.pathname !== '/' || from.search || from.hash) {
+    if (!from || !siftCleanAddress(document.referrer) || from.pathname !== '/' || from.search || from.hash) {
       problems.push('referrer');
     }
   }

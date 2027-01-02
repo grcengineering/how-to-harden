@@ -59,15 +59,17 @@ def assess(approval, path):
     planted = approval["planted"]
     if type(planted) is not list or not planted or not all(isinstance(p, str) and len(p) >= 8 for p in planted):
         return "UNKNOWN", []
-    held, known = set(), False
+    held, known, nested = set(), False, False
     with zipfile.ZipFile(path) as archive:
         files = [f for f in archive.infolist() if not f.is_dir()]
         if sum(f.file_size for f in files) > MAX_BYTES:
             return "UNKNOWN", ["archive too large"]
         for file in files:
             data = archive.read(file)
+            # An archive inside cannot be read, but it must not hide planted text in later files.
             if is_archive(file.filename, data):
-                return "UNKNOWN", ["archive holds another archive"]
+                nested = True
+                continue
             text = (file.filename + "\n").encode() + as_utf8(data)
             # Cover JSON escapes and percent-encoded addresses as well as plain text.
             text = text + b"\n" + unescape_json(text)
@@ -76,6 +78,8 @@ def assess(approval, path):
             held |= {p for p in planted if p.lower().encode() in text}
     if held:
         return "FAIL", [f"planted texts held: {len(held)} of {len(planted)}"]
+    if nested:
+        return "UNKNOWN", ["archive holds another archive"]
     return ("PASS" if known else "UNKNOWN"), []
 
 

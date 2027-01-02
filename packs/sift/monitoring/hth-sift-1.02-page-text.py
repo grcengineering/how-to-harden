@@ -65,28 +65,49 @@ def names(value):
     return set(value)
 
 
-# A browser records a web address in one form only: a lower-case ASCII host name, no
-# login, nothing but printable ASCII, no backslash before the query and no #fragment
-# (fragments are never sent). A web address in any other form cannot be read with
-# certainty, so it is treated as possibly going to Sift.
+# A browser records a web address in one form only: an http(s) or ws(s) scheme in lower
+# case, a lower-case ASCII host name, no login, nothing but printable ASCII, no backslash
+# before the query and no #fragment (fragments are never sent). Any other entry (no
+# scheme, scheme-relative, or any other spelling) cannot be read with certainty, so it
+# fails on its own and is never parsed.
 RECORDED = re.compile(r"(?:https?|wss?)://(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?"
                       r"(?:/[!\"$-/0->@-\[\]-~]*)?(?:\?[!\"$-~]*)?", re.ASCII)
-WEB = re.compile(r"(?:https?|wss?):", re.IGNORECASE)
+SCHEME = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*):")
+WEB_SCHEMES = ("http", "https", "ws", "wss")
 
 
 def recorded(address):
-    """False for a web address (after dropping spaces and controls, as browsers do) in a form no browser records."""
-    return not WEB.match(re.sub(r"[\x00-\x20\x7f]", "", address)) or bool(RECORDED.fullmatch(address))
+    """True for an address a browser records: a non-web scheme such as data:, or a web
+    address in the one form above that Python also parses (port in range, valid IPv6)."""
+    squeezed = re.sub(r"[\x00-\x20\x7f]", "", address)
+    scheme = SCHEME.match(squeezed)
+    if not scheme:
+        return False
+    if scheme.group(1).lower() not in WEB_SCHEMES:
+        return True
+    if not RECORDED.fullmatch(address):
+        return False
+    try:
+        urlsplit(address).port
+    except ValueError:
+        return False
+    return True
+
+
+def unrecorded(har):
+    """Entries whose address no browser would record."""
+    return [e for e in har["log"]["entries"] if not recorded(e["request"]["url"])]
 
 
 def sift_requests(har):
-    """Entries that went to any Sift host, or whose web address no browser would record."""
+    """Recorded entries that went to any Sift host."""
     found = []
     for entry in har["log"]["entries"]:
         address = entry["request"]["url"]
-        host = urlsplit(address).hostname or ""
-        if not recorded(address) or any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
-            found.append(entry)
+        if RECORDED.fullmatch(address) and recorded(address):
+            host = urlsplit(address).hostname or ""
+            if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
+                found.append(entry)
     return found
 
 
@@ -96,9 +117,9 @@ def clean_address(value, paths, query_names):
     if not RECORDED.fullmatch(value) or not value.startswith(("http://", "https://")):
         return False
     url = urlsplit(value)
-    query = parse_qsl(url.query.replace(";", "&"), keep_blank_values=True)
-    blank = all(v == "" and n in query_names for n, v in query)
-    # A bare "?name" has no "=", so parse_qsl reads it as a name: it is checked above.
+    # Query names exactly as written (an encoded %71 is not "q"), split on '&' and ';'.
+    pairs = [p.partition("=") for p in re.split("[&;]", url.query) if p]
+    blank = all(name in query_names and not value for name, _, value in pairs)
     # Any "@" in the host part is a login, even an empty one.
     return url.path in paths and blank and not url.fragment and "@" not in url.netloc
 
@@ -119,10 +140,8 @@ def assess(approval, har, now):
     inspected = sift_requests(har)
     views = [e for e in inspected if ".gif" in urlsplit(e["request"]["url"]).path.lower()]
     # A leak is a failure however old or incomplete the capture is, so look for leaks first.
-    bad = []
+    bad = ["address a browser would not record"] if unrecorded(har) else []
     for entry in inspected:
-        if not recorded(entry["request"]["url"]):
-            bad.append("address a browser would not record")
         # Every copy of a field counts: a repeated field must not hide an earlier one.
         # Some servers split fields on ';' as well as '&', so both separate fields here.
         query = urlsplit(entry["request"]["url"]).query.replace(";", "&")

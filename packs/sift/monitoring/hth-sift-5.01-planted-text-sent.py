@@ -67,28 +67,49 @@ def names(value):
     return set(value)
 
 
-# A browser records a web address in one form only: a lower-case ASCII host name, no
-# login, nothing but printable ASCII, no backslash before the query and no #fragment
-# (fragments are never sent). A web address in any other form cannot be read with
-# certainty, so it is treated as possibly going to Sift.
+# A browser records a web address in one form only: an http(s) or ws(s) scheme in lower
+# case, a lower-case ASCII host name, no login, nothing but printable ASCII, no backslash
+# before the query and no #fragment (fragments are never sent). Any other entry (no
+# scheme, scheme-relative, or any other spelling) cannot be read with certainty, so it
+# fails on its own and is never parsed.
 RECORDED = re.compile(r"(?:https?|wss?)://(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?"
                       r"(?:/[!\"$-/0->@-\[\]-~]*)?(?:\?[!\"$-~]*)?", re.ASCII)
-WEB = re.compile(r"(?:https?|wss?):", re.IGNORECASE)
+SCHEME = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*):")
+WEB_SCHEMES = ("http", "https", "ws", "wss")
 
 
 def recorded(address):
-    """False for a web address (after dropping spaces and controls, as browsers do) in a form no browser records."""
-    return not WEB.match(re.sub(r"[\x00-\x20\x7f]", "", address)) or bool(RECORDED.fullmatch(address))
+    """True for an address a browser records: a non-web scheme such as data:, or a web
+    address in the one form above that Python also parses (port in range, valid IPv6)."""
+    squeezed = re.sub(r"[\x00-\x20\x7f]", "", address)
+    scheme = SCHEME.match(squeezed)
+    if not scheme:
+        return False
+    if scheme.group(1).lower() not in WEB_SCHEMES:
+        return True
+    if not RECORDED.fullmatch(address):
+        return False
+    try:
+        urlsplit(address).port
+    except ValueError:
+        return False
+    return True
+
+
+def unrecorded(har):
+    """Entries whose address no browser would record."""
+    return [e for e in har["log"]["entries"] if not recorded(e["request"]["url"])]
 
 
 def sift_requests(har):
-    """Entries that went to any Sift host, or whose web address no browser would record."""
+    """Recorded entries that went to any Sift host."""
     found = []
     for entry in har["log"]["entries"]:
         address = entry["request"]["url"]
-        host = urlsplit(address).hostname or ""
-        if not recorded(address) or any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
-            found.append(entry)
+        if RECORDED.fullmatch(address) and recorded(address):
+            host = urlsplit(address).hostname or ""
+            if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
+                found.append(entry)
     return found
 
 
@@ -111,8 +132,10 @@ def assess(approval, har, now):
     planted = {p.lower() for p in names(approval["planted"])}
     if any(len(p) < 8 for p in planted):
         return "UNKNOWN", []
-    to_sift = sift_requests(har)
-    own, bad = "", []
+    # An address no browser records fails, and is searched for planted text as if sent to Sift.
+    odd = unrecorded(har)
+    to_sift = sift_requests(har) + odd
+    own, bad = "", (["address a browser would not record"] if odd else [])
     for entry in har["log"]["entries"]:
         request = entry["request"]
         if entry not in to_sift:

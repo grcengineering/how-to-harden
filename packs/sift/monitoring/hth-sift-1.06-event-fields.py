@@ -101,10 +101,11 @@ def shown(path):
 
 def assess(approval, capture, now):
     events = {event: split_names(names(fields)) for event, fields in approval["events"].items()}
-    bad, seen = [], set()
+    bad, seen, keyed = [], set(), False
     for body in capture["bodies"]:
-        if body.get("$api_key"):
-            return "UNKNOWN", ["capture holds a key: remove it and record again"]
+        # A key left in the capture makes it evidence nobody should keep, but it must not hide
+        # an unnamed field in another body.
+        keyed = keyed or bool(body.get("$api_key"))
         event = body["$type"]
         if event not in events:
             bad.append("unapproved event: " + event)
@@ -112,8 +113,11 @@ def assess(approval, capture, now):
         seen.add(event)
         extra = unnamed(paths(body), events[event] | {("$type",), ("$api_key",), ("$time",)})
         bad += [f"unnamed field: {event} {shown(path)}" for path in extra]
+    key_note = ["capture holds a key: remove it and record again"] if keyed else []
     if bad:
-        return "FAIL", bad
+        return "FAIL", bad + key_note
+    if keyed:
+        return "UNKNOWN", key_note
     complete = events and seen == set(events) and fresh(approval, now, capture["captured_at"])
     return ("PASS" if complete else "UNKNOWN"), []
 

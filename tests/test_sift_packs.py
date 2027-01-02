@@ -144,11 +144,16 @@ for (const bad of [{title: 'Chat about a diagnosis'}, {hash: '#q=secret'}, {refe
   // COD-418: a login in the page address, an empty login or another scheme in the referrer, an encoded name.
   {href: 'https://sam:hunter2@shop.example/signup'}, {href: 'https://@shop.example/signup'},
   {referrer: 'https://@shop.example/'}, {referrer: 'file:///'}, {referrer: 'android-app://com.example/'},
-  {search: '?%71=secret', names: ['q']}]) {
+  {search: '?%71=secret', names: ['q']},
+  // COD-419: ';' in the query, a login hidden by a space or tab, and a bare '#'.
+  {search: '?;q=SECRET', names: ['q']}, {search: '?q=1&;q=SECRET', names: ['q']},
+  {href: ' https://@shop.example/signup'}, {href: 'ht\ttps://@shop.example/signup'},
+  {referrer: ' https://@shop.example/'}, {href: 'https://shop.example/signup#'}, {referrer: 'https://shop.example/#'}]) {
   r = page(bad); assert.equal(r.sent, false, JSON.stringify(bad)); assert.ok(!r.queue.some((c) => c[0] === '_trackPageview'));
 }
-r = page({search: '?q=1;x=2', names: ['q', 'x']});
+r = page({search: '?q=1&x=2', names: ['q', 'x']});
 assert.ok(r.sent); assert.deepEqual(r.queue.slice(-2), [['_setRedactedQueryParams', ['q', 'x']], ['_trackPageview']]);
+r = page({search: '?q=1;x=2', names: ['q', 'x']}); assert.equal(r.sent, false);
 // Page half of 1.3 (P3, T1): ready only when the filter itself controls the page.
 async function ready({controller = null, change = null, supported = true, timeoutMs = 20} = {}) {
   const listeners = new Set();
@@ -216,7 +221,9 @@ for (const os of ['ios', 'android']) {
                     "/dot-wild": "default-src 'none'; script-src https://*.sift.com.",
                     # COD-418: a port is a number (0443 is 443), and :80 does not admit https.
                     "/port0443": "default-src 'none'; script-src https://cdn.sift.com:0443",
-                    "/https80": "default-src 'none'; script-src https://cdn.sift.com:80; img-src https://hexagon-analytics.com"}
+                    "/https80": "default-src 'none'; script-src https://cdn.sift.com:80; img-src https://hexagon-analytics.com",
+                    # COD-419: a port too large for shell arithmetic must not wrap round to 443.
+                    "/overflow": "default-src 'none'; script-src https://cdn.sift.com:18446744073709552059; img-src https://hexagon-analytics.com"}
 
         def answer(_, path, *__):
             if path == "/moved":
@@ -242,6 +249,7 @@ for (const os of ['ios', 'android']) {
             self.assertEqual(run("/signup /pair-open", "/"), 0)
             self.assertEqual(run("/signup", "/moved"), 2)
             self.assertEqual(run("/https80", "/"), 1)
+            self.assertEqual(run("/overflow", "/"), 1)
 
     def test_script_pin(self):
         with Server(lambda *_: (200, {}, b"code")) as cdn:

@@ -100,12 +100,22 @@ class SiftObservations(unittest.TestCase):
         # COD-418: other slash counts, and characters browsers ignore that Python's IDNA keeps.
         for url in ("https:/hexagon-analytics.com/images/a1.gif", "https:///hexagon-analytics.com/images/a1.gif",
                     "https://\\cdn.sift.com/js/s.js", "https://sift\u2062.com/x", "https://sift\u180e.com/x",
-                    "https://sift\U000e0100.com/x", "https://sift%E2%81%A2.com/x"):
+                    "https://sift\U000e0100.com/x", "https://sift%E2%81%A2.com/x",
+                    # COD-419: a bracket that breaks Python's parser, scheme-relative, and no scheme.
+                    "https://cdn.sift.com]/js/s.js", "https://[bad", "//hexagon-analytics.com./images/a1.gif",
+                    "//sift\u2062.com/js/s.js", "\\\\cdn.sift.com/js/s.js", "hexagon-analytics.com/images/a1.gif"):
             key, capture = self.case("1-1")
             capture["pages"][1]["har"]["log"]["entries"].append(
                 {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": url}})
             with self.subTest(url=url):
                 self.verdict(key, "FAIL", capture, notes=["/chat"])
+        # COD-419: a page without its own visit does not hide a Sift contact on another page.
+        key, capture = self.case("1-1")
+        capture["pages"][1]["har"]["log"]["entries"].append(
+            {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": "https://cdn.sift.com/s.js"}})
+        capture["pages"][0]["har"]["log"]["entries"] = [
+            e for e in capture["pages"][0]["har"]["log"]["entries"] if "shop.example" not in e["request"]["url"]]
+        self.verdict(key, "FAIL", capture, notes=["/chat"])
         key, capture = self.case("1-1")
         self.verdict(key, "UNKNOWN", {"pages": capture["pages"][:1]})
         capture["pages"][1]["har"]["log"]["entries"][0]["request"]["url"] = "https://shop.example/login"
@@ -147,11 +157,11 @@ class SiftObservations(unittest.TestCase):
         entry = copy.deepcopy(capture["log"]["entries"][-1])
         entry["request"]["url"] = "https://hexagon-analytics.com./images/a2.gif?t=Chat%3A%20divorce"
         capture["log"]["entries"].append(entry)
-        self.verdict(key, "FAIL", capture, notes=["address a browser would not record", "t (page title)"])
+        self.verdict(key, "FAIL", capture, notes=["address a browser would not record"])
         # One-pass sweep: ';' separates fields too, and an encoded host is still Sift's.
         for url, note in ((BEACON + "bk=k;t=Chat%3A%20divorce", ["t (page title)"]),
                           ("https://hexagon%2Danalytics.com/images/a2.gif?t=Chat%3A%20divorce",
-                           ["address a browser would not record", "t (page title)"])):
+                           ["address a browser would not record"])):
             key, capture = self.case("1-2")
             entry = copy.deepcopy(capture["log"]["entries"][-1])
             entry["request"]["url"] = url
@@ -163,11 +173,15 @@ class SiftObservations(unittest.TestCase):
         for url, note in (("https://hexagon-analytics.com/images/a2.GIF?t=Chat%3A%20divorce", "t (page title)"),
                           ("https://hexagon-analytics.com/images/a2.gif;v=1?t=Chat%3A%20divorce", "t (page title)"),
                           ("https://hexagon-analytics.com/v2/collect?t=Chat%3A%20divorce", "t (page title)"),
-                          ("https://hexagon-analytics.com\\images\\a2.gif?t=Chat%3A%20divorce", ["address a browser would not record", "t (page title)"]),
-                          ("https://sift\u00ad.com/x?t=Chat%3A%20divorce", ["address a browser would not record", "t (page title)"]),
+                          ("https://hexagon-analytics.com\\images\\a2.gif?t=Chat%3A%20divorce", ["address a browser would not record"]),
+                          ("https://sift\u00ad.com/x?t=Chat%3A%20divorce", ["address a browser would not record"]),
                           # COD-418: a page address with other slashes or another scheme is not clean.
                           (BEACON + "u=https%3A%2F%2F%2Fsignup", "u (page address)"),
                           (BEACON + "rf=javascript%3A%2F", "rf (referrer)"),
+                          # COD-419: an address Python cannot parse, scheme-relative, and an encoded query name.
+                          ("https://cdn.sift.com]/x?t=Chat%3A%20divorce", ["address a browser would not record"]),
+                          ("//hexagon-analytics.com./images/a2.gif?t=Chat%3A%20divorce", ["address a browser would not record"]),
+                          (BEACON + "u=https%3A%2F%2Fshop.example%2Fsignup%3F%2571%3D", "u (page address)"),
                           (BEACON + "rf=https%3A%2F%2Fshop.example%5Cchat%5Cdivorce", "rf (referrer)"),
                           (BEACON + "u=https%3A%2F%2F%40shop.example%2Fsignup", "u (page address)")):
             key, capture = self.case("1-2")
@@ -243,7 +257,10 @@ class SiftObservations(unittest.TestCase):
                     "https:///hexagon-analytics.com/images/a1.gif?bk=1&t=secret", "https://\\cdn.sift.com/js/s.js",
                     "https://sift\u2062.com/x", "https://sift\u180e.com/x", "https://sift\U000e0100.com/x",
                     "https://hexagon-analytics.com\\images\\a1.gif?bk=1", " https://hexagon-analytics.com/images/a1.gif?bk=1",
-                    "https://hexagon-analytics.com/images/a1.gif\t?bk=1", "https://hexagon-analytics.com/images/a1.gif?bk=1#"):
+                    "https://hexagon-analytics.com/images/a1.gif\t?bk=1", "https://hexagon-analytics.com/images/a1.gif?bk=1#",
+                    # COD-419: a bracket, scheme-relative, no scheme, and an encoded field name.
+                    "https://cdn.sift.com]/js/s.js", "https://[bad", "//hexagon-analytics.com./images/a2.gif?bk=1",
+                    "hexagon-analytics.com/images/a2.gif?bk=1", "https://hexagon-analytics.com/images/a1.gif?%62k=k"):
             key, capture = self.case("1-3")
             entry = copy.deepcopy(capture["log"]["entries"][-1])
             entry["request"]["url"] = url
@@ -308,6 +325,11 @@ class SiftObservations(unittest.TestCase):
         capture["bodies"][0]["$api_key"] = "FAKE-live-key-0000"
         shown = self.verdict(key, "UNKNOWN", capture)
         self.assertNotIn("FAKE", shown)
+        # COD-419: a key left in one body does not hide an unnamed field in another.
+        capture["bodies"][1]["secret_note"] = "x"
+        shown = self.verdict(key, "FAIL", capture)
+        self.assertIn("capture holds a key", shown)
+        self.assertNotIn("FAKE", shown)
 
     def test_key_scope(self):
         key, capture = self.case("2-3")
@@ -358,7 +380,9 @@ class SiftObservations(unittest.TestCase):
                     "https://cdn.sift.com/js/s.JS", "https://cdn.sift.com/js/s.js;v=1", "https://cdn.sift.com/js/s.mjs",
                     "https://cdn.sift.com\\js\\s.js", "https://sift\u00ad.com/js/s.js",
                     # COD-418: an encoded dot, another slash count, and a character browsers ignore.
-                    "https://sift.com/js/s%2ejs", "https:/cdn.sift.com/js/s.js", "https://sift\u2062.com/js/s.js"):
+                    "https://sift.com/js/s%2ejs", "https:/cdn.sift.com/js/s.js", "https://sift\u2062.com/js/s.js",
+                    # COD-419: a bracket, scheme-relative, and ;params in a directory.
+                    "https://cdn.sift.com]/js/s.js", "//cdn.sift.com%2E/js/s.js", "https://sift.com/v1;a=1/s.js"):
             key, capture = self.case("3-1")
             entry = copy.deepcopy(capture["log"]["entries"][1])
             entry["request"]["url"] = url
@@ -437,6 +461,8 @@ class SiftObservations(unittest.TestCase):
         check("FAIL", {**files, "pages.json": "Chat: hth-title-7f3a".encode("utf-16")})
         check("FAIL", {**files, "pages.json": '{"t": "hth\\u002dtitle\\u002d7f3a"}'})
         check("FAIL", {**files, "pages.json": '{"t": "https:\\/\\/x\\/?q=hth-query-91bc"}'})
+        # COD-419: an archive inside the copy does not hide planted text in a later file.
+        check("FAIL", {"a_nested.zip": "x", **files, "b_pages.csv": "title\nhth-title-7f3a"})
 
     def test_copy_size_cap(self):
         """T7: the size cap answers UNKNOWN before anything is read."""
@@ -475,16 +501,24 @@ class SiftObservations(unittest.TestCase):
         entry = copy.deepcopy(capture["log"]["entries"][-1])
         entry["request"]["url"] = "https://hexagon-analytics.com./images/a2.gif?bk=1&t=hth-title-7f3a"
         capture["log"]["entries"].append(entry)
-        self.verdict(key, "FAIL", capture, notes=["planted text in a Sift request address"])
+        self.verdict(key, "FAIL", capture, notes=["address a browser would not record", "planted text in a Sift request address"])
         for host in ("hexagon-analytics\u3002com", "hexagon%2Danalytics.com", "hexagon-analytics.com..",
                      "hexagon-analytics.com\\", "hexagon\u00ad-analytics.com", "hexagon-analytics%E2%80%8B.com",
-                     "sift\u2062.com", "/hexagon-analytics.com"):
+                     "sift\u2062.com", "/hexagon-analytics.com", "cdn.sift.com]"):
             key, capture = self.case("5-1")
             entry = copy.deepcopy(capture["log"]["entries"][-1])
             entry["request"]["url"] = "https://" + host + "/images/a2.gif?bk=1&t=hth-title-7f3a"
             capture["log"]["entries"].append(entry)
             with self.subTest(host=host):
-                self.verdict(key, "FAIL", capture, notes=["planted text in a Sift request address"])
+                self.verdict(key, "FAIL", capture, notes=["address a browser would not record", "planted text in a Sift request address"])
+        # COD-419: an unrecorded address fails on its own, even with no planted text in it.
+        for url in ("https://SHOP.EXAMPLE/app.css", "//hexagon-analytics.com./x"):
+            key, capture = self.case("5-1")
+            entry = copy.deepcopy(capture["log"]["entries"][-1])
+            entry["request"]["url"] = url
+            capture["log"]["entries"].append(entry)
+            with self.subTest(url=url):
+                self.verdict(key, "FAIL", capture, notes=["address a browser would not record"])
         key, capture = self.case("5-1")
         self.verdict(key, "UNKNOWN", {"log": {"entries": capture["log"]["entries"][1:]}})
         self.verdict(key, "UNKNOWN", {"log": {"entries": capture["log"]["entries"][:2]}})
