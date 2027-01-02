@@ -17,6 +17,8 @@ Test files are found by name:
   tests/test_*.py      unittest modules (run with `unittest discover`)
   scripts/test-*.py    standalone Python scripts
   scripts/test-*.ts    Bun tests
+  packs/**/*_test.go   Go tests beside a Go pack; they need `go mod download`,
+                       so their own workflow runs them (run_elsewhere)
 
 A test names the pack folders it exercises in a header line, for example:
   # hth-covers: packs/sift/api packs/sift/monitoring
@@ -30,6 +32,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import os
+import posixpath
 import re
 import shlex
 import shutil
@@ -44,7 +47,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNNER = "scripts/offline-tests.py"
 WIRING = "tests/test-wiring.yml"
 
-TEST_GLOBS = ("tests/test_*.py", "scripts/test-*.py", "scripts/test-*.ts")
+TEST_GLOBS = ("tests/test_*.py", "scripts/test-*.py", "scripts/test-*.ts", "packs/**/*_test.go")
+SKIP_DIRS = {"node_modules", "vendor", ".git"}
 # A "pack script" is executable code. Terraform, queries and config data are
 # checked by other jobs and are not counted here.
 SCRIPT_SUFFIXES = {".sh", ".py", ".ps1", ".js", ".mjs", ".cjs", ".ts", ".go", ".groovy", ".rb"}
@@ -58,7 +62,8 @@ PR_EVENTS = {"pull_request"}
 def discover(root: Path) -> list[str]:
     found: set[str] = set()
     for pattern in TEST_GLOBS:
-        found.update(p.relative_to(root).as_posix() for p in root.glob(pattern) if p.is_file())
+        found.update(p.relative_to(root).as_posix() for p in root.glob(pattern)
+                     if p.is_file() and not SKIP_DIRS & set(p.relative_to(root).parts))
     return sorted(found)
 
 
@@ -86,8 +91,9 @@ def matches_any(path: str, patterns) -> list[str]:
 
 
 def runner_files(files: list[str], wiring: dict) -> list[str]:
+    """What `run` runs. Go tests never: their workflow must, or the check fails."""
     skip = list(wiring["run_elsewhere"]) + list(wiring["not_run"])
-    return [f for f in files if not matches_any(f, skip)]
+    return [f for f in files if not f.endswith("_test.go") and not matches_any(f, skip)]
 
 
 # ─── run ─────────────────────────────────────────────────────────────────────
@@ -141,11 +147,15 @@ def cmd_list(args) -> int:
 # ─── check: which workflow steps run for a pull request? ────────────────────
 
 def is_disabled(node: dict) -> bool:
-    """A job or step whose `if:` is the literal false never runs."""
+    """A job or step that never runs (`if:` is the literal false), or whose
+    failure cannot fail the pull request (`continue-on-error` set to anything
+    but false, including an expression)."""
     cond = node.get("if")
     if cond is False:
         return True
-    return isinstance(cond, str) and re.fullmatch(r"\s*(\$\{\{\s*)?false(\s*\}\})?\s*", cond) is not None
+    if isinstance(cond, str) and re.fullmatch(r"\s*(\$\{\{\s*)?false(\s*\}\})?\s*", cond):
+        return True
+    return node.get("continue-on-error", False) not in (False, "false")
 
 
 def triggers(doc: dict) -> set[str]:
@@ -159,14 +169,15 @@ def triggers(doc: dict) -> set[str]:
     return set()
 
 
-def pr_run_scripts(root: Path) -> list[tuple[str, str]]:
+def pr_run_scripts(root: Path) -> list[tuple[str, str, str]]:
     """Every `run:` script a pull request can reach.
 
-    Counts workflows triggered by pull_request, the reusable workflows and
-    local composite actions their jobs call, and skips `if: false` jobs and
-    steps. Unused actions and dispatch-only workflows do not count.
+    Returns (source, script, working directory). Counts workflows triggered by
+    pull_request, the reusable workflows and local composite actions their
+    jobs call, and skips jobs and steps that never run or cannot fail the
+    pull request. Unused actions and dispatch-only workflows do not count.
     """
-    out: list[tuple[str, str]] = []
+    out: list[tuple[str, str, str]] = []
     seen: set[str] = set()
 
     def load(rel: str):
@@ -175,12 +186,16 @@ def pr_run_scripts(root: Path) -> list[tuple[str, str]]:
             return None
         return yaml.safe_load(path.read_text()) or {}
 
-    def steps(step_list, source):
+    def default_dir(node) -> str:
+        run = ((node or {}).get("defaults") or {}).get("run") or {}
+        return run.get("working-directory") or ""
+
+    def steps(step_list, source, cwd=""):
         for step in step_list or []:
             if not isinstance(step, dict) or is_disabled(step):
                 continue
             if isinstance(step.get("run"), str):
-                out.append((source, step["run"]))
+                out.append((source, step["run"], step.get("working-directory") or cwd))
             uses = step.get("uses")
             if isinstance(uses, str) and uses.startswith("./"):
                 action(uses[2:].rstrip("/"))
@@ -211,7 +226,7 @@ def pr_run_scripts(root: Path) -> list[tuple[str, str]]:
             uses = job.get("uses")
             if isinstance(uses, str) and uses.startswith("./"):
                 workflow(uses[2:].split("@")[0])
-            steps(job.get("steps"), rel)
+            steps(job.get("steps"), rel, default_dir(job) or default_dir(doc))
 
     wf_dir = root / ".github" / "workflows"
     if wf_dir.is_dir():
@@ -226,16 +241,18 @@ def pr_run_scripts(root: Path) -> list[tuple[str, str]]:
 #
 # It credits a test file only when a command that executes code is given it:
 # an interpreter (python, bun, bash, node, pytest) with the file as its script
-# or test argument, the file run directly, `unittest discover`, a `for` loop
-# whose body hands the loop variable to an interpreter, or a make target whose
-# recipe does one of those. `echo scripts/test-x.py`, comments, `make -n` and
-# `offline-tests.py run <subset>` credit nothing.
+# or test argument, the file run directly, `unittest discover`, `go test` on
+# the file's package, a `for` loop whose body hands the loop variable to an
+# interpreter, or a make target whose recipe does one of those. Paths are read
+# from the step's working-directory and any `cd`. `echo scripts/test-x.py`,
+# comments, `make -n` and `offline-tests.py run <subset>` credit nothing.
 
 SEPARATORS = {";", "&&", "||", "|", "&", "(", ")", "((", "))", ";;", "\n"}
 RESERVED = {"do", "then", "else", "elif", "{", "}", "!"}
 WRAPPERS = {"env", "time", "exec", "command", "nice", "nohup", "sudo"}
 INTERPRETER = re.compile(r"(?:.*/)?(python(?:3(?:\.\d+)?)?|bun|node|bash|sh|pytest|deno)")
-TEST_PATH = re.compile(r"(?:\./)?((?:scripts|tests)/[A-Za-z0-9_.*?\[\]-]+)")
+TEST_PATH = re.compile(r"(?:scripts|tests)/[A-Za-z0-9_.*?\[\]-]+")
+UNKNOWN_DIR = "\0"  # after `cd $VAR`: relative paths can no longer be resolved
 DRY_RUN = {"-n", "--dry-run", "--just-print", "--recon", "-q", "--question", "-p", "--print-data-base"}
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 
@@ -296,9 +313,17 @@ def strip_prefix(words: list[str]) -> list[str]:
     return words[i:]
 
 
-def test_path(word: str) -> str | None:
-    m = TEST_PATH.fullmatch(word)
-    return m.group(1) if m else None
+def resolve(word: str, cwd: str) -> str | None:
+    """A relative path, as seen from the repository root; None if unknowable."""
+    if word.startswith(("/", "$", "~")) or cwd == UNKNOWN_DIR:
+        return None
+    path = posixpath.normpath(posixpath.join(cwd, word)) if cwd else posixpath.normpath(word)
+    return None if path.startswith("..") else path
+
+
+def test_path(word: str, cwd: str = "") -> str | None:
+    path = resolve(word, cwd)
+    return path if path and TEST_PATH.fullmatch(path) else None
 
 
 def discover_pattern(args: list[str]) -> str:
@@ -323,7 +348,45 @@ def discover_pattern(args: list[str]) -> str:
         start = positional[0]
         if len(positional) > 1:
             pattern = positional[1]
-    return f"{start.rstrip('/')}/{pattern}".removeprefix("./")
+    return f"{start.rstrip('/')}/{pattern}"
+
+
+SHALLOW = "shallow:"  # a pattern that must not reach into subfolders
+
+
+def pattern_matches(path: str, pattern: str) -> bool:
+    """fnmatch, whose * also crosses "/"; a SHALLOW pattern stays in its folder."""
+    if pattern.startswith(SHALLOW):
+        pattern = pattern[len(SHALLOW):]
+        if path.count("/") != pattern.count("/"):
+            return False
+    return fnmatch.fnmatchcase(path, pattern)
+
+
+GO_VALUE_FLAGS = {"-run", "-skip", "-timeout", "-tags", "-p", "-parallel", "-count", "-cpu", "-bench",
+                  "-benchtime", "-coverprofile", "-covermode", "-coverpkg", "-exec", "-o", "-vet", "-shuffle"}
+
+
+def go_test_patterns(args: list[str], cwd: str) -> list[str]:
+    """`go test [flags] [packages]`: the _test.go files of each local package."""
+    packages, i = [], 0
+    while i < len(args):
+        a = args[i]
+        if a.startswith("-"):
+            i += 2 if a in GO_VALUE_FLAGS else 1
+            continue
+        packages.append(a)
+        i += 1
+    out = []
+    for pkg in packages or ["."]:
+        if not pkg.startswith("."):
+            continue  # an import path, not a folder in this repository
+        recursive = pkg.endswith("/...")
+        folder = resolve(pkg.removesuffix("/...") or ".", cwd)
+        if folder is not None:
+            base = "" if folder == "." else folder + "/"
+            out.append(f"{base}*_test.go" if recursive else f"{SHALLOW}{base}*_test.go")
+    return out
 
 
 class Reach:
@@ -332,6 +395,7 @@ class Reach:
     def __init__(self):
         self.patterns: set[str] = set()
         self.runner = False
+        self.cwd = ""  # relative to the repository root
 
 
 def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], make_target) -> None:
@@ -340,7 +404,18 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
         return
     verb, args = words[0], words[1:]
 
-    direct = test_path(verb)
+    if verb == "cd":
+        target = [a for a in args if a != "--"]
+        reach.cwd = resolve(target[0], reach.cwd) or UNKNOWN_DIR if target else UNKNOWN_DIR
+        if reach.cwd == ".":
+            reach.cwd = ""
+        return
+
+    if verb in ("pushd", "popd"):
+        reach.cwd = UNKNOWN_DIR
+        return
+
+    direct = test_path(verb, reach.cwd)
     if direct:
         reach.patterns.add(direct)
         if direct == RUNNER and args == ["run"]:
@@ -348,9 +423,11 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
         return
 
     if verb == "make":
+        if reach.cwd:
+            return  # another folder's Makefile
         if any(a in DRY_RUN or a.startswith(("-C", "-f", "--directory", "--file", "--makefile")) for a in args):
             return
-        if any(a.startswith("-") and not a.startswith("--") and "n" in a[1:] and "=" not in a for a in args):
+        if any(a.startswith("-") and not a.startswith("--") and set(a[1:]) & set("nqpCf") for a in args):
             return  # combined short flags such as -kn
         for target in args:
             if not target.startswith("-") and not ASSIGNMENT.match(target):
@@ -359,6 +436,11 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
 
     if verb in ("xargs",):
         interpret([w for w in args if not w.startswith("-")], reach, loop_vars, make_target)
+        return
+
+    if verb == "go":
+        if args[:1] == ["test"]:
+            reach.patterns.update(go_test_patterns(args[1:], reach.cwd))
         return
 
     m = INTERPRETER.fullmatch(verb)
@@ -371,7 +453,7 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
         for var, items in loop_vars.items():
             if word in (f"${var}", f"${{{var}}}"):
                 return items
-        p = test_path(word)
+        p = test_path(word, reach.cwd)
         return [p] if p else []
 
     if kind.startswith("python"):
@@ -382,7 +464,9 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
         if rest[0] == "-m" and len(rest) > 1:
             module, margs = rest[1], rest[2:]
             if module == "unittest" and margs[:1] == ["discover"]:
-                reach.patterns.add(discover_pattern(margs[1:]))
+                pattern = resolve(discover_pattern(margs[1:]), reach.cwd)
+                if pattern:
+                    reach.patterns.add(pattern)
             elif module == "unittest":
                 for a in margs:
                     reach.patterns.update(expand(a))
@@ -401,7 +485,7 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
             i = 1
             while i < len(rest):
                 a = rest[i]
-                if a.startswith("--") and "=" not in a and a in ("--timeout", "--preload", "--rerun-each", "--bail", "--test-name-pattern", "-t"):
+                if a in ("--timeout", "--preload", "--rerun-each", "--test-name-pattern", "-t"):
                     i += 2
                     continue
                 if not a.startswith("-"):
@@ -423,7 +507,7 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
     # bash, sh, node, deno: the first operand is the script.
     while rest and rest[0].startswith("-"):
         if rest[0] == "-c" and len(rest) > 1:
-            scan(rest[1], reach, make_target)
+            scan(rest[1], reach, make_target, reach.cwd)
             return
         rest = rest[1:]
     if kind == "deno" and rest[:1] in (["run"], ["test"]):
@@ -432,8 +516,9 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
         reach.patterns.update(expand(rest[0]))
 
 
-def scan(script: str, reach: Reach, make_target) -> None:
-    """Credit what one shell script runs."""
+def scan(script: str, reach: Reach, make_target, cwd: str = "") -> None:
+    """Credit what one shell script runs, starting in folder cwd."""
+    outer, reach.cwd = reach.cwd, cwd
     loops: list[tuple[str, list[str]]] = []
     for words in simple_commands(tokenize(script)):
         if words[0] == "done":
@@ -441,10 +526,11 @@ def scan(script: str, reach: Reach, make_target) -> None:
                 loops.pop()
             continue
         if words[0] == "for" and len(words) >= 3 and words[2] == "in":
-            items = [p for w in words[3:] if (p := test_path(w))]
+            items = [p for w in words[3:] if (p := test_path(w, reach.cwd))]
             loops.append((words[1], items))
             continue
         interpret(words, reach, dict(loops), make_target)
+    reach.cwd = outer
 
 
 def make_rules(root: Path) -> dict[str, dict]:
@@ -472,12 +558,12 @@ def make_rules(root: Path) -> dict[str, dict]:
     return rules
 
 
-def reach_of(scripts: list[tuple[str, str]], root: Path) -> tuple[dict[str, set[str]], bool]:
+def reach_of(scripts: list[tuple[str, str, str]], root: Path) -> tuple[dict[str, set[str]], bool]:
     """Pattern -> the workflow files that run it, and whether the full runner runs."""
     rules = make_rules(root)
     found: dict[str, set[str]] = {}
     runner = False
-    for source, script in scripts:
+    for source, script, cwd in scripts:
         done: set[str] = set()
         reach = Reach()
 
@@ -487,9 +573,10 @@ def reach_of(scripts: list[tuple[str, str]], root: Path) -> tuple[dict[str, set[
             done.add(target)
             for dep in rules[target]["deps"]:
                 make_target(dep)
-            scan("\n".join(rules[target]["recipe"]), reach, make_target)
+            for line in rules[target]["recipe"]:  # make runs each recipe line in its own shell
+                scan(line.replace("$$", "$"), reach, make_target)
 
-        scan(script, reach, make_target)
+        scan(script, reach, make_target, (resolve(cwd, "") or UNKNOWN_DIR) if cwd else "")
         for p in reach.patterns:
             found.setdefault(p, set()).add(source)
         runner = runner or reach.runner
@@ -502,7 +589,7 @@ def coverage(root: Path, files: list[str], wiring: dict) -> tuple[dict[str, list
     runs: dict[str, list[str]] = {f: [] for f in files}
     for pattern, sources in found.items():
         for f in files:
-            if fnmatch.fnmatchcase(f, pattern):
+            if pattern_matches(f, pattern):
                 runs[f].extend(sorted(sources))
     if runner_used:
         for f in runner_files(files, wiring):
@@ -512,8 +599,10 @@ def coverage(root: Path, files: list[str], wiring: dict) -> tuple[dict[str, list
 
 # ─── check: does every pack folder with scripts have a test? ────────────────
 
-def is_pack_script(path: Path) -> bool:
-    return path.is_file() and path.suffix in SCRIPT_SUFFIXES and "node_modules" not in path.parts
+def is_pack_script(root: Path, path: Path) -> bool:
+    """Pack code, not the pack's own tests (a Go package keeps its tests beside it)."""
+    return (path.is_file() and path.suffix in SCRIPT_SUFFIXES and not path.name.endswith("_test.go")
+            and not SKIP_DIRS & set(path.relative_to(root).parts))
 
 
 def pack_folders(root: Path) -> dict[str, list[str]]:
@@ -524,7 +613,7 @@ def pack_folders(root: Path) -> dict[str, list[str]]:
     if not packs.is_dir():
         return folders
     for f in sorted(packs.rglob("*")):
-        if not is_pack_script(f):
+        if not is_pack_script(root, f):
             continue
         parts = f.relative_to(root).parts
         if len(parts) >= 4:
@@ -575,8 +664,8 @@ def touched_pack_scripts(root: Path, base: str | None) -> list[str]:
     untracked = git("ls-files", "--others", "--exclude-standard", "--", "packs")
     if changed.returncode or untracked.returncode:
         raise SystemExit(f"check --touched: git failed: {changed.stderr or untracked.stderr}")
-    paths = set(changed.stdout.split()) | set(untracked.stdout.split())
-    return sorted(p for p in paths if is_pack_script(root / p))
+    paths = set(changed.stdout.splitlines()) | set(untracked.stdout.splitlines())
+    return sorted(p for p in paths if is_pack_script(root, root / p))
 
 
 def check(root: Path, touched: list[str] | None = None) -> tuple[list[str], list[str]]:

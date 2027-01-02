@@ -157,7 +157,6 @@ folders_without_tests:
   stripe: [api]
   syncplicity: [api]
   tabnine: [api]
-  tailscale: [sdk]
   tenable: [api]
   terraform-cloud: [api]
   twilio: [api, cli, sdk]

@@ -177,6 +177,58 @@ class GateTests(unittest.TestCase):
         write(self.root, ".github/workflows/test.yml", PR_WORKFLOW.replace("make test-offline", "make ci"))
         self.assertTrue(self.repo.covered_files()[1])
 
+    def test_continue_on_error_does_not_count(self):
+        for where in ("step", "job"):
+            with self.subTest(where=where):
+                step = "      - run: make test-offline\n"
+                job = "  lint:\n    runs-on: ubuntu-latest\n"
+                if where == "step":
+                    step += "        continue-on-error: true\n"
+                else:
+                    job += "    continue-on-error: ${{ matrix.experimental }}\n"
+                write(self.root, ".github/workflows/test.yml",
+                      f"on: pull_request\njobs:\n{job}    steps:\n{step}")
+                self.assertFalse(self.repo.covered_files()[1])
+                self.assertTrue(any("runs `scripts/offline-tests.py run`" in p for p in self.repo.problems()))
+
+    def go_pack(self):
+        write(self.root, "packs/goco/sdk/main.go", "package main\n")
+        write(self.root, "packs/goco/sdk/main_test.go", f"//{COVERS[1:]} packs/goco/sdk\n\npackage main // goco\n")
+        write(self.root, "packs/goco/sdk/sub/sub_test.go", "package sub\n")
+
+    def test_go_test_in_working_directory_counts_and_removing_the_job_goes_red(self):
+        self.go_pack()
+        write(self.root, ".github/workflows/go.yml",
+              "on: pull_request\njobs:\n  go:\n    runs-on: ubuntu-latest\n    steps:\n"
+              "      - working-directory: packs/goco/sdk\n        run: go test -count=1 -v ./...\n")
+        covered = self.repo.covered_files()[0]
+        self.assertIn("packs/goco/sdk/main_test.go", covered)
+        self.assertIn("packs/goco/sdk/sub/sub_test.go", covered)
+        self.assertEqual(self.repo.problems(), [])
+        (self.root / ".github/workflows/go.yml").unlink()
+        problems = self.repo.problems()
+        self.assertTrue(any(p.startswith("packs/goco/sdk/main_test.go: no pull-request workflow") for p in problems))
+        self.assertTrue(any(p.startswith("packs/goco/sdk/ has pack scripts") for p in problems), problems)
+
+    def test_go_test_dot_and_cd_stay_in_their_folder(self):
+        self.go_pack()
+        self.workflow("cd packs/goco/sdk && go test -run TestX .")
+        covered = self.repo.covered_files()[0]
+        self.assertIn("packs/goco/sdk/main_test.go", covered)
+        self.assertNotIn("packs/goco/sdk/sub/sub_test.go", covered)
+
+    def test_a_go_test_file_is_not_a_pack_script(self):
+        self.go_pack()
+        self.assertEqual(ot.pack_folders(self.root)["packs/goco/sdk"], ["packs/goco/sdk/main.go"])
+
+    def test_make_loop_with_double_dollar_counts(self):
+        write(self.root, "scripts/test-g-one.py", "print('ok')\n")
+        write(self.root, "tests/test-wiring.yml",
+              WIRING.replace("run_elsewhere: {}", "run_elsewhere:\n  scripts/test-g-*.py: needs setup"))
+        write(self.root, "Makefile", MAKEFILE + 'g:\n\t@for s in scripts/test-g-*.py; do \\\n\t\tpython3 "$$s"; \\\n\tdone\n')
+        self.workflow("make g")
+        self.assertIn("scripts/test-g-one.py", self.repo.covered_files()[0])
+
     # ── pack folders that no test covers ──
 
     def test_new_folder_without_test_goes_red(self):
