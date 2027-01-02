@@ -3,6 +3,10 @@
 # A test file named tests/test_*.py, scripts/test-*.py or scripts/test-*.ts is
 # run by `make test-offline` in the Content Lint job, with no wiring. Only the
 # exceptions below need an entry, and every entry needs a reason.
+# Go tests (packs/**/*_test.go) and Terraform tests (packs/**/*.tftest.hcl,
+# *.tftest.json) need a toolchain, so the runner never runs them: a
+# pull-request workflow must run `go test` or `terraform test` on them, or the
+# check fails.
 # `make check-test-wiring` fails if an entry here is stale.
 
 # Test files that need setup the Content Lint job does not have. The runner

@@ -17,8 +17,11 @@ Test files are found by name:
   tests/test_*.py      unittest modules (run with `unittest discover`)
   scripts/test-*.py    standalone Python scripts
   scripts/test-*.ts    Bun tests
-  packs/**/*_test.go   Go tests beside a Go pack; they need `go mod download`,
-                       so their own workflow runs them (run_elsewhere)
+  packs/**/*_test.go   Go tests beside a Go pack (`go test`)
+  packs/**/*.tftest.hcl, *.tftest.json
+                       Terraform tests (`terraform test` or `tofu test`)
+The Go and Terraform tests need a toolchain and pinned dependencies, so `run`
+never runs them and a workflow of their own must.
 
 A test names the pack folders it exercises in a header line, for example:
   # hth-covers: packs/sift/api packs/sift/monitoring
@@ -47,7 +50,12 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNNER = "scripts/offline-tests.py"
 WIRING = "tests/test-wiring.yml"
 
-TEST_GLOBS = ("tests/test_*.py", "scripts/test-*.py", "scripts/test-*.ts", "packs/**/*_test.go")
+TEST_GLOBS = ("tests/test_*.py", "scripts/test-*.py", "scripts/test-*.ts", "packs/**/*_test.go",
+              "packs/**/*.tftest.hcl", "packs/**/*.tftest.json")
+# Tests that need a toolchain and pinned dependencies (go mod download,
+# terraform init). `run` never runs them; their own workflow must, or the
+# check fails.
+TOOLCHAIN_TESTS = ("_test.go", ".tftest.hcl", ".tftest.json")
 SKIP_DIRS = {"node_modules", "vendor", ".git"}
 # A "pack script" is executable code. Terraform, queries and config data are
 # checked by other jobs and are not counted here.
@@ -91,9 +99,9 @@ def matches_any(path: str, patterns) -> list[str]:
 
 
 def runner_files(files: list[str], wiring: dict) -> list[str]:
-    """What `run` runs. Go tests never: their workflow must, or the check fails."""
+    """What `run` runs. Never Go or Terraform tests: their workflow must, or the check fails."""
     skip = list(wiring["run_elsewhere"]) + list(wiring["not_run"])
-    return [f for f in files if not f.endswith("_test.go") and not matches_any(f, skip)]
+    return [f for f in files if not f.endswith(TOOLCHAIN_TESTS) and not matches_any(f, skip)]
 
 
 # ─── run ─────────────────────────────────────────────────────────────────────
@@ -242,10 +250,12 @@ def pr_run_scripts(root: Path) -> list[tuple[str, str, str]]:
 # It credits a test file only when a command that executes code is given it:
 # an interpreter (python, bun, bash, node, pytest) with the file as its script
 # or test argument, the file run directly, `unittest discover`, `go test` on
-# the file's package, a `for` loop whose body hands the loop variable to an
-# interpreter, or a make target whose recipe does one of those. Paths are read
-# from the step's working-directory and any `cd`. `echo scripts/test-x.py`,
-# comments, `make -n` and `offline-tests.py run <subset>` credit nothing.
+# the file's package, `terraform test` or `tofu test` in the file's folder
+# (fmt, init, validate and plan run no test), a `for` loop whose body hands the
+# loop variable to an interpreter, or a make target whose recipe does one of
+# those. Paths are read from the step's working-directory and any `cd`.
+# `echo scripts/test-x.py`, comments, `make -n`, `go test -c` and
+# `offline-tests.py run <subset>` credit nothing.
 
 SEPARATORS = {";", "&&", "||", "|", "&", "(", ")", "((", "))", ";;", "\n"}
 RESERVED = {"do", "then", "else", "elif", "{", "}", "!"}
@@ -370,6 +380,8 @@ GO_VALUE_FLAGS = {"-run", "-skip", "-timeout", "-tags", "-p", "-parallel", "-cou
 def go_test_patterns(args: list[str], cwd: str) -> list[str]:
     """`go test [flags] [packages]`: the _test.go files of each local package."""
     packages, i = [], 0
+    if any(a in ("-c", "-list") or a.startswith("-list=") for a in args):
+        return []  # compiles or lists tests without running them
     while i < len(args):
         a = args[i]
         if a.startswith("-"):
@@ -386,6 +398,50 @@ def go_test_patterns(args: list[str], cwd: str) -> list[str]:
         if folder is not None:
             base = "" if folder == "." else folder + "/"
             out.append(f"{base}*_test.go" if recursive else f"{SHALLOW}{base}*_test.go")
+    return out
+
+
+def terraform_test_patterns(args: list[str], cwd: str) -> list[str]:
+    """`terraform [-chdir=DIR] test [options]`: the tests Terraform would run.
+
+    Terraform reads *.tftest.hcl and *.tftest.json from the working folder and
+    from its test directory (default `tests`), not from deeper folders.
+    `-filter` narrows the run to the files named. Any other subcommand
+    (fmt, init, validate, plan) runs no test.
+    """
+    folder, i = cwd, 0
+    while i < len(args) and args[i].startswith("-"):
+        if args[i].startswith("-chdir="):
+            folder = resolve(args[i].split("=", 1)[1], cwd)
+            if folder is None:
+                return []
+        i += 1
+    if args[i:i + 1] != ["test"]:
+        return []
+    test_dir, filters, rest, j = "tests", [], args[i + 1:], 0
+    while j < len(rest):
+        a = rest[j]
+        for name in ("-test-directory", "-filter"):
+            value = None
+            if a.startswith(name + "="):
+                value = a.split("=", 1)[1]
+            elif a == name and j + 1 < len(rest):
+                value, j = rest[j + 1], j + 1
+            if value is not None:
+                if name == "-filter":
+                    filters.append(value)
+                else:
+                    test_dir = value
+        j += 1
+    base = "" if folder in ("", ".") else folder
+    if filters:
+        return [p for f in filters if (p := resolve(f, base))]
+    out = []
+    for where in (base, resolve(test_dir, base)):
+        if where is None:
+            continue
+        prefix = "" if where in ("", ".") else where + "/"
+        out += [f"{SHALLOW}{prefix}*.tftest.hcl", f"{SHALLOW}{prefix}*.tftest.json"]
     return out
 
 
@@ -441,6 +497,10 @@ def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], m
     if verb == "go":
         if args[:1] == ["test"]:
             reach.patterns.update(go_test_patterns(args[1:], reach.cwd))
+        return
+
+    if posixpath.basename(verb) in ("terraform", "tofu"):
+        reach.patterns.update(terraform_test_patterns(args, reach.cwd))
         return
 
     m = INTERPRETER.fullmatch(verb)
@@ -576,7 +636,8 @@ def reach_of(scripts: list[tuple[str, str, str]], root: Path) -> tuple[dict[str,
             for line in rules[target]["recipe"]:  # make runs each recipe line in its own shell
                 scan(line.replace("$$", "$"), reach, make_target)
 
-        scan(script, reach, make_target, (resolve(cwd, "") or UNKNOWN_DIR) if cwd else "")
+        start = (resolve(cwd, "") or UNKNOWN_DIR) if cwd else ""
+        scan(script, reach, make_target, "" if start == "." else start)
         for p in reach.patterns:
             found.setdefault(p, set()).add(source)
         runner = runner or reach.runner

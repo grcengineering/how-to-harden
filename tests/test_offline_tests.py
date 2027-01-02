@@ -221,6 +221,65 @@ class GateTests(unittest.TestCase):
         self.go_pack()
         self.assertEqual(ot.pack_folders(self.root)["packs/goco/sdk"], ["packs/goco/sdk/main.go"])
 
+    def test_go_test_that_only_compiles_or_lists_does_not_count(self):
+        self.go_pack()
+        for run in ("cd packs/goco/sdk && go test -c ./...", "cd packs/goco/sdk && go test -list . ./..."):
+            with self.subTest(run=run):
+                self.workflow(run)
+                self.assertNotIn("packs/goco/sdk/main_test.go", self.repo.covered_files()[0])
+
+    def tf_pack(self):
+        write(self.root, "packs/tfco/terraform/main.tf", "# module\n")
+        write(self.root, "packs/tfco/terraform/tests/safety.tftest.hcl", "run \"plan\" {}\n")
+        write(self.root, "packs/tfco/terraform/root.tftest.json", "{}\n")
+        write(self.root, "packs/tfco/terraform/tests/deeper/x.tftest.hcl", "run \"x\" {}\n")
+
+    def test_terraform_test_counts_and_removing_it_goes_red(self):
+        self.tf_pack()
+        self.workflow("terraform -chdir=packs/tfco/terraform init -backend=false\n"
+                      "terraform -chdir=packs/tfco/terraform test")
+        covered = self.repo.covered_files()[0]
+        self.assertIn("packs/tfco/terraform/tests/safety.tftest.hcl", covered)
+        self.assertIn("packs/tfco/terraform/root.tftest.json", covered)
+        self.assertNotIn("packs/tfco/terraform/tests/deeper/x.tftest.hcl", covered)  # terraform does not recurse
+        (self.root / "packs/tfco/terraform/tests/deeper/x.tftest.hcl").unlink()
+        self.assertEqual(self.repo.problems(), [])
+        self.workflow("terraform -chdir=packs/tfco/terraform init -backend=false\n"
+                      "terraform -chdir=packs/tfco/terraform validate")
+        problems = self.repo.problems()
+        self.assertTrue(any(p.startswith("packs/tfco/terraform/tests/safety.tftest.hcl: no pull-request")
+                            for p in problems), problems)
+
+    def test_terraform_subcommands_that_run_no_test_do_not_count(self):
+        self.tf_pack()
+        for run in ("terraform -chdir=packs/tfco/terraform fmt -check -recursive",
+                    "terraform -chdir=packs/tfco/terraform validate",
+                    "terraform -chdir=packs/tfco/terraform plan",
+                    "echo terraform -chdir=packs/tfco/terraform test"):
+            with self.subTest(run=run):
+                self.workflow(run)
+                self.assertNotIn("packs/tfco/terraform/tests/safety.tftest.hcl", self.repo.covered_files()[0])
+
+    def test_terraform_test_reads_working_directory_cd_test_directory_and_filter(self):
+        self.tf_pack()
+        write(self.root, "packs/tfco/terraform/checks/other.tftest.hcl", "run \"o\" {}\n")
+        cases = {
+            "cd packs/tfco/terraform && tofu test": "packs/tfco/terraform/tests/safety.tftest.hcl",
+            "terraform -chdir=packs/tfco/terraform test -test-directory=checks": "packs/tfco/terraform/checks/other.tftest.hcl",
+            "terraform -chdir=packs/tfco/terraform test -filter=tests/safety.tftest.hcl": "packs/tfco/terraform/tests/safety.tftest.hcl",
+        }
+        for run, path in cases.items():
+            with self.subTest(run=run):
+                self.workflow(run)
+                self.assertIn(path, self.repo.covered_files()[0])
+        self.workflow("terraform -chdir=packs/tfco/terraform test -filter=tests/safety.tftest.hcl")
+        self.assertNotIn("packs/tfco/terraform/root.tftest.json", self.repo.covered_files()[0])
+        self.assertNotIn("packs/tfco/terraform/checks/other.tftest.hcl", self.repo.covered_files()[0])
+        write(self.root, ".github/workflows/extra.yml",
+              "on: pull_request\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n"
+              "      - working-directory: packs/tfco/terraform\n        run: terraform test\n")
+        self.assertIn("packs/tfco/terraform/tests/safety.tftest.hcl", self.repo.covered_files()[0])
+
     def test_make_loop_with_double_dollar_counts(self):
         write(self.root, "scripts/test-g-one.py", "print('ok')\n")
         write(self.root, "tests/test-wiring.yml",
