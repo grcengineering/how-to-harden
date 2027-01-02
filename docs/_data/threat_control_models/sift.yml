@@ -10,8 +10,8 @@ sources:
     by: Anthropic
     url: https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider
   sift-docs:
-    title: Developer documentation (sending data, authentication, MCP, script pinning, webhooks, changelog)
-    date: Read 2027-01-01
+    title: Developer documentation (sending data, authentication and key scopes, MCP, script pinning, webhooks, changelog)
+    date: Read 2027-01-02
     by: Sift
     url: https://developers.sift.com/docs
   sift-snippet:
@@ -31,7 +31,7 @@ sources:
     url: https://developers.sift.com/docs/curl/events-api/overview
   sift-privacy-api:
     title: Privacy Rights API
-    date: Added December 2026, read 2027-01-01
+    date: Added December 2026, read 2027-01-02
     by: Sift
     url: https://developers.sift.com/docs/curl/privacy-rights-api/overview
   sift-ios:
@@ -50,10 +50,25 @@ sources:
     by: Sift
     url: https://github.com/SiftScience/sift-react-native
   sift-trust:
-    title: Trust and Safety Security
-    date: Read 2027-01-01
+    title: Trust and Safety Security (internal SIEM, vulnerability reporting)
+    date: No date on page, read 2027-01-02
     by: Sift
     url: https://sift.com/legal-and-compliance/trust-and-safety-security/
+  sift-sso:
+    title: Configuring Single Sign-On (help article, public)
+    date: No date on page (2022 copyright), read 2027-01-02
+    by: Sift
+    url: https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On
+  sift-roles:
+    title: Setting User Roles & Permissions (help article, public)
+    date: No date on page, read 2027-01-02
+    by: Sift
+    url: https://siftscience.zendesk.com/hc/en-us/articles/360019939274-Setting-User-Roles-Permissions
+  sift-2fa:
+    title: How do I enable two-factor authentication? (help article, public)
+    date: No date on page, read 2027-01-02
+    by: Sift
+    url: https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication
   sift-service-privacy:
     title: Service Privacy Notice
     date: December 2026
@@ -68,8 +83,8 @@ caveats:
   and can change them.
 - The Anthropic notice says what was shared and gives no technical cause. Placing it on the paths that carry titles, addresses
   and location is this model's reading.
-- Sift's articles on single sign-on and roles need a customer login, so those parts are drawn only from public release notes and
-  the trust page.
+- Sift's help articles on single sign-on, roles and two-factor authentication are readable without a customer login and were
+  read on 2027-01-02. They show no date, and the console paths they give have not been checked in a live console.
 - ATT&CK describes attackers. On the three accidental paths its techniques name the nearest effect, not an intruder.
 - ATT&CK, ATLAS and D3FEND ids are checked against the committed taxonomy. A match is no evidence that a setting works.
 zones:
@@ -207,12 +222,12 @@ nodes:
     sources: [sift-docs]
   idp:
     label: SAML identity provider
-    sub: Okta, Auth0 or other
+    sub: Okta, OneLogin, Google or Auth0
     kind: identity
     zone: Your teams
     col: 2
     row: 6
-    sources: [sift-trust]
+    sources: [sift-sso, sift-trust]
   assistant:
     label: AI assistant
     sub: Calls Sift MCP tools
@@ -268,7 +283,7 @@ nodes:
     zone: Sift services
     col: 3
     row: 6
-    sources: [sift-docs, sift-trust]
+    sources: [sift-docs, sift-roles, sift-2fa, sift-trust]
   mcp:
     label: Sift MCP
     sub: Seven read-only tools
@@ -810,25 +825,25 @@ controls:
     coverage:
       t4: limits
     coverage_notes:
-      t4: A stolen Sift password is of no use to an intruder once sign-in runs through the identity provider and password
-        login is closed.
-    basis: Sift states that it supports single sign-on through an identity provider. Whether password login closes at the
-      same time is not confirmed.
+      t4: A stolen Sift password is of no use to an intruder once sign-in runs through the identity provider and no SSO
+        exception allows a password. A leaver keeps a console session for up to a week unless removed on the Team page.
+    basis: Sift's help article describes SAML single sign-on with SSO exceptions that keep password login for named users,
+      no automatic deprovisioning, one-week console sessions, and two-factor authentication for password logins only.
     d3fend:
     - id: D3-MFA
     - id: D3-APA
       fit: 'Closest fit: the identity provider becomes the one place where sign-in policy is set.'
     public_use: []
     monitoring:
-      source: https://sift.com/legal-and-compliance/trust-and-safety-security/
-      configuration: Review the sign-on setting in the console and the assignment of the Sift application in the identity
-        provider.
+      source: https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On
+      configuration: Review the sign-on setting and SSO exceptions in the console, and the assignment of the Sift application
+        in the identity provider.
       functional: Match a past console visit with a sign-in event in the identity provider, and try a password login with
         a test account.
       trigger: After sign-on changes, and quarterly.
-      failure: A password login works for a person covered by single sign-on.
-      unknown: Sift documents no public export of sign-in settings or events, and its help article needs a customer login,
-        so no check could be written.
+      failure: A password login works for a person who is not an SSO exception, or a leaver is still on the Team page.
+      unknown: Sift documents no public API or export of sign-in settings, team members or sign-in events, so no check could
+        be written.
       status: gap
   '2.2':
     at: [console]
@@ -836,7 +851,8 @@ controls:
       t4: limits
     coverage_notes:
       t4: A narrow role limits which records and settings one stolen login reaches.
-    basis: Sift announced default roles and custom roles with control over individual features in 2019.
+    basis: Sift's help article describes eight default roles and custom roles with control over individual features, including
+      Manage API Keys and Manage Team Members.
     d3fend:
     - id: D3-UAP
     public_use: []
@@ -876,8 +892,8 @@ controls:
     coverage_notes:
       t6: A personal sign-in with a narrow role limits what the assistant can read. Keeping sending tools out of the session
         removes the way out.
-    basis: Sift documents OAuth sign-in and separate MCP keys that can be disabled or deleted. Its seven tools read and do
-      not change data.
+    basis: Sift documents OAuth sign-in and separate MCP keys that can be disabled or deleted. It describes the server as
+      letting an agent read Sift data, and its seven tools as read-only.
     d3fend:
     - id: D3-AA
     - id: D3-CTS
@@ -1007,13 +1023,14 @@ controls:
       technique: monitor-sift-5-1-planted-text-sent
 guide_gaps:
 - Console audit logs are not covered. No public documentation of a customer-visible log or export was found, so the guide tells
-  you to ask Sift.
+  you to ask Sift. Sift's trust page says its own security events and audit logs go to an internal SIEM.
 - How long Sift keeps data is not covered by a control. Its privacy notice gives no fixed period and no setting was found.
+- IP allowlisting is not covered. No IP allowlisting for the Sift Console or API was found in Sift's public documentation or
+  help center (2027-01-02).
 - Opting out of training shared models is not covered. Sift says customer data trains models used across its network, and no
   setting was found.
 vendor_check:
-  checked_on: '2027-01-01'
-  baseline: '2027-01-01'
+  checked_on: '2027-01-02'
+  baseline: '2027-01-02'
   result: none
-  sources: [sift-docs, sift-snippet, sift-script, sift-events, sift-privacy-api, sift-ios, sift-android, sift-react-native, sift-trust,
-    sift-service-privacy]
+  sources: [sift-docs, sift-privacy-api, sift-trust, sift-sso, sift-roles, sift-2fa]

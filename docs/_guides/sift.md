@@ -6,9 +6,9 @@ slug: "sift"
 tier: "2"
 category: "Security"
 description: "Fraud-prevention platform hardening for Sift: limiting the web snippet, mobile SDKs and Events API to named data elements, plus console access, API keys, script integrity and deletion of data already sent"
-version: "0.1.0"
+version: "0.2.0"
 maturity: ["ai-drafted"]
-last_updated: "2027-01-01"
+last_updated: "2027-01-02"
 ---
 
 ## Overview
@@ -54,7 +54,19 @@ The notice does not say what caused it. **This guide's own reading**, not a stat
 ### Scope
 This guide covers the JavaScript snippet, the iOS, Android and React Native SDKs, the Events API, the Privacy Rights API, Sift MCP, API and webhook keys, and console access. It does not cover score thresholds, workflow design, chargeback handling or Sift's own infrastructure.
 
-**What was tested.** The web, server and API code in this guide ran against local stand-ins on 2027-01-01, and the web filter also ran in Chromium 158 with a stand-in for Sift's script. Nothing has run against a live Sift account or Sift's real script. Sift's help articles on single sign-on, roles and two-factor authentication sit behind a customer login, so those console steps are not confirmed.
+**What was tested.** The web, server and API code in this guide ran against local stand-ins on 2027-01-01, and the web filter also ran in Chromium 158 with a stand-in for Sift's script. Nothing has run against a live Sift account or Sift's real script. Sift's help articles on [single sign-on](https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On), [roles](https://siftscience.zendesk.com/hc/en-us/articles/360019939274-Setting-User-Roles-Permissions) and [two-factor authentication](https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication) can be read without signing in, and the console steps in section 2 follow them as read on 2027-01-02. The pages show no date; the single sign-on article carries a 2022 copyright notice. None of those steps has been checked in a live console.
+
+Still untested, because each needs a live Sift account or Sift's agreement:
+
+- Every console path and button named in section 2, including **Developer** → **API Keys**, **Account Settings** → **Team** → **Security** and the **MCP Keys** section
+- Single sign-on, roles and two-factor authentication as a live console applies them
+- Privacy Rights API calls (2.3, 4.1, 4.2), which Sift offers only to a limited list of customers
+- Decision webhook signatures (3.2) as Sift really sends them
+- The Events API wrapper (1.6) with a sandbox key
+- The web filter (1.3) and service worker with Sift's real `s-122.js`, and the mobile relay (1.5) with real SDK uploads
+- SDK location settings, `setScreenTitle` and `setPageName` (1.4) on real devices
+- All twelve monitoring checks on real traffic and real copies of user data
+- Sift MCP sign-in through OAuth and MCP keys (2.4)
 
 ---
 
@@ -376,6 +388,8 @@ Put one function between your servers and Sift's Events API. It holds the approv
 
 ## 2. Console and API Access
 
+No IP allowlisting for the Sift Console or API was found in Sift's public documentation or help center (2027-01-02), so none of the controls below limits where a login or key can be used from.
+
 ### 2.1 Enforce SAML Single Sign-On
 
 **Profile Level:** L1 (Crawl)
@@ -386,37 +400,46 @@ Put one function between your servers and Sift's Events API. It holds the approv
 | NIST 800-53 | IA-2, IA-2(1), AC-2 |
 
 #### Description
-Sign in to the Sift Console through your identity provider, with phishing-resistant multi-factor authentication enforced there.
+Sign in to the Sift Console through your identity provider, with phishing-resistant multi-factor authentication enforced there. Keep password exceptions to a minimum, and remove leavers on Sift's **Team** page as well as in the identity provider.
 
 #### Rationale
 **Why This Matters:**
 - The console shows each user's activity, devices, orders and linked accounts, so one login opens a detailed record of your customers
-- Offboarding in the identity provider then ends console access too
-- Sift also offers two-factor authentication for password logins, for any account that stays outside single sign-on
+- Sift's two-factor authentication "only applies to password based logins". For people who sign in through single sign-on, multi-factor authentication has to be set in the identity provider
+- Single sign-on does not end access on its own. Sift does not provision or deprovision users automatically, and "users remain logged into the Sift Console for 1 week, so removing them from your IDP does not immediately block their access". Only removing the person on the **Team** page does that
+- Password login can stay open after single sign-on is on, through **SSO exceptions** for guests, contractors and administrators, so each exception is a password account to protect
 
 **Attack Prevented:** Account takeover through stolen or reused passwords, access by former staff
 
 #### Prerequisites
-- A SAML 2.0 identity provider. Sift publishes setup articles for Okta and Auth0, among others
-- Sift customer access to read those articles
+- A SAML 2.0 identity provider. Sift publishes setup articles for Okta, OneLogin, Google and Auth0
+- An administrator role in the Sift Console, which is needed to turn single sign-on on
+- Sift's help article [Configuring Single Sign-On](https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On), readable without a customer login (read 2027-01-02; the page shows no date). The steps below follow it and have not been checked in a live console
 
 #### ClickOps Implementation
 
-**Step 1: Open Sift's own steps**
-1. Sign in to Sift's help center and open [Configuring Single Sign-On](https://support.sift.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On). It requires a customer login, so its menu names are not repeated or confirmed here
-
-**Step 2: Connect and enforce**
-1. Create the Sift application in the identity provider and assign only the people who need it
+**Step 1: Connect the identity provider**
+1. Create the Sift application in the identity provider, following Sift's article for your provider, and assign only the people who need it
 2. Require phishing-resistant multi-factor authentication for that application
-3. Ask Sift whether password login stays possible once single sign-on is on, and close it if you can
+3. In the Sift Console, open **Account Settings** → **Team** → **Security**
+4. Enter the SAML endpoint URL, the Issuer URL and the certificate from the identity provider
+5. Click **Test Integration**. Sift's article says that if this fails, you have to go back to the settings page yourself
 
-**Step 3: Cover the exceptions**
-1. Turn on two-factor authentication for any account that still uses a password
-2. Keep at most one such account for emergencies, and store its credential in a vault
+**Step 2: Set the options and roll out**
+1. Set the default role for new single sign-on users to the narrowest role in 2.2. Anyone assigned the application in the identity provider gets this role on first login, even if nobody invited them
+2. Sift's article says single sign-on cannot be tested in sandbox mode. Turn it on for one user first, then for the rest
+3. Click **Save**. Sift says people already signed in are logged out within one hour and must sign in again through single sign-on
+
+**Step 3: Keep exceptions few**
+1. Under **SSO exceptions**, allow password login only for guests or contractors with no identity provider account, and for at most two administrators who need access during an identity provider outage
+2. Each exception signs in with a password. Have each of those people turn on two-factor authentication under **Account** → **Your Profile** → **Set up two-factor authentication**, as described in Sift's [help article](https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication), and store emergency credentials in a vault
+
+**Step 4: Offboard in both places**
+1. When someone leaves, remove them in the identity provider and also on the Sift **Team** page, because removal in the identity provider leaves their console session open for up to a week
 
 **Time to Complete:** ~1 hour
 
-**Automation:** ClickOps only. No public Sift API for sign-on settings was found in the [developer documentation](https://developers.sift.com/docs) (2027-01-01).
+**Automation:** ClickOps only. No public Sift API for sign-on settings was found in the [developer documentation](https://developers.sift.com/docs) (2027-01-02).
 
 ---
 
@@ -434,27 +457,27 @@ Give each console user the narrowest default or custom role that fits the job, a
 
 #### Rationale
 **Why This Matters:**
-- Since 2019 Sift has offered default roles and custom roles with control over individual features, so nobody needs an administrator role to review cases
-- Few people need the developer pages that hold API keys, the webhook signature key and MCP keys
-- No customer-visible audit log or export was found in Sift's public documentation. That makes preventing misuse more important, because noticing it later is harder
+- Sift's [roles article](https://siftscience.zendesk.com/hc/en-us/articles/360019939274-Setting-User-Roles-Permissions) (read 2027-01-02) describes eight default roles and custom roles with control over individual features, managed under **Account Settings** → **Team**, so nobody needs an administrator role to review cases
+- Few people need the developer pages that hold API keys, the webhook signature key and MCP keys. In a custom role this is the **Manage API Keys** feature
+- No customer-visible audit log or export was found in Sift's public documentation (2027-01-02). Sift's [Trust and Safety Security](https://sift.com/legal-and-compliance/trust-and-safety-security/) page says that its own "security events and audit logs are forwarded to a central Security Information and Event Management (SIEM) solution", which is Sift's internal monitoring, not a log you can read. That makes preventing misuse more important, because noticing it later is harder
 
 **Attack Prevented:** Insider misuse, and wider damage from one compromised account
 
 #### ClickOps Implementation
 
 **Step 1: Sort people by task**
-1. Case reviewers: view and decide on cases, nothing more
-2. Fraud managers: workflows and decisions
-3. Integration engineers: developer pages, in the sandbox first
+1. Case reviewers: view and decide on cases, nothing more, such as Sift's **Agent** or **Analyst** default role
+2. Fraud managers: workflows and decisions. Sift's **Manager** role adds users, so prefer a custom role without **Manage Team Members** where that is not needed
+3. Integration engineers: developer pages, in the sandbox first. Sift says its **Developer** role cannot view customer data or apply decisions in production
 4. Administrators: two named people
 
 **Step 2: Review**
-1. Each quarter, compare the user list with your identity provider and remove anyone who has left or changed jobs
+1. Each quarter, in **Account Settings** → **Team**, compare the user list with your identity provider and remove anyone who has left or changed jobs
 2. Ask Sift which admin and data-access logs it keeps and how to request them, and record the answer
 
 **Time to Complete:** ~1 hour, then quarterly
 
-**Automation:** ClickOps only. No public Sift API for console users or roles was found in the [developer documentation](https://developers.sift.com/docs) (2027-01-01).
+**Automation:** ClickOps only. No public Sift API for console users or roles was found in the [developer documentation](https://developers.sift.com/docs) (2027-01-02).
 
 ---
 
@@ -472,7 +495,7 @@ Use a restricted key for each side job, keep sandbox and production keys apart, 
 
 #### Rationale
 **Why This Matters:**
-- Sift keys can be limited to areas such as the Events API, scores, decisions, device fingerprinting, webhooks or privacy rights, so a leaked reporting key does not have to expose users
+- Sift keys can be limited to any of twelve documented areas (table below), so a leaked reporting key does not have to expose users
 - Sift says restricted keys are for applications that need partial access and "should not be used for the standard Sift integration", so the main integration key stays broad and needs the strongest protection
 - A key with the Privacy Rights permission can request a copy of a user's data, or its deletion
 - The beacon key in web pages and apps is public by design. Treat the API key as the secret
@@ -486,8 +509,27 @@ Use a restricted key for each side job, keep sandbox and production keys apart, 
 2. Give each key one owner and one purpose, and revoke any key that has neither
 
 **Step 2: Split the duties**
-1. Create a restricted key for each side application, such as chargeback tools or reporting
+1. Create a restricted key for each side application, such as chargeback tools or reporting, with only the scopes its job needs
 2. Grant **Privacy Rights API** only to the job that handles privacy requests, and disable that key between runs if they are rare
+
+Sift's [authentication page](https://developers.sift.com/docs/curl/apis-overview/authentication) lists twelve scopes for a restricted key (read 2027-01-02). The jobs below are this guide's suggestions, not Sift's.
+
+| Scope | Typical job | Sensitivity |
+|-------|-------------|-------------|
+| Events API | A service that sends events but is not the main integration | Medium: it can send data about any user |
+| Scores (Score and Rescore) | A service that reads risk scores | Medium |
+| Feedback (Labels and Decisions) | A case tool that applies labels or decisions | Medium: it can block or clear users |
+| Device Fingerprinting | A tool that looks up device data | Medium |
+| Verifications API | A service that runs Sift's verification product. The page read names this scope but does not describe it | Medium |
+| Webhooks API | A support tool or data warehouse that works with Sift's webhooks | Medium |
+| Retrieve Orders | Chargeback tools | Medium |
+| Console widget API | An internal tool that uses Sift's console widget. The page read names this scope but does not describe it | Medium |
+| **Merchant Management API** | Only the job that manages a payment provider's merchant records in Sift | **High**: it can create and change the merchant records your fraud team relies on |
+| **Privacy Rights API** | Only the job that handles privacy requests | **High**: it can copy or delete whole users |
+| Workflow List API | A tool that maintains workflow lists | Medium |
+| Global Profile API | A tool that reads a user's identity statistics across the Sift network | Medium |
+
+Give each of the two high-sensitivity scopes its own key, with one owner and a run schedule.
 
 **Step 3: Store and rotate**
 1. Keep keys in a secrets manager, never in front-end code or a mobile app
@@ -518,7 +560,7 @@ Leave Sift's MCP server unused until someone needs it. Then connect AI assistant
 #### Rationale
 **Why This Matters:**
 - Sift's MCP server at `https://mcp.sift.com/mcp` lets an AI assistant search users, read a user's attributes, scores and decisions, and run totals across users
-- The seven documented tools only read, but the records they return enter the assistant's context and can leave through any other tool it has
+- Sift describes the server as letting an agent "read your Sift data", and its seven documented tools are described as read-only. The records they return still enter the assistant's context and can leave through any other tool it has
 - Names, messages and other text in those records come from your users, and some of them are fraudsters. An assistant can mistake that text for an instruction
 - An MCP key works for anyone who holds it. Sift says to "treat a key like a password", and also supports OAuth with a console account, which ties access to one person
 
@@ -845,13 +887,15 @@ Commands the script accepts: `_setAccount`, `_setUserId`, `_setSessionId`, `_set
 |------------|--------------|
 | JavaScript snippet, mobile SDKs, Events API, restricted keys, webhook signatures | Documented without a stated plan limit |
 | Privacy Rights API | "Available to a limited list of customers" |
-| SAML single sign-on, custom roles | Exist according to Sift's 2019 release notes. Plan limits not confirmed |
+| SAML single sign-on, custom roles | Documented in Sift's help articles. The single sign-on article states no plan requirement (2027-01-02). Plan limits not confirmed with Sift |
 | Sift MCP | Documented. Plan limits not confirmed |
 
 ## Appendix C: References
 
 **Official Sift Documentation:**
 - [Developer documentation](https://developers.sift.com/docs)
+- [Authentication and API key scopes](https://developers.sift.com/docs/curl/apis-overview/authentication)
+- [Sift MCP](https://developers.sift.com/docs/curl/mcp/overview)
 - [JavaScript snippet](https://developers.sift.com/docs/curl/javascript-api/overview)
 - [Events API](https://developers.sift.com/docs/curl/events-api/overview)
 - [Privacy Rights API](https://developers.sift.com/docs/curl/privacy-rights-api/overview)
@@ -861,7 +905,12 @@ Commands the script accepts: `_setAccount`, `_setUserId`, `_setSessionId`, `_set
 **Sift Legal and Privacy:**
 - [Service Privacy Notice](https://sift.com/legal-and-compliance/service-privacy-notice/) (last updated December 22, 2026)
 - [Terms of Service](https://sift.com/legal-and-compliance/tos/) (last updated April 20, 2026)
-- [Trust and Safety Security](https://sift.com/legal-and-compliance/trust-and-safety-security/) (SOC 2 Type II and ISO 27001)
+- [Trust and Safety Security](https://sift.com/legal-and-compliance/trust-and-safety-security/) (SOC 2 Type II and ISO 27001). To report a vulnerability, it says to email Sift's Security Team at security@sift.com, following the guidelines on that page (read 2027-01-02)
+
+**Sift Help Center (readable without a customer login, read 2027-01-02):**
+- [Configuring Single Sign-On](https://siftscience.zendesk.com/hc/en-us/articles/360024204413-Configuring-Single-Sign-On)
+- [Setting User Roles & Permissions](https://siftscience.zendesk.com/hc/en-us/articles/360019939274-Setting-User-Roles-Permissions)
+- [How do I enable two-factor authentication?](https://siftscience.zendesk.com/hc/en-us/articles/205387088-How-do-I-enable-two-factor-authentication)
 
 **Security and Privacy Incidents:**
 - [Anthropic notice on data shared with Sift](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider), December 2026. This concerns what a customer sent, not a breach of Sift
@@ -875,6 +924,7 @@ Commands the script accepts: `_setAccount`, `_setUserId`, `_setSessionId`, `_set
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2027-01-02 | 0.2.0 | ai-drafted | [SECURITY] Corrected the claim that Sift's single sign-on, roles and two-factor help articles need a customer login: all three are public, and 2.1 and 2.2 now follow them. Replaced the wrong claim that offboarding in the identity provider ends console access: Sift sessions last up to a week and there is no automatic deprovisioning, so 2.1 adds removal on the Team page. Listed all four identity-provider guides, SSO exceptions, the sandbox limit and the 2FA scope. Added the twelve restricted-key scopes to 2.3, the missing IP allowlisting and Sift's internal SIEM to section 2, Sift's vulnerability contact to Appendix C, and a list of what remains untested without a live Sift account. Still tested against local stand-ins only. | Claude Code |
 | 2027-01-01 | 0.1.0 | ai-drafted | Initial draft. Fifteen controls, led by limits on what the web snippet, mobile SDKs and Events API send. Code packs for page, field and event allowlists, mobile location, script pinning, webhook checks and the Privacy Rights API, with twelve monitoring checks. Tested against local stand-ins only. Single sign-on and role steps are unconfirmed because Sift's articles need a customer login. | Claude Code |
 
 ---

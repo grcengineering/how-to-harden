@@ -367,7 +367,7 @@ A guide is listed here because it exists on disk — presence in this table is b
 | [SendGrid](docs/_guides/sendgrid.md) | v0.2.1 | ai-drafted | 2026-08-08 |
 | [Sentry](docs/_guides/sentry.md) | v0.2.1 | ai-drafted | 2026-08-08 |
 | [Shopify Plus](docs/_guides/shopify.md) | v0.3.0 | ai-drafted | 2026-09-25 |
-| [Sift](docs/_guides/sift.md) | v0.1.0 | ai-drafted | 2027-01-01 |
+| [Sift](docs/_guides/sift.md) | v0.2.0 | ai-drafted | 2027-01-02 |
 | [Square](docs/_guides/square.md) | v0.3.1 | ai-drafted · ai-validated | 2026-09-30 |
 | [Sumo Logic](docs/_guides/sumo-logic.md) | v0.1.0 | ai-drafted | 2026-11-27 |
 | [Superhuman Docs (Coda)](docs/_guides/coda.md) | v0.1.0 | ai-drafted | 2026-11-27 |

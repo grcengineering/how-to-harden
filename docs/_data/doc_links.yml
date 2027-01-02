@@ -1045,7 +1045,6 @@ shopify:
 sift:
   product_docs: "https://developers.sift.com/docs"
   api_docs: "https://developers.sift.com/docs/curl/events-api/overview"
-  hardening_docs: "https://developers.sift.com/docs/curl/javascript-api/overview"
   code_pack: "https://github.com/grcengineering/how-to-harden/tree/main/packs/sift"
 
 slack:
