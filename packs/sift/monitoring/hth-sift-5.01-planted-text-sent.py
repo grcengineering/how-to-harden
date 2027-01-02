@@ -68,11 +68,26 @@ def names(value):
     return set(value)
 
 
+def browser_url(address):
+    """Split an http(s) address the way a browser does: surrounding spaces and control
+    characters dropped, tabs and line breaks removed, backslashes before the query read as /."""
+    address = re.sub(r"[\t\n\r]", "", address.strip("".join(map(chr, range(0x21)))))
+    end = min([i for i in (address.find("?"), address.find("#")) if i >= 0], default=len(address))
+    return urlsplit(address[:end].replace("\\", "/") + address[end:])
+
+
 def canonical_host(address):
-    """The host as a browser reads it: percent-decoded, NFKC-mapped (full-width letters and
-    dots), any ideographic full stop as a dot, lower case, with trailing dots dropped."""
-    host = unicodedata.normalize("NFKC", unquote(urlsplit(address).hostname or ""))
-    return host.replace("\u3002", ".").lower().rstrip(".")
+    """The host as a browser reads it: percent-decoded, NFKC-mapped, split on any IDNA dot,
+    each label IDNA-mapped (which drops soft hyphens and zero-width characters), lower case,
+    with trailing dots dropped."""
+    host = unicodedata.normalize("NFKC", unquote(browser_url(address).hostname or ""))
+    labels = []
+    for label in re.split("[.\u3002\uff0e\uff61]", host):
+        try:
+            labels.append(label.encode("idna").decode("ascii") if label else label)
+        except UnicodeError:
+            labels.append(label)
+    return ".".join(labels).lower().rstrip(".")
 
 
 def sift_requests(har):

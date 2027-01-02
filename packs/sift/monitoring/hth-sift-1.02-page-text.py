@@ -20,6 +20,7 @@ PASS: each is absent or approved. FAIL: names the field, never its value.
 UNKNOWN: no page view was captured, or the capture is out of date.
 """
 import json
+import re
 import sys
 import unicodedata
 from datetime import datetime, timezone
@@ -65,11 +66,26 @@ def names(value):
     return set(value)
 
 
+def browser_url(address):
+    """Split an http(s) address the way a browser does: surrounding spaces and control
+    characters dropped, tabs and line breaks removed, backslashes before the query read as /."""
+    address = re.sub(r"[\t\n\r]", "", address.strip("".join(map(chr, range(0x21)))))
+    end = min([i for i in (address.find("?"), address.find("#")) if i >= 0], default=len(address))
+    return urlsplit(address[:end].replace("\\", "/") + address[end:])
+
+
 def canonical_host(address):
-    """The host as a browser reads it: percent-decoded, NFKC-mapped (full-width letters and
-    dots), any ideographic full stop as a dot, lower case, with trailing dots dropped."""
-    host = unicodedata.normalize("NFKC", unquote(urlsplit(address).hostname or ""))
-    return host.replace("\u3002", ".").lower().rstrip(".")
+    """The host as a browser reads it: percent-decoded, NFKC-mapped, split on any IDNA dot,
+    each label IDNA-mapped (which drops soft hyphens and zero-width characters), lower case,
+    with trailing dots dropped."""
+    host = unicodedata.normalize("NFKC", unquote(browser_url(address).hostname or ""))
+    labels = []
+    for label in re.split("[.\u3002\uff0e\uff61]", host):
+        try:
+            labels.append(label.encode("idna").decode("ascii") if label else label)
+        except UnicodeError:
+            labels.append(label)
+    return ".".join(labels).lower().rstrip(".")
 
 
 def sift_requests(har):
@@ -85,11 +101,12 @@ def sift_requests(har):
 
 def clean_address(value, paths, query_names):
     """An approved path, approved query names with blank values, no #fragment, no login."""
-    url = urlsplit(value)
-    query = parse_qsl(url.query, keep_blank_values=True)
+    url = browser_url(value)
+    query = parse_qsl(url.query.replace(";", "&"), keep_blank_values=True)
     blank = all(v == "" and n in query_names for n, v in query)
     # A bare "?name" has no "=", so parse_qsl reads it as a name: it is checked above.
-    return url.path in paths and blank and not url.fragment and not (url.username or url.password)
+    # Any "@" in the host part is a login, even an empty one.
+    return url.path in paths and blank and not url.fragment and "@" not in url.netloc
 
 
 def optional_names(value):
@@ -104,14 +121,16 @@ def optional_names(value):
 def assess(approval, har, now):
     titles, paths = names(approval["titles"]), names(approval["paths"])
     query_names = optional_names(approval.get("query_names"))
-    views = [e for e in sift_requests(har) if urlsplit(e["request"]["url"]).path.endswith(".gif")]
-    if not views or not fresh(approval, now, *[e["startedDateTime"] for e in views]):
+    # Every Sift request is read, whatever its path: the page view beacon is only the usual one.
+    inspected = sift_requests(har)
+    views = [e for e in inspected if ".gif" in browser_url(e["request"]["url"]).path.lower()]
+    if not views or not fresh(approval, now, *[e["startedDateTime"] for e in inspected]):
         return "UNKNOWN", []
     bad = []
-    for entry in views:
+    for entry in inspected:
         # Every copy of a field counts: a repeated field must not hide an earlier one.
         # Some servers split fields on ';' as well as '&', so both separate fields here.
-        query = urlsplit(entry["request"]["url"]).query.replace(";", "&")
+        query = browser_url(entry["request"]["url"]).query.replace(";", "&")
         for name, value in parse_qsl(query, keep_blank_values=True):
             if name == "t" and value and value not in titles:
                 bad.append("t (page title)")

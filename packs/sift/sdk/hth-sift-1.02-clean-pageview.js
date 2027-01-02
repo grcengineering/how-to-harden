@@ -20,20 +20,30 @@
 // Returns the reasons this page must not be reported. Empty means clean.
 // Sift's redaction blanks values but keeps query NAMES, so a name that nobody
 // approved (such as ?reset-token-abc123) withholds the page view.
+// Query names as a server may read them: fields split on '&' and on ';'.
+function siftQueryNames(search) {
+  return search.replace(/^\?/, '').split(/[&;]/).filter(Boolean)
+    .map((pair) => { try { return decodeURIComponent(pair.split('=')[0].replace(/\+/g, ' ')); } catch { return pair; } });
+}
+
 function siftPageProblems(approvedTitle, approvedQueryNames = []) {
   const problems = [];
   if (!approvedTitle || document.title !== approvedTitle) problems.push('title');
   if (window.location.hash) problems.push('fragment');
   const allowed = new Set(approvedQueryNames);
-  for (const name of new URLSearchParams(window.location.search).keys()) {
+  for (const name of siftQueryNames(window.location.search)) {
     if (!allowed.has(name)) { problems.push('query name'); break; }
   }
   // Sift reads the top window's referrer first, so never run inside a frame.
   if (window.top !== window) problems.push('framed');
   if (document.referrer) {
-    const from = new URL(document.referrer);
     // "Referrer-Policy: strict-origin" on your site leaves only the origin.
-    if (from.pathname !== '/' || from.search) problems.push('referrer');
+    // An address that cannot be read, or carries a login or fragment, is not clean.
+    let from = null;
+    try { from = new URL(document.referrer); } catch { from = null; }
+    if (!from || from.pathname !== '/' || from.search || from.hash || from.username || from.password) {
+      problems.push('referrer');
+    }
   }
   return problems;
 }
@@ -46,7 +56,7 @@ function sendCleanPageview(approvedTitle, approvedQueryNames = []) {
     return false;
   }
   // Blank every query value on the page. Every name here was approved above.
-  const names = [...new Set(new URLSearchParams(window.location.search).keys())];
+  const names = [...new Set(siftQueryNames(window.location.search))];
   if (names.length) window._sift.push(['_setRedactedQueryParams', names]);
   window._sift.push(['_trackPageview']);
   return true;

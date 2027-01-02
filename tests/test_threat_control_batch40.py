@@ -89,6 +89,14 @@ class SiftObservations(unittest.TestCase):
                 {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": url}})
             with self.subTest(url=url):
                 self.verdict(key, "FAIL", capture, notes=["/chat"])
+        # COD-417: a backslash, an ignored format character, or a login that hides the real host.
+        for url in ("https://hexagon-analytics.com\\images\\a1.gif?bk=1", "https://hexagon-analytics.com\\@evil.example/images/a1.gif",
+                    "https://sift\u00ad.com/x", "https://sift%E2%80%8B.com/x", "https://sift\ufeff.com/x"):
+            key, capture = self.case("1-1")
+            capture["pages"][1]["har"]["log"]["entries"].append(
+                {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": url}})
+            with self.subTest(url=url):
+                self.verdict(key, "FAIL", capture, notes=["/chat"])
         key, capture = self.case("1-1")
         self.verdict(key, "UNKNOWN", {"pages": capture["pages"][:1]})
         capture["pages"][1]["har"]["log"]["entries"][0]["request"]["url"] = "https://shop.example/login"
@@ -140,6 +148,21 @@ class SiftObservations(unittest.TestCase):
             with self.subTest(url=url):
                 shown = self.verdict(key, "FAIL", capture, notes=["t (page title)"])
                 self.assertNotIn("divorce", shown)
+        # COD-417: every Sift request is read, whatever its path or spelling.
+        for url, note in (("https://hexagon-analytics.com/images/a2.GIF?t=Chat%3A%20divorce", "t (page title)"),
+                          ("https://hexagon-analytics.com/images/a2.gif;v=1?t=Chat%3A%20divorce", "t (page title)"),
+                          ("https://hexagon-analytics.com/v2/collect?t=Chat%3A%20divorce", "t (page title)"),
+                          ("https://hexagon-analytics.com\\images\\a2.gif?t=Chat%3A%20divorce", "t (page title)"),
+                          ("https://sift\u00ad.com/x?t=Chat%3A%20divorce", "t (page title)"),
+                          (BEACON + "rf=https%3A%2F%2Fshop.example%5Cchat%5Cdivorce", "rf (referrer)"),
+                          (BEACON + "u=https%3A%2F%2F%40shop.example%2Fsignup", "u (page address)")):
+            key, capture = self.case("1-2")
+            entry = copy.deepcopy(capture["log"]["entries"][-1])
+            entry["request"]["url"] = url
+            capture["log"]["entries"].append(entry)
+            with self.subTest(url=url):
+                shown = self.verdict(key, "FAIL", capture, notes=[note])
+                self.assertNotIn("divorce", shown)
 
     def test_web_fields(self):
         key, capture = self.case("1-3")
@@ -187,7 +210,12 @@ class SiftObservations(unittest.TestCase):
                     "https://hexagon-analytics.com../images/a2.gif?bk=1", "https://hexagon%2Danalytics.com/images/a2.gif?bk=1",
                     "https://hexagon-analytics\u3002com/images/a2.gif?bk=1", "https://hexagon-analytics.com%2E/images/a2.gif?bk=1",
                     "https://\uff48exagon-analytics.com/images/a2.gif?bk=1",
-                    "https://hexagon-analytics.com/images/a2.gif?bk=1;secret=x"):
+                    "https://hexagon-analytics.com/images/a2.gif?bk=1;secret=x",
+                    # COD-417: a fragment, a backslash, and ignored format characters in the host.
+                    "https://hexagon-analytics.com/images/a2.gif?bk=1#secret=x",
+                    "https://hexagon-analytics.com\\images\\a2.gif?bk=1&secret=x",
+                    "https://hexagon-analytics\u00ad.com/images/a2.gif?bk=1", "https://sift%E2%80%8B.com/x",
+                    "https://sift\ufeff.com/x"):
             key, capture = self.case("1-3")
             entry = copy.deepcopy(capture["log"]["entries"][-1])
             entry["request"]["url"] = url
@@ -289,7 +317,10 @@ class SiftObservations(unittest.TestCase):
         entry["request"]["url"] = "https://cdn.sift.com./js/s.js"
         capture["log"]["entries"].insert(2, entry)
         self.verdict(key, "FAIL", capture)
-        for url in ("https://cdn.sift.com%2E/js/s.js", "https://cdn\u3002sift.com/js/s.js", "https://cdn.sift.com../js/s.js"):
+        for url in ("https://cdn.sift.com%2E/js/s.js", "https://cdn\u3002sift.com/js/s.js", "https://cdn.sift.com../js/s.js",
+                    # COD-417: other script spellings and hosts hidden by a backslash or an ignored character.
+                    "https://cdn.sift.com/js/s.JS", "https://cdn.sift.com/js/s.js;v=1", "https://cdn.sift.com/js/s.mjs",
+                    "https://cdn.sift.com\\js\\s.js", "https://sift\u00ad.com/js/s.js"):
             key, capture = self.case("3-1")
             entry = copy.deepcopy(capture["log"]["entries"][1])
             entry["request"]["url"] = url
@@ -407,7 +438,8 @@ class SiftObservations(unittest.TestCase):
         entry["request"]["url"] = "https://hexagon-analytics.com./images/a2.gif?bk=1&t=hth-title-7f3a"
         capture["log"]["entries"].append(entry)
         self.verdict(key, "FAIL", capture, notes=["planted text in a Sift request address"])
-        for host in ("hexagon-analytics\u3002com", "hexagon%2Danalytics.com", "hexagon-analytics.com.."):
+        for host in ("hexagon-analytics\u3002com", "hexagon%2Danalytics.com", "hexagon-analytics.com..",
+                     "hexagon-analytics.com\\", "hexagon\u00ad-analytics.com", "hexagon-analytics%E2%80%8B.com"):
             key, capture = self.case("5-1")
             entry = copy.deepcopy(capture["log"]["entries"][-1])
             entry["request"]["url"] = "https://" + host + "/images/a2.gif?bk=1&t=hth-title-7f3a"

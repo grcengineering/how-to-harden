@@ -25,11 +25,11 @@ import gzip
 import json
 import math
 import os
+import re
 import urllib.error
 import urllib.request
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
 
 
 def checked_upstream(url):
@@ -37,10 +37,10 @@ def checked_upstream(url):
 
     Plain http is accepted for 127.0.0.1 and localhost, for local tests.
     """
-    parts = urlsplit(url)
-    local = parts.scheme == "http" and parts.hostname in ("127.0.0.1", "localhost")
-    if not (parts.scheme == "https" or local) or not parts.hostname or parts.username \
-            or parts.path not in ("", "/") or parts.query or parts.fragment:
+    # The same rule as the API scripts: a plain host name and an optional numeric port,
+    # so no login (even an empty one), path, query or fragment.
+    if not (re.fullmatch(r"https://[A-Za-z0-9.-]+(:[0-9]+)?/?", url)
+            or re.fullmatch(r"http://(127\.0\.0\.1|localhost)(:[0-9]+)?/?", url)):
         raise ValueError("SIFT_UPSTREAM must be https://host")
     return url.rstrip("/")
 

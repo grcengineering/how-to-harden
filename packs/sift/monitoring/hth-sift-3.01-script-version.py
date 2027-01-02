@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from urllib.parse import unquote, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
+SCRIPT_HOST = "cdn.sift.com"
 # Only a version-numbered address can be pinned. The unversioned s.js changes.
 PINNABLE = re.compile(r"https://cdn\.sift\.com/js/s-[0-9]+\.js")
 
@@ -58,11 +59,26 @@ def arguments(count):
     return args, now
 
 
+def browser_url(address):
+    """Split an http(s) address the way a browser does: surrounding spaces and control
+    characters dropped, tabs and line breaks removed, backslashes before the query read as /."""
+    address = re.sub(r"[\t\n\r]", "", address.strip("".join(map(chr, range(0x21)))))
+    end = min([i for i in (address.find("?"), address.find("#")) if i >= 0], default=len(address))
+    return urlsplit(address[:end].replace("\\", "/") + address[end:])
+
+
 def canonical_host(address):
-    """The host as a browser reads it: percent-decoded, NFKC-mapped (full-width letters and
-    dots), any ideographic full stop as a dot, lower case, with trailing dots dropped."""
-    host = unicodedata.normalize("NFKC", unquote(urlsplit(address).hostname or ""))
-    return host.replace("\u3002", ".").lower().rstrip(".")
+    """The host as a browser reads it: percent-decoded, NFKC-mapped, split on any IDNA dot,
+    each label IDNA-mapped (which drops soft hyphens and zero-width characters), lower case,
+    with trailing dots dropped."""
+    host = unicodedata.normalize("NFKC", unquote(browser_url(address).hostname or ""))
+    labels = []
+    for label in re.split("[.\u3002\uff0e\uff61]", host):
+        try:
+            labels.append(label.encode("idna").decode("ascii") if label else label)
+        except UnicodeError:
+            labels.append(label)
+    return ".".join(labels).lower().rstrip(".")
 
 
 def sift_requests(har):
@@ -89,8 +105,10 @@ def assess(approval, har, now):
         return "UNKNOWN", []
     if not PINNABLE.fullmatch(expected):
         return "UNKNOWN", ["the approval must name a numbered version, such as s-122.js"]
-    loads = [e for e in sift_requests(har) if urlsplit(e["request"]["url"]).path.endswith(".js")]
-    bad = ["other script: " + urlsplit(e["request"]["url"]).path for e in loads if e["request"]["url"] != expected]
+    # Anything from Sift's script host counts, and any .js or .mjs path on another Sift host.
+    loads = [e for e in sift_requests(har) if canonical_host(e["request"]["url"]) == SCRIPT_HOST
+             or browser_url(e["request"]["url"]).path.lower().split(";")[0].endswith((".js", ".mjs"))]
+    bad = ["other script: " + browser_url(e["request"]["url"]).path for e in loads if e["request"]["url"] != expected]
     if bad:
         return "FAIL", bad
     for entry in loads:

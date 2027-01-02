@@ -72,11 +72,26 @@ def names(value):
     return set(value)
 
 
+def browser_url(address):
+    """Split an http(s) address the way a browser does: surrounding spaces and control
+    characters dropped, tabs and line breaks removed, backslashes before the query read as /."""
+    address = re.sub(r"[\t\n\r]", "", address.strip("".join(map(chr, range(0x21)))))
+    end = min([i for i in (address.find("?"), address.find("#")) if i >= 0], default=len(address))
+    return urlsplit(address[:end].replace("\\", "/") + address[end:])
+
+
 def canonical_host(address):
-    """The host as a browser reads it: percent-decoded, NFKC-mapped (full-width letters and
-    dots), any ideographic full stop as a dot, lower case, with trailing dots dropped."""
-    host = unicodedata.normalize("NFKC", unquote(urlsplit(address).hostname or ""))
-    return host.replace("\u3002", ".").lower().rstrip(".")
+    """The host as a browser reads it: percent-decoded, NFKC-mapped, split on any IDNA dot,
+    each label IDNA-mapped (which drops soft hyphens and zero-width characters), lower case,
+    with trailing dots dropped."""
+    host = unicodedata.normalize("NFKC", unquote(browser_url(address).hostname or ""))
+    labels = []
+    for label in re.split("[.\u3002\uff0e\uff61]", host):
+        try:
+            labels.append(label.encode("idna").decode("ascii") if label else label)
+        except UnicodeError:
+            labels.append(label)
+    return ".".join(labels).lower().rstrip(".")
 
 
 def sift_requests(har):
@@ -95,12 +110,12 @@ def assess(approval, har, now):
     requests = sift_requests(har)
     bad, views = [], 0
     for entry in requests:
-        request, url = entry["request"], urlsplit(entry["request"]["url"])
+        request, url = entry["request"], browser_url(entry["request"]["url"])
         if request["method"] == "GET" and PINNED_SCRIPT.fullmatch(request["url"]):
             continue
         # Exactly https://hexagon-analytics.com: no other scheme, port, login or spelling of the host.
         if (request["method"] != "GET" or url.scheme != "https" or url.netloc != BEACON_HOST
-                or not BEACON_PATH.fullmatch(url.path)):
+                or not BEACON_PATH.fullmatch(url.path) or url.fragment):
             bad.append("unexpected request: " + request["method"] + " to " + (url.hostname or ""))
             continue
         views += 1

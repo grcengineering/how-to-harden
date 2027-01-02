@@ -115,6 +115,10 @@ for (const u of ['http://hexagon-analytics.com/images/ab.gif?bk=k', 'https://hex
   'https://hexagon-analytics.com../images/ab.gif?bk=k&t=Secret', 'https://cdn.sift.com../js/s-122.js']) assert.equal(ask(u), 'blocked', u);
 assert.equal(ask(beacon + '?bk=k;t=Secret%20title&ui=u;z=z'), 'sent');
 assert.equal(calls[1][0], beacon + '?bk=k&ui=u&z=z');
+// COD-417: a login in the beacon address is refused too.
+for (const u of ['https://u:p@hexagon-analytics.com/images/ab.gif?bk=k&t=Secret', 'https://u@hexagon-analytics.com/images/ab.gif?bk=k'])
+  assert.equal(ask(u), 'blocked', u);
+assert.equal(calls.length, 2);
 // Page half.
 function page({path = '/signup', search = '', hash = '', title = 'Sign up', referrer = '', framed = false, names = []}) {
   const added = [], w = {location: {pathname: path, search, hash}};
@@ -133,9 +137,14 @@ for (const search of ['?reset-token-SECRET123', '?q=1&x=2', '?x=']) {
 }
 r = page({search: '?q=secret'}); assert.equal(r.sent, false);
 r = page({path: '/chat'}); assert.deepEqual([r.loaded, r.added.length, r.queue.length], [false, 0, 0]);
-for (const bad of [{title: 'Chat about a diagnosis'}, {hash: '#q=secret'}, {referrer: 'https://shop.example/chat/42'}, {referrer: 'https://shop.example/?q=1'}, {framed: true}]) {
-  r = page(bad); assert.equal(r.sent, false); assert.ok(!r.queue.some((c) => c[0] === '_trackPageview'));
+for (const bad of [{title: 'Chat about a diagnosis'}, {hash: '#q=secret'}, {referrer: 'https://shop.example/chat/42'}, {referrer: 'https://shop.example/?q=1'}, {framed: true},
+  // COD-417: ';' separates query names too; a referrer with a fragment, a login or an unreadable address.
+  {search: '?q=1;secret-token=abc', names: ['q']}, {referrer: 'https://shop.example/#secret'},
+  {referrer: 'https://user:pass@shop.example/'}, {referrer: 'not a url'}]) {
+  r = page(bad); assert.equal(r.sent, false, JSON.stringify(bad)); assert.ok(!r.queue.some((c) => c[0] === '_trackPageview'));
 }
+r = page({search: '?q=1;x=2', names: ['q', 'x']});
+assert.ok(r.sent); assert.deepEqual(r.queue.slice(-2), [['_setRedactedQueryParams', ['q', 'x']], ['_trackPageview']]);
 // Page half of 1.3 (P3, T1): ready only when the filter itself controls the page.
 async function ready({controller = null, change = null, supported = true, timeoutMs = 20} = {}) {
   const listeners = new Set();
@@ -196,7 +205,11 @@ for (const os of ['ios', 'android']) {
                     # Two policies: Sift loads only if both allow it.
                     "/pair": [both, "default-src 'self'"], "/pair-open": [both, both],
                     "/comma": both + ", default-src 'self'",
-                    "/empty": "script-src; img-src 'none'"}
+                    "/empty": "script-src; img-src 'none'",
+                    # COD-417: a trailing dot names the same host in CSP too.
+                    "/dot": "default-src 'none'; script-src https://cdn.sift.com.",
+                    "/dot-beacon": "default-src 'none'; img-src https://hexagon-analytics.com.",
+                    "/dot-wild": "default-src 'none'; script-src https://*.sift.com."}
 
         def answer(_, path, *__):
             if path == "/moved":
@@ -213,7 +226,8 @@ for (const os of ['ios', 'android']) {
                 self.assertEqual(run("/signup", page), 1, page)
             self.assertEqual(run("/two", "/"), 1)
             self.assertEqual(run("/signup", "/missing"), 2)
-            for page in ("/dynamic", "/http", "/port", "/upper", "/deep", "/elem", "/beacon", "/pair-open"):
+            for page in ("/dynamic", "/http", "/port", "/upper", "/deep", "/elem", "/beacon", "/pair-open",
+                         "/dot", "/dot-beacon", "/dot-wild"):
                 self.assertEqual(run("/signup", page), 1, page)
             self.assertEqual(run("/signup", "/pair /comma /empty"), 0)
             for page in ("/pair", "/comma"):
@@ -325,7 +339,10 @@ class MobilePacks(unittest.TestCase):
                 self.assertEqual(put(b"not gzip"), 400)
             self.assertEqual(stderr.getvalue(), "")
             # P18: the upstream must be HTTPS, except a loopback address for tests.
-            for bad in ("http://api3.siftscience.com", "ftp://x", "https://", "https://u:p@x", "https://x/path", "x"):
+            for bad in ("http://api3.siftscience.com", "ftp://x", "https://", "https://u:p@x", "https://x/path", "x",
+                        # COD-417: a password or empty login, and a port that is not a number.
+                        "https://:secret@api3.siftscience.com", "https://@api3.siftscience.com",
+                        "https://api3.siftscience.com:badport", "https://x?q", "https://x#f"):
                 with self.assertRaises(ValueError, msg=bad):
                     relay.checked_upstream(bad)
             self.assertEqual(relay.checked_upstream("https://api3.siftscience.com/"), "https://api3.siftscience.com")

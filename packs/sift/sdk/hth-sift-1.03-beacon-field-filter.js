@@ -49,8 +49,8 @@ const isSiftHost = (hostname) => {
 // The file name must look random (letters and digits), so it cannot carry page text.
 function trimBeacon(address) {
   const url = new URL(address);
-  // Exactly https://hexagon-analytics.com: no other scheme, port or spelling of the host.
-  if (url.protocol !== 'https:' || url.port !== '' || url.hostname !== BEACON_HOST
+  // Exactly https://hexagon-analytics.com: no other scheme, port, login or spelling of the host.
+  if (url.protocol !== 'https:' || url.port !== '' || url.username || url.password || url.hostname !== BEACON_HOST
     || !/^\/images\/[A-Za-z0-9]{1,64}\.gif$/.test(url.pathname)) return null;
   // Some servers split fields on ';' as well as '&', so both separate fields here.
   const kept = url.search.slice(1).split(/[&;]/)

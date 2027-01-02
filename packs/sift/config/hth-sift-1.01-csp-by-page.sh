@@ -38,7 +38,7 @@ sources() { # sources <policy> <directive> [fallback ...]
 
 # Does a source list admit https://host? Exact host, a wildcard parent, a broad
 # source, or (for scripts) 'strict-dynamic', which lets any trusted script add Sift.
-# Hosts are compared in lower case, and http:// and :443 admit https as in CSP3.
+# Hosts are compared in lower case without trailing dots, and http:// and :443 admit https as in CSP3.
 # A list with no such source, or 'none', admits nothing. No list at all admits everything.
 admits() { # admits <sources> <host> [script]
   local list="$1" host="$2" kind="${3:-}" source
@@ -48,6 +48,8 @@ admits() { # admits <sources> <host> [script]
     [ "$kind" = script ] && [ "$source" = "'strict-dynamic'" ] && return 0
     source="${source#https://}"; source="${source#http://}"; source="${source%%/*}"
     source="${source%:443}"; source="${source%:80}"; source="${source%:\*}"
+    # A trailing dot names the same host: "cdn.sift.com." admits cdn.sift.com.
+    while [[ "$source" == *. ]]; do source="${source%.}"; done
     case "$source" in
       '*'|https:|http:|"$host") return 0 ;;
       '*.'*) [[ "$host" == *".${source#\*.}" ]] && return 0 ;;
