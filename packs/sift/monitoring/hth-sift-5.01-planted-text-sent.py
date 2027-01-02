@@ -24,9 +24,8 @@ Text that a script hashes or encodes in another way is not found.
 import json
 import re
 import sys
-import unicodedata
 from datetime import datetime, timezone
-from urllib.parse import unquote, unquote_plus, urlsplit
+from urllib.parse import unquote_plus, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
 
@@ -68,35 +67,27 @@ def names(value):
     return set(value)
 
 
-def browser_url(address):
-    """Split an http(s) address the way a browser does: surrounding spaces and control
-    characters dropped, tabs and line breaks removed, backslashes before the query read as /."""
-    address = re.sub(r"[\t\n\r]", "", address.strip("".join(map(chr, range(0x21)))))
-    end = min([i for i in (address.find("?"), address.find("#")) if i >= 0], default=len(address))
-    return urlsplit(address[:end].replace("\\", "/") + address[end:])
+# A browser records a web address in one form only: a lower-case ASCII host name, no
+# login, nothing but printable ASCII, no backslash before the query and no #fragment
+# (fragments are never sent). A web address in any other form cannot be read with
+# certainty, so it is treated as possibly going to Sift.
+RECORDED = re.compile(r"(?:https?|wss?)://(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?"
+                      r"(?:/[!\"$-/0->@-\[\]-~]*)?(?:\?[!\"$-~]*)?", re.ASCII)
+WEB = re.compile(r"(?:https?|wss?):", re.IGNORECASE)
 
 
-def canonical_host(address):
-    """The host as a browser reads it: percent-decoded, NFKC-mapped, split on any IDNA dot,
-    each label IDNA-mapped (which drops soft hyphens and zero-width characters), lower case,
-    with trailing dots dropped."""
-    host = unicodedata.normalize("NFKC", unquote(browser_url(address).hostname or ""))
-    labels = []
-    for label in re.split("[.\u3002\uff0e\uff61]", host):
-        try:
-            labels.append(label.encode("idna").decode("ascii") if label else label)
-        except UnicodeError:
-            labels.append(label)
-    return ".".join(labels).lower().rstrip(".")
+def recorded(address):
+    """False for a web address (after dropping spaces and controls, as browsers do) in a form no browser records."""
+    return not WEB.match(re.sub(r"[\x00-\x20\x7f]", "", address)) or bool(RECORDED.fullmatch(address))
 
 
 def sift_requests(har):
-    """Entries in a HAR file that went to any Sift host."""
+    """Entries that went to any Sift host, or whose web address no browser would record."""
     found = []
     for entry in har["log"]["entries"]:
-        # Any spelling a browser reads as a Sift host counts; exact beacon and script checks stay strict.
-        host = canonical_host(entry["request"]["url"])
-        if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
+        address = entry["request"]["url"]
+        host = urlsplit(address).hostname or ""
+        if not recorded(address) or any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
             found.append(entry)
     return found
 

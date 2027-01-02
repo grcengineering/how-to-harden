@@ -120,8 +120,8 @@ for (const u of ['https://u:p@hexagon-analytics.com/images/ab.gif?bk=k&t=Secret'
   assert.equal(ask(u), 'blocked', u);
 assert.equal(calls.length, 2);
 // Page half.
-function page({path = '/signup', search = '', hash = '', title = 'Sign up', referrer = '', framed = false, names = []}) {
-  const added = [], w = {location: {pathname: path, search, hash}};
+function page({path = '/signup', search = '', hash = '', title = 'Sign up', referrer = '', framed = false, names = [], href = null}) {
+  const added = [], w = {location: {pathname: path, search, hash, href: href || 'https://shop.example' + path + search + hash}};
   w.window = w; w.top = framed ? {} : w;
   Object.assign(w, {URL, URLSearchParams, Map, Set, console: {warn() {}}, document: {title, referrer, createElement: () => ({}), body: {appendChild: (s) => added.push(s)}}});
   vm.runInNewContext(read('hth-sift-1.01-named-pages-loader.js') + read('hth-sift-1.02-clean-pageview.js') +
@@ -140,7 +140,11 @@ r = page({path: '/chat'}); assert.deepEqual([r.loaded, r.added.length, r.queue.l
 for (const bad of [{title: 'Chat about a diagnosis'}, {hash: '#q=secret'}, {referrer: 'https://shop.example/chat/42'}, {referrer: 'https://shop.example/?q=1'}, {framed: true},
   // COD-417: ';' separates query names too; a referrer with a fragment, a login or an unreadable address.
   {search: '?q=1;secret-token=abc', names: ['q']}, {referrer: 'https://shop.example/#secret'},
-  {referrer: 'https://user:pass@shop.example/'}, {referrer: 'not a url'}]) {
+  {referrer: 'https://user:pass@shop.example/'}, {referrer: 'not a url'},
+  // COD-418: a login in the page address, an empty login or another scheme in the referrer, an encoded name.
+  {href: 'https://sam:hunter2@shop.example/signup'}, {href: 'https://@shop.example/signup'},
+  {referrer: 'https://@shop.example/'}, {referrer: 'file:///'}, {referrer: 'android-app://com.example/'},
+  {search: '?%71=secret', names: ['q']}]) {
   r = page(bad); assert.equal(r.sent, false, JSON.stringify(bad)); assert.ok(!r.queue.some((c) => c[0] === '_trackPageview'));
 }
 r = page({search: '?q=1;x=2', names: ['q', 'x']});
@@ -209,7 +213,10 @@ for (const os of ['ios', 'android']) {
                     # COD-417: a trailing dot names the same host in CSP too.
                     "/dot": "default-src 'none'; script-src https://cdn.sift.com.",
                     "/dot-beacon": "default-src 'none'; img-src https://hexagon-analytics.com.",
-                    "/dot-wild": "default-src 'none'; script-src https://*.sift.com."}
+                    "/dot-wild": "default-src 'none'; script-src https://*.sift.com.",
+                    # COD-418: a port is a number (0443 is 443), and :80 does not admit https.
+                    "/port0443": "default-src 'none'; script-src https://cdn.sift.com:0443",
+                    "/https80": "default-src 'none'; script-src https://cdn.sift.com:80; img-src https://hexagon-analytics.com"}
 
         def answer(_, path, *__):
             if path == "/moved":
@@ -227,13 +234,14 @@ for (const os of ['ios', 'android']) {
             self.assertEqual(run("/two", "/"), 1)
             self.assertEqual(run("/signup", "/missing"), 2)
             for page in ("/dynamic", "/http", "/port", "/upper", "/deep", "/elem", "/beacon", "/pair-open",
-                         "/dot", "/dot-beacon", "/dot-wild"):
+                         "/dot", "/dot-beacon", "/dot-wild", "/port0443"):
                 self.assertEqual(run("/signup", page), 1, page)
             self.assertEqual(run("/signup", "/pair /comma /empty"), 0)
             for page in ("/pair", "/comma"):
                 self.assertEqual(run(page, "/"), 1, page)
             self.assertEqual(run("/signup /pair-open", "/"), 0)
             self.assertEqual(run("/signup", "/moved"), 2)
+            self.assertEqual(run("/https80", "/"), 1)
 
     def test_script_pin(self):
         with Server(lambda *_: (200, {}, b"code")) as cdn:

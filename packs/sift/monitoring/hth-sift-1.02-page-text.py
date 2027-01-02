@@ -22,9 +22,8 @@ UNKNOWN: no page view was captured, or the capture is out of date.
 import json
 import re
 import sys
-import unicodedata
 from datetime import datetime, timezone
-from urllib.parse import parse_qsl, unquote, urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
 
@@ -66,42 +65,37 @@ def names(value):
     return set(value)
 
 
-def browser_url(address):
-    """Split an http(s) address the way a browser does: surrounding spaces and control
-    characters dropped, tabs and line breaks removed, backslashes before the query read as /."""
-    address = re.sub(r"[\t\n\r]", "", address.strip("".join(map(chr, range(0x21)))))
-    end = min([i for i in (address.find("?"), address.find("#")) if i >= 0], default=len(address))
-    return urlsplit(address[:end].replace("\\", "/") + address[end:])
+# A browser records a web address in one form only: a lower-case ASCII host name, no
+# login, nothing but printable ASCII, no backslash before the query and no #fragment
+# (fragments are never sent). A web address in any other form cannot be read with
+# certainty, so it is treated as possibly going to Sift.
+RECORDED = re.compile(r"(?:https?|wss?)://(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?"
+                      r"(?:/[!\"$-/0->@-\[\]-~]*)?(?:\?[!\"$-~]*)?", re.ASCII)
+WEB = re.compile(r"(?:https?|wss?):", re.IGNORECASE)
 
 
-def canonical_host(address):
-    """The host as a browser reads it: percent-decoded, NFKC-mapped, split on any IDNA dot,
-    each label IDNA-mapped (which drops soft hyphens and zero-width characters), lower case,
-    with trailing dots dropped."""
-    host = unicodedata.normalize("NFKC", unquote(browser_url(address).hostname or ""))
-    labels = []
-    for label in re.split("[.\u3002\uff0e\uff61]", host):
-        try:
-            labels.append(label.encode("idna").decode("ascii") if label else label)
-        except UnicodeError:
-            labels.append(label)
-    return ".".join(labels).lower().rstrip(".")
+def recorded(address):
+    """False for a web address (after dropping spaces and controls, as browsers do) in a form no browser records."""
+    return not WEB.match(re.sub(r"[\x00-\x20\x7f]", "", address)) or bool(RECORDED.fullmatch(address))
 
 
 def sift_requests(har):
-    """Entries in a HAR file that went to any Sift host."""
+    """Entries that went to any Sift host, or whose web address no browser would record."""
     found = []
     for entry in har["log"]["entries"]:
-        # Any spelling a browser reads as a Sift host counts; exact beacon and script checks stay strict.
-        host = canonical_host(entry["request"]["url"])
-        if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
+        address = entry["request"]["url"]
+        host = urlsplit(address).hostname or ""
+        if not recorded(address) or any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
             found.append(entry)
     return found
 
 
 def clean_address(value, paths, query_names):
     """An approved path, approved query names with blank values, no #fragment, no login."""
-    url = browser_url(value)
+    # Only an http(s) address as a browser records it can be judged; anything else is not clean.
+    if not RECORDED.fullmatch(value) or not value.startswith(("http://", "https://")):
+        return False
+    url = urlsplit(value)
     query = parse_qsl(url.query.replace(";", "&"), keep_blank_values=True)
     blank = all(v == "" and n in query_names for n, v in query)
     # A bare "?name" has no "=", so parse_qsl reads it as a name: it is checked above.
@@ -123,14 +117,15 @@ def assess(approval, har, now):
     query_names = optional_names(approval.get("query_names"))
     # Every Sift request is read, whatever its path: the page view beacon is only the usual one.
     inspected = sift_requests(har)
-    views = [e for e in inspected if ".gif" in browser_url(e["request"]["url"]).path.lower()]
-    if not views or not fresh(approval, now, *[e["startedDateTime"] for e in inspected]):
-        return "UNKNOWN", []
+    views = [e for e in inspected if ".gif" in urlsplit(e["request"]["url"]).path.lower()]
+    # A leak is a failure however old or incomplete the capture is, so look for leaks first.
     bad = []
     for entry in inspected:
+        if not recorded(entry["request"]["url"]):
+            bad.append("address a browser would not record")
         # Every copy of a field counts: a repeated field must not hide an earlier one.
         # Some servers split fields on ';' as well as '&', so both separate fields here.
-        query = browser_url(entry["request"]["url"]).query.replace(";", "&")
+        query = urlsplit(entry["request"]["url"]).query.replace(";", "&")
         for name, value in parse_qsl(query, keep_blank_values=True):
             if name == "t" and value and value not in titles:
                 bad.append("t (page title)")
@@ -139,7 +134,11 @@ def assess(approval, har, now):
             # Sift records the referrer too: only a bare origin is clean.
             if name == "rf" and value and not clean_address(value, {"", "/"}, set()):
                 bad.append("rf (referrer)")
-    return ("FAIL", bad) if bad else ("PASS", [])
+    if bad:
+        return "FAIL", bad
+    if not views or not fresh(approval, now, *[e["startedDateTime"] for e in inspected]):
+        return "UNKNOWN", []
+    return "PASS", []
 
 
 def main():

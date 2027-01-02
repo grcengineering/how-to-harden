@@ -21,7 +21,6 @@ import hashlib
 import json
 import re
 import sys
-import unicodedata
 from datetime import datetime, timezone
 from urllib.parse import unquote, urlsplit
 
@@ -59,35 +58,27 @@ def arguments(count):
     return args, now
 
 
-def browser_url(address):
-    """Split an http(s) address the way a browser does: surrounding spaces and control
-    characters dropped, tabs and line breaks removed, backslashes before the query read as /."""
-    address = re.sub(r"[\t\n\r]", "", address.strip("".join(map(chr, range(0x21)))))
-    end = min([i for i in (address.find("?"), address.find("#")) if i >= 0], default=len(address))
-    return urlsplit(address[:end].replace("\\", "/") + address[end:])
+# A browser records a web address in one form only: a lower-case ASCII host name, no
+# login, nothing but printable ASCII, no backslash before the query and no #fragment
+# (fragments are never sent). A web address in any other form cannot be read with
+# certainty, so it is treated as possibly going to Sift.
+RECORDED = re.compile(r"(?:https?|wss?)://(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?"
+                      r"(?:/[!\"$-/0->@-\[\]-~]*)?(?:\?[!\"$-~]*)?", re.ASCII)
+WEB = re.compile(r"(?:https?|wss?):", re.IGNORECASE)
 
 
-def canonical_host(address):
-    """The host as a browser reads it: percent-decoded, NFKC-mapped, split on any IDNA dot,
-    each label IDNA-mapped (which drops soft hyphens and zero-width characters), lower case,
-    with trailing dots dropped."""
-    host = unicodedata.normalize("NFKC", unquote(browser_url(address).hostname or ""))
-    labels = []
-    for label in re.split("[.\u3002\uff0e\uff61]", host):
-        try:
-            labels.append(label.encode("idna").decode("ascii") if label else label)
-        except UnicodeError:
-            labels.append(label)
-    return ".".join(labels).lower().rstrip(".")
+def recorded(address):
+    """False for a web address (after dropping spaces and controls, as browsers do) in a form no browser records."""
+    return not WEB.match(re.sub(r"[\x00-\x20\x7f]", "", address)) or bool(RECORDED.fullmatch(address))
 
 
 def sift_requests(har):
-    """Entries in a HAR file that went to any Sift host."""
+    """Entries that went to any Sift host, or whose web address no browser would record."""
     found = []
     for entry in har["log"]["entries"]:
-        # Any spelling a browser reads as a Sift host counts; exact beacon and script checks stay strict.
-        host = canonical_host(entry["request"]["url"])
-        if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
+        address = entry["request"]["url"]
+        host = urlsplit(address).hostname or ""
+        if not recorded(address) or any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
             found.append(entry)
     return found
 
@@ -99,24 +90,34 @@ def body_bytes(entry):
     return content["text"].encode("utf-8")
 
 
+def is_script(entry):
+    """A request that may have loaded code: anything from Sift's script host, any address no
+    browser records, a JavaScript reply, or a .js or .mjs path (decoded, any case, without ;params)."""
+    address = entry["request"]["url"]
+    path = unquote(urlsplit(address).path).lower().split(";")[0]
+    kind = (entry.get("response", {}).get("content", {}).get("mimeType") or "").lower()
+    return ((urlsplit(address).hostname or "") == SCRIPT_HOST or not recorded(address)
+            or "javascript" in kind or "ecmascript" in kind or path.endswith((".js", ".mjs")))
+
+
 def assess(approval, har, now):
     expected, pinned = approval["script"], approval["integrity"]
     if not pinned.startswith("sha256-") or len(base64.b64decode(pinned[7:], validate=True)) != 32:
         return "UNKNOWN", []
     if not PINNABLE.fullmatch(expected):
         return "UNKNOWN", ["the approval must name a numbered version, such as s-122.js"]
-    # Anything from Sift's script host counts, and any .js or .mjs path on another Sift host.
-    loads = [e for e in sift_requests(har) if canonical_host(e["request"]["url"]) == SCRIPT_HOST
-             or browser_url(e["request"]["url"]).path.lower().split(";")[0].endswith((".js", ".mjs"))]
-    bad = ["other script: " + browser_url(e["request"]["url"]).path for e in loads if e["request"]["url"] != expected]
+    loads = [e for e in sift_requests(har) if is_script(e)]
+    bad = ["other script: " + urlsplit(e["request"]["url"]).path for e in loads if e["request"]["url"] != expected]
     if bad:
         return "FAIL", bad
-    for entry in loads:
-        if entry["response"]["status"] != 200 or not entry["response"]["content"].get("text"):
-            return "UNKNOWN", []
+    # Every readable copy is checked before an unreadable one can make the verdict UNKNOWN.
+    readable = [e for e in loads if e["response"]["status"] == 200 and e["response"]["content"].get("text")]
+    for entry in readable:
         digest = base64.b64encode(hashlib.sha256(body_bytes(entry)).digest()).decode()
         if digest != pinned[7:]:
             return "FAIL", ["content differs from the pinned hash"]
+    if len(readable) != len(loads):
+        return "UNKNOWN", []
     current = loads and fresh(approval, now, *[e["startedDateTime"] for e in loads])
     return ("PASS" if current else "UNKNOWN"), []
 
