@@ -1,3 +1,5 @@
+# hth-covers: packs/concur/monitoring packs/coupa/monitoring packs/expensify/monitoring packs/netsuite/monitoring
+# hth-covers: packs/ramp/monitoring packs/sap-ariba/monitoring packs/square/monitoring packs/stripe/monitoring
 """Run every batch-nine monitoring pack against minimized synthetic observations."""
 import json
 from pathlib import Path

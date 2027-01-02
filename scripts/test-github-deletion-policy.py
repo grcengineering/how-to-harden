@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/github/api packs/github/cli
 """Exercise the GitHub deletion-policy packs with fake transports; no network."""
 import os
 from pathlib import Path

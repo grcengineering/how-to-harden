@@ -1,3 +1,4 @@
+# hth-covers: packs/sift/api packs/sift/config packs/sift/sdk
 """Run the Sift code packs against local stand-ins. Nothing here contacts Sift."""
 import base64
 import gzip

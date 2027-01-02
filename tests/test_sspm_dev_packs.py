@@ -1,3 +1,5 @@
+# hth-covers: packs/bitwarden/api packs/bitwarden/cli packs/fastly/api packs/fastly/cli
+# hth-covers: packs/grafana-cloud/api packs/grafana-cloud/cli
 """Offline entry-point tests for Bitwarden, Fastly and Grafana Cloud code packs."""
 
 import json

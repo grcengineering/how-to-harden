@@ -109,8 +109,8 @@ make check-test-wiring
 make test-offline
 ```
 
-**Pass:** `check-test-wiring` ends `test wiring: OK` and `test-offline` reports `0 failed`. The check fails when a test file runs in no workflow, or when a vendor with pack scripts (`.sh`, `.py`, `.ps1`, `.js`, `.ts`, `.go`, …) under `packs/{vendor}/` has no test file that runs on GitHub. CI runs both in the Content Lint job.
-**On fail:** name the test `tests/test_{vendor}_packs.py` or `scripts/test-{vendor}-packs.py` (or `scripts/test-{vendor}-*.test.ts` for Bun) and `make test-offline` picks it up with no wiring. A test that needs setup Content Lint lacks goes in its own workflow and under `run_elsewhere` in `tests/test-wiring.yml` with a reason. Never add a vendor to `vendors_without_tests`: that list is debt from 2027-01-02 and only shrinks.
+**Pass:** `check-test-wiring` ends `test wiring: OK` and `test-offline` reports `0 failed`. The check fails when a test file runs in no pull-request workflow, when a pack folder `packs/{vendor}/{type}/` with scripts (`.sh`, `.py`, `.ps1`, `.js`, `.ts`, `.go`, …) has no test that runs on GitHub and names it in an `hth-covers:` line, or when this branch adds or changes a script in such a folder, even one listed as known debt. CI runs it in the Pack Validation job and runs `make test-offline` in Content Lint.
+**On fail:** add or extend a test named `tests/test_{vendor}_packs.py` or `scripts/test-{vendor}-packs.py` (or `scripts/test-{vendor}-*.test.ts` for Bun) with `# hth-covers: packs/{vendor}/{type}` for each folder it runs; `make test-offline` picks it up with no wiring. A test that needs setup Content Lint lacks goes in its own workflow and under `run_elsewhere` in `tests/test-wiring.yml` with a reason. Never add a folder to `folders_without_tests`: that list is debt from 2027-01-02 and only shrinks.
 
 > Sift's tests, and sixteen others, passed locally and never ran on GitHub, because `test.yml` named each pack's tests by hand and nothing noticed a file it missed.
 

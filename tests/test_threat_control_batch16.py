@@ -1,3 +1,5 @@
+# hth-covers: packs/coralogix/monitoring packs/cribl-cloud/monitoring packs/dynatrace/monitoring packs/new-relic/monitoring
+# hth-covers: packs/pagerduty/monitoring packs/sentry/monitoring packs/splunk/monitoring packs/sumo-logic/monitoring
 """Exercise the eight observability guides against synthetic local evidence."""
 import json
 from pathlib import Path

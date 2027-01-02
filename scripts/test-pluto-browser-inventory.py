@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/google-workspace/api
 """Offline Chrome inventory transport tests; no network or real credentials."""
 import json, os, pathlib, subprocess, tempfile, unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]

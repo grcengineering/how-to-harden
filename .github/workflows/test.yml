@@ -47,10 +47,6 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: '1.4.4'
-      # Fails when a test file runs in no workflow, or a vendor with pack
-      # scripts has no test. Exceptions and known debt: tests/test-wiring.yml.
-      - name: Every test file runs on GitHub
-        run: make check-test-wiring
       - run: make lint-content
       - name: Threat & Control Model (offline incremental)
         run: make test-threat-control-models
@@ -94,6 +90,12 @@ jobs:
       # that goes green when it could not look is worse than no gate.
       - name: Touched packs (blocking)
         run: bash scripts/validate-packs.sh --touched
+      # Fails when a test file runs in no pull-request workflow, when a pack
+      # folder with scripts has no test, or when this PR adds or changes a
+      # pack script in a folder no test covers (known debt included).
+      # Exceptions and known debt: tests/test-wiring.yml.
+      - name: Every test file runs on GitHub, and touched pack scripts have a test (blocking)
+        run: make check-test-wiring
       - name: Whole corpus (advisory — coverage + debt visibility)
         run: bash scripts/validate-packs.sh --all
         continue-on-error: true

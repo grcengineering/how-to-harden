@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/devin-desktop/api packs/devin-desktop/config
 """Offline pack contract tests: fixtures only, no Devin client/account or network.
 
 Run: python3 scripts/test-devin-desktop-packs.py

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/tailscale/api packs/tailscale/cli packs/tailscale/config
 """Offline pack boundary tests. Fake curl/tailscale never contact a tailnet."""
 import datetime as dt
 import json

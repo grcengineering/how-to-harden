@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/inspect/config
 """Offline safety assertions, not a reproduction of Inspect's policy evaluator."""
 from pathlib import Path
 import unittest

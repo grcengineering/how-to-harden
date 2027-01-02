@@ -1,3 +1,4 @@
+// hth-covers: packs/factory/api packs/factory/cli packs/humanlayer/cli packs/humanlayer/config
 // Offline process-boundary tests. Temporary first-party CLI/transport fakes never contact a service.
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';

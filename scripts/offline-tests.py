@@ -7,14 +7,20 @@ files, including Sift's, passed locally and never ran on GitHub.
 
   run    Find the offline test files by name and run them. `make test` and the
          Content Lint job both call this, so a new test file needs no wiring.
-  check  Fail when a test file is run by no workflow, or when a vendor has pack
-         scripts but no test file that runs on GitHub.
+  check  Fail when a test file is run by no pull-request workflow, or when a
+         pack folder with scripts has no test that runs on GitHub.
+         --touched also fails when this branch adds or changes a pack script in
+         a folder with no test, even one listed as known debt.
   list   Print what `run` would run.
 
 Test files are found by name:
   tests/test_*.py      unittest modules (run with `unittest discover`)
   scripts/test-*.py    standalone Python scripts
   scripts/test-*.ts    Bun tests
+
+A test names the pack folders it exercises in a header line, for example:
+  # hth-covers: packs/sift/api packs/sift/monitoring
+(`//` instead of `#` in a Bun test). A pack folder is `packs/<vendor>/<type>`.
 
 Exceptions and known debt live in tests/test-wiring.yml, each with a reason.
 Only PyYAML is needed (it is in requirements-ci.txt).
@@ -25,6 +31,7 @@ import argparse
 import fnmatch
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -34,39 +41,43 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-WIRING = ROOT / "tests" / "test-wiring.yml"
-WORKFLOW_DIRS = (ROOT / ".github" / "workflows", ROOT / ".github" / "actions")
-MAKEFILE = ROOT / "Makefile"
 RUNNER = "scripts/offline-tests.py"
+WIRING = "tests/test-wiring.yml"
 
 TEST_GLOBS = ("tests/test_*.py", "scripts/test-*.py", "scripts/test-*.ts")
 # A "pack script" is executable code. Terraform, queries and config data are
 # checked by other jobs and are not counted here.
 SCRIPT_SUFFIXES = {".sh", ".py", ".ps1", ".js", ".mjs", ".cjs", ".ts", ".go", ".groovy", ".rb"}
+# Events that run a workflow for a pull request. A workflow that only runs on
+# workflow_dispatch, schedule, push or release does not gate a pull request.
+PR_EVENTS = {"pull_request"}
 
 
 # ─── Discovery ───────────────────────────────────────────────────────────────
 
-def discover() -> list[str]:
+def discover(root: Path) -> list[str]:
     found: set[str] = set()
     for pattern in TEST_GLOBS:
-        found.update(p.relative_to(ROOT).as_posix() for p in ROOT.glob(pattern) if p.is_file())
+        found.update(p.relative_to(root).as_posix() for p in root.glob(pattern) if p.is_file())
     return sorted(found)
 
 
-def load_wiring() -> dict:
-    data = yaml.safe_load(WIRING.read_text()) or {}
-    debt = data.get("vendors_without_tests") or []
-    if not isinstance(debt, list) or not all(isinstance(v, str) for v in debt):
-        sys.exit(f"{WIRING.relative_to(ROOT)}: 'vendors_without_tests' must be a list of vendor directory names")
-    data["vendors_without_tests"] = set(debt)
+def load_wiring(root: Path) -> dict:
+    path = root / WIRING
+    data = yaml.safe_load(path.read_text()) or {}
     for key in ("run_elsewhere", "not_run"):
         data[key] = data.get(key) or {}
         if not isinstance(data[key], dict):
-            sys.exit(f"{WIRING.relative_to(ROOT)}: '{key}' must be a mapping of entry -> reason")
+            sys.exit(f"{WIRING}: '{key}' must be a mapping of entry -> reason")
         for entry, reason in data[key].items():
             if not isinstance(reason, str) or not reason.strip():
-                sys.exit(f"{WIRING.relative_to(ROOT)}: '{key}' entry {entry!r} needs a reason")
+                sys.exit(f"{WIRING}: '{key}' entry {entry!r} needs a reason")
+    debt = data.get("folders_without_tests") or {}
+    if not isinstance(debt, dict) or not all(
+        isinstance(v, str) and isinstance(t, list) and all(isinstance(x, str) for x in t) for v, t in debt.items()
+    ):
+        sys.exit(f"{WIRING}: 'folders_without_tests' must map a vendor to a list of pack types")
+    data["folders_without_tests"] = {f"packs/{v}/{t}" for v, types in debt.items() for t in types}
     return data
 
 
@@ -95,8 +106,8 @@ def command_for(path: str) -> list[str]:
 
 
 def cmd_run(args) -> int:
-    wiring = load_wiring()
-    files = runner_files(discover(), wiring)
+    wiring = load_wiring(ROOT)
+    files = runner_files(discover(ROOT), wiring)
     if args.only:
         files = [f for f in files if matches_any(f, args.only)]
     if not files:
@@ -122,45 +133,328 @@ def cmd_run(args) -> int:
 
 
 def cmd_list(args) -> int:
-    for path in runner_files(discover(), load_wiring()):
+    for path in runner_files(discover(ROOT), load_wiring(ROOT)):
         print(path)
     return 0
 
 
-# ─── check: which test files does some workflow run? ────────────────────────
+# ─── check: which workflow steps run for a pull request? ────────────────────
 
-def strip_comments(text: str) -> str:
-    return "\n".join(re.sub(r"(^|\s)#.*$", "", line) for line in text.splitlines())
+def is_disabled(node: dict) -> bool:
+    """A job or step whose `if:` is the literal false never runs."""
+    cond = node.get("if")
+    if cond is False:
+        return True
+    return isinstance(cond, str) and re.fullmatch(r"\s*(\$\{\{\s*)?false(\s*\}\})?\s*", cond) is not None
 
 
-def workflow_commands() -> list[tuple[str, str]]:
-    """Every `run:` script in every workflow and local composite action."""
+def triggers(doc: dict) -> set[str]:
+    on = doc.get("on", doc.get(True))  # YAML 1.1 reads a bare `on:` key as True
+    if isinstance(on, str):
+        return {on}
+    if isinstance(on, list):
+        return set(on)
+    if isinstance(on, dict):
+        return set(on)
+    return set()
+
+
+def pr_run_scripts(root: Path) -> list[tuple[str, str]]:
+    """Every `run:` script a pull request can reach.
+
+    Counts workflows triggered by pull_request, the reusable workflows and
+    local composite actions their jobs call, and skips `if: false` jobs and
+    steps. Unused actions and dispatch-only workflows do not count.
+    """
     out: list[tuple[str, str]] = []
+    seen: set[str] = set()
 
-    def walk(node, source):
-        if isinstance(node, dict):
-            if isinstance(node.get("run"), str):
-                out.append((source, node["run"]))
-            for value in node.values():
-                walk(value, source)
-        elif isinstance(node, list):
-            for value in node:
-                walk(value, source)
+    def load(rel: str):
+        path = root / rel
+        if not path.is_file():
+            return None
+        return yaml.safe_load(path.read_text()) or {}
 
-    for base in WORKFLOW_DIRS:
-        if not base.is_dir():
-            continue
-        for path in sorted(list(base.rglob("*.yml")) + list(base.rglob("*.yaml"))):
-            doc = yaml.safe_load(path.read_text())
-            walk(doc, path.relative_to(ROOT).as_posix())
+    def steps(step_list, source):
+        for step in step_list or []:
+            if not isinstance(step, dict) or is_disabled(step):
+                continue
+            if isinstance(step.get("run"), str):
+                out.append((source, step["run"]))
+            uses = step.get("uses")
+            if isinstance(uses, str) and uses.startswith("./"):
+                action(uses[2:].rstrip("/"))
+
+    def action(rel_dir: str):
+        for name in ("action.yml", "action.yaml"):
+            rel = f"{rel_dir}/{name}"
+            if rel in seen:
+                return
+            doc = load(rel)
+            if doc is not None:
+                seen.add(rel)
+                runs = doc.get("runs") or {}
+                if runs.get("using") == "composite":
+                    steps(runs.get("steps"), rel)
+                return
+
+    def workflow(rel: str):
+        if rel in seen:
+            return
+        seen.add(rel)
+        doc = load(rel)
+        if not doc:
+            return
+        for job in (doc.get("jobs") or {}).values():
+            if not isinstance(job, dict) or is_disabled(job):
+                continue
+            uses = job.get("uses")
+            if isinstance(uses, str) and uses.startswith("./"):
+                workflow(uses[2:].split("@")[0])
+            steps(job.get("steps"), rel)
+
+    wf_dir = root / ".github" / "workflows"
+    if wf_dir.is_dir():
+        for path in sorted(list(wf_dir.glob("*.yml")) + list(wf_dir.glob("*.yaml"))):
+            doc = yaml.safe_load(path.read_text()) or {}
+            if triggers(doc) & PR_EVENTS:
+                workflow(path.relative_to(root).as_posix())
     return out
 
 
-def make_rules() -> dict[str, dict]:
+# ─── check: a small shell reader ────────────────────────────────────────────
+#
+# It credits a test file only when a command that executes code is given it:
+# an interpreter (python, bun, bash, node, pytest) with the file as its script
+# or test argument, the file run directly, `unittest discover`, a `for` loop
+# whose body hands the loop variable to an interpreter, or a make target whose
+# recipe does one of those. `echo scripts/test-x.py`, comments, `make -n` and
+# `offline-tests.py run <subset>` credit nothing.
+
+SEPARATORS = {";", "&&", "||", "|", "&", "(", ")", "((", "))", ";;", "\n"}
+RESERVED = {"do", "then", "else", "elif", "{", "}", "!"}
+WRAPPERS = {"env", "time", "exec", "command", "nice", "nohup", "sudo"}
+INTERPRETER = re.compile(r"(?:.*/)?(python(?:3(?:\.\d+)?)?|bun|node|bash|sh|pytest|deno)")
+TEST_PATH = re.compile(r"(?:\./)?((?:scripts|tests)/[A-Za-z0-9_.*?\[\]-]+)")
+DRY_RUN = {"-n", "--dry-run", "--just-print", "--recon", "-q", "--question", "-p", "--print-data-base"}
+ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+
+
+def tokenize(script: str) -> list[str]:
+    """Shell words and operators, with comments dropped and newlines kept."""
+    script = script.replace("\\\n", " ").replace("$(MAKE)", "make").replace("${MAKE}", "make")
+    tokens: list[str] = []
+    for line in script.splitlines():
+        line = line.lstrip()
+        line = line.lstrip("@-+") if line[:1] in "@-+" else line  # make recipe prefixes
+        lexer = shlex.shlex(line, posix=True, punctuation_chars=";&|()")
+        lexer.whitespace_split = True
+        try:
+            tokens.extend(lexer)
+        except ValueError:  # unbalanced quotes: fall back to plain words
+            tokens.extend(line.split())
+        tokens.append("\n")
+    return tokens
+
+
+def simple_commands(tokens: list[str]) -> list[list[str]]:
+    commands: list[list[str]] = []
+    current: list[str] = []
+    for tok in tokens:
+        if tok in SEPARATORS or (not current and tok in RESERVED):
+            if current:
+                commands.append(current)
+            current = []
+            continue
+        if not current and tok in {"done", "fi", "esac"}:
+            commands.append([tok])
+            continue
+        current.append(tok)
+    if current:
+        commands.append(current)
+    return commands
+
+
+def strip_prefix(words: list[str]) -> list[str]:
+    """Drop `VAR=value`, and wrappers such as env and timeout."""
+    i = 0
+    while i < len(words):
+        w = words[i]
+        if ASSIGNMENT.match(w):
+            i += 1
+        elif w in WRAPPERS:
+            i += 1
+            while i < len(words) and (words[i].startswith("-") or ASSIGNMENT.match(words[i])):
+                i += 1
+        elif w == "timeout":
+            i += 1
+            while i < len(words) and words[i].startswith("-"):
+                i += 1
+            i += 1  # the duration
+        else:
+            break
+    return words[i:]
+
+
+def test_path(word: str) -> str | None:
+    m = TEST_PATH.fullmatch(word)
+    return m.group(1) if m else None
+
+
+def discover_pattern(args: list[str]) -> str:
+    start, pattern = ".", "test*.py"
+    positional = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("-s", "--start-directory") and i + 1 < len(args):
+            start, i = args[i + 1], i + 2
+            continue
+        if a in ("-p", "--pattern") and i + 1 < len(args):
+            pattern, i = args[i + 1], i + 2
+            continue
+        if a in ("-t", "--top-level-directory") and i + 1 < len(args):
+            i += 2
+            continue
+        if not a.startswith("-"):
+            positional.append(a)
+        i += 1
+    if positional:
+        start = positional[0]
+        if len(positional) > 1:
+            pattern = positional[1]
+    return f"{start.rstrip('/')}/{pattern}".removeprefix("./")
+
+
+class Reach:
+    """What a set of commands runs: test file patterns, and the full runner."""
+
+    def __init__(self):
+        self.patterns: set[str] = set()
+        self.runner = False
+
+
+def interpret(words: list[str], reach: Reach, loop_vars: dict[str, list[str]], make_target) -> None:
+    words = strip_prefix(words)
+    if not words:
+        return
+    verb, args = words[0], words[1:]
+
+    direct = test_path(verb)
+    if direct:
+        reach.patterns.add(direct)
+        if direct == RUNNER and args == ["run"]:
+            reach.runner = True
+        return
+
+    if verb == "make":
+        if any(a in DRY_RUN or a.startswith(("-C", "-f", "--directory", "--file", "--makefile")) for a in args):
+            return
+        if any(a.startswith("-") and not a.startswith("--") and "n" in a[1:] and "=" not in a for a in args):
+            return  # combined short flags such as -kn
+        for target in args:
+            if not target.startswith("-") and not ASSIGNMENT.match(target):
+                make_target(target)
+        return
+
+    if verb in ("xargs",):
+        interpret([w for w in args if not w.startswith("-")], reach, loop_vars, make_target)
+        return
+
+    m = INTERPRETER.fullmatch(verb)
+    if not m:
+        return
+    kind = m.group(1)
+    rest = list(args)
+
+    def expand(word: str) -> list[str]:
+        for var, items in loop_vars.items():
+            if word in (f"${var}", f"${{{var}}}"):
+                return items
+        p = test_path(word)
+        return [p] if p else []
+
+    if kind.startswith("python"):
+        while rest and rest[0].startswith("-") and rest[0] not in ("-m", "-c"):
+            rest = rest[1:]
+        if not rest or rest[0] == "-c":
+            return
+        if rest[0] == "-m" and len(rest) > 1:
+            module, margs = rest[1], rest[2:]
+            if module == "unittest" and margs[:1] == ["discover"]:
+                reach.patterns.add(discover_pattern(margs[1:]))
+            elif module == "unittest":
+                for a in margs:
+                    reach.patterns.update(expand(a))
+            elif module == "pytest":
+                for a in margs:
+                    reach.patterns.update(expand(a))
+            return
+        script = expand(rest[0])
+        reach.patterns.update(script)
+        if script == [RUNNER] and rest[1:] == ["run"]:
+            reach.runner = True
+        return
+
+    if kind == "bun":
+        if rest[:1] == ["test"]:
+            i = 1
+            while i < len(rest):
+                a = rest[i]
+                if a.startswith("--") and "=" not in a and a in ("--timeout", "--preload", "--rerun-each", "--bail", "--test-name-pattern", "-t"):
+                    i += 2
+                    continue
+                if not a.startswith("-"):
+                    reach.patterns.update(expand(a))
+                i += 1
+            return
+        if rest[:1] == ["run"]:
+            rest = rest[1:]
+        rest = [a for a in rest if not a.startswith("-")]
+        if rest:
+            reach.patterns.update(expand(rest[0]))
+        return
+
+    if kind == "pytest":
+        for a in rest:
+            reach.patterns.update(expand(a))
+        return
+
+    # bash, sh, node, deno: the first operand is the script.
+    while rest and rest[0].startswith("-"):
+        if rest[0] == "-c" and len(rest) > 1:
+            scan(rest[1], reach, make_target)
+            return
+        rest = rest[1:]
+    if kind == "deno" and rest[:1] in (["run"], ["test"]):
+        rest = [a for a in rest[1:] if not a.startswith("-")]
+    if rest:
+        reach.patterns.update(expand(rest[0]))
+
+
+def scan(script: str, reach: Reach, make_target) -> None:
+    """Credit what one shell script runs."""
+    loops: list[tuple[str, list[str]]] = []
+    for words in simple_commands(tokenize(script)):
+        if words[0] == "done":
+            if loops:
+                loops.pop()
+            continue
+        if words[0] == "for" and len(words) >= 3 and words[2] == "in":
+            items = [p for w in words[3:] if (p := test_path(w))]
+            loops.append((words[1], items))
+            continue
+        interpret(words, reach, dict(loops), make_target)
+
+
+def make_rules(root: Path) -> dict[str, dict]:
     """Target -> {deps, recipe}. Enough of make for this repo's Makefile."""
     rules: dict[str, dict] = {}
+    makefile = root / "Makefile"
+    if not makefile.is_file():
+        return rules
     current: list[str] = []
-    text = MAKEFILE.read_text().replace("\\\n", " ")
+    text = makefile.read_text().replace("\\\n", " ")
     for line in text.splitlines():
         if line.startswith("\t"):
             for target in current:
@@ -178,145 +472,187 @@ def make_rules() -> dict[str, dict]:
     return rules
 
 
-MAKE_CALL = re.compile(r"(?:^|[\s;&|(])(?:make|\$\(MAKE\))((?:\s+(?:-\S+|[A-Za-z0-9_.-]+))+)")
+def reach_of(scripts: list[tuple[str, str]], root: Path) -> tuple[dict[str, set[str]], bool]:
+    """Pattern -> the workflow files that run it, and whether the full runner runs."""
+    rules = make_rules(root)
+    found: dict[str, set[str]] = {}
+    runner = False
+    for source, script in scripts:
+        done: set[str] = set()
+        reach = Reach()
+
+        def make_target(target: str, reach=reach, done=done):
+            if target in done or target not in rules:
+                return
+            done.add(target)
+            for dep in rules[target]["deps"]:
+                make_target(dep)
+            scan("\n".join(rules[target]["recipe"]), reach, make_target)
+
+        scan(script, reach, make_target)
+        for p in reach.patterns:
+            found.setdefault(p, set()).add(source)
+        runner = runner or reach.runner
+    return found, runner
 
 
-def expand_make(commands: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Add the recipes of every make target a workflow reaches."""
-    rules = make_rules()
-    seen: set[str] = set()
-    out = list(commands)
-    queue = list(commands)
-    while queue:
-        source, text = queue.pop()
-        for m in MAKE_CALL.finditer(strip_comments(text)):
-            for target in m.group(1).split():
-                if target.startswith("-") or target in seen or target not in rules:
-                    continue
-                stack = [target]
-                while stack:
-                    t = stack.pop()
-                    if t in seen or t not in rules:
-                        continue
-                    seen.add(t)
-                    stack.extend(rules[t]["deps"])
-                    recipe = "\n".join(rules[t]["recipe"])
-                    item = (f"{source} → make {t}", recipe)
-                    out.append(item)
-                    queue.append(item)
-    return out
-
-
-PATH_TOKEN = re.compile(r"(?<![\w/.-])(?:\./)?((?:scripts|tests)/[A-Za-z0-9_.*?\[\]-]+)")
-DISCOVER = re.compile(r"unittest\s+discover\b([^\n;&|]*)")
-
-
-def referenced_patterns(text: str) -> set[str]:
-    """Paths and globs a shell script names. Loops and wildcards count."""
-    text = strip_comments(text)
-    found = {m.group(1) for m in PATH_TOKEN.finditer(text)}
-    for m in DISCOVER.finditer(text):
-        args = m.group(1)
-        start = re.search(r"(?:-s|--start-directory)\s+['\"]?([^'\"\s]+)", args)
-        pattern = re.search(r"(?:-p|--pattern)\s+['\"]?([^'\"\s]+)", args)
-        directory = (start.group(1) if start else ".").rstrip("/")
-        found.add(f"{directory}/{pattern.group(1) if pattern else 'test*.py'}".removeprefix("./"))
-    return found
-
-
-def coverage(files: list[str], wiring: dict) -> tuple[dict[str, list[str]], bool]:
-    """Map each test file to the workflow commands that run it."""
-    commands = expand_make(workflow_commands())
+def coverage(root: Path, files: list[str], wiring: dict) -> tuple[dict[str, list[str]], bool]:
+    """Map each test file to the pull-request workflows that run it."""
+    found, runner_used = reach_of(pr_run_scripts(root), root)
     runs: dict[str, list[str]] = {f: [] for f in files}
-    runner_used = False
-    for source, text in commands:
-        patterns = referenced_patterns(text)
-        if RUNNER in patterns and re.search(r"offline-tests\.py['\"]?\s+run\b", text):
-            runner_used = True
+    for pattern, sources in found.items():
         for f in files:
-            if matches_any(f, patterns):
-                runs[f].append(source)
+            if fnmatch.fnmatchcase(f, pattern):
+                runs[f].extend(sorted(sources))
     if runner_used:
         for f in runner_files(files, wiring):
             runs[f].append(f"{RUNNER} run")
     return runs, runner_used
 
 
-# ─── check: does every vendor with pack scripts have a test? ────────────────
+# ─── check: does every pack folder with scripts have a test? ────────────────
 
-def vendors_with_scripts() -> list[str]:
-    vendors = []
-    for vendor in sorted(p for p in (ROOT / "packs").iterdir() if p.is_dir()):
-        if any(f.is_file() and f.suffix in SCRIPT_SUFFIXES for f in vendor.rglob("*")):
-            vendors.append(vendor.name)
-    return vendors
+def is_pack_script(path: Path) -> bool:
+    return path.is_file() and path.suffix in SCRIPT_SUFFIXES and "node_modules" not in path.parts
 
 
-# A test file only counts for a vendor if it opens pack files at all
-# (`packs/...` or a quoted "packs" path part). Threat & Control Model tests that
-# only name vendors in a list do not count.
-OPENS_PACKS = re.compile(r"packs/|[\"']packs[\"']")
-PACK_TYPES = "api|cli|sdk|config|terraform|db|siem|monitoring"
+def pack_folders(root: Path) -> dict[str, list[str]]:
+    """packs/<vendor>/<type> -> its scripts. Scripts at packs/<vendor>/ are
+    shared helpers and belong to every folder of that vendor."""
+    folders: dict[str, list[str]] = {}
+    packs = root / "packs"
+    if not packs.is_dir():
+        return folders
+    for f in sorted(packs.rglob("*")):
+        if not is_pack_script(f):
+            continue
+        parts = f.relative_to(root).parts
+        if len(parts) >= 4:
+            folders.setdefault("/".join(parts[:3]), []).append(f.relative_to(root).as_posix())
+    return folders
 
 
-def vendor_is_tested(vendor: str, texts: dict[str, str]) -> bool:
-    v = re.escape(vendor)
-    needle = re.compile(
-        rf"packs/{v}(?:/|[\"'])"                # packs/sift/api/..., "packs/sift"
-        rf"|(?<![\w-])hth-{v}-\d"                # a pack file name: hth-sift-1.03-...
-        rf"|[\"']{v}[\"']"                      # ROOT / "packs" / "sift", or a slug list
-        rf"|(?<![\w-]){v}/(?:{PACK_TYPES})/"   # 'humanlayer/cli/...' joined under packs
-    )
-    return any(OPENS_PACKS.search(t) and needle.search(t) for t in texts.values())
+HEADER = re.compile(r"^[ \t]*(?:#|//)[ \t]*hth-covers:(.*)$", re.M)
 
 
-def cmd_check(args) -> int:
-    wiring = load_wiring()
-    files = discover()
+def declared(text: str) -> list[str]:
+    return [w.rstrip(",") for m in HEADER.finditer(text) for w in m.group(1).split()]
+
+
+def folder_of(path: str) -> str | None:
+    """packs/<vendor>/<type> for a pack script, or packs/<vendor> for a shared helper."""
+    parts = path.split("/")
+    if parts[0] != "packs" or len(parts) < 3:
+        return None
+    return "/".join(parts[:3]) if len(parts) >= 4 else "/".join(parts[:2])
+
+
+def is_covered(folder: str, covered: dict) -> bool:
+    if folder.count("/") == 1:  # a helper at packs/<vendor>/ needs a test of any of its folders
+        return any(c.startswith(folder + "/") for c in covered)
+    return folder in covered
+
+
+def touched_pack_scripts(root: Path, base: str | None) -> list[str]:
+    """Pack scripts this branch adds or changes against its merge base."""
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+
+    refs = [base] if base else [r for r in (
+        f"origin/{os.environ['GITHUB_BASE_REF']}" if os.environ.get("GITHUB_BASE_REF") else None,
+        "origin/main", "main") if r]
+    merge_base = None
+    for ref in refs:
+        if git("rev-parse", "--verify", "-q", ref).returncode == 0:
+            out = git("merge-base", "HEAD", ref)
+            if out.returncode == 0 and out.stdout.strip():
+                merge_base = out.stdout.strip()
+                break
+    if not merge_base:
+        raise SystemExit(f"check --touched: no merge base with {', '.join(refs)} "
+                         "(shallow clone? CI needs fetch-depth: 0)")
+    changed = git("diff", "--name-only", "--diff-filter=AMRC", merge_base, "--", "packs")
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", "packs")
+    if changed.returncode or untracked.returncode:
+        raise SystemExit(f"check --touched: git failed: {changed.stderr or untracked.stderr}")
+    paths = set(changed.stdout.split()) | set(untracked.stdout.split())
+    return sorted(p for p in paths if is_pack_script(root / p))
+
+
+def check(root: Path, touched: list[str] | None = None) -> tuple[list[str], list[str]]:
+    """Return (problems, summary lines)."""
+    wiring = load_wiring(root)
+    files = discover(root)
     problems: list[str] = []
 
-    runs, runner_used = coverage(files, wiring)
+    runs, runner_used = coverage(root, files, wiring)
     if not runner_used:
-        problems.append(f"no workflow runs `{RUNNER} run` (directly or through make)")
+        problems.append(f"no pull-request workflow runs `{RUNNER} run` (directly or through make)")
 
     for f in files:
         if runs[f] and matches_any(f, wiring["not_run"]):
-            problems.append(f"{f}: listed under not_run in tests/test-wiring.yml, but a workflow runs it; remove the entry")
+            problems.append(f"{f}: listed under not_run in {WIRING}, but a workflow runs it; remove the entry")
         if not runs[f] and not matches_any(f, wiring["not_run"]):
-            why = "listed under run_elsewhere, but that workflow does not run it" if matches_any(f, wiring["run_elsewhere"]) else "no workflow runs it"
+            why = ("listed under run_elsewhere, but no pull-request workflow runs it"
+                   if matches_any(f, wiring["run_elsewhere"]) else "no pull-request workflow runs it")
             problems.append(f"{f}: {why}")
     for key in ("run_elsewhere", "not_run"):
         for entry in wiring[key]:
-            if not matches_any_file(entry, files):
-                problems.append(f"tests/test-wiring.yml {key}: {entry!r} matches no test file; remove it")
+            if not any(fnmatch.fnmatchcase(f, entry) for f in files):
+                problems.append(f"{WIRING} {key}: {entry!r} matches no test file; remove it")
 
-    ran = [f for f in files if runs[f]]
-    texts = {f: (ROOT / f).read_text(errors="replace") for f in ran}
-    vendors = vendors_with_scripts()
-    debt = wiring["vendors_without_tests"]
-    tested_count = 0
-    for vendor in vendors:
-        tested = vendor_is_tested(vendor, texts)
-        tested_count += tested
-        if not tested and vendor not in debt:
-            problems.append(
-                f"packs/{vendor}/ has pack scripts but no test file that runs on GitHub names it. "
-                f"Add tests/test_{vendor.replace('-', '_')}_packs.py or scripts/test-{vendor}-packs.py "
-                f"that exercises packs/{vendor}/ offline"
-            )
-        if tested and vendor in debt:
-            problems.append(f"packs/{vendor}/ now has a test; remove it from vendors_without_tests in tests/test-wiring.yml")
-    for vendor in sorted(debt):
-        if vendor not in vendors:
-            problems.append(f"vendors_without_tests: {vendor!r} has no pack scripts any more; remove it")
+    folders = pack_folders(root)
+    covered: dict[str, list[str]] = {}
+    for f in files:
+        text = (root / f).read_text(errors="replace")
+        for folder in declared(text):
+            if folder not in folders:
+                problems.append(f"{f}: hth-covers names {folder}, which is not a pack folder with scripts")
+                continue
+            vendor = folder.split("/")[1]
+            body = HEADER.sub("", text)
+            if vendor not in body:
+                problems.append(f"{f}: hth-covers names {folder}, but the test never mentions {vendor!r}")
+                continue
+            if runs[f]:
+                covered.setdefault(folder, []).append(f)
 
-    covered = sum(1 for f in files if runs[f])
-    print(f"test wiring: {covered} of {len(files)} test files run on GitHub; "
-          f"{tested_count} of {len(vendors)} vendors with pack scripts have a test "
-          f"({len(debt)} listed as known debt)")
+    debt = wiring["folders_without_tests"]
+    for folder in folders:
+        if folder in covered and folder in debt:
+            problems.append(f"{folder} now has a test ({covered[folder][0]}); remove it from "
+                            f"folders_without_tests in {WIRING}")
+        if folder not in covered and folder not in debt:
+            problems.append(f"{folder}/ has pack scripts but no test that runs on GitHub covers it. "
+                            f"Add or extend a test that runs them offline, with the line "
+                            f"`# hth-covers: {folder}` (see create-code-pack Phase 4 step 6)")
+    for folder in sorted(debt - set(folders)):
+        problems.append(f"folders_without_tests: {folder} has no pack scripts any more; remove it")
+
+    touched_msg = ""
+    if touched is not None:
+        bad = sorted({folder_of(p) for p in touched if folder_of(p) and not is_covered(folder_of(p), covered)})
+        for folder in bad:
+            names = ", ".join(p for p in touched if folder_of(p) == folder)
+            problems.append(f"{folder}: this branch adds or changes {names}, and no test that runs on "
+                            f"GitHub covers {folder}. Known debt does not excuse a change: add a test with "
+                            f"`# hth-covers: {folder}`")
+        touched_msg = f"; {len(touched)} pack script(s) touched on this branch"
+
+    summary = [
+        f"test wiring: {sum(1 for f in files if runs[f])} of {len(files)} test files run on GitHub; "
+        f"{len(covered)} of {len(folders)} pack folders have a test "
+        f"({len(debt & set(folders))} listed as known debt){touched_msg}"
+    ]
+    return problems, summary + [f"  {f}: {', '.join(sorted(set(runs[f]))) or 'NOT RUN'}" for f in files]
+
+
+def cmd_check(args) -> int:
+    touched = touched_pack_scripts(ROOT, args.base) if args.touched else None
+    problems, summary = check(ROOT, touched)
+    print(summary[0])
     if args.verbose:
-        for f in files:
-            print(f"  {f}: {', '.join(sorted(set(runs[f]))) or 'NOT RUN'}")
+        print("\n".join(summary[1:]))
     if problems:
         gha = os.environ.get("GITHUB_ACTIONS") == "true"
         print(f"\ntest wiring: {len(problems)} problem(s):", file=sys.stderr)
@@ -327,19 +663,18 @@ def cmd_check(args) -> int:
     return 0
 
 
-def matches_any_file(pattern: str, files: list[str]) -> bool:
-    return any(fnmatch.fnmatchcase(f, pattern) for f in files)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="run the offline test files")
     run.add_argument("only", nargs="*", help="optional globs to run a subset, e.g. 'scripts/test-sspm-*'")
     run.set_defaults(func=cmd_run)
-    check = sub.add_parser("check", help="fail when a test file or vendor is not covered")
-    check.add_argument("-v", "--verbose", action="store_true", help="show what runs each test file")
-    check.set_defaults(func=cmd_check)
+    chk = sub.add_parser("check", help="fail when a test file or pack folder is not covered")
+    chk.add_argument("-v", "--verbose", action="store_true", help="show what runs each test file")
+    chk.add_argument("--touched", action="store_true",
+                     help="also fail when this branch adds or changes a pack script in a folder with no test")
+    chk.add_argument("--base", help="git ref to diff against for --touched (default: $GITHUB_BASE_REF, origin/main, main)")
+    chk.set_defaults(func=cmd_check)
     sub.add_parser("list", help="print the files `run` would run").set_defaults(func=cmd_list)
     args = parser.parse_args()
     return args.func(args)

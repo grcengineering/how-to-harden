@@ -1,3 +1,5 @@
+# hth-covers: packs/confluent-cloud/api packs/confluent-cloud/cli packs/contentful/api packs/contentful/cli
+# hth-covers: packs/freshdesk/api packs/mulesoft-anypoint/cli
 """Offline contract tests for the vendor API and CLI wrappers."""
 import json
 import os

@@ -1,3 +1,4 @@
+// hth-covers: packs/statsig/sdk packs/statsig/api packs/statsig/cli packs/statsig/config
 // Offline public-contract fixtures. Curl and Siggy are replaced; no tenant access.
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, statSync, symlinkSync, rmSync } from 'node:fs';

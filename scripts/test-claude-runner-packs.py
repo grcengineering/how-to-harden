@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/anthropic-claude/cli packs/anthropic-claude/config
 """Offline runner-pack boundary tests. No real CLI, credentials or tenant calls."""
 import json
 import os

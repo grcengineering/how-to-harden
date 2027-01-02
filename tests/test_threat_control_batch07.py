@@ -1,3 +1,5 @@
+# hth-covers: packs/amplitude/monitoring packs/databricks/monitoring packs/fivetran/monitoring packs/looker/monitoring
+# hth-covers: packs/power-bi/monitoring packs/segment/monitoring packs/snowflake/monitoring packs/tableau/monitoring
 """Exercise the local observation CLI shipped for each batch-seven monitoring technique."""
 import copy
 import json

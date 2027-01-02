@@ -1,3 +1,4 @@
+# hth-covers: packs/github/monitoring
 """GitHub monitoring evidence and legacy pack numbering, exercised offline."""
 import json
 from pathlib import Path

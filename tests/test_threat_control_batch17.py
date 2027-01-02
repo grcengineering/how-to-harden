@@ -1,3 +1,5 @@
+# hth-covers: packs/akamai-control-center/monitoring packs/aptible/monitoring packs/google-cloud/monitoring packs/hashicorp-cloud-platform/monitoring
+# hth-covers: packs/hashicorp-vault/monitoring packs/mongodb-atlas/monitoring packs/redis-cloud/monitoring packs/terraform-cloud/monitoring
 """Exercise the eight cloud infrastructure guides against synthetic local evidence."""
 import json
 from pathlib import Path

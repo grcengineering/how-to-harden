@@ -1,3 +1,4 @@
+# hth-covers: packs/coralogix/cli packs/cribl-cloud/api packs/dynatrace/api packs/sumo-logic/api
 """Offline entry-point tests for Sumo Logic, Coralogix, Cribl Cloud and Dynatrace SaaS code packs."""
 
 import json

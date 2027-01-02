@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/deepwiki/api packs/deepwiki/config
 """Offline regression tests for DeepWiki packs; no API, tenant, or CLI contacted."""
 
 import copy

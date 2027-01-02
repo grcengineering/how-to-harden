@@ -18,166 +18,156 @@ run_elsewhere:
 # Test files that no workflow runs. Keep this short; each entry is a gap.
 not_run: {}
 
-# Known debt: vendors that already had pack scripts and no test file on
-# 2027-01-02 (COD-387). A new vendor with pack scripts must ship a test, so this
-# list only shrinks. When a vendor gets a test, the check asks you to remove it.
-vendors_without_tests:
-  - 1password
-  - abnormal
-  - adobe-acrobat-sign
-  - adobe-admin-console
-  - adobe-commerce
-  - adobe-creative-cloud
-  - adobe-workfront
-  - adp
-  - alertmedia
-  - amazon-bedrock
-  - amplitude
-  - anaplan
-  - anthropic-api
-  - atlassian
-  - auth0
-  - automox
-  - aws-iam-identity-center
-  - bamboohr
-  - beyondtrust
-  - bito
-  - box
-  - braze
-  - buildkite
-  - captivateiq
-  - celonis
-  - cisco-ai-defense
-  - cisco-meraki
-  - cisco-secure-access
-  - clari
-  - claude-code
-  - cognism
-  - concur
-  - confluent-cloud
-  - convo
-  - coupa
-  - coveo
-  - customer-io
-  - cyberark
-  - cyera
-  - databricks
-  - datadog
-  - dochub
-  - document360
-  - docusign
-  - docuware
-  - drata
-  - dropbox
-  - duo
-  - envoy
-  - expensify
-  - expiration-reminder
-  - fivetran
-  - freshdesk
-  - freshservice
-  - gainsight
-  - gainsight-px
-  - genesys-cloud-cx
-  - gitlab
-  - glean
-  - gmail
-  - gong
-  - google-ads
-  - google-chat
-  - google-drive
-  - google-vertex-ai
-  - goto-meeting
-  - greenhouse
-  - guidewire-cloud
-  - gusto
-  - hackerone
-  - harness
-  - hubspot
-  - hugging-face
-  - hypr
-  - imanage-work
-  - informatica-address-verification
-  - intercom
-  - island
-  - jenkins
-  - jfrog
-  - jira-cloud
-  - jumpcloud
-  - jupiterone
-  - keeper
-  - kernel
-  - klaviyo
-  - knowbe4
-  - krisp
-  - kustomer
-  - langchain
-  - lastpass
-  - launchdarkly
-  - looker
-  - lovable
-  - mailchimp
-  - make
-  - marketo
-  - mentlio
-  - microsoft-365
-  - microsoft-365-copilot
-  - microsoft-azure
-  - microsoft-defender-for-office-365
-  - microsoft-dynamics-365
-  - microsoft-entra-id
-  - microsoft-foundry
-  - microsoft-power-platform
-  - mimecast
-  - mulesoft-anypoint
-  - netsuite
-  - notta
-  - okta
-  - onelogin
-  - oracle-fusion-cloud-erp
-  - oracle-hcm
-  - orca
-  - outreach
-  - paylocity
-  - perplexity
-  - ping-identity
-  - pipedrive
-  - postman
-  - power-bi
-  - proofpoint
-  - qodo
-  - qualtrics-xm
-  - replit
-  - ringcentral-ringex
-  - rippling
-  - sailpoint
-  - salesforce-agentforce
-  - salesforce-marketing-cloud
-  - sap-ariba
-  - sap-successfactors
-  - segment
-  - sendgrid
-  - servicenow
-  - shopify
-  - snyk
-  - sourcegraph-cody
-  - square
-  - stripe
-  - syncplicity
-  - tabnine
-  - tenable
-  - twilio
-  - ukg
-  - vanta
-  - veeva-vault
-  - webex
-  - weights-biases
-  - windows-11
-  - wingify
-  - workato
-  - workday
-  - zendesk
-  - zoho-one
-  - zoho-workdrive
-  - zoom
-  - zscaler
+# Known debt: pack folders (packs/<vendor>/<type>) that had scripts and no test
+# covering them on 2027-01-02 (COD-387). A new folder with scripts must ship a
+# test, so this list only shrinks; when a folder gets a test, the check asks you
+# to remove it. This list does not excuse a change: a pull request that adds or
+# changes a script in one of these folders fails until a test covers it.
+folders_without_tests:
+  15five: [api]
+  1password: [api, cli]
+  acronis-cyber-protect-cloud: [api]
+  adobe-acrobat-sign: [api]
+  adobe-admin-console: [api]
+  adobe-commerce: [cli]
+  adobe-creative-cloud: [api]
+  adobe-workfront: [api]
+  akamai-control-center: [cli]
+  alertmedia: [api]
+  amazon-bedrock: [cli, sdk]
+  amazon-ecr: [sdk]
+  anaplan: [api]
+  aqua-security: [sdk]
+  armis-centrix: [api]
+  asana: [api]
+  atlassian: [api, sdk]
+  auth0: [api]
+  automox: [api]
+  aws-iam-identity-center: [cli]
+  aws: [cli]
+  beyondtrust: [api, sdk]
+  bitdefender-gravityzone: [api]
+  bito: [config]
+  box: [cli]
+  bright-security: [api]
+  buildkite: [api, cli, config]
+  celonis: [api]
+  circleci: [api]
+  cisco-ai-defense: [api]
+  cisco-meraki: [api, sdk]
+  cisco-secure-access: [api]
+  cisco-umbrella: [api]
+  clari: [api]
+  cloudflare: [api, cli]
+  cognism: [api]
+  copilot-studio: [cli]
+  coveo: [api, cli]
+  cursor-origin: [cli]
+  cursor: [config]
+  customer-io: [api]
+  cyberark: [api, config, sdk]
+  databricks: [cli, sdk]
+  document360: [api]
+  docuware: [api]
+  domo: [api]
+  dropbox: [api]
+  duo: [sdk]
+  envoy: [api]
+  expensify: [api]
+  expiration-reminder: [api]
+  fleet: [api, cli]
+  gainsight-px: [api, config]
+  gainsight: [api]
+  genesys-cloud-cx: [api, cli]
+  github: [sdk]
+  gitlab: [api, cli, config]
+  glean: [cli, sdk]
+  google-ads: [api]
+  google-analytics-360: [api]
+  google-chat: [api, cli, sdk]
+  google-cloud: [cli]
+  google-drive: [api]
+  google-vertex-ai: [cli]
+  google-workspace: [sdk]
+  goto-meeting: [api]
+  greenhouse: [api]
+  guidewire-cloud: [api]
+  hackerone: [api]
+  hashicorp-cloud-platform: [cli]
+  hashicorp-vault: [api, sdk]
+  hugging-face: [api, cli, sdk]
+  hypr: [api]
+  imanage-work: [api]
+  informatica-address-verification: [api]
+  jfrog: [api, cli]
+  jira-cloud: [api]
+  jumpcloud: [api]
+  jupiterone: [api]
+  keeper: [cli]
+  kernel: [api, cli, sdk]
+  krisp: [api]
+  kustomer: [api]
+  langchain: [api, cli, config, sdk]
+  launchdarkly: [api]
+  linear: [api, sdk]
+  lovable: [api]
+  make: [api, cli]
+  microsoft-365-copilot: [cli]
+  microsoft-365: [api, cli]
+  microsoft-azure: [cli]
+  microsoft-defender-for-office-365: [cli]
+  microsoft-dynamics-365: [api, cli]
+  microsoft-entra-id: [cli]
+  microsoft-foundry: [cli]
+  microsoft-intune: [cli]
+  microsoft-power-platform: [cli]
+  miro: [api]
+  mongodb-atlas: [api]
+  netsuite: [sdk]
+  notion: [api]
+  notta: [config]
+  okta: [api, config]
+  ona: [cli]
+  onelogin: [api]
+  oracle-fusion-cloud-erp: [api]
+  perplexity: [api]
+  ping-identity: [api]
+  pipedrive: [api]
+  postman: [api]
+  qodo: [config]
+  qualtrics-xm: [api]
+  qualys: [api]
+  rapid7: [api]
+  replit: [api, config, sdk]
+  ringcentral-ringex: [api]
+  sailpoint: [api, cli]
+  salesforce-agentforce: [cli]
+  salesforce-marketing-cloud: [api]
+  salesforce: [api]
+  sap-ariba: [api]
+  sendgrid: [api]
+  sentry: [api]
+  servicenow: [api]
+  sharefile: [cli]
+  shopify: [api, cli]
+  slack: [sdk]
+  snowflake: [api, sdk]
+  snyk: [api, cli]
+  square: [api, sdk]
+  stripe: [api]
+  syncplicity: [api]
+  tabnine: [api]
+  tailscale: [sdk]
+  tenable: [api]
+  terraform-cloud: [api]
+  twilio: [api, cli, sdk]
+  veeva-vault: [api]
+  vercel: [sdk]
+  weights-biases: [api, config]
+  windows-11: [sdk]
+  wingify: [config, sdk]
+  wiz: [config]
+  workato: [api, cli, config]
+  zoho-one: [api]
+  zoho-workdrive: [api]
+  zoom: [api]

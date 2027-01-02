@@ -1,3 +1,5 @@
+# hth-covers: packs/clari/monitoring packs/cognism/monitoring packs/gainsight/monitoring packs/hubspot/monitoring
+# hth-covers: packs/marketo/monitoring packs/outreach/monitoring packs/pipedrive/monitoring packs/salesforce-marketing-cloud/monitoring
 """Exercise each batch-twelve monitoring CLI with scoped synthetic evidence."""
 import copy
 import json

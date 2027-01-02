@@ -30,8 +30,8 @@ test test-all: test-threat-control-models
 test-offline: ## Run every offline test file found by name (tests/test_*.py, scripts/test-*.py, scripts/test-*.ts); no wiring needed
 	@python3 scripts/offline-tests.py run
 
-check-test-wiring: ## Fail if a test file runs in no workflow, or a vendor with pack scripts has no test (see tests/test-wiring.yml)
-	@python3 scripts/offline-tests.py check
+check-test-wiring: ## Fail if a test file runs in no PR workflow, a pack folder has no test, or this branch changes an untested pack script (see tests/test-wiring.yml)
+	@python3 scripts/offline-tests.py check --touched
 
 test-threat-control-models: ## Validate authored models, require one per guide (as CI does on PRs), run offline monitoring fixtures
 	@python3 scripts/validate_threat_control_models.py --incremental

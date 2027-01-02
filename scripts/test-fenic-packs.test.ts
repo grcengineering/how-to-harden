@@ -1,3 +1,4 @@
+// hth-covers: packs/fenic/sdk
 // Real released SDK checks. No replacement SDK/model catalog or credential is supplied.
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# hth-covers: packs/aha-roadmaps/api packs/articulate-360/api packs/crowdin-enterprise/api packs/lokalise/api
+# hth-covers: packs/lokalise/cli
 """Exercise each HTH pack's entry point against local command stubs."""
 import json
 import os

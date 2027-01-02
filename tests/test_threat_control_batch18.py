@@ -1,3 +1,5 @@
+# hth-covers: packs/acronis-cyber-protect-cloud/monitoring packs/bitdefender-gravityzone/monitoring packs/crowdstrike/monitoring packs/druva/monitoring
+# hth-covers: packs/fleet/monitoring packs/jamf/monitoring packs/microsoft-intune/monitoring packs/sentinelone/monitoring
 """Exercise the eight endpoint management guides against synthetic local evidence."""
 import json
 from pathlib import Path

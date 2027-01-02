@@ -1,3 +1,5 @@
+# hth-covers: packs/aws-iam-identity-center/monitoring packs/island/monitoring packs/keeper/monitoring packs/lastpass/monitoring
+# hth-covers: packs/microsoft-entra-id/monitoring packs/okta/monitoring packs/sailpoint/monitoring packs/tailscale/monitoring
 """Check identity and access observations against the shared offline fixture contract."""
 import json
 import subprocess

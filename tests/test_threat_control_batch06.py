@@ -1,3 +1,5 @@
+# hth-covers: packs/adobe-acrobat-sign/monitoring packs/calendly/monitoring packs/canva/monitoring packs/datadog/monitoring
+# hth-covers: packs/freshdesk/monitoring packs/freshservice/monitoring packs/lucidchart/monitoring packs/wrike/monitoring
 """Exercise the local observation CLI shipped for each batch-six monitoring technique."""
 import copy
 import json

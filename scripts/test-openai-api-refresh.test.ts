@@ -1,3 +1,4 @@
+// hth-covers: packs/openai-api/sdk packs/openai-api/cli packs/openai-api/api
 // Offline contract tests. Requires official openai@7.51.0; no API key or tenant.
 // Sources: current OpenAI Webhooks, hosted Agents and Admin list references,
 // fetched 2026-11-05; see docs/research/openai-api-source-coverage.md.

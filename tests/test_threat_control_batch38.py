@@ -1,3 +1,5 @@
+# hth-covers: packs/uipath-automation-cloud/monitoring packs/vanta/monitoring packs/vercel/monitoring packs/windows-11/monitoring
+# hth-covers: packs/workato/monitoring packs/youtrack-cloud/monitoring packs/ziphq/monitoring packs/zoho-one/monitoring
 """Check batch 38 evidence scope and reciprocal monitoring entries offline."""
 import json
 import subprocess

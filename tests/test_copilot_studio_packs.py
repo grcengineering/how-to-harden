@@ -1,3 +1,4 @@
+# hth-covers: packs/copilot-studio/api
 """Offline contract tests. No tenant access; does not establish live validation."""
 import json, os, pathlib, subprocess, tempfile, unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]

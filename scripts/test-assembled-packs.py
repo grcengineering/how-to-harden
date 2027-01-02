@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/assembled-ai/sdk packs/assembled-wfm/api packs/assembled/api
 """Offline behavioral checks; never calls Assembled or mutates a real widget."""
 import contextlib
 import importlib.util

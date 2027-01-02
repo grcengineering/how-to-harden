@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# hth-covers: packs/ramp/api packs/ramp/cli
 """Offline-only Ramp contract/transport tests; curl and ramp never reach network."""
 import copy
 import json

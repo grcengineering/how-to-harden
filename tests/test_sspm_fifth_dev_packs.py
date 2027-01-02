@@ -1,3 +1,4 @@
+# hth-covers: packs/anodot/api
 """Mock the customer Anodot APIs without a live tenant or token."""
 import json
 import os
