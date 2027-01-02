@@ -67,7 +67,8 @@ A step-by-step process for shipping code under `packs/{vendor}/{type}/` that is 
 3. Add `{% include pack-code.html vendor="{vendor}" section="{N.N}" %}` under the control's `#### Code Implementation` heading. The include's `vendor=` is explicit, so product guides can render packs from a platform's shared dir (claude-code includes `vendor="anthropic-claude"`).
 4. Older vendors (github) key includes to historical pack numbers that differ from guide headings — match the existing convention in the guide you're editing; never "fix" one side alone.
 5. `bash scripts/validate-packs.sh {vendor}` → zero FAILs. **Read the coverage output, do not just check the exit code:** Check 15 (a pack with no executable content), Check 16 (single-type monoculture + how many of this vendor's leveled controls have a pack), Check 17 (a documented admin CLI you skipped). These are the only checks that measure whether Phase 1's census was real.
-6. **Run the `verify-hth` skill** (covers dead includes, fences, lint).
+6. **Ship an offline test with the pack.** A new vendor with pack scripts and no test fails CI. Put it in `tests/test_{vendor}_packs.py` or `scripts/test-{vendor}-packs.py`, run the pack against local stand-ins (fake CLI on `PATH`, fake HTTP), never a live tenant. The name alone wires it in: run `make check-test-wiring` and `make test-offline` (verify-hth Check 6a).
+7. **Run the `verify-hth` skill** (covers dead includes, fences, lint, test wiring).
 
 ## Gotchas
 

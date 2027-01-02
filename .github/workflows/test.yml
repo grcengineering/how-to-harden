@@ -47,41 +47,21 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: '1.4.4'
+      # Fails when a test file runs in no workflow, or a vendor with pack
+      # scripts has no test. Exceptions and known debt: tests/test-wiring.yml.
+      - name: Every test file runs on GitHub
+        run: make check-test-wiring
       - run: make lint-content
       - name: Threat & Control Model (offline incremental)
         run: make test-threat-control-models
       - name: Require complete guide coverage
         if: github.event_name == 'pull_request' || github.event_name == 'push' || inputs.full_model_coverage
         run: python3 scripts/validate_threat_control_models.py --full
-      - name: AWS ECR and Credential Broker pack safety tests (offline)
-        run: |
-          python3 scripts/test-amazon-ecr-packs.py
-          python3 scripts/test-aws-credential-broker-packs.py
-      - name: Source-discovery fixture integrity (offline)
-        run: make test-source-discovery-fixtures
-      - name: GitHub signature policy pack tests (offline)
-        run: python3 -m unittest discover -s tests -p 'test_github_signature_policy.py'
-      - name: Coding-agent hardening pack safety tests (offline)
-        run: make test-agent-hardening-packs
-      - name: Factory pack safety tests (offline)
-        run: make test-factory-packs
-      - name: Tailscale pack safety tests (offline)
-        run: make test-tailscale-packs
-      - name: Pluto reconciliation pack safety tests (offline)
-        run: |
-          python3 scripts/test-pluto-anthropic.py
-          python3 scripts/test-pluto-crosscut-packs.py
-          python3 scripts/test-pluto-browser-inventory.py
-          python3 scripts/test-pluto-n8n.py
-          python3 -m unittest discover -s tests -p 'test_copilot_studio_packs.py'
-      - name: Slack and Snowflake policy pack safety tests (offline)
-        run: |
-          python3 scripts/test-slack-token-rotation.py
-          python3 scripts/test-snowflake-weekly.py
-      - name: GitHub deletion policy pack safety tests (offline)
-        run: python3 scripts/test-github-deletion-policy.py
-      - name: Claude self-hosted runner pack safety tests (offline)
-        run: make test-claude-runner-packs
+      # One runner finds the offline test files by name, so a new test file
+      # needs no wiring here. A file that needs special setup stays in its own
+      # workflow and is listed under run_elsewhere in tests/test-wiring.yml.
+      - name: Offline pack and tool tests (every test file found by name)
+        run: make test-offline
 
   # ─── Pack Validation (validate-packs.sh — 17 checks) ───────────────────────
   # This job exists because the repo already owned the detectors and never ran

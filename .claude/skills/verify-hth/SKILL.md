@@ -102,6 +102,18 @@ bash scripts/validate-packs.sh {vendor}      # then read the coverage lines for 
 
 > Until now this battery ran `validate-guides.sh` and `sync-packs-to-data.sh` and **never ran the pack validator at all** — so every authoring skill terminated in a check that could not see pack quality or coverage. That is how nine packs shipped for one vendor with three of them containing no code, all of it structurally valid and fully "verified."
 
+## Check 6a — Every test file runs on GitHub (always)
+
+```bash
+make check-test-wiring
+make test-offline
+```
+
+**Pass:** `check-test-wiring` ends `test wiring: OK` and `test-offline` reports `0 failed`. The check fails when a test file runs in no workflow, or when a vendor with pack scripts (`.sh`, `.py`, `.ps1`, `.js`, `.ts`, `.go`, …) under `packs/{vendor}/` has no test file that runs on GitHub. CI runs both in the Content Lint job.
+**On fail:** name the test `tests/test_{vendor}_packs.py` or `scripts/test-{vendor}-packs.py` (or `scripts/test-{vendor}-*.test.ts` for Bun) and `make test-offline` picks it up with no wiring. A test that needs setup Content Lint lacks goes in its own workflow and under `run_elsewhere` in `tests/test-wiring.yml` with a reason. Never add a vendor to `vendors_without_tests`: that list is debt from 2027-01-02 and only shrinks.
+
+> Sift's tests, and sixteen others, passed locally and never ran on GitHub, because `test.yml` named each pack's tests by hand and nothing noticed a file it missed.
+
 ## Check 6b — Threat & Control Model diagram (when a model, its guide's controls, or the renderer changed)
 
 ```bash

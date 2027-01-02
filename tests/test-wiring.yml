@@ -1,0 +1,183 @@
+# Test wiring: read by scripts/offline-tests.py (`make test-offline`, `make check-test-wiring`).
+#
+# A test file named tests/test_*.py, scripts/test-*.py or scripts/test-*.ts is
+# run by `make test-offline` in the Content Lint job, with no wiring. Only the
+# exceptions below need an entry, and every entry needs a reason.
+# `make check-test-wiring` fails if an entry here is stale.
+
+# Test files that need setup the Content Lint job does not have. The runner
+# skips them, and the check fails unless the named workflow really runs them.
+run_elsewhere:
+  tests/test_threat_control_*.py: Run by `make test-threat-control-models` in Content Lint, next to the model validators; they are slow, so they are not run twice.
+  scripts/test-anthropic-refresh.test.ts: Imports the Anthropic SDK that anthropic-packs.yml installs from the lockfile in packs/claude-enterprise/sdk.
+  scripts/test-openai-api-refresh.test.ts: Imports the OpenAI SDK that openai-packs.yml installs from the lockfile in packs/openai-api/sdk.
+  scripts/test-openai-ads-refresh.test.ts: Imports the OpenAI SDK that openai-packs.yml installs from the lockfile in packs/openai-ads/sdk.
+  scripts/test-statsig-packs.test.ts: Imports the Statsig SDK that openai-packs.yml installs from the lockfile in packs/statsig/sdk.
+  scripts/test-fenic-packs.test.ts: Needs pinned fenic Python packages and FENIC_PYTHON, set up in factory-refresh-safety.yml; without them it skips.
+
+# Test files that no workflow runs. Keep this short; each entry is a gap.
+not_run: {}
+
+# Known debt: vendors that already had pack scripts and no test file on
+# 2027-01-02 (COD-387). A new vendor with pack scripts must ship a test, so this
+# list only shrinks. When a vendor gets a test, the check asks you to remove it.
+vendors_without_tests:
+  - 1password
+  - abnormal
+  - adobe-acrobat-sign
+  - adobe-admin-console
+  - adobe-commerce
+  - adobe-creative-cloud
+  - adobe-workfront
+  - adp
+  - alertmedia
+  - amazon-bedrock
+  - amplitude
+  - anaplan
+  - anthropic-api
+  - atlassian
+  - auth0
+  - automox
+  - aws-iam-identity-center
+  - bamboohr
+  - beyondtrust
+  - bito
+  - box
+  - braze
+  - buildkite
+  - captivateiq
+  - celonis
+  - cisco-ai-defense
+  - cisco-meraki
+  - cisco-secure-access
+  - clari
+  - claude-code
+  - cognism
+  - concur
+  - confluent-cloud
+  - convo
+  - coupa
+  - coveo
+  - customer-io
+  - cyberark
+  - cyera
+  - databricks
+  - datadog
+  - dochub
+  - document360
+  - docusign
+  - docuware
+  - drata
+  - dropbox
+  - duo
+  - envoy
+  - expensify
+  - expiration-reminder
+  - fivetran
+  - freshdesk
+  - freshservice
+  - gainsight
+  - gainsight-px
+  - genesys-cloud-cx
+  - gitlab
+  - glean
+  - gmail
+  - gong
+  - google-ads
+  - google-chat
+  - google-drive
+  - google-vertex-ai
+  - goto-meeting
+  - greenhouse
+  - guidewire-cloud
+  - gusto
+  - hackerone
+  - harness
+  - hubspot
+  - hugging-face
+  - hypr
+  - imanage-work
+  - informatica-address-verification
+  - intercom
+  - island
+  - jenkins
+  - jfrog
+  - jira-cloud
+  - jumpcloud
+  - jupiterone
+  - keeper
+  - kernel
+  - klaviyo
+  - knowbe4
+  - krisp
+  - kustomer
+  - langchain
+  - lastpass
+  - launchdarkly
+  - looker
+  - lovable
+  - mailchimp
+  - make
+  - marketo
+  - mentlio
+  - microsoft-365
+  - microsoft-365-copilot
+  - microsoft-azure
+  - microsoft-defender-for-office-365
+  - microsoft-dynamics-365
+  - microsoft-entra-id
+  - microsoft-foundry
+  - microsoft-power-platform
+  - mimecast
+  - mulesoft-anypoint
+  - netsuite
+  - notta
+  - okta
+  - onelogin
+  - oracle-fusion-cloud-erp
+  - oracle-hcm
+  - orca
+  - outreach
+  - paylocity
+  - perplexity
+  - ping-identity
+  - pipedrive
+  - postman
+  - power-bi
+  - proofpoint
+  - qodo
+  - qualtrics-xm
+  - replit
+  - ringcentral-ringex
+  - rippling
+  - sailpoint
+  - salesforce-agentforce
+  - salesforce-marketing-cloud
+  - sap-ariba
+  - sap-successfactors
+  - segment
+  - sendgrid
+  - servicenow
+  - shopify
+  - snyk
+  - sourcegraph-cody
+  - square
+  - stripe
+  - syncplicity
+  - tabnine
+  - tenable
+  - twilio
+  - ukg
+  - vanta
+  - veeva-vault
+  - webex
+  - weights-biases
+  - windows-11
+  - wingify
+  - workato
+  - workday
+  - zendesk
+  - zoho-one
+  - zoho-workdrive
+  - zoom
+  - zscaler
