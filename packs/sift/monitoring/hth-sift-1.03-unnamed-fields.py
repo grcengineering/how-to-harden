@@ -22,8 +22,9 @@ UNKNOWN: no page view was captured, or the capture is out of date.
 import json
 import re
 import sys
+import unicodedata
 from datetime import datetime, timezone
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
 # The beacon as the service worker passes it: this host and /images/<random>.gif,
@@ -71,12 +72,19 @@ def names(value):
     return set(value)
 
 
+def canonical_host(address):
+    """The host as a browser reads it: percent-decoded, NFKC-mapped (full-width letters and
+    dots), any ideographic full stop as a dot, lower case, with trailing dots dropped."""
+    host = unicodedata.normalize("NFKC", unquote(urlsplit(address).hostname or ""))
+    return host.replace("\u3002", ".").lower().rstrip(".")
+
+
 def sift_requests(har):
     """Entries in a HAR file that went to any Sift host."""
     found = []
     for entry in har["log"]["entries"]:
-        # A trailing dot names the same host; exact beacon and script checks stay strict.
-        host = (urlsplit(entry["request"]["url"]).hostname or "").removesuffix(".")
+        # Any spelling a browser reads as a Sift host counts; exact beacon and script checks stay strict.
+        host = canonical_host(entry["request"]["url"])
         if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
             found.append(entry)
     return found
@@ -90,12 +98,14 @@ def assess(approval, har, now):
         request, url = entry["request"], urlsplit(entry["request"]["url"])
         if request["method"] == "GET" and PINNED_SCRIPT.fullmatch(request["url"]):
             continue
-        if (request["method"] != "GET" or url.hostname != BEACON_HOST
+        # Exactly https://hexagon-analytics.com: no other scheme, port, login or spelling of the host.
+        if (request["method"] != "GET" or url.scheme != "https" or url.netloc != BEACON_HOST
                 or not BEACON_PATH.fullmatch(url.path)):
-            bad.append("unexpected request: " + request["method"] + " to " + url.hostname)
+            bad.append("unexpected request: " + request["method"] + " to " + (url.hostname or ""))
             continue
         views += 1
-        sent = {name for name, _ in parse_qsl(url.query, keep_blank_values=True)}
+        # Some servers split fields on ';' as well as '&', so both separate fields here.
+        sent = {name for name, _ in parse_qsl(url.query.replace(";", "&"), keep_blank_values=True)}
         bad += ["unnamed field: " + name for name in sent - allowed]
     if bad:
         return "FAIL", bad

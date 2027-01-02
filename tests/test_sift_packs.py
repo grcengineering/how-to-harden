@@ -110,6 +110,11 @@ for (const u of ['https://hexagon-analytics.com./images/ab.gif?bk=k&t=Secret', '
   'https://cdn.sift.com./js/s.js', 'https://api3.siftscience.com./v3/x?t=Secret']) assert.equal(ask(u), 'blocked', u);
 for (const u of ['https://cdn.sift.com/js/s-122.js', 'https://nothexagon-analytics.com/images/a.gif?t=1', 'https://shop.example/x']) assert.equal(ask(u), 'untouched');
 assert.equal(calls.length, 1);
+// One-pass sweep (COD-365): other spellings of the same address, scheme, port, and ';' as a field separator.
+for (const u of ['http://hexagon-analytics.com/images/ab.gif?bk=k', 'https://hexagon-analytics.com:8443/images/ab.gif?bk=k',
+  'https://hexagon-analytics.com../images/ab.gif?bk=k&t=Secret', 'https://cdn.sift.com../js/s-122.js']) assert.equal(ask(u), 'blocked', u);
+assert.equal(ask(beacon + '?bk=k;t=Secret%20title&ui=u;z=z'), 'sent');
+assert.equal(calls[1][0], beacon + '?bk=k&ui=u&z=z');
 // Page half.
 function page({path = '/signup', search = '', hash = '', title = 'Sign up', referrer = '', framed = false, names = []}) {
   const added = [], w = {location: {pathname: path, search, hash}};

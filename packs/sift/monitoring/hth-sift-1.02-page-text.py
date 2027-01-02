@@ -21,8 +21,9 @@ UNKNOWN: no page view was captured, or the capture is out of date.
 """
 import json
 import sys
+import unicodedata
 from datetime import datetime, timezone
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
 
@@ -64,12 +65,19 @@ def names(value):
     return set(value)
 
 
+def canonical_host(address):
+    """The host as a browser reads it: percent-decoded, NFKC-mapped (full-width letters and
+    dots), any ideographic full stop as a dot, lower case, with trailing dots dropped."""
+    host = unicodedata.normalize("NFKC", unquote(urlsplit(address).hostname or ""))
+    return host.replace("\u3002", ".").lower().rstrip(".")
+
+
 def sift_requests(har):
     """Entries in a HAR file that went to any Sift host."""
     found = []
     for entry in har["log"]["entries"]:
-        # A trailing dot names the same host; exact beacon and script checks stay strict.
-        host = (urlsplit(entry["request"]["url"]).hostname or "").removesuffix(".")
+        # Any spelling a browser reads as a Sift host counts; exact beacon and script checks stay strict.
+        host = canonical_host(entry["request"]["url"])
         if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
             found.append(entry)
     return found
@@ -102,7 +110,9 @@ def assess(approval, har, now):
     bad = []
     for entry in views:
         # Every copy of a field counts: a repeated field must not hide an earlier one.
-        for name, value in parse_qsl(urlsplit(entry["request"]["url"]).query, keep_blank_values=True):
+        # Some servers split fields on ';' as well as '&', so both separate fields here.
+        query = urlsplit(entry["request"]["url"]).query.replace(";", "&")
+        for name, value in parse_qsl(query, keep_blank_values=True):
             if name == "t" and value and value not in titles:
                 bad.append("t (page title)")
             if name == "u" and value and not clean_address(value, paths, query_names):

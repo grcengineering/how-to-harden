@@ -81,6 +81,14 @@ class SiftObservations(unittest.TestCase):
         capture["pages"][1]["har"]["log"]["entries"].append(
             {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": "https://hexagon-analytics.com./images/a1.gif?bk=1"}})
         self.verdict(key, "FAIL", capture, notes=["/chat"])
+        # One-pass sweep: other ways a browser writes the same Sift host.
+        for url in ("https://hexagon%2Danalytics.com/images/a1.gif?bk=1", "https://hexagon-analytics\u3002com/images/a1.gif?bk=1",
+                    "https://hexagon-analytics.com../images/a1.gif?bk=1", "https://\uff48exagon-analytics.com/images/a1.gif?bk=1"):
+            key, capture = self.case("1-1")
+            capture["pages"][1]["har"]["log"]["entries"].append(
+                {"startedDateTime": "2027-01-01T11:55:00Z", "request": {"url": url}})
+            with self.subTest(url=url):
+                self.verdict(key, "FAIL", capture, notes=["/chat"])
         key, capture = self.case("1-1")
         self.verdict(key, "UNKNOWN", {"pages": capture["pages"][:1]})
         capture["pages"][1]["har"]["log"]["entries"][0]["request"]["url"] = "https://shop.example/login"
@@ -123,6 +131,15 @@ class SiftObservations(unittest.TestCase):
         entry["request"]["url"] = "https://hexagon-analytics.com./images/a2.gif?t=Chat%3A%20divorce"
         capture["log"]["entries"].append(entry)
         self.verdict(key, "FAIL", capture, notes=["t (page title)"])
+        # One-pass sweep: ';' separates fields too, and an encoded host is still Sift's.
+        for url in (BEACON + "bk=k;t=Chat%3A%20divorce", "https://hexagon%2Danalytics.com/images/a2.gif?t=Chat%3A%20divorce"):
+            key, capture = self.case("1-2")
+            entry = copy.deepcopy(capture["log"]["entries"][-1])
+            entry["request"]["url"] = url
+            capture["log"]["entries"].append(entry)
+            with self.subTest(url=url):
+                shown = self.verdict(key, "FAIL", capture, notes=["t (page title)"])
+                self.assertNotIn("divorce", shown)
 
     def test_web_fields(self):
         key, capture = self.case("1-3")
@@ -156,6 +173,21 @@ class SiftObservations(unittest.TestCase):
         # COD-410: trailing-dot Sift hosts are Sift requests, and not the approved beacon or script.
         for url in ("https://hexagon-analytics.com./images/a2.gif?bk=1&secret=x",
                     "https://cdn.sift.com./js/s-122.js", "https://api3.siftscience.com./v3/x"):
+            key, capture = self.case("1-3")
+            entry = copy.deepcopy(capture["log"]["entries"][-1])
+            entry["request"]["url"] = url
+            capture["log"]["entries"].insert(-1, entry)
+            with self.subTest(url=url):
+                self.verdict(key, "FAIL", capture)
+        # One-pass sweep: scheme, port, userinfo, case of the beacon host; encoded, international
+        # and repeated-dot spellings of a Sift host; ';' as a field separator.
+        for url in ("http://hexagon-analytics.com/images/a2.gif?bk=1", "https://hexagon-analytics.com:8443/images/a2.gif?bk=1",
+                    "https://hexagon-analytics.com:443/images/a2.gif?bk=1", "https://u:p@hexagon-analytics.com/images/a2.gif?bk=1",
+                    "https://HEXAGON-ANALYTICS.COM/images/a2.gif?bk=1",
+                    "https://hexagon-analytics.com../images/a2.gif?bk=1", "https://hexagon%2Danalytics.com/images/a2.gif?bk=1",
+                    "https://hexagon-analytics\u3002com/images/a2.gif?bk=1", "https://hexagon-analytics.com%2E/images/a2.gif?bk=1",
+                    "https://\uff48exagon-analytics.com/images/a2.gif?bk=1",
+                    "https://hexagon-analytics.com/images/a2.gif?bk=1;secret=x"):
             key, capture = self.case("1-3")
             entry = copy.deepcopy(capture["log"]["entries"][-1])
             entry["request"]["url"] = url
@@ -257,6 +289,13 @@ class SiftObservations(unittest.TestCase):
         entry["request"]["url"] = "https://cdn.sift.com./js/s.js"
         capture["log"]["entries"].insert(2, entry)
         self.verdict(key, "FAIL", capture)
+        for url in ("https://cdn.sift.com%2E/js/s.js", "https://cdn\u3002sift.com/js/s.js", "https://cdn.sift.com../js/s.js"):
+            key, capture = self.case("3-1")
+            entry = copy.deepcopy(capture["log"]["entries"][1])
+            entry["request"]["url"] = url
+            capture["log"]["entries"].insert(2, entry)
+            with self.subTest(url=url):
+                self.verdict(key, "FAIL", capture)
 
     def test_webhook_rejection(self):
         key, capture = self.case("3-2")
@@ -368,6 +407,13 @@ class SiftObservations(unittest.TestCase):
         entry["request"]["url"] = "https://hexagon-analytics.com./images/a2.gif?bk=1&t=hth-title-7f3a"
         capture["log"]["entries"].append(entry)
         self.verdict(key, "FAIL", capture, notes=["planted text in a Sift request address"])
+        for host in ("hexagon-analytics\u3002com", "hexagon%2Danalytics.com", "hexagon-analytics.com.."):
+            key, capture = self.case("5-1")
+            entry = copy.deepcopy(capture["log"]["entries"][-1])
+            entry["request"]["url"] = "https://" + host + "/images/a2.gif?bk=1&t=hth-title-7f3a"
+            capture["log"]["entries"].append(entry)
+            with self.subTest(host=host):
+                self.verdict(key, "FAIL", capture, notes=["planted text in a Sift request address"])
         key, capture = self.case("5-1")
         self.verdict(key, "UNKNOWN", {"log": {"entries": capture["log"]["entries"][1:]}})
         self.verdict(key, "UNKNOWN", {"log": {"entries": capture["log"]["entries"][:2]}})

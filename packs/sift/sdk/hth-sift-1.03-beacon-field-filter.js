@@ -37,10 +37,11 @@ const SIFT_SCRIPT_URL = 'https://cdn.sift.com/js/s-122.js';
 // Every request to these hosts and their subdomains passes through this filter.
 const SIFT_HOSTS = ['sift.com', 'siftscience.com', 'hexagon-analytics.com'];
 
-// A trailing dot ("hexagon-analytics.com.") names the same host, so drop one before
-// matching. The exact beacon and script checks below stay strict, so such a request is dropped.
+// The URL parser already reads case, percent-encoding and international dots the way the
+// browser does. Trailing dots ("hexagon-analytics.com.") are dropped before matching, so
+// such a host is still caught; the exact beacon and script checks below stay strict.
 const isSiftHost = (hostname) => {
-  const host = hostname.endsWith('.') ? hostname.slice(0, -1) : hostname;
+  const host = hostname.replace(/\.+$/, '');
   return SIFT_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
 };
 
@@ -48,8 +49,11 @@ const isSiftHost = (hostname) => {
 // The file name must look random (letters and digits), so it cannot carry page text.
 function trimBeacon(address) {
   const url = new URL(address);
-  if (url.hostname !== BEACON_HOST || !/^\/images\/[A-Za-z0-9]{1,64}\.gif$/.test(url.pathname)) return null;
-  const kept = url.search.slice(1).split('&')
+  // Exactly https://hexagon-analytics.com: no other scheme, port or spelling of the host.
+  if (url.protocol !== 'https:' || url.port !== '' || url.hostname !== BEACON_HOST
+    || !/^\/images\/[A-Za-z0-9]{1,64}\.gif$/.test(url.pathname)) return null;
+  // Some servers split fields on ';' as well as '&', so both separate fields here.
+  const kept = url.search.slice(1).split(/[&;]/)
     .filter((pair) => NAMED_FIELDS.has(pair.split('=', 1)[0]));
   return `${url.origin}${url.pathname}?${kept.join('&')}`;
 }

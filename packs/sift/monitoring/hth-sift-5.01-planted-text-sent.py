@@ -24,8 +24,9 @@ Text that a script hashes or encodes in another way is not found.
 import json
 import re
 import sys
+import unicodedata
 from datetime import datetime, timezone
-from urllib.parse import unquote_plus, urlsplit
+from urllib.parse import unquote, unquote_plus, urlsplit
 
 SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
 
@@ -67,12 +68,19 @@ def names(value):
     return set(value)
 
 
+def canonical_host(address):
+    """The host as a browser reads it: percent-decoded, NFKC-mapped (full-width letters and
+    dots), any ideographic full stop as a dot, lower case, with trailing dots dropped."""
+    host = unicodedata.normalize("NFKC", unquote(urlsplit(address).hostname or ""))
+    return host.replace("\u3002", ".").lower().rstrip(".")
+
+
 def sift_requests(har):
     """Entries in a HAR file that went to any Sift host."""
     found = []
     for entry in har["log"]["entries"]:
-        # A trailing dot names the same host; exact beacon and script checks stay strict.
-        host = (urlsplit(entry["request"]["url"]).hostname or "").removesuffix(".")
+        # Any spelling a browser reads as a Sift host counts; exact beacon and script checks stay strict.
+        host = canonical_host(entry["request"]["url"])
         if any(host == h or host.endswith("." + h) for h in SIFT_HOSTS):
             found.append(entry)
     return found
