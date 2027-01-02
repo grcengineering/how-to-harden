@@ -127,6 +127,20 @@ class SiftObservations(unittest.TestCase):
             key, capture = self.case("1-3")
             capture["log"]["entries"][-1]["request"].update(method=method, url=url)
             self.verdict(key, "FAIL", capture)
+        # Only a GET of the pinned script passes; any other cdn.sift.com request fails,
+        # as the 1.3 filter refuses it (COD-403 round 1).
+        for method, url in (("GET", "https://cdn.sift.com/collect/sam-example-com"),
+                            ("GET", "https://cdn.sift.com/js/s.js"),
+                            ("GET", "http://cdn.sift.com/js/s-122.js"),
+                            ("GET", "https://cdn.sift.com:8443/js/s-122.js"),
+                            ("GET", "https://cdn.sift.com/js/s-122.js/extra"),
+                            ("POST", "https://cdn.sift.com/js/s-122.js")):
+            key, capture = self.case("1-3")
+            entry = copy.deepcopy(capture["log"]["entries"][-1])
+            entry["request"].update(method=method, url=url)
+            capture["log"]["entries"].insert(-1, entry)
+            with self.subTest(method=method, url=url):
+                self.verdict(key, "FAIL", capture)
         key, capture = self.case("1-3")
         capture["log"]["entries"][-1]["request"]["url"] = "https://nothexagon-analytics.com/images/a.gif?t=1"
         self.verdict(key, "UNKNOWN", capture)

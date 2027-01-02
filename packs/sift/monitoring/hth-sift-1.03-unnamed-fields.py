@@ -13,8 +13,8 @@ Usage: check.py approval.json < capture.har
 approval: {"review_at", "max_age_hours", "fields": ["bk", "tm", ...]}
 Record the HAR at a proxy. Browser developer tools also list the request the
 service worker stopped, so they show a failure that never left the browser.
-PASS: only the script download and named fields were seen, and every beacon went
-to hexagon-analytics.com/images/<random>.gif.
+PASS: only a pinned script download (https://cdn.sift.com/js/s-<n>.js) and named
+fields were seen, and every beacon went to hexagon-analytics.com/images/<random>.gif.
 FAIL: lists each unnamed field, or a request of a kind nobody approved, including
 a beacon to another Sift address.
 UNKNOWN: no page view was captured, or the capture is out of date.
@@ -30,6 +30,8 @@ SIFT_HOSTS = ("sift.com", "siftscience.com", "hexagon-analytics.com")
 # where the random name is letters and digits only, so it cannot carry page text.
 BEACON_HOST = "hexagon-analytics.com"
 BEACON_PATH = re.compile(r"/images/[A-Za-z0-9]{1,64}\.gif")
+# The only other request allowed: a GET of a pinned script version, as in 3.1.
+PINNED_SCRIPT = re.compile(r"https://cdn\.sift\.com/js/s-[0-9]+\.js")
 
 
 def instant(value):
@@ -85,7 +87,7 @@ def assess(approval, har, now):
     bad, views = [], 0
     for entry in requests:
         request, url = entry["request"], urlsplit(entry["request"]["url"])
-        if request["method"] == "GET" and url.hostname == "cdn.sift.com" and not url.query:
+        if request["method"] == "GET" and PINNED_SCRIPT.fullmatch(request["url"]):
             continue
         if (request["method"] != "GET" or url.hostname != BEACON_HOST
                 or not BEACON_PATH.fullmatch(url.path)):
